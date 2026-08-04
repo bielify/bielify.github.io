@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carservice · Control de Piezas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#131410;
@@ -447,16 +447,12 @@
     border-radius:var(--radius);
     margin-bottom:10px;
     overflow:hidden;
-    border-left:5px solid var(--line);
     box-shadow:0 1px 2px rgba(60,52,20,0.04);
   }
-  .vehicle-group.warn{border-left-color:var(--orange-soft);}
-  .vehicle-group.overdue{border-left-color:var(--orange); background:var(--orange-bg-strong);}
-  .vehicle-group.done{border-left-color:var(--orange-soft);}
-  /* Estado seleccionado: la tarjeta abierta lleva borde negro */
+  .vehicle-group.overdue{background:var(--orange-bg-strong);}
+  /* Estado seleccionado: la tarjeta abierta lleva borde gris */
   .vehicle-group:not(.collapsed){
-    border-color:var(--accent-dark);
-    box-shadow:inset 0 0 0 1px var(--accent-dark);
+    border-color:var(--muted);
   }
 
   .vehicle-header{
@@ -481,38 +477,39 @@
     color:var(--ink);
   }
   .vehicle-count{
-    font-size:0.72rem;
+    font-size:12px;
     color:var(--muted);
-    font-weight:500;
+    font-weight:300;
   }
   .vehicle-name{display:none;}
   .vehicle-aside{
     display:flex;
     align-items:center;
-    gap:9px;
+    gap:16px;            /* precio → chip */
+    margin-right:12px;   /* + gap del header (12) = 24 hasta la flecha */
     flex-shrink:0;
   }
   .vehicle-price{
     display:flex;
     flex-direction:column;
     align-items:flex-end;
-    line-height:1.15;
+    line-height:1.2;
   }
   .vehicle-total{
     font-family:'JetBrains Mono',monospace;
     font-weight:700;
-    font-size:1.25rem;
+    font-size:18px;
     color:var(--accent-dark);
   }
   .vehicle-total-was{
     font-family:'JetBrains Mono',monospace;
-    font-weight:500;
-    font-size:0.9rem;
+    font-weight:300;
+    font-size:14px;
     color:var(--muted);
   }
   .chevron{
-    width:26px;
-    height:26px;
+    width:16px;
+    height:16px;
     color:var(--muted);
     transition:transform 0.2s ease;
     flex-shrink:0;
@@ -621,17 +618,17 @@
   .precio-row.final.has-discount .precio-val{color:var(--success);}
   .descuento-pct{
     font-family:'Barlow',sans-serif;
-    font-size:0.65rem;
-    font-weight:700;
+    font-size:12px;
+    font-weight:600;
     color:var(--success-text);
     background:var(--success-bg);
-    padding:1px 6px;
+    padding:4px 8px;
     border-radius:999px;
   }
   .badge-dias{
-    font-size:0.72rem;
+    font-size:12px;
     font-weight:600;
-    padding:2px 8px;
+    padding:4px 8px;
     border-radius:999px;
     background:var(--surface-2);
     color:var(--muted);
@@ -825,7 +822,7 @@
       display:block;
       justify-self:start;
       font-weight:600;
-      font-size:14px;
+      font-size:18px;
       color:var(--ink);
       overflow-wrap:anywhere;
     }
@@ -833,8 +830,8 @@
     .vehicle-header > .vehicle-aside{grid-area:right; justify-self:end; align-items:flex-end;}
     .vehicle-header > .chevron{
       grid-area:chevron;
-      width:28px;
-      height:28px;
+      width:16px;
+      height:16px;
     }
     .vehicle-header > .vehicle-summary{
       grid-area:summary;
@@ -848,9 +845,7 @@
     /* Keep the header price compact on mobile: hide only the discount chip
        (the price stack itself is narrow); the -X% shows in the expanded rows. */
     .vehicle-aside .descuento-pct{display:none;}
-    .vehicle-aside{gap:6px;}
-    .vehicle-total{font-size:1.1rem;}
-    .vehicle-total-was{font-size:0.82rem;}
+    .vehicle-aside{gap:0; margin-right:0;}
 
     /* Pedidos piece rows: give the part name the full row width */
     #pending-list .piece-row .piece-body,
