@@ -201,8 +201,9 @@
   .view{display:flex; flex-direction:column; gap:14px;}
   .view-head{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
   .view-title{margin:0 auto 0 0; font-size:28px; font-weight:700; letter-spacing:-0.01em; line-height:1.1;}
-  .view-tools{display:flex; flex-wrap:wrap; gap:2px;}
-  .tool-btn{font-size:13.5px; color:var(--t-muted); padding:8px 12px;}
+  /* Exportar, copias e importar se usan poco: van al final, pequeñas. */
+  .view-tools{display:flex; flex-wrap:wrap; justify-content:center; gap:2px; margin-top:40px; padding-top:16px; border-top:1px solid var(--t-line);}
+  .tool-btn{font-size:12.5px; font-weight:500; color:var(--t-faint); padding:6px 10px;}
   .tool-btn:hover{color:var(--t-ink); background:var(--t-soft);}
   .btn-nuevo{
     display:inline-flex;
@@ -236,11 +237,14 @@
   .sb-lab{margin-top:8px; font-size:13px; line-height:1.2; color:var(--t-on-brand-muted);}
 
   /* ---------- Grupos y listas ---------- */
-  .grupo-h{display:flex; align-items:center; gap:8px; margin:8px 2px -4px; font-size:14px; font-weight:600; color:var(--t-muted);}
+  /* Los grupos viven dentro de #pending-list / #insp-list, fuera del hueco
+     automático de la página: los espacios se ponen aquí. */
+  .grupo-h{display:flex; align-items:center; gap:8px; margin:24px 4px 10px; font-size:14px; font-weight:600; color:var(--t-muted);}
+  .grupo-h:first-child{margin-top:6px;}
   .grupo-h .n{font-weight:500; color:var(--t-faint);}
   .grupo-h.late{color:var(--s-late-text);}
   .grupo-h.late .n{background:var(--s-late); color:var(--s-late-on); border-radius:var(--t-r-pill); padding:2px 8px; font-size:11.5px; font-weight:700;}
-  .sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:18px 2px -4px;}
+  .sec-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:14px 4px -4px;}
   .sec-head h2{margin:0; font-size:16px; font-weight:700;}
   .sec-head h2 .n{margin-left:6px; font-size:14px; font-weight:500; color:var(--t-faint);}
   .link-btn{padding:2px 0; border-radius:0; font-size:13.5px; text-decoration:underline; text-underline-offset:3px;}
@@ -261,7 +265,6 @@
     cursor:pointer;
     user-select:none;
   }
-  .coche.open > .coche-row{background:var(--t-bg);}
   .coche-row > .plate{grid-area:plate;}
   .coche-car{grid-area:car; min-width:0; display:flex; flex-direction:column; gap:2px;}
   .coche-name{display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:15px; font-weight:600; line-height:1.2;}
@@ -303,7 +306,7 @@
   /* Abrir y cerrar con animación */
   .coche-detail{display:grid; grid-template-rows:0fr; transition:grid-template-rows 0.25s ease;}
   .coche.open > .coche-detail, .mes.open > .coche-detail{grid-template-rows:1fr;}
-  .coche-detail-in{min-height:0; overflow:hidden; background:var(--t-bg);}
+  .coche-detail-in{min-height:0; overflow:hidden;}
   .coche.open > .coche-detail > .coche-detail-in,
   .mes.open > .coche-detail > .coche-detail-in{border-top:1px solid var(--t-line2);}
 
@@ -378,7 +381,6 @@
     cursor:pointer;
     user-select:none;
   }
-  .mes.open > .mes-row{background:var(--t-bg);}
   .mes-name{grid-area:name; font-size:15px; font-weight:600;}
   .mes-count{grid-area:count; font-size:12px; color:var(--t-muted);}
   .mes-total{grid-area:total; text-align:right; font-size:16px; font-weight:700; white-space:nowrap;}
@@ -396,7 +398,7 @@
   }
   .loading{text-align:center; color:var(--t-muted); padding:40px 0; font-size:14px;}
   .lista-recorte{font-size:13px; color:var(--t-muted); text-align:center; padding:12px 8px 4px;}
-  .data-note{margin:18px 0 0; font-size:12px; color:var(--t-faint); text-align:center;}
+  .data-note{margin:0; font-size:12px; color:var(--t-faint); text-align:center;}
 
   .backup-banner{
     background:var(--orange-bg);
@@ -620,9 +622,10 @@
 
     .wrap{padding:16px 14px calc(110px + env(safe-area-inset-bottom, 0px));}
     .view-title{display:none;}
-    /* Las herramientas (exportar, copias) bajan al final; "Nuevo" flota abajo. */
-    .view-head{order:90; justify-content:center; padding-top:8px;}
-    .data-note{order:95;}
+    /* En el móvil el título lo dan las pestañas y "Nuevo" flota abajo:
+       la cabecera queda vacía y no debe dejar hueco. */
+    .view-head{margin-bottom:-14px;}
+    .view-tools{margin-top:28px;}
     .btn-nuevo{
       position:fixed;
       right:max(16px, env(safe-area-inset-right, 0px));
@@ -682,7 +685,8 @@
     .lista-h .r{text-align:right;}
     .coche-row, .coche.insp > .coche-row{grid-template-areas:none; column-gap:18px; min-height:62px; padding:10px 20px;}
     .coche-row > *, .coche-row > .plate{grid-area:auto;}
-    .coche-row:hover{background:var(--t-bg);}
+    /* Al pasar el ratón, un tono apenas visible: abierta o cerrada, la tarjeta es blanca. */
+    .coche-row:hover, .mes-row:hover{background:color-mix(in srgb, var(--t-bg) 45%, var(--t-surface));}
     .coche-meta.m{display:none;}
     .coche-meta.d{display:block;}
     .coche-name .chip{display:inline-block;}
@@ -1154,13 +1158,6 @@
   <section id="view-pedidos" class="view" aria-label="Pedidos">
     <div class="view-head">
       <h1 class="view-title">Pedidos</h1>
-      <div class="view-tools">
-        <button type="button" class="tool-btn" id="export-btn">Exportar CSV</button>
-        <button type="button" class="tool-btn" id="pdf-btn">PDF</button>
-        <button type="button" class="tool-btn backups-open">Copias de seguridad</button>
-        <button type="button" class="tool-btn" id="import-btn">Importar CSV</button>
-        <input type="file" id="import-file" accept=".csv" hidden>
-      </div>
       <button type="button" class="btn-nuevo" id="nuevo-pedido-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo pedido</button>
     </div>
 
@@ -1175,18 +1172,19 @@
     <div class="sec-head"><h2>Recibidos</h2></div>
     <div id="history-list"></div>
 
+    <div class="view-tools">
+      <button type="button" class="tool-btn" id="export-btn">Exportar CSV</button>
+      <button type="button" class="tool-btn" id="pdf-btn">Descargar PDF</button>
+      <button type="button" class="tool-btn backups-open">Copias de seguridad</button>
+      <button type="button" class="tool-btn" id="import-btn">Importar CSV</button>
+      <input type="file" id="import-file" accept=".csv" hidden>
+    </div>
     <p class="data-note">Los datos se guardan en la base de datos del taller y se comparten entre todos los dispositivos que abran esta página.</p>
   </section>
 
   <section id="view-inspecciones" class="view" aria-label="Inspecciones" hidden>
     <div class="view-head">
       <h1 class="view-title">Inspecciones</h1>
-      <div class="view-tools">
-        <button type="button" class="tool-btn" id="insp-export-btn">Exportar CSV</button>
-        <button type="button" class="tool-btn backups-open">Copias de seguridad</button>
-        <button type="button" class="tool-btn" id="insp-import-btn">Importar CSV</button>
-        <input type="file" id="insp-import-file" accept=".csv" hidden>
-      </div>
       <button type="button" class="btn-nuevo" id="nueva-insp-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva inspección</button>
     </div>
 
@@ -1199,6 +1197,12 @@
     </div>
     <div id="insp-done-list" hidden></div>
 
+    <div class="view-tools">
+      <button type="button" class="tool-btn" id="insp-export-btn">Exportar CSV</button>
+      <button type="button" class="tool-btn backups-open">Copias de seguridad</button>
+      <button type="button" class="tool-btn" id="insp-import-btn">Importar CSV</button>
+      <input type="file" id="insp-import-file" accept=".csv" hidden>
+    </div>
     <p class="data-note">Anota lo que el mecánico detecta. Cuando llames al proveedor, pulsa «Pedir» en cada pieza para pasarla a Pedidos.</p>
   </section>
 </main>
