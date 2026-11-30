@@ -356,7 +356,7 @@
   .ipieza{
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:"main tag" "info info" "act act" "precios precios";
+    grid-template-areas:"main tag" "info info" "act act" "precios precios" "venta venta";
     align-items:center;
     gap:4px 10px;
     padding:12px 12px 12px 14px;
@@ -378,6 +378,13 @@
   .pq-meta{grid-area:meta; font-size:12px; color:var(--t-faint);}
   .pq-meta:empty{display:none;}
   .pq-act{grid-area:act; display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;}
+  /* Precio para el cliente: lo pone el taller (recambio + mano de obra). */
+  .ip-venta{grid-area:venta; display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin-top:6px; font-size:12.5px; color:var(--t-muted);}
+  .ip-venta b{color:var(--t-ink); font-weight:700;}
+  .margen{color:var(--t-ink); font-weight:600;}
+  .margen.neg{color:var(--s-late-text);}
+  .venta-add{padding:2px 0; border-radius:0; font-size:12.5px; font-weight:600; color:var(--t-ink); text-decoration:underline; text-underline-offset:3px;}
+  .venta-coste{grid-column:1 / -1; font-size:13px; color:var(--t-muted);}
   .precio-para{grid-column:1 / -1; display:flex; flex-direction:column; gap:2px; padding:10px 12px; background:var(--t-soft); border-radius:var(--t-r-sm);}
   .precio-para b{font-size:15px;}
   .precio-para span{font-size:12.5px; color:var(--t-muted);}
@@ -742,7 +749,7 @@
     .ip-tag{justify-self:start;}
     .ip-info:empty{display:block;}
     .ipieza .pz-act{margin:0; justify-content:flex-end; flex-wrap:nowrap;}
-    .ipieza > .ip-precios{grid-column:1 / -1;}
+    .ipieza > .ip-precios, .ipieza > .ip-venta{grid-column:1 / -1;}
     .precio-q{grid-template-columns:minmax(0,1.2fr) 130px 110px minmax(0,1fr) 200px; grid-template-areas:none; column-gap:16px; padding:8px 0;}
     .precio-q > *, .precio-q > .pq-act{grid-area:auto;}
     .pq-sin{text-align:right; font-size:13px;}
@@ -1351,6 +1358,36 @@
   </div>
 </div>
 
+<!-- Panel: precio para el cliente (lo pone el taller) -->
+<div class="sheet" id="venta-sheet" hidden>
+  <div class="sheet-backdrop" data-cierra="venta-sheet"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="venta-title">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="venta-title">Precio para el cliente</h2>
+      <button type="button" class="sheet-x" data-cierra="venta-sheet" aria-label="Cerrar">×</button>
+    </div>
+    <form id="venta-form" class="sheet-body" autocomplete="off">
+      <div class="precio-para" id="venta-para"></div>
+      <div class="venta-coste" id="v-coste"></div>
+      <div class="form-msg" id="venta-msg"></div>
+      <div class="field">
+        <label for="v-precio">Recambio, sin IVA (€)</label>
+        <input id="v-precio" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div class="field">
+        <label for="v-mano">Mano de obra, sin IVA (€)</label>
+        <input id="v-mano" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div class="live-iva" id="v-live" aria-live="polite" hidden></div>
+    </form>
+    <div class="sheet-foot">
+      <button type="button" id="venta-cancel" class="btn-secondary">Cancelar</button>
+      <button type="button" id="venta-submit" class="btn-primary">Guardar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Panel: nueva inspección / editar inspección -->
 <div class="sheet" id="insp-sheet" hidden>
   <div class="sheet-backdrop" data-cierra="insp-sheet"></div>
@@ -1454,7 +1491,7 @@
     <p>¿Para quién es?</p>
     <div class="hoja-opts">
       <button type="button" class="hoja-opt" data-tipo="taller"><b>Para el taller</b><span>Todos los precios anotados, con proveedores, descuentos y notas.</span></button>
-      <button type="button" class="hoja-opt" data-tipo="cliente"><b>Para el cliente o la mutua</b><span>Solo las piezas y su precio de tarifa con IVA. Sin proveedores ni descuentos.</span></button>
+      <button type="button" class="hoja-opt" data-tipo="cliente"><b>Presupuesto para el cliente o la mutua</b><span>Vuestro precio de cada pieza y la mano de obra, con IVA. Sin proveedores, costes ni márgenes.</span></button>
     </div>
     <div class="modal-actions"><button type="button" class="btn-secondary" id="hoja-cancel">Cancelar</button></div>
   </div>
@@ -2700,6 +2737,7 @@ function cerrarFormulario(id){
   if(id === 'pedido-sheet' && editingId){ cancelEdit(); return; }
   if(id === 'insp-sheet' && editingInspId){ cancelEditInsp(); return; }
   if(id === 'precio-sheet') precioPara = null;   // el precio va ligado a una pieza: no se guarda borrador
+  if(id === 'venta-sheet') ventaPara = null;
   cerrarSheet(id);
 }
 document.querySelectorAll('[data-cierra]').forEach(el=>{
@@ -2942,6 +2980,10 @@ function generarHojaPrecios(inspId, tipo){
     return;
   }
   const paraCliente = tipo === 'cliente';
+  if(paraCliente && !insp.piezas.some(tieneVenta)){
+    showToast('Primero pon el precio para el cliente en alguna pieza («+ Precio para el cliente»).', true);
+    return;
+  }
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({unit:'mm', format:'a4'});
   const M = 16, ANCHO = 210 - M*2, FONDO = 276;
@@ -2962,7 +3004,7 @@ function generarHojaPrecios(inspId, tipo){
   doc.text(t(primera.toUpperCase()), M, y);
   if(segunda){ color(ACCENT); doc.text(t(segunda.toUpperCase()), M + doc.getTextWidth(t(primera.toUpperCase())), y); }
   fuente(12, true); color(INK);
-  doc.text(paraCliente ? 'PRESUPUESTO DE PIEZAS' : 'HOJA DE PRECIOS', 210 - M, y - 1.5, {align:'right'});
+  doc.text(paraCliente ? 'PRESUPUESTO' : 'HOJA DE PRECIOS', 210 - M, y - 1.5, {align:'right'});
   fuente(9, false); color(MUTED);
   doc.text(`Fecha: ${hoy}`, 210 - M, y + 4, {align:'right'});
   y += 9;
@@ -2988,7 +3030,7 @@ function generarHojaPrecios(inspId, tipo){
 
   // Tabla
   const cols = paraCliente
-    ? [{t:'Pieza', w:118}, {t:'Precio sin IVA', w:30, r:true}, {t:'Con IVA', w:30, r:true}]
+    ? [{t:'Concepto', w:100}, {t:'Recambio', w:26, r:true}, {t:'Mano de obra', w:26, r:true}, {t:'Importe', w:26, r:true}]
     : [{t:'Pieza', w:56}, {t:'Proveedor', w:48}, {t:'Tarifa', w:20, r:true}, {t:'Dto.', w:12, r:true}, {t:'Sin IVA', w:21, r:true}, {t:'Con IVA', w:21, r:true}];
   function cabeceraTabla(){
     doc.setFillColor(SOFT[0], SOFT[1], SOFT[2]);
@@ -3034,9 +3076,16 @@ function generarHojaPrecios(inspId, tipo){
     const qs = (pz.precios || []).slice().sort((a,b)=> precioFinal(a) - precioFinal(b));
     const celdaPieza = [{txt:pz.nombre, bold:true, size:9.5}].concat(pz.referencia ? [{txt:'Ref. ' + pz.referencia, size:8, color:MUTED}] : []);
     if(paraCliente){
-      const q = qs[0];
-      if(!q){ fila([celdaPieza, [{txt:'Sin precio', size:8.5, color:FAINT}], []], true); return; }
-      fila([celdaPieza, [{txt:eur(q.precio), size:9.5}], [{txt:eur(conIVA(q.precio)), size:9.5, bold:true}]], true);
+      // Importes sin IVA, como en un presupuesto: el IVA va en los totales.
+      if(!tieneVenta(pz)){ fila([celdaPieza, [], [], [{txt:'Sin precio', size:8.5, color:FAINT}]], true); return; }
+      const v = pz.venta;
+      const raya = {txt:'—', size:9, color:FAINT};
+      fila([
+        celdaPieza,
+        [v.precio != null ? {txt:eur(v.precio), size:9.5} : raya],
+        [v.manoObra ? {txt:eur(v.manoObra), size:9.5} : raya],
+        [{txt:eur(ventaSinIVA(pz)), size:9.5, bold:true}]
+      ], true);
       return;
     }
     if(!qs.length){ fila([celdaPieza, [{txt:'Sin precio anotado', size:8.5, color:FAINT}], [], [], [], []], true); return; }
@@ -3056,13 +3105,14 @@ function generarHojaPrecios(inspId, tipo){
     });
   });
 
-  // Totales: el precio más barato de cada pieza. Para el cliente, a precio de tarifa.
+  // Totales. Taller: el coste, con el precio más barato de cada pieza.
+  // Cliente: vuestro precio (recambio + mano de obra) de cada pieza.
   const conPrecio = insp.piezas.filter(p=> (p.precios || []).length);
-  const sinPrecio = insp.piezas.length - conPrecio.length;
-  const base = Math.round(conPrecio.reduce((sum,p)=>{
-    const q = mejorPrecio(p);
-    return sum + (paraCliente ? q.precio : precioFinal(q));
-  }, 0) * 100) / 100;
+  const conVenta = insp.piezas.filter(tieneVenta);
+  const sinPrecio = insp.piezas.length - (paraCliente ? conVenta.length : conPrecio.length);
+  const base = Math.round((paraCliente
+    ? conVenta.reduce((sum,p)=> sum + ventaSinIVA(p), 0)
+    : conPrecio.reduce((sum,p)=> sum + precioFinal(mejorPrecio(p)), 0)) * 100) / 100;
   const total = conIVA(base);
   y += 6;
   saltoSiHaceFalta(30);
@@ -3077,12 +3127,13 @@ function generarHojaPrecios(inspId, tipo){
   lineaTotal('IVA (21 %)', eur(total - base));
   doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.4); doc.line(xL, y - 2.8, xR, y - 2.8);
   y += 2.5;
-  lineaTotal(paraCliente ? 'Total' : 'Presupuesto con IVA', eur(total), true);
+  lineaTotal(paraCliente ? 'Total' : 'Coste con IVA', eur(total), true);
 
   const notaTotales = paraCliente
     ? (sinPrecio ? `${sinPrecio} ${sinPrecio === 1 ? 'pieza sin precio no está incluida' : 'piezas sin precio no están incluidas'} en el total.` : '')
-    : `Con el precio más barato de ${conPrecio.length} de ${insp.piezas.length} ${insp.piezas.length === 1 ? 'pieza' : 'piezas'}.`
-      + (sinPrecio ? ` ${sinPrecio} sin precio anotado.` : '');
+    : `Coste con el precio más barato de ${conPrecio.length} de ${insp.piezas.length} ${insp.piezas.length === 1 ? 'pieza' : 'piezas'}.`
+      + (sinPrecio ? ` ${sinPrecio} sin precio anotado.` : '')
+      + (conVenta.length ? ` Para el cliente: ${formatEuro(conVenta.reduce((sum,p)=> sum + ventaSinIVA(p), 0))} sin IVA (${conVenta.length} ${conVenta.length === 1 ? 'pieza' : 'piezas'}).` : '');
   if(notaTotales){
     fuente(8.5, false); color(MUTED);
     doc.text(doc.splitTextToSize(t(notaTotales), xL - M - 8), M, yTotales);
@@ -3094,7 +3145,7 @@ function generarHojaPrecios(inspId, tipo){
     doc.setPage(i);
     fuente(7.5, false); color(FAINT);
     doc.text(paraCliente
-      ? 'Presupuesto orientativo. Precios con IVA al 21 %; pueden variar. Este documento no es una factura.'
+      ? 'Presupuesto orientativo. Importes sin IVA; el IVA (21 %) se aplica en el total. Este documento no es una factura.'
       : `Precios facilitados por los proveedores. Documento interno del taller, generado el ${hoy}.`, M, 288);
     doc.text(`Página ${i} de ${paginas}`, 210 - M, 288, {align:'right'});
   }
@@ -3287,6 +3338,25 @@ function inspPieceRowHTML(insp, pz){
         <button type="button" class="act-btn ghost x" onclick="deletePieza(${ids})" title="Eliminar pieza" aria-label="Eliminar pieza">×</button>
       </div>
       ${preciosHTML}
+      ${ventaPiezaHTML(insp, pz, ids)}
+    </div>`;
+}
+
+// Lo que se le cobra al cliente por esta pieza, con el margen (solo en la app).
+function ventaPiezaHTML(insp, pz, ids){
+  if(!tieneVenta(pz)){
+    return `<div class="ip-venta"><button type="button" class="venta-add" onclick="precioCliente(${ids})">+ Precio para el cliente</button></div>`;
+  }
+  const v = pz.venta;
+  const partes = [];
+  if(v.precio != null) partes.push(`recambio ${formatEuro(v.precio)}`);
+  if(v.manoObra) partes.push(`mano de obra ${formatEuro(v.manoObra)}`);
+  const coste = costePieza(insp, pz);
+  const m = (v.precio != null && coste) ? margenTxt(v.precio, coste.importe) : null;
+  return `<div class="ip-venta">
+      <span>Para el cliente: ${partes.join(' + ')} · <b>${formatEuro(conIVA(ventaSinIVA(pz)))} con IVA</b></span>
+      ${m ? `<span class="margen${m.negativo ? ' neg' : ''}">${m.texto}</span>` : ''}
+      <button type="button" class="venta-add" onclick="precioCliente(${ids})">Cambiar</button>
     </div>`;
 }
 
@@ -3314,7 +3384,12 @@ function inspCardHTML(insp){
   const conPrecio = insp.piezas.filter(p=> (p.precios || []).length);
   const presupuesto = conPrecio.reduce((sum,p)=> sum + precioFinal(mejorPrecio(p)), 0);
   const presupuestoHTML = conPrecio.length
-    ? `<div class="coche-total"><span class="ct-l">Presupuesto con IVA<small>el precio más barato de ${conPrecio.length} de ${total} ${plural(total, 'pieza', 'piezas')}</small></span><span class="ct-v">${formatEuro(conIVA(presupuesto))}</span></div>`
+    ? `<div class="coche-total"><span class="ct-l">Coste con IVA<small>el precio más barato de ${conPrecio.length} de ${total} ${plural(total, 'pieza', 'piezas')}</small></span><span class="ct-v">${formatEuro(conIVA(presupuesto))}</span></div>`
+    : '';
+  // Lo que se le cobraría al cliente: recambio + mano de obra de cada pieza.
+  const conVenta = insp.piezas.filter(tieneVenta);
+  const ventaTotalHTML = conVenta.length
+    ? `<div class="coche-total"><span class="ct-l">Para el cliente con IVA<small>recambio y mano de obra de ${conVenta.length} de ${total} ${plural(total, 'pieza', 'piezas')}</small></span><span class="ct-v">${formatEuro(conIVA(conVenta.reduce((s,p)=> s + ventaSinIVA(p), 0)))}</span></div>`
     : '';
   const conPrecioTxt = conPrecio.length ? `${conPrecio.length} con precio` : '';
 
@@ -3345,10 +3420,11 @@ function inspCardHTML(insp){
         <div class="coche-detail-in">
           ${insp.piezas.map(pz=>inspPieceRowHTML(insp, pz)).join('') || '<div class="ipieza"><div class="pz-main pz-sub">Sin piezas anotadas.</div></div>'}
           ${presupuestoHTML}
+          ${ventaTotalHTML}
           <div class="coche-foot">
             <span>${insp.anotadoPor ? `Anotada por ${escapeHTML(insp.anotadoPor)}` : ''}</span>
             <span class="foot-act">
-              ${conPrecio.length ? `<button type="button" class="act-btn" onclick="elegirHoja('${insp.id}')">${ICON_PDF}Hoja de precios</button>` : ''}
+              ${conPrecio.length || conVenta.length ? `<button type="button" class="act-btn" onclick="elegirHoja('${insp.id}')">${ICON_PDF}Hoja de precios</button>` : ''}
               <button type="button" class="act-btn" onclick="startEditInsp('${insp.id}')">${ICON_EDIT}Editar</button>
               <button type="button" class="act-btn ghost del" onclick="deleteInsp('${insp.id}')">Eliminar inspección</button>
             </span>
@@ -3731,6 +3807,99 @@ async function borrarPrecio(inspId, piezaId, precioId){
   showToast('Precio borrado.');
 }
 
+// --- Precio para el cliente ------------------------------------------------
+// Lo decide el taller en cada pieza: precio de venta del recambio y mano de
+// obra (importes fijos, sin IVA). El margen solo se ve dentro de la app.
+let ventaPara = null;     // { inspId, piezaId, coste }
+
+// Lo que le cuesta la pieza al taller: lo pedido si ya se pidió; si no, el
+// precio más barato anotado.
+function costePieza(insp, pz){
+  const ped = pedidoDePieza(insp.id, pz.id);
+  if(ped) return { importe: precioFinal(ped), fuente: `pedida a ${ped.proveedor}` };
+  const q = mejorPrecio(pz);
+  if(q) return { importe: precioFinal(q), fuente: `${q.proveedor}, el más barato` };
+  return null;
+}
+function tieneVenta(pz){
+  return !!(pz.venta && (pz.venta.precio != null || pz.venta.manoObra != null));
+}
+function ventaSinIVA(pz){
+  return tieneVenta(pz) ? (pz.venta.precio || 0) + (pz.venta.manoObra || 0) : 0;
+}
+function margenTxt(venta, coste){
+  const m = venta - coste;
+  const signo = m >= 0 ? '+' : '−';
+  const pct = coste > 0 ? ` (${signo}${Math.abs(Math.round(m / coste * 100))} %)` : '';
+  return { texto: `margen ${signo}${formatEuro(Math.abs(m))}${pct}`, negativo: m < 0 };
+}
+
+function precioCliente(inspId, piezaId){
+  const { insp, pz } = buscarPieza(inspId, piezaId);
+  if(!pz) return;
+  const coste = costePieza(insp, pz);
+  ventaPara = { inspId, piezaId, coste: coste ? coste.importe : null };
+  document.getElementById('venta-form').reset();
+  mensajeForm('venta-msg', '');
+  document.getElementById('venta-para').innerHTML =
+    `<b>${escapeHTML(pz.nombre)}</b><span>${[insp.marca ? escapeHTML(insp.marca) : '', escapeHTML(insp.matricula)].filter(Boolean).join(' · ')}</span>`;
+  document.getElementById('v-coste').textContent = coste
+    ? `Os cuesta ${formatEuro(coste.importe)} sin IVA (${coste.fuente}).`
+    : 'Todavía no hay precio de proveedor para esta pieza.';
+  if(pz.venta){
+    if(pz.venta.precio != null) document.getElementById('v-precio').value = pz.venta.precio;
+    if(pz.venta.manoObra != null) document.getElementById('v-mano').value = pz.venta.manoObra;
+  }
+  pintarVenta();
+  abrirSheet('venta-sheet', 'v-precio');
+}
+
+function leerImporte(id){
+  const n = parseFloat(document.getElementById(id).value);
+  return isNaN(n) ? null : Math.max(0, n);
+}
+function pintarVenta(){
+  const el = document.getElementById('v-live');
+  const rec = leerImporte('v-precio'), mano = leerImporte('v-mano');
+  if(rec == null && mano == null){ el.hidden = true; el.innerHTML = ''; return; }
+  const sin = (rec || 0) + (mano || 0);
+  let extra = `${formatEuro(sin)} sin IVA`;
+  if(rec != null && ventaPara && ventaPara.coste != null){
+    extra += ` · ${margenTxt(rec, ventaPara.coste).texto} en el recambio`;
+  }
+  el.hidden = false;
+  el.innerHTML = `<span class="l">Para el cliente, con IVA<small>${extra}</small></span><b>${formatEuro(conIVA(sin))}</b>`;
+}
+['v-precio', 'v-mano'].forEach(id=> document.getElementById(id).addEventListener('input', pintarVenta));
+
+async function guardarVenta(){
+  if(!ventaPara) return;
+  const { insp, pz } = buscarPieza(ventaPara.inspId, ventaPara.piezaId);
+  if(!pz){ cerrarSheet('venta-sheet'); return; }
+  const rec = leerImporte('v-precio'), mano = leerImporte('v-mano');
+  let aviso;
+  if(rec == null && mano == null){
+    if(!pz.venta){ mensajeForm('venta-msg', 'Escribe el precio del recambio, la mano de obra o los dos.'); return; }
+    delete pz.venta;   // vaciar los dos campos quita el precio para el cliente
+    aviso = 'Precio para el cliente quitado.';
+  } else {
+    pz.venta = { precio: rec, manoObra: mano };
+    aviso = 'Precio para el cliente guardado.';
+  }
+  await saveInspeccion(insp);
+  expandedGroups.add('insp_' + insp.id);
+  ventaPara = null;
+  renderInspecciones();
+  cerrarSheet('venta-sheet');
+  showToast(aviso);
+}
+document.getElementById('venta-submit').addEventListener('click', guardarVenta);
+document.getElementById('venta-cancel').addEventListener('click', ()=> cerrarFormulario('venta-sheet'));
+document.getElementById('venta-form').addEventListener('submit', e=> e.preventDefault());
+document.getElementById('venta-form').addEventListener('keydown', e=>{
+  if(e.key === 'Enter' && e.target && e.target.tagName === 'INPUT'){ e.preventDefault(); guardarVenta(); }
+});
+
 document.getElementById('precio-submit').addEventListener('click', guardarPrecio);
 document.getElementById('precio-cancel').addEventListener('click', ()=> cerrarFormulario('precio-sheet'));
 document.getElementById('precio-form').addEventListener('submit', e=> e.preventDefault());
@@ -3779,15 +3948,16 @@ createDatePicker('i-fecha', 'i-fecha-cal-btn', 'i-fecha-calendar', 'insp-form-ms
 
 // export / import de inspecciones (copia de seguridad)
 document.getElementById('insp-export-btn').addEventListener('click', async ()=>{
-  const rows = [['Matricula','Marca','Cliente','Bastidor','Fecha matriculacion','Pieza','Referencia','Estado pieza','Precios anotados (con IVA)']];
+  const rows = [['Matricula','Marca','Cliente','Bastidor','Fecha matriculacion','Pieza','Referencia','Estado pieza','Precios anotados (con IVA)','Precio cliente recambio (sin IVA)','Mano de obra (sin IVA)']];
   const preciosTxt = pz => (pz.precios || []).map(q=> `${q.proveedor}: ${formatEuro(conIVA(precioFinal(q)))}`).join(' | ');
   inspecciones.forEach(insp=>{
     const base = [insp.matricula, insp.marca||'', insp.cliente||'', insp.bastidor||'', insp.fechaMatriculacion||''];
     if(insp.piezas.length === 0){
-      rows.push(base.concat(['', '', '', '']));
+      rows.push(base.concat(['', '', '', '', '', '']));
     } else {
       insp.piezas.forEach(pz=>{
-        rows.push(base.concat([pz.nombre, pz.referencia||'', pz.estado||'pendiente', preciosTxt(pz)]));
+        rows.push(base.concat([pz.nombre, pz.referencia||'', pz.estado||'pendiente', preciosTxt(pz),
+          pz.venta && pz.venta.precio != null ? pz.venta.precio : '', pz.venta && pz.venta.manoObra != null ? pz.venta.manoObra : '']));
       });
     }
   });
