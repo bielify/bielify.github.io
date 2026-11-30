@@ -356,7 +356,7 @@
   .ipieza{
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;
-    grid-template-areas:"main tag" "info info" "act act";
+    grid-template-areas:"main tag" "info info" "act act" "precios precios";
     align-items:center;
     gap:4px 10px;
     padding:12px 12px 12px 14px;
@@ -367,6 +367,20 @@
   .ip-info:empty{display:none;}
   .ipieza .pz-act{grid-area:act;}
   .coche-foot{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 14px; border-top:1px solid var(--t-line2); font-size:12px; color:var(--t-faint);}
+
+  /* Precios anotados de una pieza: lo que dijo cada proveedor, aunque no se pida. */
+  .ip-precios{grid-area:precios; display:flex; flex-direction:column; margin:6px 0 2px; padding:2px 12px; background:var(--t-bg); border-radius:var(--t-r-sm);}
+  .precio-q{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"prov iva" "sin sin" "meta meta" "act act"; align-items:center; gap:2px 10px; padding:10px 0;}
+  .precio-q + .precio-q{border-top:1px solid var(--t-line);}
+  .pq-prov{grid-area:prov; display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:13.5px; font-weight:600;}
+  .pq-sin{grid-area:sin; font-size:12px; color:var(--t-muted); white-space:nowrap;}
+  .pq-iva{grid-area:iva; font-size:15px; font-weight:700; white-space:nowrap;}
+  .pq-meta{grid-area:meta; font-size:12px; color:var(--t-faint);}
+  .pq-meta:empty{display:none;}
+  .pq-act{grid-area:act; display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;}
+  .precio-para{grid-column:1 / -1; display:flex; flex-direction:column; gap:2px; padding:10px 12px; background:var(--t-soft); border-radius:var(--t-r-sm);}
+  .precio-para b{font-size:15px;}
+  .precio-para span{font-size:12.5px; color:var(--t-muted);}
   .foot-act{display:flex; flex-wrap:wrap; gap:6px;}
 
   /* Recibidos por meses */
@@ -728,6 +742,12 @@
     .ip-tag{justify-self:start;}
     .ip-info:empty{display:block;}
     .ipieza .pz-act{margin:0; justify-content:flex-end; flex-wrap:nowrap;}
+    .ipieza > .ip-precios{grid-column:1 / -1;}
+    .precio-q{grid-template-columns:minmax(0,1.2fr) 130px 110px minmax(0,1fr) 200px; grid-template-areas:none; column-gap:16px; padding:8px 0;}
+    .precio-q > *, .precio-q > .pq-act{grid-area:auto;}
+    .pq-sin{text-align:right; font-size:13px;}
+    .pq-iva{text-align:right;}
+    .pq-act{margin:0; justify-content:flex-end; flex-wrap:nowrap;}
     .coche-foot{padding:10px 0 0; border-top:none;}
 
     .mes-row{grid-template-columns:minmax(0,1fr) auto 200px 16px; grid-template-areas:none; gap:18px; padding:15px 20px;}
@@ -1268,6 +1288,43 @@
     <div class="sheet-foot">
       <button type="button" id="cancel-edit-btn" class="btn-secondary">Cancelar</button>
       <button type="button" id="submit-btn" class="btn-primary">Añadir pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Panel: anotar el precio que dio un proveedor -->
+<div class="sheet" id="precio-sheet" hidden>
+  <div class="sheet-backdrop" data-cierra="precio-sheet"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="precio-title">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="precio-title">Anotar precio</h2>
+      <button type="button" class="sheet-x" data-cierra="precio-sheet" aria-label="Cerrar">×</button>
+    </div>
+    <form id="precio-form" class="sheet-body" autocomplete="off">
+      <div class="precio-para" id="precio-para"></div>
+      <div class="form-msg" id="precio-msg"></div>
+      <div class="field full">
+        <label for="q-proveedor">Proveedor</label>
+        <input id="q-proveedor" type="text" list="proveedores-list" placeholder="Recambios Pérez" maxlength="60">
+      </div>
+      <div class="field">
+        <label for="q-precio">Precio sin IVA ni descuento (€)</label>
+        <input id="q-precio" type="number" inputmode="decimal" step="0.01" min="0" placeholder="45.00">
+      </div>
+      <div class="field">
+        <label for="q-descuento">Descuento (%) — opcional</label>
+        <input id="q-descuento" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="0">
+      </div>
+      <div class="live-iva" id="q-live" aria-live="polite" hidden></div>
+      <div class="field full">
+        <label for="q-nota">Nota — opcional</label>
+        <input id="q-nota" type="text" placeholder="Plazo de entrega, original o compatible…" maxlength="80">
+      </div>
+    </form>
+    <div class="sheet-foot">
+      <button type="button" id="precio-cancel" class="btn-secondary">Cancelar</button>
+      <button type="button" id="precio-submit" class="btn-primary">Guardar precio</button>
     </div>
   </div>
 </div>
@@ -2216,7 +2273,9 @@ function monthLabel(ym){
 
 function updateProveedoresList(){
   const list = document.getElementById('proveedores-list');
-  const provs = [...new Set(pedidos.map(p=>p.proveedor))].sort();
+  // También los proveedores de los precios anotados en las inspecciones.
+  const deInspecciones = inspecciones.flatMap(i=> i.piezas.flatMap(p=> (p.precios || []).map(q=>q.proveedor)));
+  const provs = [...new Set(pedidos.map(p=>p.proveedor).concat(deInspecciones).filter(Boolean))].sort();
   list.innerHTML = provs.map(p=>`<option value="${escapeHTML(p)}">`).join('');
 }
 
@@ -2606,6 +2665,7 @@ function cerrarSheet(id){
 function cerrarFormulario(id){
   if(id === 'pedido-sheet' && editingId){ cancelEdit(); return; }
   if(id === 'insp-sheet' && editingInspId){ cancelEditInsp(); return; }
+  if(id === 'precio-sheet') precioPara = null;   // el precio va ligado a una pieza: no se guarda borrador
   cerrarSheet(id);
 }
 document.querySelectorAll('[data-cierra]').forEach(el=>{
@@ -2626,19 +2686,22 @@ function mensajeForm(id, texto, info){
   el.classList.toggle('info', !!info);
 }
 
-// El precio con IVA, calculado mientras se escribe.
-function pintarIvaEnVivo(){
-  const el = document.getElementById('f-live');
-  const precio = parseFloat(document.getElementById('f-precio').value);
+// El precio con IVA, calculado mientras se escribe (pedido y precio anotado).
+function ivaEnVivo(precioId, dtoId, outId){
+  const el = document.getElementById(outId);
+  const precio = parseFloat(document.getElementById(precioId).value);
   if(isNaN(precio)){ el.hidden = true; el.innerHTML = ''; return; }
-  let d = parseFloat(document.getElementById('f-descuento').value);
+  let d = parseFloat(document.getElementById(dtoId).value);
   if(isNaN(d)) d = 0;
   d = Math.min(100, Math.max(0, d));
   const fin = precioFinal({ precio, descuento:d });
   el.hidden = false;
   el.innerHTML = `<span class="l">Con IVA<small>sin IVA ${formatEuro(fin)}${d ? ` · −${d}%` : ''}</small></span><b>${formatEuro(conIVA(fin))}</b>`;
 }
+function pintarIvaEnVivo(){ ivaEnVivo('f-precio', 'f-descuento', 'f-live'); }
+function pintarIvaPrecio(){ ivaEnVivo('q-precio', 'q-descuento', 'q-live'); }
 ['f-precio', 'f-descuento'].forEach(id=> document.getElementById(id).addEventListener('input', pintarIvaEnVivo));
+['q-precio', 'q-descuento'].forEach(id=> document.getElementById(id).addEventListener('input', pintarIvaPrecio));
 
 document.getElementById('nuevo-pedido-btn').addEventListener('click', ()=>{
   if(editingId) limpiarFormPedido();
@@ -2941,7 +3004,8 @@ function inspMatchesQ(insp, q){
   if(nq && norm(insp.bastidor).includes(nq)) return true;
   if((insp.marca||'').toLowerCase().includes(q)) return true;
   if((insp.cliente||'').toLowerCase().includes(q)) return true;
-  return insp.piezas.some(pz => pz.nombre.toLowerCase().includes(q));
+  return insp.piezas.some(pz => pz.nombre.toLowerCase().includes(q)
+    || (pz.precios || []).some(x => (x.proveedor || '').toLowerCase().includes(q)));
 }
 
 // Una pieza de la inspección, con su estado y su siguiente paso.
@@ -2952,7 +3016,8 @@ function inspPieceRowHTML(insp, pz){
   let tag = '', info = '', acciones = '';
   if(estado === 'pendiente'){
     tag = '<span class="tag">Por pedir</span>';
-    acciones = `<button type="button" class="act-btn pri" onclick="pedirPieza(${ids})">Pedir</button>`;
+    acciones = `<button type="button" class="act-btn" onclick="anotarPrecio(${ids})" title="Anotar el precio que te da un proveedor, aunque no se pida todavía">+ Precio</button>`
+      + `<button type="button" class="act-btn pri" onclick="pedirPieza(${ids})">Pedir</button>`;
   } else if(estado === 'en-pedido'){
     // Se empezó el pedido pero no se guardó: azul = falta una acción tuya.
     tag = '<span class="tag act">Falta registrar</span>';
@@ -2968,6 +3033,20 @@ function inspPieceRowHTML(insp, pz){
         + (recibida ? ` · recibida el ${formatFecha(ped.fechaRecibido)}` : '');
     }
   }
+  // Precios anotados, del más barato al más caro.
+  const qs = (pz.precios || []).slice().sort((a,b)=> precioFinal(a) - precioFinal(b));
+  const preciosHTML = qs.length ? `<div class="ip-precios">${qs.map((q, i)=>{
+      const f = precioFinal(q);
+      const meta = [formatFecha(q.fecha), q.anotadoPor ? escapeHTML(q.anotadoPor) : '', q.nota ? escapeHTML(q.nota) : ''].filter(Boolean).join(' · ');
+      return `<div class="precio-q">
+        <span class="pq-prov">${escapeHTML(q.proveedor)}${i === 0 && qs.length > 1 ? '<span class="tag">Más barato</span>' : ''}</span>
+        <span class="pq-sin">${formatEuro(q.precio)}${q.descuento ? ` −${q.descuento}%` : ''} sin IVA</span>
+        <span class="pq-iva">${formatEuro(conIVA(f))}</span>
+        <span class="pq-meta">${meta}</span>
+        <span class="pq-act">${estado === 'pedido' ? '' : `<button type="button" class="act-btn" onclick="pedirPieza(${ids},'${q.id}')">Pedir a este</button>`}<button type="button" class="act-btn ghost x" onclick="borrarPrecio(${ids},'${q.id}')" title="Borrar este precio" aria-label="Borrar este precio">×</button></span>
+      </div>`;
+    }).join('')}</div>` : '';
+
   return `
     <div class="ipieza">
       <div class="pz-main">
@@ -2980,6 +3059,7 @@ function inspPieceRowHTML(insp, pz){
         ${acciones}
         <button type="button" class="act-btn ghost x" onclick="deletePieza(${ids})" title="Eliminar pieza" aria-label="Eliminar pieza">×</button>
       </div>
+      ${preciosHTML}
     </div>`;
 }
 
@@ -3003,13 +3083,22 @@ function inspCardHTML(insp){
   else if(porPedir) estado = `<span class="tag">${porPedir} por pedir</span>`;
   else estado = '<span class="tag ok">Todo pedido</span>';
 
+  // Presupuesto: el precio más barato anotado de cada pieza, con IVA.
+  const conPrecio = insp.piezas.filter(p=> (p.precios || []).length);
+  const presupuesto = conPrecio.reduce((sum,p)=> sum + precioFinal(mejorPrecio(p)), 0);
+  const presupuestoHTML = conPrecio.length
+    ? `<div class="coche-total"><span class="ct-l">Presupuesto con IVA<small>el precio más barato de ${conPrecio.length} de ${total} ${plural(total, 'pieza', 'piezas')}</small></span><span class="ct-v">${formatEuro(conIVA(presupuesto))}</span></div>`
+    : '';
+  const conPrecioTxt = conPrecio.length ? `${conPrecio.length} con precio` : '';
+
   const creada = (insp.creada || '').slice(0,10);
   const metaD = [
     insp.bastidor ? `Bastidor ${escapeHTML(insp.bastidor)}` : '',
     insp.fechaMatriculacion ? `matriculado ${formatFecha(insp.fechaMatriculacion)}` : '',
-    creada ? `anotada el ${formatFecha(creada)}` : ''
+    creada ? `anotada el ${formatFecha(creada)}` : '',
+    conPrecioTxt
   ].filter(Boolean).join(' · ');
-  const metaM = [insp.cliente ? escapeHTML(insp.cliente) : '', `${pedidas} de ${total} ${plural(total, 'pedida', 'pedidas')}`].filter(Boolean).join(' · ');
+  const metaM = [insp.cliente ? escapeHTML(insp.cliente) : '', `${pedidas} de ${total} ${plural(total, 'pedida', 'pedidas')}`, conPrecioTxt].filter(Boolean).join(' · ');
   const pct = total ? Math.round(pedidas / total * 100) : 0;
 
   return `
@@ -3028,6 +3117,7 @@ function inspCardHTML(insp){
       <div class="coche-detail">
         <div class="coche-detail-in">
           ${insp.piezas.map(pz=>inspPieceRowHTML(insp, pz)).join('') || '<div class="ipieza"><div class="pz-main pz-sub">Sin piezas anotadas.</div></div>'}
+          ${presupuestoHTML}
           <div class="coche-foot">
             <span>${insp.anotadoPor ? `Anotada por ${escapeHTML(insp.anotadoPor)}` : ''}</span>
             <span class="foot-act">
@@ -3309,11 +3399,13 @@ function pedidoDePieza(inspId, piezaId){
   return pedidos.find(p => p.inspId === inspId && p.piezaId === piezaId) || null;
 }
 
-async function pedirPieza(inspId, piezaId){
+async function pedirPieza(inspId, piezaId, precioId){
   const insp = inspecciones.find(x=>x.id===inspId);
   if(!insp) return;
   const pz = insp.piezas.find(p=>p.id===piezaId);
   if(!pz) return;
+  // Si se pide desde un precio anotado, el pedido sale ya con ese proveedor y precio.
+  const q = precioId ? (pz.precios || []).find(x=>x.id === precioId) : null;
 
   // La pieza queda "en pedido" = se empezó, pero el pedido aún no existe.
   // Al guardar el pedido pasa sola a "pedido"; si no, la tarjeta lo avisa.
@@ -3327,17 +3419,96 @@ async function pedirPieza(inspId, piezaId){
   document.getElementById('f-matricula').value = insp.matricula;
   document.getElementById('f-marca').value = insp.marca || '';
   document.getElementById('f-pieza').value = pz.nombre;
-  document.getElementById('f-proveedor').value = '';
-  document.getElementById('f-precio').value = '';
-  document.getElementById('f-descuento').value = '';
+  document.getElementById('f-proveedor').value = q ? q.proveedor : '';
+  document.getElementById('f-precio').value = q ? q.precio : '';
+  document.getElementById('f-descuento').value = q && q.descuento ? q.descuento : '';
   document.getElementById('f-fecha').value = formatFecha(todayISO());
   editingId = null;
   document.getElementById('form-title').textContent = 'Nuevo pedido';
   document.getElementById('submit-btn').textContent = 'Añadir pedido';
-  mensajeForm('form-msg', 'Viene de la inspección: añade proveedor y precio para completar el pedido.', true);
+  mensajeForm('form-msg', q
+    ? `Viene de la inspección con el precio de ${q.proveedor}. Revísalo y guarda.`
+    : 'Viene de la inspección: añade proveedor y precio para completar el pedido.', true);
   pintarIvaEnVivo();
-  abrirSheet('pedido-sheet', 'f-proveedor');
+  abrirSheet('pedido-sheet', q ? 'submit-btn' : 'f-proveedor');
 }
+
+// --- Precios anotados ("hoja de precios") ---------------------------------
+// Lo que dijo cada proveedor por teléfono, aunque luego no se pida. Se guarda
+// dentro de la pieza de la inspección, así que no necesita tablas nuevas.
+let precioPara = null;   // { inspId, piezaId } de la pieza a la que se anota el precio
+
+function buscarPieza(inspId, piezaId){
+  const insp = inspecciones.find(x=>x.id===inspId);
+  const pz = insp ? insp.piezas.find(p=>p.id===piezaId) : null;
+  return { insp, pz };
+}
+// El precio más barato anotado para una pieza (con su descuento aplicado).
+function mejorPrecio(pz){
+  const qs = pz.precios || [];
+  if(!qs.length) return null;
+  return qs.reduce((a,b)=> precioFinal(b) < precioFinal(a) ? b : a);
+}
+
+function anotarPrecio(inspId, piezaId){
+  const { insp, pz } = buscarPieza(inspId, piezaId);
+  if(!pz) return;
+  precioPara = { inspId, piezaId };
+  document.getElementById('precio-form').reset();
+  mensajeForm('precio-msg', '');
+  document.getElementById('precio-para').innerHTML =
+    `<b>${escapeHTML(pz.nombre)}</b><span>${[insp.marca ? escapeHTML(insp.marca) : '', escapeHTML(insp.matricula)].filter(Boolean).join(' · ')}</span>`;
+  pintarIvaPrecio();
+  abrirSheet('precio-sheet', 'q-proveedor');
+}
+
+async function guardarPrecio(){
+  if(!precioPara) return;
+  const { insp, pz } = buscarPieza(precioPara.inspId, precioPara.piezaId);
+  if(!pz){ cerrarSheet('precio-sheet'); return; }
+  const proveedor = document.getElementById('q-proveedor').value.trim();
+  const precio = parseFloat(document.getElementById('q-precio').value);
+  let descuento = parseFloat(document.getElementById('q-descuento').value);
+  if(isNaN(descuento)) descuento = 0;
+  descuento = Math.min(100, Math.max(0, descuento));
+  const nota = document.getElementById('q-nota').value.trim();
+  if(!proveedor || isNaN(precio)){
+    mensajeForm('precio-msg', 'Indica el proveedor y el precio.');
+    return;
+  }
+  pz.precios = pz.precios || [];
+  pz.precios.push({
+    id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+    proveedor, precio, descuento, nota,
+    fecha: todayISO(),
+    anotadoPor: nombreUsuario()
+  });
+  await saveInspeccion(insp);
+  expandedGroups.add('insp_' + insp.id);   // que el coche siga abierto para verlo
+  precioPara = null;
+  renderInspecciones();
+  updateProveedoresList();
+  cerrarSheet('precio-sheet');
+  showToast('Precio anotado.');
+}
+
+async function borrarPrecio(inspId, piezaId, precioId){
+  const { insp, pz } = buscarPieza(inspId, piezaId);
+  if(!pz) return;
+  const ok = await showConfirm('¿Borrar este precio anotado?');
+  if(!ok) return;
+  pz.precios = (pz.precios || []).filter(q=>q.id !== precioId);
+  await saveInspeccion(insp);
+  renderInspecciones();
+  showToast('Precio borrado.');
+}
+
+document.getElementById('precio-submit').addEventListener('click', guardarPrecio);
+document.getElementById('precio-cancel').addEventListener('click', ()=> cerrarFormulario('precio-sheet'));
+document.getElementById('precio-form').addEventListener('submit', e=> e.preventDefault());
+document.getElementById('precio-form').addEventListener('keydown', e=>{
+  if(e.key === 'Enter' && e.target && e.target.tagName === 'INPUT'){ e.preventDefault(); guardarPrecio(); }
+});
 
 async function confirmarPieza(inspId, piezaId){
   const insp = inspecciones.find(x=>x.id===inspId);
@@ -3380,14 +3551,15 @@ createDatePicker('i-fecha', 'i-fecha-cal-btn', 'i-fecha-calendar', 'insp-form-ms
 
 // export / import de inspecciones (copia de seguridad)
 document.getElementById('insp-export-btn').addEventListener('click', async ()=>{
-  const rows = [['Matricula','Marca','Cliente','Bastidor','Fecha matriculacion','Pieza','Referencia','Estado pieza']];
+  const rows = [['Matricula','Marca','Cliente','Bastidor','Fecha matriculacion','Pieza','Referencia','Estado pieza','Precios anotados (con IVA)']];
+  const preciosTxt = pz => (pz.precios || []).map(q=> `${q.proveedor}: ${formatEuro(conIVA(precioFinal(q)))}`).join(' | ');
   inspecciones.forEach(insp=>{
     const base = [insp.matricula, insp.marca||'', insp.cliente||'', insp.bastidor||'', insp.fechaMatriculacion||''];
     if(insp.piezas.length === 0){
-      rows.push(base.concat(['', '', '']));
+      rows.push(base.concat(['', '', '', '']));
     } else {
       insp.piezas.forEach(pz=>{
-        rows.push(base.concat([pz.nombre, pz.referencia||'', pz.estado||'pendiente']));
+        rows.push(base.concat([pz.nombre, pz.referencia||'', pz.estado||'pendiente', preciosTxt(pz)]));
       });
     }
   });
