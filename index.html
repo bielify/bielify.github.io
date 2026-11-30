@@ -92,8 +92,11 @@
     background:var(--t-surface);
     border-bottom:1px solid var(--t-line);
   }
+  /* Mismo ancho que X: 1265 px de contenido + 32 px de margen a cada lado.
+     La barra y la página comparten ancho para que el logo y los títulos
+     queden en la misma vertical. */
   .topbar-inner{
-    max-width:1180px;
+    max-width:1329px;
     margin:0 auto;
     padding:0 32px;
     min-height:64px;
@@ -194,7 +197,7 @@
   .logout-btn:hover{color:var(--t-ink);}
 
   /* ---------- Página ---------- */
-  .wrap{max-width:1120px; margin:0 auto; padding:28px 32px 64px;}
+  .wrap{max-width:1329px; margin:0 auto; padding:28px 32px 64px;}
   .view{display:flex; flex-direction:column; gap:14px;}
   .view-head{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
   .view-title{margin:0 auto 0 0; font-size:28px; font-weight:700; letter-spacing:-0.01em; line-height:1.1;}
