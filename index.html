@@ -835,6 +835,28 @@
   .backup-meta{font-size:0.76rem; color:var(--muted); margin-top:2px;}
   .backup-item .btn-secondary{padding:6px 12px; font-size:0.82rem; flex:none;}
 
+  /* Elegir versión de la hoja de precios */
+  #hoja-modal .modal-box{max-width:420px;}
+  .modal-h{margin:0 0 4px; font-size:18px; font-weight:700;}
+  .hoja-opts{display:flex; flex-direction:column; gap:8px; margin-bottom:14px;}
+  .hoja-opt{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:3px;
+    width:100%;
+    text-align:left;
+    padding:12px 14px;
+    border:1px solid var(--t-field);
+    border-radius:var(--t-r-sm);
+    background:var(--t-surface);
+    color:var(--t-ink);
+    font-weight:400;
+  }
+  .hoja-opt:hover{border-color:var(--t-ink);}
+  .hoja-opt b{font-size:14.5px; font-weight:600;}
+  .hoja-opt span{font-size:12.5px; color:var(--t-muted);}
+
   /* Toast (replaces native alert()) */
   .toast{
     position:fixed;
@@ -1426,6 +1448,17 @@
     </div>
   </div>
 </div>
+<div id="hoja-modal" class="modal-overlay">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="hoja-title">
+    <h3 class="modal-h" id="hoja-title">Hoja de precios en PDF</h3>
+    <p>¿Para quién es?</p>
+    <div class="hoja-opts">
+      <button type="button" class="hoja-opt" data-tipo="taller"><b>Para el taller</b><span>Todos los precios anotados, con proveedores, descuentos y notas.</span></button>
+      <button type="button" class="hoja-opt" data-tipo="cliente"><b>Para el cliente o la mutua</b><span>Solo las piezas y su precio de tarifa con IVA. Sin proveedores ni descuentos.</span></button>
+    </div>
+    <div class="modal-actions"><button type="button" class="btn-secondary" id="hoja-cancel">Cancelar</button></div>
+  </div>
+</div>
 <div id="toast" class="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2009,6 +2042,7 @@ const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
 const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>';
+const ICON_PDF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
 const ICON_UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></svg>';
 
 function plateHTML(matricula){
@@ -2878,6 +2912,199 @@ function generarPDF(){
 
 document.getElementById('pdf-btn').addEventListener('click', generarPDF);
 
+// --- Hoja de precios de un coche en PDF ------------------------------------
+// Dos versiones: la del taller (todo lo anotado: proveedores, descuentos,
+// notas) y la del cliente o la mutua (solo pieza y precio de tarifa con IVA;
+// los proveedores y descuentos son el margen del taller y no salen).
+let hojaPara = null;
+function elegirHoja(inspId){
+  hojaPara = inspId;
+  document.getElementById('hoja-modal').classList.add('show');
+}
+function cerrarHoja(){
+  document.getElementById('hoja-modal').classList.remove('show');
+  hojaPara = null;
+}
+document.querySelectorAll('.hoja-opt').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const id = hojaPara;
+    cerrarHoja();
+    if(id) generarHojaPrecios(id, b.dataset.tipo);
+  });
+});
+document.getElementById('hoja-cancel').addEventListener('click', cerrarHoja);
+
+function generarHojaPrecios(inspId, tipo){
+  const insp = inspecciones.find(x=>x.id===inspId);
+  if(!insp) return;
+  if(!window.jspdf){
+    showToast('No se pudo cargar el generador de PDF. Comprueba tu conexión e inténtalo de nuevo.', true);
+    return;
+  }
+  const paraCliente = tipo === 'cliente';
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'mm', format:'a4'});
+  const M = 16, ANCHO = 210 - M*2, FONDO = 276;
+  const INK = [19,20,16], MUTED = [107,109,102], FAINT = [139,141,133], LINE = [222,222,215], SOFT = [244,244,241], ACCENT = [232,162,61];
+  // Las letras estándar del PDF no tienen algunos espacios y signos tipográficos.
+  const t = s => String(s == null ? '' : s).replace(/[\u202F\u2009]/g, ' ').replace(/\u2212/g, '-');
+  const eur = n => t(formatEuro(n));
+  const color = c => doc.setTextColor(c[0], c[1], c[2]);
+  const fuente = (size, bold) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); };
+  const hoy = formatFecha(todayISO());
+  let y = 20;
+
+  // Cabecera: el logo del taller (el de la barra superior, así sirve para cualquier taller)
+  const marcaEl = document.querySelector('.brandmark');
+  const segunda = marcaEl && marcaEl.querySelector('span') ? marcaEl.querySelector('span').textContent : '';
+  const primera = marcaEl ? marcaEl.textContent.slice(0, marcaEl.textContent.length - segunda.length) : 'Carservice';
+  fuente(17, true); color(INK);
+  doc.text(t(primera.toUpperCase()), M, y);
+  if(segunda){ color(ACCENT); doc.text(t(segunda.toUpperCase()), M + doc.getTextWidth(t(primera.toUpperCase())), y); }
+  fuente(12, true); color(INK);
+  doc.text(paraCliente ? 'PRESUPUESTO DE PIEZAS' : 'HOJA DE PRECIOS', 210 - M, y - 1.5, {align:'right'});
+  fuente(9, false); color(MUTED);
+  doc.text(`Fecha: ${hoy}`, 210 - M, y + 4, {align:'right'});
+  y += 9;
+  doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.5); doc.line(M, y, 210 - M, y);
+  y += 9;
+
+  // Datos del vehículo, en dos columnas
+  const datos = [
+    ['Matrícula', insp.matricula],
+    ['Vehículo', insp.marca || '—'],
+    ['Cliente', insp.cliente || '—'],
+    ['Bastidor', insp.bastidor || '—'],
+    ['Matriculación', insp.fechaMatriculacion ? formatFecha(insp.fechaMatriculacion) : '—'],
+    ['Fecha de la inspección', insp.creada ? formatFecha(insp.creada.slice(0,10)) : '—']
+  ];
+  datos.forEach((d, i)=>{
+    const x = M + (i % 2) * (ANCHO / 2);
+    const yy = y + Math.floor(i / 2) * 11;
+    fuente(7.5, false); color(FAINT); doc.text(t(d[0].toUpperCase()), x, yy);
+    fuente(10.5, true); color(INK); doc.text(t(d[1]), x, yy + 5);
+  });
+  y += Math.ceil(datos.length / 2) * 11 + 3;
+
+  // Tabla
+  const cols = paraCliente
+    ? [{t:'Pieza', w:118}, {t:'Precio sin IVA', w:30, r:true}, {t:'Con IVA', w:30, r:true}]
+    : [{t:'Pieza', w:56}, {t:'Proveedor', w:48}, {t:'Tarifa', w:20, r:true}, {t:'Dto.', w:12, r:true}, {t:'Sin IVA', w:21, r:true}, {t:'Con IVA', w:21, r:true}];
+  function cabeceraTabla(){
+    doc.setFillColor(SOFT[0], SOFT[1], SOFT[2]);
+    doc.rect(M, y, ANCHO, 8, 'F');
+    fuente(8, true); color(MUTED);
+    let x = M;
+    cols.forEach(c=>{
+      if(c.r) doc.text(c.t, x + c.w - 2, y + 5.3, {align:'right'});
+      else doc.text(c.t, x + 2, y + 5.3);
+      x += c.w;
+    });
+    y += 8;
+  }
+  function saltoSiHaceFalta(alto){
+    if(y + alto > FONDO){ doc.addPage(); y = 20; cabeceraTabla(); }
+  }
+  const altoLinea = size => size * 0.42 + 0.8;
+  // Cada celda es una lista de líneas {txt, size, bold, color}; se parten si no caben.
+  function fila(celdas, separador){
+    const prep = celdas.map((c, i)=> (c || []).flatMap(l=>{
+      fuente(l.size || 9, l.bold);
+      return doc.splitTextToSize(t(l.txt), cols[i].w - 4).map(s=>({ s, size:l.size || 9, bold:l.bold, color:l.color || INK }));
+    }));
+    const alto = Math.max(6, ...prep.map(ls=> ls.reduce((h,l)=> h + altoLinea(l.size), 0))) + 4.5;
+    saltoSiHaceFalta(alto);
+    let x = M;
+    prep.forEach((ls, i)=>{
+      let yy = y + 5;
+      ls.forEach(l=>{
+        fuente(l.size, l.bold); color(l.color);
+        if(cols[i].r) doc.text(l.s, x + cols[i].w - 2, yy, {align:'right'});
+        else doc.text(l.s, x + 2, yy);
+        yy += altoLinea(l.size);
+      });
+      x += cols[i].w;
+    });
+    y += alto;
+    if(separador){ doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y, 210 - M, y); }
+  }
+
+  cabeceraTabla();
+  insp.piezas.forEach(pz=>{
+    const qs = (pz.precios || []).slice().sort((a,b)=> precioFinal(a) - precioFinal(b));
+    const celdaPieza = [{txt:pz.nombre, bold:true, size:9.5}].concat(pz.referencia ? [{txt:'Ref. ' + pz.referencia, size:8, color:MUTED}] : []);
+    if(paraCliente){
+      const q = qs[0];
+      if(!q){ fila([celdaPieza, [{txt:'Sin precio', size:8.5, color:FAINT}], []], true); return; }
+      fila([celdaPieza, [{txt:eur(q.precio), size:9.5}], [{txt:eur(conIVA(q.precio)), size:9.5, bold:true}]], true);
+      return;
+    }
+    if(!qs.length){ fila([celdaPieza, [{txt:'Sin precio anotado', size:8.5, color:FAINT}], [], [], [], []], true); return; }
+    qs.forEach((q, i)=>{
+      const fin = precioFinal(q);
+      const prov = [{txt:q.proveedor + (i === 0 && qs.length > 1 ? '  ·  más barato' : ''), size:9, bold:i === 0}];
+      const extra = [formatFecha(q.fecha), q.nota].filter(Boolean).join(' · ');
+      if(extra) prov.push({txt:extra, size:7.5, color:MUTED});
+      fila([
+        i === 0 ? celdaPieza : [],
+        prov,
+        [{txt:eur(q.precio), size:9}],
+        [{txt:q.descuento ? `-${q.descuento}%` : '—', size:9, color:q.descuento ? INK : FAINT}],
+        [{txt:eur(fin), size:9}],
+        [{txt:eur(conIVA(fin)), size:9.5, bold:true}]
+      ], i === qs.length - 1);
+    });
+  });
+
+  // Totales: el precio más barato de cada pieza. Para el cliente, a precio de tarifa.
+  const conPrecio = insp.piezas.filter(p=> (p.precios || []).length);
+  const sinPrecio = insp.piezas.length - conPrecio.length;
+  const base = Math.round(conPrecio.reduce((sum,p)=>{
+    const q = mejorPrecio(p);
+    return sum + (paraCliente ? q.precio : precioFinal(q));
+  }, 0) * 100) / 100;
+  const total = conIVA(base);
+  y += 6;
+  saltoSiHaceFalta(30);
+  const xL = 210 - M - 78, xR = 210 - M, yTotales = y;
+  const lineaTotal = (lab, val, fuerte)=>{
+    fuente(fuerte ? 11.5 : 9.5, fuerte); color(fuerte ? INK : MUTED);
+    doc.text(lab, xL, y);
+    color(INK); doc.text(val, xR, y, {align:'right'});
+    y += fuerte ? 7 : 5.5;
+  };
+  lineaTotal('Base imponible', eur(base));
+  lineaTotal('IVA (21 %)', eur(total - base));
+  doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.4); doc.line(xL, y - 2.8, xR, y - 2.8);
+  y += 2.5;
+  lineaTotal(paraCliente ? 'Total' : 'Presupuesto con IVA', eur(total), true);
+
+  const notaTotales = paraCliente
+    ? (sinPrecio ? `${sinPrecio} ${sinPrecio === 1 ? 'pieza sin precio no está incluida' : 'piezas sin precio no están incluidas'} en el total.` : '')
+    : `Con el precio más barato de ${conPrecio.length} de ${insp.piezas.length} ${insp.piezas.length === 1 ? 'pieza' : 'piezas'}.`
+      + (sinPrecio ? ` ${sinPrecio} sin precio anotado.` : '');
+  if(notaTotales){
+    fuente(8.5, false); color(MUTED);
+    doc.text(doc.splitTextToSize(t(notaTotales), xL - M - 8), M, yTotales);
+  }
+
+  // Pie en cada página
+  const paginas = doc.internal.getNumberOfPages();
+  for(let i = 1; i <= paginas; i++){
+    doc.setPage(i);
+    fuente(7.5, false); color(FAINT);
+    doc.text(paraCliente
+      ? 'Presupuesto orientativo. Precios con IVA al 21 %; pueden variar. Este documento no es una factura.'
+      : `Precios facilitados por los proveedores. Documento interno del taller, generado el ${hoy}.`, M, 288);
+    doc.text(`Página ${i} de ${paginas}`, 210 - M, 288, {align:'right'});
+  }
+
+  const nombre = `${paraCliente ? 'presupuesto' : 'hoja-precios'}_${norm(insp.matricula).toUpperCase()}_${hoy.replace(/\//g,'-')}.pdf`;
+  saveOrShareFile(doc.output('blob'), nombre, 'application/pdf', paraCliente ? 'Presupuesto de piezas' : 'Hoja de precios')
+    .then(r=>{ if(r !== 'cancelled') showToast('PDF listo.'); })
+    .catch(()=> showToast('No se pudo generar el PDF.', true));
+}
+
 function detectCSVDelimiter(text){
   // Look at the first line only, ignoring separators inside quotes.
   let commas = 0, semis = 0, inQuotes = false;
@@ -3121,6 +3348,7 @@ function inspCardHTML(insp){
           <div class="coche-foot">
             <span>${insp.anotadoPor ? `Anotada por ${escapeHTML(insp.anotadoPor)}` : ''}</span>
             <span class="foot-act">
+              ${conPrecio.length ? `<button type="button" class="act-btn" onclick="elegirHoja('${insp.id}')">${ICON_PDF}Hoja de precios</button>` : ''}
               <button type="button" class="act-btn" onclick="startEditInsp('${insp.id}')">${ICON_EDIT}Editar</button>
               <button type="button" class="act-btn ghost del" onclick="deleteInsp('${insp.id}')">Eliminar inspección</button>
             </span>
