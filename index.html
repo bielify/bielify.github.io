@@ -106,8 +106,8 @@
   }
   .brandmark{
     font-weight:800;
-    font-size:18px;
-    letter-spacing:0.01em;
+    font-size:22px;
+    letter-spacing:0.02em;
     text-transform:uppercase;
     color:var(--t-ink);
     white-space:nowrap;
@@ -632,7 +632,7 @@
       padding:12px 14px;
       min-height:0;
     }
-    .brandmark{grid-area:brand; font-size:16px;}
+    .brandmark{grid-area:brand; font-size:19px;}
     .user-box{grid-area:user; margin:0; gap:4px;}
     .tabs{grid-area:tabs;}
     .tab{flex:1; text-align:center;}
@@ -1132,7 +1132,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a3.9 3.9 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a3.9 3.9 0 0 0 5.2-5.2l-2.6 2.6-2.2-.6-.6-2.2 2.4-2.6z"/></svg>
       </div>
       <div>
-        <h1 class="login-wordmark">Biel<span>ify</span></h1>
+        <h1 class="login-wordmark">Bielify</h1>
         <p class="login-tagline">Control de pedidos de piezas e inspecciones, para todo el taller.</p>
       </div>
       <ul class="login-features">
@@ -1179,7 +1179,7 @@
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brandmark">Biel<span>ify</span></div>
+    <div class="brandmark">Bielify</div>
     <nav class="tabs" role="tablist" aria-label="Secciones">
       <button class="tab" id="tab-inspecciones" role="tab" aria-selected="false" onclick="switchView('inspecciones')">Inspecciones</button>
       <button class="tab active" id="tab-pedidos" role="tab" aria-selected="true" onclick="switchView('pedidos')">Pedidos</button>
@@ -3000,7 +3000,7 @@ function generarHojaPrecios(inspId, tipo){
   const marcaEl = document.querySelector('.brandmark');
   const segunda = marcaEl && marcaEl.querySelector('span') ? marcaEl.querySelector('span').textContent : '';
   const primera = marcaEl ? marcaEl.textContent.slice(0, marcaEl.textContent.length - segunda.length) : 'Bielify';
-  fuente(17, true); color(INK);
+  fuente(19, true); color(INK);
   doc.text(t(primera.toUpperCase()), M, y);
   if(segunda){ color(ACCENT); doc.text(t(segunda.toUpperCase()), M + doc.getTextWidth(t(primera.toUpperCase())), y); }
   fuente(12, true); color(INK);
