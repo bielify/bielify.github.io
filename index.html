@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rivet · Pedidos e inspecciones del taller</title>
+<title>Bielify · Pedidos e inspecciones del taller</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -1128,11 +1128,11 @@
 <div id="login-gate" class="login-gate show">
   <div class="login-card">
     <aside class="login-brand">
-      <div class="login-logo" aria-label="Rivet">
+      <div class="login-logo" aria-label="Bielify">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a3.9 3.9 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a3.9 3.9 0 0 0 5.2-5.2l-2.6 2.6-2.2-.6-.6-2.2 2.4-2.6z"/></svg>
       </div>
       <div>
-        <h1 class="login-wordmark">Rivet<span>.</span></h1>
+        <h1 class="login-wordmark">Biel<span>ify</span></h1>
         <p class="login-tagline">Control de pedidos de piezas e inspecciones, para todo el taller.</p>
       </div>
       <ul class="login-features">
@@ -1179,7 +1179,7 @@
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brandmark">Rivet<span>.</span></div>
+    <div class="brandmark">Biel<span>ify</span></div>
     <nav class="tabs" role="tablist" aria-label="Secciones">
       <button class="tab" id="tab-inspecciones" role="tab" aria-selected="false" onclick="switchView('inspecciones')">Inspecciones</button>
       <button class="tab active" id="tab-pedidos" role="tab" aria-selected="true" onclick="switchView('pedidos')">Pedidos</button>
@@ -2999,7 +2999,7 @@ function generarHojaPrecios(inspId, tipo){
   // Cabecera: el logo del taller (el de la barra superior, así sirve para cualquier taller)
   const marcaEl = document.querySelector('.brandmark');
   const segunda = marcaEl && marcaEl.querySelector('span') ? marcaEl.querySelector('span').textContent : '';
-  const primera = marcaEl ? marcaEl.textContent.slice(0, marcaEl.textContent.length - segunda.length) : 'Rivet';
+  const primera = marcaEl ? marcaEl.textContent.slice(0, marcaEl.textContent.length - segunda.length) : 'Bielify';
   fuente(17, true); color(INK);
   doc.text(t(primera.toUpperCase()), M, y);
   if(segunda){ color(ACCENT); doc.text(t(segunda.toUpperCase()), M + doc.getTextWidth(t(primera.toUpperCase())), y); }
