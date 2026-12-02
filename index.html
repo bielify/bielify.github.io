@@ -84,7 +84,59 @@
   button:active{transform:scale(0.97);}
   :focus-visible{outline:2px solid var(--t-brand); outline-offset:2px;}
 
-  /* ---------- Barra superior ---------- */
+  /* ---------- Estructura: menú lateral + página (como X) ----------
+     Mismo ancho que X: 1265 px de contenido + 32 px de margen a cada lado.
+     En el ordenador el menú va a la izquierda; en el móvil, abajo. */
+  .shell{
+    display:grid;
+    grid-template-columns:228px minmax(0,1fr);
+    column-gap:32px;
+    max-width:1329px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+  .shell-main{min-width:0;}
+  /* El menú queda debajo de la barra de arriba y se queda fijo al bajar. */
+  .sidebar{
+    position:sticky;
+    top:65px;
+    align-self:start;
+    height:calc(100vh - 65px);
+    display:flex;
+    flex-direction:column;
+    padding:20px 16px 20px 0;
+    border-right:1px solid var(--t-line);
+  }
+  /* Los iconos quedan en la misma vertical que el logo. */
+  .side-nav{display:flex; flex-direction:column; gap:2px; margin-left:-14px;}
+  .side-item{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:11px 14px;
+    font-size:17px;
+    font-weight:500;
+    color:var(--t-ink);
+    text-align:left;
+  }
+  .side-item svg{width:24px; height:24px; flex-shrink:0;}
+  .side-item:hover{background:var(--t-surface);}
+  .side-item.active{font-weight:700;}
+  .side-badge{
+    margin-left:auto;
+    min-width:20px;
+    padding:2px 6px;
+    border-radius:var(--t-r-pill);
+    background:var(--s-late);
+    color:var(--s-late-on);
+    font-size:11.5px;
+    font-weight:700;
+    line-height:1.3;
+    text-align:center;
+  }
+
+  /* ---------- Barra superior: logo, pestañas, buscador y usuario ---------- */
   .topbar{
     position:sticky;
     top:0;
@@ -92,9 +144,6 @@
     background:var(--t-surface);
     border-bottom:1px solid var(--t-line);
   }
-  /* Mismo ancho que X: 1265 px de contenido + 32 px de margen a cada lado.
-     La barra y la página comparten ancho para que el logo y los títulos
-     queden en la misma vertical. */
   .topbar-inner{
     max-width:1329px;
     margin:0 auto;
@@ -197,7 +246,7 @@
   .logout-btn:hover{color:var(--t-ink);}
 
   /* ---------- Página ---------- */
-  .wrap{max-width:1329px; margin:0 auto; padding:28px 32px 64px;}
+  .wrap{padding:28px 0 64px;}
   .view{display:flex; flex-direction:column; gap:14px;}
   .view-head{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
   .view-title{margin:0 auto 0 0; font-size:28px; font-weight:700; letter-spacing:-0.01em; line-height:1.1;}
@@ -502,7 +551,7 @@
   }
   input:focus, textarea:focus{outline:none; border-color:var(--t-ink);}
   input::placeholder{color:var(--t-faint);}
-  #f-matricula, #i-matricula{
+  #f-matricula, #i-matricula, #w-matricula{
     text-transform:uppercase;
     font-family:'Barlow Condensed', 'Barlow', sans-serif;
     font-weight:600;
@@ -624,6 +673,28 @@
 
   /* ---------- Móvil y tableta ---------- */
   @media (max-width:899px){
+    .shell{display:block; padding:0;}
+    /* El menú lateral pasa a ser la barra de abajo, como en las apps. */
+    .sidebar{
+      position:fixed;
+      top:auto;
+      left:0;
+      right:0;
+      bottom:0;
+      z-index:120;
+      height:auto;
+      flex-direction:row;
+      padding:4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+      border-right:none;
+      border-top:1px solid var(--t-line);
+      background:var(--t-surface);
+    }
+    .side-nav{flex:1; flex-direction:row; gap:0;}
+    .side-item{flex:1; flex-direction:column; justify-content:center; gap:2px; padding:7px 2px 5px; border-radius:var(--t-r-sm); font-size:11.5px;}
+    .side-item svg{width:23px; height:23px;}
+    .side-item:hover{background:none;}
+    .side-badge{position:absolute; top:3px; left:calc(50% + 7px); margin:0; min-width:18px; padding:1px 5px; font-size:10.5px;}
+
     .topbar-inner{
       display:grid;
       grid-template-columns:minmax(0,1fr) auto;
@@ -641,16 +712,17 @@
     .whoami-btn{max-width:130px; font-size:13px;}
     .logout-btn{font-size:12.5px;}
 
-    .wrap{padding:16px 14px calc(110px + env(safe-area-inset-bottom, 0px));}
+    .wrap{padding:16px 14px calc(170px + env(safe-area-inset-bottom, 0px));}
+    /* En Inicio el título lo dan las pestañas; en las demás secciones sí se ve. */
     .view-title{display:none;}
-    /* En el móvil el título lo dan las pestañas y "Nuevo" flota abajo:
-       la cabecera queda vacía y no debe dejar hueco. */
-    .view-head{margin-bottom:-14px;}
+    #view-trabajos .view-title, #view-analisis .view-title, #view-ajustes .view-title{display:block; font-size:24px;}
+    /* "Nuevo" flota abajo: la cabecera de Inicio queda vacía y no debe dejar hueco. */
+    #view-pedidos .view-head, #view-inspecciones .view-head{margin-bottom:-14px;}
     .view-tools{margin-top:28px;}
     .btn-nuevo{
       position:fixed;
       right:max(16px, env(safe-area-inset-right, 0px));
-      bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+      bottom:calc(78px + env(safe-area-inset-bottom, 0px));
       z-index:90;
       margin:0;
       padding:13px 18px;
@@ -685,11 +757,14 @@
     .sheet-foot .btn-primary{flex:1;}
     .calendar-popup{width:auto; left:0; right:0;}
 
-    .toast{bottom:calc(84px + env(safe-area-inset-bottom, 0px));}
+    .toast{bottom:calc(144px + env(safe-area-inset-bottom, 0px));}
   }
 
   /* ---------- Ordenador: las listas pasan a columnas ---------- */
   @media (min-width:900px){
+    /* El logo ocupa el ancho del menú lateral: las pestañas empiezan
+       pasada la línea, a la altura del contenido. */
+    .topbar .brandmark{width:228px; flex-shrink:0; margin-right:8px;}
     .lista-h{
       display:grid;
       align-items:center;
@@ -764,6 +839,116 @@
   /* En pantallas grandes las piezas se alinean con la columna "Coche". */
   @media (min-width:1200px){
     .coche-detail-in > *{margin-left:156px;}
+  }
+
+  /* ---------- Análisis (en preparación) ---------- */
+  .proximo{padding:36px 32px; background:var(--t-surface); border:1px solid var(--t-line); border-radius:var(--t-r);}
+  .proximo svg{width:40px; height:40px; color:var(--t-faint);}
+  .proximo h2{margin:14px 0 6px; font-size:20px; font-weight:700;}
+  .proximo p{margin:0; color:var(--t-muted);}
+  .proximo ul{margin:12px 0 0; padding-left:20px; color:var(--t-muted); line-height:1.7;}
+
+  /* ---------- Ajustes ---------- */
+  .aj-grupo{display:flex; flex-direction:column; gap:8px;}
+  .aj-grupo h2{margin:8px 4px 0; font-size:14px; font-weight:600; color:var(--t-muted);}
+  .aj-fila{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; padding:16px 20px;}
+  .aj-fila + .aj-fila{border-top:1px solid var(--t-line2);}
+  .aj-txt{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 260px;}
+  .aj-txt b{font-size:15px; font-weight:600;}
+  .aj-txt span{font-size:13px; color:var(--t-muted);}
+  .aj-val{display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600;}
+
+  /* ---------- Trabajos ---------- */
+  .coche.trab > .coche-row{grid-template-areas:"plate car tag";}
+  .coche-trabajo{display:none;}
+  .trab-det{display:flex; flex-direction:column; gap:14px; padding:12px 14px 4px;}
+  .trab-mini{width:100%; max-width:340px;}
+  .trab-mini svg{display:block; width:100%; height:auto;}
+  .trab-mini .d-rotulo{display:none;}
+  .trab-lado{flex:1; min-width:0; display:flex; flex-direction:column; gap:10px;}
+  .trab-pz{display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 10px; padding:8px 0;}
+  .trab-pz + .trab-pz{border-top:1px solid var(--t-line2);}
+  .trab-pz-n{min-width:18px; font-size:12px; color:var(--t-faint);}
+  .trab-pz-name{flex:1; min-width:140px; font-size:14px; font-weight:500;}
+  .trab-pz-acc{display:flex; flex-wrap:wrap; gap:4px;}
+  .tag.acc{background:var(--t-surface); color:var(--t-ink); box-shadow:inset 0 0 0 1px var(--t-field);}
+  .trab-pz-nota{flex-basis:100%; padding-left:28px; font-size:12px; color:var(--t-muted);}
+  .trab-notas{padding:10px 12px; background:var(--t-bg); border-radius:var(--t-r-sm); font-size:13px; white-space:pre-wrap;}
+  .trab-notas b{display:block; margin-bottom:2px; font-size:12px; font-weight:600; color:var(--t-muted);}
+
+  /* El dibujo del coche: piezas de carrocería que se marcan tocándolas */
+  .car-dibujo{width:100%; max-width:720px; margin:0 auto;}
+  .car-dibujo.vert{max-width:340px;}
+  .car-dibujo svg{display:block; width:100%; height:auto; -webkit-user-select:none; user-select:none;}
+  .zona{cursor:pointer; outline:none;}
+  .car-dibujo path, .car-dibujo circle, .trab-mini path, .trab-mini circle{vector-effect:non-scaling-stroke; stroke-linejoin:round;}
+  .z-fill{fill:var(--t-surface); stroke:var(--t-ink); stroke-width:1.2px; transition:fill 0.12s ease;}
+  .z-deco{fill:none; stroke:var(--t-muted); stroke-width:0.8px;}
+  .zsel .z-deco{stroke:rgba(255,255,255,0.45);}
+  .d-linea{fill:none; stroke:var(--t-ink); stroke-width:1.1px;}
+  .d-suave{fill:none; stroke:var(--t-faint); stroke-width:0.8px;}
+  .d-rueda{fill:var(--t-surface); stroke:var(--t-ink); stroke-width:1.1px;}
+  .d-rotulo{fill:var(--t-faint); font-weight:600; letter-spacing:0.08em;}
+  .d-num{fill:var(--t-accent); stroke:var(--t-surface); stroke-width:1.5px;}
+  .d-num-t{fill:var(--t-ink); font-weight:700; text-anchor:middle;}
+  .w-pz-peso{margin-left:8px; font-size:12px; font-weight:500; color:var(--t-faint);}
+  .w-pz-n{display:inline-grid; place-items:center; width:20px; height:20px; margin-right:8px; border-radius:50%; background:var(--t-accent); color:var(--t-ink); font-size:11.5px; font-weight:700; vertical-align:1px;}
+  .zona:hover .z-fill{fill:var(--t-soft);}
+  .zona:focus-visible .z-fill{fill:var(--s-act-bg);}
+  .zsel .z-fill{fill:var(--t-ink); stroke:var(--t-on-brand);}
+  .zona.zsel:hover .z-fill, .zona.zsel:focus-visible .z-fill{fill:var(--t-brand-line);}
+  .car-extras{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px;}
+  .car-extras-l{margin-right:4px; font-size:12.5px; color:var(--t-muted);}
+  .pz-chip{padding:7px 13px; border:1px solid var(--t-field); background:var(--t-surface); font-size:13px; font-weight:500;}
+  .pz-chip:hover{border-color:var(--t-muted);}
+  .pz-chip[aria-pressed="true"]{background:var(--t-ink); border-color:var(--t-ink); color:var(--t-on-brand);}
+  .pz-chip.add{border-style:dashed;}
+
+  /* Vista previa de la hoja de trabajo, y lo que se imprime */
+  .hoja-prev-body{display:block; background:var(--t-bg);}
+  .hoja-prev img, .hoja-prev-msg{display:block; width:100%; max-width:620px; aspect-ratio:210 / 297; margin:0 auto; background:#FFFFFF; box-shadow:0 1px 2px rgba(19,20,16,0.10), 0 10px 28px -8px rgba(19,20,16,0.22);}
+  .hoja-prev-msg{display:grid; place-items:center; padding:24px; text-align:center; font-size:14px; color:var(--t-muted);}
+  #hoja-print{display:none;}
+  @media print{
+    body.imprimiendo-hoja > *:not(#hoja-print){display:none !important;}
+    body.imprimiendo-hoja{margin:0; padding:0; background:#FFFFFF;}
+    body.imprimiendo-hoja #hoja-print{display:block;}
+    #hoja-print img{display:block; width:209mm; height:296mm; margin:0 auto;}
+  }
+
+  /* Lista de piezas marcadas, con lo que hay que hacer en cada una */
+  .w-sel{display:flex; flex-direction:column; border:1px solid var(--t-line); border-radius:var(--t-r-sm);}
+  .w-pz{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"name x" "acc acc" "nota nota"; align-items:center; gap:8px; padding:10px 12px;}
+  .w-pz + .w-pz{border-top:1px solid var(--t-line2);}
+  .w-pz-name{grid-area:name; font-size:14.5px; font-weight:600;}
+  .w-pz-acc{grid-area:acc; display:flex; flex-wrap:wrap; gap:6px;}
+  .w-pz > .act-btn.x{grid-area:x;}
+  input.w-pz-nota{grid-area:nota; font-size:14px; padding:7px 10px;}
+  .acc-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border:1px solid var(--t-field); background:var(--t-surface); font-size:13px; font-weight:500; color:var(--t-muted);}
+  .acc-btn:hover{border-color:var(--t-muted); color:var(--t-ink);}
+  .acc-btn svg{display:none; width:13px; height:13px;}
+  .acc-btn[aria-pressed="true"]{background:var(--t-ink); border-color:var(--t-ink); color:var(--t-on-brand); font-weight:600;}
+  .acc-btn[aria-pressed="true"] svg{display:block;}
+  .w-vacio{padding:16px; font-size:13px; color:var(--t-faint); text-align:center;}
+  .w-count{display:flex; align-items:center; min-height:44px; padding:0 12px; border-radius:var(--t-r-sm); background:var(--t-soft); font-size:17px; font-weight:700;}
+  .w-count small{margin-left:6px; font-size:13px; font-weight:500; color:var(--t-muted);}
+  .lbl{font-size:13px; font-weight:500; color:var(--t-muted);}
+  .field-hint{font-size:12px; color:var(--s-act-text);}
+  .field-hint:empty{display:none;}
+  /* Las fechas están arriba del panel: el calendario se abre hacia abajo. */
+  #trabajo-sheet .calendar-popup{top:calc(100% + 8px); bottom:auto;}
+
+  @media (min-width:900px){
+    #trabajo-sheet .sheet-panel{width:min(820px, 100%);}
+    #hoja-sheet .sheet-panel{width:min(720px, 100%);}
+    #trabajo-sheet .sheet-body{grid-template-columns:repeat(3, minmax(0,1fr));}
+    .w-pz{grid-template-columns:minmax(0,1fr) 272px minmax(0,0.9fr) auto; grid-template-areas:"name acc nota x"; gap:12px;}
+    /* La pista debajo de la matrícula no debe descolocar la fila. */
+    #trabajo-sheet .sheet-body{align-items:start;}
+    .lista-h.trab, .coche.trab > .coche-row{grid-template-columns:118px minmax(0,1.5fr) minmax(0,1.2fr) 170px 16px;}
+    .coche-trabajo{display:block; min-width:0; font-size:13px; color:var(--t-muted);}
+    .trab-det{flex-direction:row; align-items:flex-start; gap:32px; padding:10px 0 2px;}
+    .trab-mini{width:300px; flex-shrink:0;}
   }
 
   /* Custom confirm modal (replaces native confirm(), which can be blocked in embedded views) */
@@ -1180,7 +1365,7 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brandmark">Bielify</div>
-    <nav class="tabs" role="tablist" aria-label="Secciones">
+    <nav class="tabs" role="tablist" aria-label="Inspecciones y pedidos">
       <button class="tab" id="tab-inspecciones" role="tab" aria-selected="false" onclick="switchView('inspecciones')">Inspecciones</button>
       <button class="tab active" id="tab-pedidos" role="tab" aria-selected="true" onclick="switchView('pedidos')">Pedidos</button>
     </nav>
@@ -1196,12 +1381,29 @@
       <button type="button" class="buscador-limpiar" data-limpia="insp-search" aria-label="Limpiar búsqueda">×</button>
       <kbd class="buscador-kbd" aria-hidden="true">/</kbd>
     </div>
+    <div class="buscador" data-vista="trabajos" hidden>
+      <svg class="buscador-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="trab-search" placeholder="Buscar matrícula, trabajador o pieza" aria-label="Buscar en trabajos" autocomplete="off">
+      <button type="button" class="buscador-limpiar" data-limpia="trab-search" aria-label="Limpiar búsqueda">×</button>
+      <kbd class="buscador-kbd" aria-hidden="true">/</kbd>
+    </div>
     <div class="user-box">
-      <button type="button" id="whoami-btn" class="whoami-btn" title="Quién está usando la app en este dispositivo"><span class="avatar" id="whoami-av">?</span><span class="whoami-name" id="whoami-name">¿Quién eres?</span></button>
+      <button type="button" id="whoami-btn" class="whoami-btn" title="Quién está usando la app en este dispositivo"><span class="avatar" data-quien-av>?</span><span class="whoami-name" data-quien-nombre>¿Quién eres?</span></button>
       <button type="button" id="logout-btn" class="logout-btn">Salir</button>
     </div>
   </div>
 </header>
+<div class="shell">
+  <aside class="sidebar">
+    <nav class="side-nav" aria-label="Menú principal">
+      <button type="button" class="side-item active" data-seccion="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.55 3.05 3.95 8.6A2.6 2.6 0 0 0 3 10.6v8.6A2.3 2.3 0 0 0 5.3 21.5h3.4v-4.8a3.3 3.3 0 0 1 6.6 0v4.8h3.4a2.3 2.3 0 0 0 2.3-2.3v-8.6a2.6 2.6 0 0 0-.95-2L13.45 3.05a2.25 2.25 0 0 0-2.9 0Z"/></svg><span class="side-txt">Inicio</span></button>
+      <button type="button" class="side-item" data-seccion="trabajos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><defs><mask id="ic-llave-boca"><rect width="24" height="24" fill="#fff"/><path d="M7.9 5.2 5.2 7.9-1.6 1.1 1.1-1.6Z" fill="#000"/></mask></defs><g mask="url(#ic-llave-boca)"><circle cx="7.6" cy="7.6" r="5.6"/></g><path d="M9.5 9.5 19.2 19.2" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg><span class="side-txt">Trabajos</span><span class="side-badge" id="nav-trabajos-n" hidden></span></button>
+      <button type="button" class="side-item" data-seccion="analisis"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 17 9 10.5l5 4.5 6.5-7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3.5" cy="17" r="2.4"/><circle cx="9" cy="10.5" r="2.4"/><circle cx="14" cy="15" r="2.4"/><circle cx="20.5" cy="7.5" r="2.4"/></svg><span class="side-txt">Análisis</span></button>
+      <button type="button" class="side-item" data-seccion="ajustes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9.75 3.3Q12 2 14.25 3.3l4.16 2.4Q20.66 7 20.66 9.6v4.8q0 2.6-2.25 3.9l-4.16 2.4Q12 22 9.75 20.7l-4.16-2.4Q3.34 17 3.34 14.4V9.6q0-2.6 2.25-3.9ZM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8Z"/></svg><span class="side-txt">Ajustes</span></button>
+    </nav>
+  </aside>
+  <div class="shell-main">
+
 
 <main class="wrap">
   <section id="view-pedidos" class="view" aria-label="Pedidos">
@@ -1254,7 +1456,74 @@
     </div>
     <p class="data-note">Anota lo que el mecánico detecta. Cuando llames al proveedor, pulsa «Pedir» en cada pieza para pasarla a Pedidos.</p>
   </section>
+
+  <section id="view-trabajos" class="view" aria-label="Trabajos" hidden>
+    <div class="view-head">
+      <h1 class="view-title">Trabajos</h1>
+      <button type="button" class="btn-nuevo" id="nueva-hoja-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo trabajo</button>
+    </div>
+
+    <div class="sumband ins" id="trab-summary" hidden></div>
+    <div id="trab-list"><div class="loading">Cargando trabajos…</div></div>
+
+    <div class="sec-head">
+      <h2>Terminadas<span class="n" id="trab-hechas-n"></span></h2>
+      <button type="button" class="link-btn" id="toggle-trab-hechas">Mostrar</button>
+    </div>
+    <div id="trab-done-list" hidden></div>
+
+    <p class="data-note" id="trab-note">Marca en el dibujo las piezas de carrocería y qué hay que hacer en cada una. Imprime la hoja de trabajo y dásela al trabajador.</p>
+  </section>
+
+  <section id="view-analisis" class="view" aria-label="Análisis" hidden>
+    <div class="view-head"><h1 class="view-title">Análisis</h1></div>
+    <div class="proximo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+      <h2>Las estadísticas del taller, en preparación</h2>
+      <p>Aquí verás en gráficos cómo va el taller mes a mes:</p>
+      <ul>
+        <li>Lo que se gasta en piezas cada mes, con IVA.</li>
+        <li>Los proveedores que más usáis y quién da mejor precio.</li>
+        <li>El margen entre lo que cuesta la pieza y lo que paga el cliente.</li>
+        <li>Trabajos terminados por trabajador y entregas con retraso.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="view-ajustes" class="view" aria-label="Ajustes" hidden>
+    <div class="view-head"><h1 class="view-title">Ajustes</h1></div>
+    <div class="aj-grupo">
+      <h2>Este dispositivo</h2>
+      <div class="lista">
+        <div class="aj-fila">
+          <div class="aj-txt"><b>Quién usa este dispositivo</b><span>Su nombre se guarda en cada pedido, inspección y trabajo que anote.</span></div>
+          <div class="aj-val"><span class="avatar" data-quien-av>?</span><span data-quien-nombre>¿Quién eres?</span><button type="button" class="act-btn whoami-open">Cambiar</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="aj-grupo">
+      <h2>Datos del taller</h2>
+      <div class="lista">
+        <div class="aj-fila">
+          <div class="aj-txt"><b>Copias de seguridad</b><span>Cada día se guarda una copia automática. Puedes volver a cualquiera de ellas.</span></div>
+          <div class="aj-val"><button type="button" class="act-btn backups-open">Ver copias</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="aj-grupo" id="aj-cuenta">
+      <h2>Cuenta</h2>
+      <div class="lista">
+        <div class="aj-fila">
+          <div class="aj-txt"><b>Cerrar sesión</b><span>En este dispositivo habrá que volver a entrar con el correo y la contraseña del taller.</span></div>
+          <div class="aj-val"><button type="button" class="act-btn" id="aj-salir">Salir</button></div>
+        </div>
+      </div>
+    </div>
+    <p class="data-note">Aquí irán más ajustes del taller, como los datos que salen en los PDF.</p>
+  </section>
 </main>
+  </div>
+</div>
 
 <!-- Panel: nuevo pedido / editar pedido -->
 <div class="sheet" id="pedido-sheet" hidden>
@@ -1453,6 +1722,114 @@
   </div>
 </div>
 
+<!-- Panel: nuevo trabajo / editar trabajo -->
+<div class="sheet" id="trabajo-sheet" hidden>
+  <div class="sheet-backdrop" data-cierra="trabajo-sheet"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="trabajo-form-title">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="trabajo-form-title">Nuevo trabajo</h2>
+      <button type="button" class="sheet-x" data-cierra="trabajo-sheet" aria-label="Cerrar">×</button>
+    </div>
+    <form id="trabajo-form" class="sheet-body" autocomplete="off" onsubmit="return false">
+      <div class="form-msg" id="trabajo-form-msg"></div>
+      <div class="field">
+        <label for="w-matricula">Matrícula</label>
+        <input id="w-matricula" type="text" list="w-matriculas" placeholder="1234 ABC" required maxlength="12" autocomplete="off">
+        <datalist id="w-matriculas"></datalist>
+        <span class="field-hint" id="w-matricula-hint"></span>
+      </div>
+      <div class="field">
+        <label for="w-marca">Marca / modelo</label>
+        <input id="w-marca" type="text" placeholder="Seat León" maxlength="40" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="w-trabajador">Trabajo realizado por</label>
+        <input id="w-trabajador" type="text" list="w-trabajadores" placeholder="Nombre del trabajador" maxlength="40" autocomplete="off">
+        <datalist id="w-trabajadores"></datalist>
+      </div>
+      <div class="field">
+        <label for="w-recibido">Fecha de recepción</label>
+        <div class="date-input-wrap">
+          <input id="w-recibido" type="text" inputmode="numeric" placeholder="dd/mm/aa" maxlength="8" autocomplete="off">
+          <button type="button" id="w-recibido-cal-btn" class="calendar-btn" aria-label="Elegir fecha en el calendario">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </button>
+          <div id="w-recibido-calendar" class="calendar-popup">
+            <div class="calendar-popup-header">
+              <button type="button" class="calendar-nav-btn" data-nav="prev" aria-label="Mes anterior">‹</button>
+              <span class="calendar-popup-title"></span>
+              <button type="button" class="calendar-nav-btn" data-nav="next" aria-label="Mes siguiente">›</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span class="calendar-weekday">L</span><span class="calendar-weekday">M</span><span class="calendar-weekday">X</span><span class="calendar-weekday">J</span><span class="calendar-weekday">V</span><span class="calendar-weekday">S</span><span class="calendar-weekday">D</span>
+            </div>
+            <div class="calendar-days"></div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="w-entrega">Fecha de entrega</label>
+        <div class="date-input-wrap">
+          <input id="w-entrega" type="text" inputmode="numeric" placeholder="dd/mm/aa" maxlength="8" autocomplete="off">
+          <button type="button" id="w-entrega-cal-btn" class="calendar-btn" aria-label="Elegir fecha en el calendario">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </button>
+          <div id="w-entrega-calendar" class="calendar-popup">
+            <div class="calendar-popup-header">
+              <button type="button" class="calendar-nav-btn" data-nav="prev" aria-label="Mes anterior">‹</button>
+              <span class="calendar-popup-title"></span>
+              <button type="button" class="calendar-nav-btn" data-nav="next" aria-label="Mes siguiente">›</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span class="calendar-weekday">L</span><span class="calendar-weekday">M</span><span class="calendar-weekday">X</span><span class="calendar-weekday">J</span><span class="calendar-weekday">V</span><span class="calendar-weekday">S</span><span class="calendar-weekday">D</span>
+            </div>
+            <div class="calendar-days"></div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lbl" id="w-count-l">Cantidad de piezas</span>
+        <div class="w-count" id="w-count" aria-labelledby="w-count-l" aria-live="polite">0</div>
+      </div>
+      <div class="field full">
+        <label id="w-dibujo-l">Piezas de carrocería — toca las que hay que trabajar</label>
+        <div id="w-dibujo" class="car-dibujo" role="group" aria-labelledby="w-dibujo-l"></div>
+        <div class="car-extras" id="w-extras"></div>
+      </div>
+      <div class="field full">
+        <label>Qué hay que hacer en cada pieza</label>
+        <div class="w-sel" id="w-sel"></div>
+      </div>
+      <div class="field full">
+        <label for="w-notas">Indicaciones para el trabajador — opcional</label>
+        <textarea id="w-notas" rows="2" maxlength="600" placeholder="Color, código de pintura, avisos…"></textarea>
+      </div>
+    </form>
+    <div class="sheet-foot">
+      <button type="button" id="trabajo-save-btn" class="btn-secondary">Guardar</button>
+      <button type="button" id="trabajo-pdf-btn" class="btn-primary">Guardar y ver hoja</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="hoja-sheet" hidden>
+  <div class="sheet-backdrop" data-cierra="hoja-sheet"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="hoja-prev-title">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="hoja-prev-title">Hoja de trabajo</h2>
+      <button type="button" class="sheet-x" data-cierra="hoja-sheet" aria-label="Cerrar">×</button>
+    </div>
+    <div class="sheet-body hoja-prev-body"><div class="hoja-prev" id="hoja-prev"></div></div>
+    <div class="sheet-foot">
+      <button type="button" id="hoja-print-btn" class="btn-secondary">Imprimir</button>
+      <button type="button" id="hoja-dl-btn" class="btn-primary">Descargar PDF</button>
+    </div>
+  </div>
+</div>
+<div id="hoja-print" aria-hidden="true"></div>
+
 <div id="confirm-modal" class="modal-overlay">
   <div class="modal-box">
     <p id="confirm-message"></p>
@@ -1534,10 +1911,9 @@ async function pedirNombreUsuario(){
 }
 function pintarNombreUsuario(){
   const n = nombreUsuario();
-  const nombre = document.getElementById('whoami-name');
-  const av = document.getElementById('whoami-av');
-  if(nombre) nombre.textContent = n || '¿Quién eres?';
-  if(av) av.textContent = n ? n.trim().charAt(0).toUpperCase() : '?';
+  // El nombre sale en la barra de arriba y en Ajustes.
+  document.querySelectorAll('[data-quien-nombre]').forEach(el=>{ el.textContent = n || '¿Quién eres?'; });
+  document.querySelectorAll('[data-quien-av]').forEach(el=>{ el.textContent = n ? n.trim().charAt(0).toUpperCase() : '?'; });
 }
 let inspHechasVisible = false;
 let expandedGroups = new Set(); // cards start collapsed; a key here means expanded
@@ -1894,7 +2270,7 @@ async function createBackup(etiqueta){
     await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}`, {
       method:'POST',
       headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ etiqueta: etiqueta || 'manual', pedidos, inspecciones })
+      body: JSON.stringify(Object.assign({ etiqueta: etiqueta || 'manual', pedidos, inspecciones }, tablaHojas ? { hojas: hojas.map(hojaToRow) } : {}))
     });
     lastBackupISO = todayISO();
     pruneBackups();
@@ -1928,12 +2304,12 @@ async function autoBackup(){
       if(lastBackupISO === todayISO()) return; // ya hay copia de hoy
     }
   }catch(e){ return; }
-  if(pedidos.length || inspecciones.length){ await createBackup('automática'); }
+  if(pedidos.length || inspecciones.length || hojas.length){ await createBackup('automática'); }
 }
 async function restoreBackup(id){
   if(!usingSupabase()) return;
   await createBackup('antes de restaurar'); // red de seguridad del estado actual
-  const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}?id=eq.${id}&select=pedidos,inspecciones`);
+  const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}?id=eq.${id}&select=*`);
   if(!res.ok){ showToast('No se pudo leer la copia.', true); return; }
   const snap = (await res.json())[0];
   if(!snap){ showToast('Copia no encontrada.', true); return; }
@@ -1944,11 +2320,18 @@ async function restoreBackup(id){
     await sbFetch(`${SUPABASE_URL}/rest/v1/${T_INS}?id=not.is.null`, { method:'DELETE' });
     await sbInsertMany(T_PED, snapPed.map(pedidoToRow));
     await sbInsertMany(T_INS, snapIns.map(inspToRow));
+    // Las copias antiguas no tienen hojas: en ese caso las hojas actuales se quedan.
+    if(tablaHojas && Array.isArray(snap.hojas)){
+      await sbFetch(`${SUPABASE_URL}/rest/v1/${T_HOJ}?id=not.is.null`, { method:'DELETE' });
+      await sbInsertMany(T_HOJ, snap.hojas);
+    }
   }catch(e){ showToast('Hubo un problema al restaurar. Revisa la conexión.', true); }
   pedidos = await loadPedidos();
   inspecciones = await loadInspecciones();
+  hojas = await loadHojas();
   render();
   renderInspecciones();
+  renderTrabajos();
 }
 
 // Con copias automáticas ya no hace falta el aviso; se deja oculto.
@@ -2080,6 +2463,7 @@ const ICON_CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
 const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>';
 const ICON_PDF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+const ICON_HOJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>';
 const ICON_UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></svg>';
 
 function plateHTML(matricula){
@@ -2701,11 +3085,17 @@ document.querySelectorAll('.buscador-limpiar').forEach(btn=>{
     inp.value = '';
     inp.closest('.buscador').classList.remove('tiene-texto');
     inp.focus();
-    if(btn.dataset.limpia === 'search') render(); else renderInspecciones();
+    if(btn.dataset.limpia === 'search') render();
+    else if(btn.dataset.limpia === 'trab-search') renderTrabajos();
+    else renderInspecciones();
   });
 });
 
 document.getElementById('whoami-btn').addEventListener('click', pedirNombreUsuario);
+document.querySelectorAll('.whoami-open').forEach(el=> el.addEventListener('click', pedirNombreUsuario));
+document.getElementById('aj-salir').addEventListener('click', signOut);
+// Sin base de datos (demo) no hay sesión que cerrar.
+if(!usingSupabase()) document.getElementById('aj-cuenta').hidden = true;
 
 // --- Paneles de formulario (a la derecha en el ordenador, desde abajo en el móvil) ---
 let sheetAbierto = null;
@@ -2736,6 +3126,7 @@ function cerrarSheet(id){
 function cerrarFormulario(id){
   if(id === 'pedido-sheet' && editingId){ cancelEdit(); return; }
   if(id === 'insp-sheet' && editingInspId){ cancelEditInsp(); return; }
+  if(id === 'trabajo-sheet' && editingHojaId){ cancelEditHoja(); return; }
   if(id === 'precio-sheet') precioPara = null;   // el precio va ligado a una pieza: no se guarda borrador
   if(id === 'venta-sheet') ventaPara = null;
   cerrarSheet(id);
@@ -2791,8 +3182,10 @@ document.addEventListener('keydown', e=>{
   const t = e.target;
   if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   if(sheetAbierto || document.querySelector('.modal-overlay.show')) return;
+  const buscador = { pedidos:'search', inspecciones:'insp-search', trabajos:'trab-search' }[currentView];
+  if(!buscador) return;
   e.preventDefault();
-  document.getElementById(currentView === 'pedidos' ? 'search' : 'insp-search').focus();
+  document.getElementById(buscador).focus();
 });
 
 document.getElementById('toggle-insp-hechas').addEventListener('click', ()=>{
@@ -3259,21 +3652,40 @@ document.getElementById('import-file').addEventListener('change', async (e)=>{
 let currentView = 'pedidos';
 let editingInspId = null;
 
+// Inicio = Inspecciones y Pedidos (con pestañas arriba). Las demás
+// secciones van en el menú lateral.
+const VISTAS = ['pedidos', 'inspecciones', 'trabajos', 'analisis', 'ajustes'];
+const seccionDe = v => (v === 'pedidos' || v === 'inspecciones') ? 'inicio' : v;
+let ultimaInicio = 'pedidos';
 function switchView(view){
+  if(!VISTAS.includes(view)) view = 'pedidos';
+  const cambiaSeccion = seccionDe(view) !== seccionDe(currentView);
   currentView = view;
-  const isPedidos = view === 'pedidos';
-  document.getElementById('view-pedidos').hidden = !isPedidos;
-  document.getElementById('view-inspecciones').hidden = isPedidos;
-  // El buscador de la barra superior es el de la pestaña activa.
+  const sec = seccionDe(view);
+  if(sec === 'inicio') ultimaInicio = view;
+  VISTAS.forEach(v=>{ document.getElementById('view-' + v).hidden = v !== view; });
+  ['pedidos', 'inspecciones'].forEach(v=>{
+    const tab = document.getElementById('tab-' + v);
+    tab.classList.toggle('active', v === view);
+    // Un lector de pantalla necesita saber cuál está activa.
+    tab.setAttribute('aria-selected', String(v === view));
+  });
+  document.querySelector('.topbar .tabs').hidden = sec !== 'inicio';
+  // El buscador de la barra superior es el de la sección activa.
   document.querySelectorAll('.topbar .buscador').forEach(b=>{ b.hidden = b.dataset.vista !== view; });
-  document.getElementById('tab-pedidos').classList.toggle('active', isPedidos);
-  document.getElementById('tab-inspecciones').classList.toggle('active', !isPedidos);
-  // Un lector de pantalla necesita saber cuál está activa.
-  document.getElementById('tab-pedidos').setAttribute('aria-selected', String(isPedidos));
-  document.getElementById('tab-inspecciones').setAttribute('aria-selected', String(!isPedidos));
+  document.querySelectorAll('.side-item').forEach(b=>{
+    const on = b.dataset.seccion === sec;
+    b.classList.toggle('active', on);
+    if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   try{ localStorage.setItem('carservice-vista', view); }catch(e){}
-  if(!isPedidos) renderInspecciones();
+  if(view === 'inspecciones') renderInspecciones();
+  if(view === 'trabajos') renderTrabajos();
+  if(cambiaSeccion) window.scrollTo(0, 0);
 }
+document.querySelectorAll('.side-item').forEach(b=>{
+  b.addEventListener('click', ()=> switchView(b.dataset.seccion === 'inicio' ? ultimaInicio : b.dataset.seccion));
+});
 
 function inspMatchesQ(insp, q){
   if(!q) return true;
@@ -3425,6 +3837,7 @@ function inspCardHTML(insp){
             <span>${insp.anotadoPor ? `Anotada por ${escapeHTML(insp.anotadoPor)}` : ''}</span>
             <span class="foot-act">
               ${conPrecio.length || conVenta.length ? `<button type="button" class="act-btn" onclick="elegirHoja('${insp.id}')">${ICON_PDF}Hoja de precios</button>` : ''}
+              <button type="button" class="act-btn" onclick="nuevaHojaDesdeInsp('${insp.id}')">${ICON_HOJA}Crear trabajo</button>
               <button type="button" class="act-btn" onclick="startEditInsp('${insp.id}')">${ICON_EDIT}Editar</button>
               <button type="button" class="act-btn ghost del" onclick="deleteInsp('${insp.id}')">Eliminar inspección</button>
             </span>
@@ -4085,6 +4498,1196 @@ document.getElementById('insp-import-file').addEventListener('change', async (e)
 });
 
 // --- Login gate + arranque -------------------------------------------------
+// ============================================================
+//  HOJAS DE TRABAJO
+//  Se marcan en un dibujo del coche las piezas de carrocería y qué
+//  hay que hacer en cada una (reparar, sustituir, pintar). Sale un
+//  PDF para imprimir y dárselo al trabajador.
+// ============================================================
+const T_HOJ = 'hojas_trabajo';
+const HOJAS_LOCAL = 'hojas-trabajo-data';
+let hojas = [];
+// false: la tabla aún no existe en Supabase y las hojas se guardan en este dispositivo.
+let tablaHojas = true;
+let avisoHojasLocal = false;
+let editingHojaId = null;
+let hojaPiezas = [];              // piezas marcadas en el formulario: {id, nombre, acciones:[], nota, orden}
+let hojaInspId = null;
+const hojaRecordadas = new Map(); // si se desmarca y se vuelve a marcar, recupera lo que tenía
+let trabHechasVisible = false;
+
+const ACCIONES = [
+  { id:'reparar',   txt:'Reparar',   corto:'REP' },
+  { id:'sustituir', txt:'Sustituir', corto:'SUST' },
+  { id:'pintar',    txt:'Pintar',    corto:'PINT' }
+];
+const ACCION = Object.fromEntries(ACCIONES.map(a=>[a.id, a]));
+
+// --- El dibujo del coche ------------------------------------------------------
+// Coche "desplegado", en un lienzo de 1004 × 700: vista de arriba en el centro
+// (morro a la izquierda), el lado derecho encima (con las ruedas hacia fuera),
+// el lado izquierdo debajo, el frontal a la izquierda y la trasera a la derecha.
+// Dibujo propio, solo líneas. Cada pieza puede aparecer en varias vistas.
+const DIB_W = 1004, DIB_H = 700;
+const ZONAS = [
+  { id:'paragolpes-del',  nombre:'Paragolpes delantero' },
+  { id:'capo',            nombre:'Capó' },
+  { id:'techo',           nombre:'Techo' },
+  { id:'porton',          nombre:'Portón / maletero' },
+  { id:'paragolpes-tras', nombre:'Paragolpes trasero' },
+  { id:'aleta-del-der',   nombre:'Aleta delantera derecha' },
+  { id:'puerta-del-der',  nombre:'Puerta delantera derecha' },
+  { id:'puerta-tras-der', nombre:'Puerta trasera derecha' },
+  { id:'aleta-tras-der',  nombre:'Aleta trasera derecha' },
+  { id:'estribo-der',     nombre:'Estribo derecho' },
+  { id:'aleta-del-izq',   nombre:'Aleta delantera izquierda' },
+  { id:'puerta-del-izq',  nombre:'Puerta delantera izquierda' },
+  { id:'puerta-tras-izq', nombre:'Puerta trasera izquierda' },
+  { id:'aleta-tras-izq',  nombre:'Aleta trasera izquierda' },
+  { id:'estribo-izq',     nombre:'Estribo izquierdo' },
+  // Los retrovisores, al final: se dibujan encima de las puertas.
+  { id:'retrovisor-der',  nombre:'Retrovisor derecho' },
+  { id:'retrovisor-izq',  nombre:'Retrovisor izquierdo' }
+];
+// Piezas que no se ven en el dibujo: van como botones debajo.
+const EXTRAS = [
+  { id:'bajos', nombre:'Bajos' }
+];
+// Orden de la lista y del PDF: de delante hacia atrás, como se recorre el coche.
+const ORDEN_PIEZAS = ['paragolpes-del','capo','aleta-del-der','aleta-del-izq','retrovisores',
+  'puerta-del-der','puerta-del-izq','puerta-tras-der','puerta-tras-izq','techo','aleta-tras-der','aleta-tras-izq',
+  'porton','paragolpes-tras','estribos','bajos'];
+// Retrovisores y estribos: los dos lados van en una sola fila y cada lado
+// cuenta como media pieza. En el dibujo cada lado se sigue marcando aparte.
+const GRUPOS = {
+  retrovisores: { uno:'Retrovisor', dos:'Retrovisores', zonas:{ der:'retrovisor-der', izq:'retrovisor-izq' } },
+  estribos:     { uno:'Estribo',    dos:'Estribos',     zonas:{ der:'estribo-der',    izq:'estribo-izq' } }
+};
+const ZONA_GRUPO = {};
+Object.entries(GRUPOS).forEach(([g, d])=> Object.entries(d.zonas).forEach(([lado, z])=>{ ZONA_GRUPO[z] = { g, lado }; }));
+const LADO_TXT = { der:'derecho', izq:'izquierdo' };
+function nombreGrupo(g, lados){
+  const d = GRUPOS[g];
+  return lados.length > 1 ? `${d.dos} derecho e izquierdo` : `${d.uno} ${LADO_TXT[lados[0]]}`;
+}
+function nombrePieza(id){
+  if(GRUPOS[id]) return GRUPOS[id].dos;
+  const z = ZONAS.find(x=>x.id === id) || EXTRAS.find(x=>x.id === id);
+  return z ? z.nombre : id;
+}
+// Cuánto cuenta cada fila: 1 pieza, o media por cada lado de retrovisor/estribo.
+const pesoPieza = p => GRUPOS[p.id] ? 0.5 * (p.lados || []).length : 1;
+const totalPiezas = piezas => piezas.reduce((s, p)=> s + pesoPieza(p), 0);
+const numPiezas = n => String(n).replace('.', ',');
+const txtPiezas = n => `${numPiezas(n)} ${n === 1 ? 'pieza' : 'piezas'}`;
+// Junta en una fila los dos lados de retrovisores y estribos (también los de
+// hojas guardadas antes, cuando cada lado era una fila).
+function normalizarPiezas(piezas){
+  const out = [];
+  (piezas || []).forEach(p=>{
+    const zg = ZONA_GRUPO[p.id];
+    const g = zg ? zg.g : (GRUPOS[p.id] ? p.id : null);
+    if(!g){ out.push(p); return; }
+    const lados = zg ? [zg.lado] : (Array.isArray(p.lados) ? p.lados.filter(l=> LADO_TXT[l]) : []);
+    let e = out.find(x=>x.id === g);
+    if(!e){ e = { id:g, lados:[], nombre:'', acciones:[], nota:'' }; out.push(e); }
+    lados.forEach(l=>{ if(!e.lados.includes(l)) e.lados.push(l); });
+    (p.acciones || []).forEach(a=>{ if(!e.acciones.includes(a)) e.acciones.push(a); });
+    if(p.nota) e.nota = e.nota ? e.nota + ' · ' + p.nota : p.nota;
+  });
+  out.forEach(e=>{
+    if(!GRUPOS[e.id]) return;
+    e.lados = ['der', 'izq'].filter(l=> e.lados.includes(l));
+    e.nombre = e.lados.length ? nombreGrupo(e.id, e.lados) : '';
+    e.acciones = ACCIONES.map(a=>a.id).filter(a=> e.acciones.includes(a));
+  });
+  return out.filter(e=> !GRUPOS[e.id] || e.lados.length);
+}
+// Qué pieza (y con qué número de la lista) hay en cada zona del dibujo.
+function selDibujo(piezas){
+  const m = new Map();
+  piezas.forEach((p, i)=>{
+    if(GRUPOS[p.id]) (p.lados || []).forEach(l=> m.set(GRUPOS[p.id].zonas[l], { p, n:i + 1 }));
+    else m.set(p.id, { p, n:i + 1 });
+  });
+  return m;
+}
+
+const DIB = (function(){
+  function arco(cx, cy, r, desde, hasta, n){
+    const pts = [];
+    for(let i = 0; i <= n; i++){
+      const t = (desde + (hasta - desde) * i / n) * Math.PI / 180;
+      pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
+    }
+    return pts;
+  }
+  // Cada vista tiene sus propias medidas (en el lateral: largo 0–602, techo
+  // arriba y suelo en 170; de frente y por detrás: ancho 0–230) y se coloca
+  // en el lienzo con su giro.
+  const V = {
+    der:    ([x, y]) => ({ x: 200 + x, y: 190 - y }),   // volteado: ruedas arriba
+    izq:    ([x, y]) => ({ x: 200 + x, y: 510 + y }),
+    arriba: ([x, y]) => ({ x: 200 + x, y: 235 + y }),   // y = 0 es el lado derecho
+    frente: ([x, y]) => ({ x: 170 - y, y: 235 + x }),   // x = 0 es el lado derecho
+    detras: ([x, y]) => ({ x: 832 + y, y: 465 - x })    // x = 0 es el lado izquierdo
+  };
+  const espejoY = pts => pts.map(([x, y]) => [x, 230 - y]);
+  const espejoX = pts => pts.map(([x, y]) => [230 - x, y]);
+
+  function bz(p0, p1, p2, p3, n){
+    const pts = [];
+    for(let i = 0; i <= n; i++){
+      const t = i / n, u = 1 - t;
+      pts.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+                u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]);
+    }
+    return pts;
+  }
+
+  // Lateral (morro a la izquierda). El perfil de arriba: capó, parabrisas,
+  // techo, luneta y maletero; las piezas de arriba lo comparten.
+  const PERFIL = [].concat(
+    bz([44,79], [90,70], [150,62], [192,62], 10),
+    bz([192,62], [222,42], [250,20], [276,14], 10).slice(1),
+    bz([276,14], [320,8], [380,8], [422,16], 10).slice(1),
+    bz([422,16], [462,26], [500,50], [528,62], 10).slice(1),
+    [[578,66]]
+  );
+  const alturaPerfil = x => {
+    for(let i = 1; i < PERFIL.length; i++){
+      const a = PERFIL[i - 1], b = PERFIL[i];
+      if(x >= a[0] && x <= b[0]) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+    }
+    return PERFIL[PERFIL.length - 1][1];
+  };
+  const perfil = (xa, xb) => [[xa, alturaPerfil(xa)]].concat(PERFIL.filter(p=> p[0] > xa && p[0] < xb), [[xb, alturaPerfil(xb)]]);
+  // Ventanilla: el perfil metido hacia dentro, cortada por la línea de cintura.
+  function ventana(xa, xb, d, cintura){
+    const pts = perfil(xa - 24, xb + 24);
+    const off = pts.map((p, i)=>{
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      const tx = b[0] - a[0], ty = b[1] - a[1], L = Math.hypot(tx, ty) || 1;
+      return [p[0] - ty / L * d, p[1] + tx / L * d];
+    }).filter(p=> p[0] >= xa && p[0] <= xb && p[1] < cintura);
+    return [[off[0][0], cintura]].concat(off, [[off[off.length - 1][0], cintura]]);
+  }
+  const RD = [110, 128], RT = [490, 128];
+  const arcoRueda = c => arco(c[0], c[1], 48, 27, -207, 18);
+  const LADO = {
+    'paragolpes-del': bz([44,79], [22,80], [6,90], [3,108], 8).concat([[2,128],[5,146],[14,156],[44,156]]),
+    'aleta-del':  perfil(44, 200).concat([[200,150]], arcoRueda(RD), [[44,150]]),
+    'puerta-del': perfil(200, 345).concat([[345,150],[200,150]]),
+    'puerta-tras':perfil(345, 452).concat([[452,82],[447,150],[345,150]]),
+    'aleta-tras': perfil(452, 578).concat([[582,92],[582,150]], arcoRueda(RT), [[452,82]]),
+    'paragolpes-tras': bz([582,92], [594,93], [601,100], [602,114], 8).concat([[602,144],[596,156],[582,156]]),
+    'estribo':    [[154,150],[447,150],[442,161],[158,161]],
+    'retrovisor': [[194,56],[216,50],[226,60],[222,72],[202,74]]
+  };
+  const LADO_DECO = [
+    ['puerta-del', ventana(208, 338, 8, 62)],
+    ['puerta-tras', ventana(352, 445, 8, 62)],
+    ['aleta-tras', ventana(460, 530, 8, 58)],
+    ['paragolpes-del', [[16,94],[40,87],[42,99],[18,103]]],
+    ['paragolpes-del', [[8,134],[40,134]], false],
+    ['aleta-tras', [[560,72],[576,72],[578,88],[560,86]]],
+    ['paragolpes-tras', [[588,140],[600,140]], false],
+    ['puerta-del', [[300,80],[322,80],[322,85],[300,85]]],
+    ['puerta-tras', [[398,80],[420,80],[420,85],[398,85]]]
+  ];
+  // Vista de arriba, mitad derecha (la izquierda es su reflejo). Los bordes
+  // de delante y de atrás de capó, techo y portón van un poco curvados.
+  const qz = (a, c, b) => bz(a, [a[0] + (c[0] - a[0]) * 2/3, a[1] + (c[1] - a[1]) * 2/3], [b[0] + (c[0] - b[0]) * 2/3, b[1] + (c[1] - b[1]) * 2/3], b, 10);
+  const ARRIBA = {
+    'paragolpes-del': [[44,12],[20,18],[8,40],[3,115],[8,190],[20,212],[44,218],[44,206]].concat(qz([44,206],[30,115],[44,24]).slice(1)),
+    'capo':  [[44,24],[196,32]].concat(qz([196,32],[180,115],[196,198]).slice(1), qz([44,206],[30,115],[44,24]).slice(0,-1)),
+    'techo': [[256,42],[430,42]].concat(qz([430,42],[442,115],[430,188]).slice(1), qz([256,188],[244,115],[256,42]).slice(0,-1)),
+    'porton':[[478,36],[576,30]].concat(qz([576,30],[588,115],[576,200]).slice(1), qz([478,194],[490,115],[478,36]).slice(0,-1)),
+    'paragolpes-tras': [[576,14],[590,20],[599,46],[601,115],[599,184],[590,210],[576,216],[576,200]].concat(qz([576,200],[588,115],[576,30]).slice(1))
+  };
+  const ARRIBA_LADO = {
+    'aleta-del':  [[44,12],[196,9],[196,32],[44,24]],
+    'puerta-del': [[196,9],[345,9],[345,42],[256,42],[196,32]],
+    'puerta-tras':[[345,9],[450,10],[450,39.5],[430,42],[345,42]],
+    'aleta-tras': [[450,10],[576,14],[576,30],[478,36],[450,39.5]],
+    'retrovisor': [[200,9],[206,-6],[226,-8],[224,9]]
+  };
+  // De frente y por detrás.
+  const RUEDA_FT = [[20,156],[46,156],[46,166],[42,170],[24,170],[20,166]];
+  const ESPEJO_FT = [[-12,50],[12,52],[14,68],[-10,72]];
+  const CABINA = [[28,66],[60,14],[170,14],[202,66]];
+
+  const zonas = {};
+  ZONAS.forEach(z=>{ zonas[z.id] = { formas:[], deco:[] }; });
+  const deco = [];
+  const forma = (id, vista, pts) => zonas[id].formas.push(pts.map(vista));
+  const adorno = (id, vista, pts, cerrado) => zonas[id].deco.push({ pts: pts.map(vista), cerrado: cerrado !== false });
+  const linea = (vista, pts, cerrado, suave) => deco.push({ pts: pts.map(vista), cerrado: !!cerrado, suave: !!suave });
+  const rueda = (vista, c) => {
+    const p = vista(c);
+    deco.push({ c:p, r:40 }, { c:p, r:25 }, { c:p, r:6 });
+  };
+
+  ['der', 'izq'].forEach(s=>{
+    const v = V[s];
+    const id = k => ['paragolpes-del', 'paragolpes-tras'].includes(k) ? k : k + '-' + s;
+    Object.keys(LADO).forEach(k=> forma(id(k), v, LADO[k]));
+    LADO_DECO.forEach(([k, pts, cerrado])=> adorno(id(k), v, pts, cerrado));
+    rueda(v, RD); rueda(v, RT);
+    linea(v, [[-20,170],[620,170]]);                         // el suelo
+  });
+
+  Object.keys(ARRIBA).forEach(k=> forma(k, V.arriba, ARRIBA[k]));
+  Object.keys(ARRIBA_LADO).forEach(k=>{
+    forma(k + '-der', V.arriba, ARRIBA_LADO[k]);
+    forma(k + '-izq', V.arriba, espejoY(ARRIBA_LADO[k]));
+  });
+  linea(V.arriba, qz([204,40],[188,115],[204,190]).concat(qz([248,182],[238,115],[248,48])), true, true);   // parabrisas
+  linea(V.arriba, qz([436,47],[448,115],[436,183]).concat(qz([472,188],[484,115],[472,42])), true, true);   // luneta
+
+  forma('capo', V.frente, [[16,66],[214,66],[218,82],[12,82]]);
+  forma('paragolpes-del', V.frente, [[12,82],[218,82],[220,96],[220,146],[212,156],[18,156],[10,146],[10,96]]);
+  forma('retrovisor-der', V.frente, ESPEJO_FT);
+  forma('retrovisor-izq', V.frente, espejoX(ESPEJO_FT));
+  const faro = [[18,88],[64,88],[60,100],[20,100]];
+  adorno('paragolpes-del', V.frente, faro);
+  adorno('paragolpes-del', V.frente, espejoX(faro));
+  adorno('paragolpes-del', V.frente, [[80,90],[150,90],[146,108],[84,108]]);
+  adorno('paragolpes-del', V.frente, [[97,116],[133,116],[133,126],[97,126]]);
+  adorno('paragolpes-del', V.frente, [[62,134],[168,134],[164,146],[66,146]]);
+  linea(V.frente, CABINA);
+  linea(V.frente, [[40,62],[66,20],[164,20],[190,62]], true, true);
+  linea(V.frente, RUEDA_FT, true);
+  linea(V.frente, espejoX(RUEDA_FT), true);
+
+  forma('porton', V.detras, [[16,66],[214,66],[218,96],[12,96]]);
+  forma('paragolpes-tras', V.detras, [[12,96],[218,96],[220,104],[220,146],[212,156],[18,156],[10,146],[10,104]]);
+  forma('retrovisor-izq', V.detras, ESPEJO_FT);
+  forma('retrovisor-der', V.detras, espejoX(ESPEJO_FT));
+  const piloto = [[20,72],[56,72],[54,88],[18,88]];
+  adorno('porton', V.detras, piloto);
+  adorno('porton', V.detras, espejoX(piloto));
+  adorno('paragolpes-tras', V.detras, [[96,108],[134,108],[134,120],[96,120]]);
+  adorno('paragolpes-tras', V.detras, [[22,134],[46,134]], false);
+  adorno('paragolpes-tras', V.detras, [[184,134],[208,134]], false);
+  adorno('paragolpes-tras', V.detras, [[64,146],[166,146]], false);
+  linea(V.detras, CABINA);
+  linea(V.detras, [[42,62],[68,22],[162,22],[188,62]], true, true);
+  linea(V.detras, RUEDA_FT, true);
+  linea(V.detras, espejoX(RUEDA_FT), true);
+
+  // Dónde va el número de cada pieza marcada: en el centro de su forma más grande.
+  const area = pts => pts.reduce((s, p, i)=>{ const q = pts[(i + 1) % pts.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2;
+  const centro = pts => {
+    const a = area(pts);
+    let cx = 0, cy = 0;
+    pts.forEach((p, i)=>{ const q = pts[(i + 1) % pts.length], f = p.x * q.y - q.x * p.y; cx += (p.x + q.x) * f; cy += (p.y + q.y) * f; });
+    return { x: cx / (6 * a), y: cy / (6 * a) };
+  };
+  Object.values(zonas).forEach(z=>{
+    const mayor = z.formas.reduce((m, f)=> Math.abs(area(f)) > Math.abs(area(m)) ? f : m);
+    z.num = centro(mayor);
+  });
+  // En las aletas el centro cae sobre la rueda: el número va al lado.
+  ['der', 'izq'].forEach(s=>{
+    zonas['aleta-del-' + s].num = V[s]([174, 106]);
+    zonas['aleta-tras-' + s].num = V[s]([553, 112]);
+  });
+
+  // Rótulos de cada vista, en horizontal (h) y en vertical (v, móvil).
+  const rotulos = [
+    { txt:'LADO DERECHO',   h:{ x:186, y:108, a:'end' },    v:{ x:595, y:190, a:'middle' } },
+    { txt:'LADO IZQUIERDO', h:{ x:186, y:598, a:'end' },    v:{ x:105, y:190, a:'middle' } },
+    { txt:'DELANTE',        h:{ x:85,  y:500, a:'middle' }, v:{ x:350, y:190, a:'middle' } },
+    { txt:'DETRÁS',         h:{ x:917, y:500, a:'middle' }, v:{ x:350, y:830, a:'middle' } }
+  ];
+  return { zonas, deco, rotulos };
+})();
+
+const r1 = n => Math.round(n * 10) / 10;
+
+// El coche en SVG. sel: lo que da selDibujo() (zona -> pieza y su número).
+// vertical: morro arriba (móvil). numeros: el número de cada pieza marcada.
+function cocheSVG(opciones){
+  const o = Object.assign({ vertical:false, sel:null, numeros:false, interactivo:false }, opciones);
+  const sel = o.sel || new Map();
+  const T = o.vertical ? (p=>({ x: DIB_H - p.y, y: p.x })) : (p=>p);
+  const VW = o.vertical ? DIB_H : DIB_W, VH = o.vertical ? DIB_W : DIB_H;
+  const ruta = (pts, cerrado) => 'M' + pts.map(p=>{ const q = T(p); return `${r1(q.x)} ${r1(q.y)}`; }).join('L') + (cerrado ? 'Z' : '');
+
+  const zonas = ZONAS.map(z=>{
+    const e = sel.get(z.id);
+    const pz = e && e.p;
+    const on = !!pz;
+    const d = DIB.zonas[z.id];
+    const cls = (o.interactivo ? 'zona' : 'zona-ro') + (on ? ' zsel' : '');
+    const etiqueta = z.nombre + (on ? (pz.acciones.length ? ': ' + pz.acciones.map(a=>ACCION[a].txt.toLowerCase()).join(', ') : ': marcada') : '');
+    const attrs = o.interactivo
+      ? ` role="button" tabindex="0" aria-pressed="${on}" aria-label="${escapeHTML(etiqueta)}" data-zona="${z.id}"`
+      : '';
+    return `<g class="${cls}"${attrs}>${o.interactivo ? `<title>${escapeHTML(z.nombre)}</title>` : ''}`
+      + d.formas.map(f=>`<path class="z-fill" d="${ruta(f, true)}"/>`).join('')
+      + d.deco.map(f=>`<path class="z-deco" d="${ruta(f.pts, f.cerrado)}"/>`).join('')
+      + '</g>';
+  }).join('');
+
+  const deco = DIB.deco.map(d=>{
+    if(d.c){ const c = T(d.c); return `<circle class="d-rueda" cx="${r1(c.x)}" cy="${r1(c.y)}" r="${d.r}"/>`; }
+    return `<path class="${d.suave ? 'd-suave' : 'd-linea'}" d="${ruta(d.pts, d.cerrado)}"/>`;
+  }).join('');
+  const fs = o.vertical ? 19 : 15;
+  const rotulos = DIB.rotulos.map(r=>{
+    const p = o.vertical ? r.v : r.h;
+    return `<text class="d-rotulo" x="${p.x}" y="${p.y}" text-anchor="${p.a}" font-size="${fs}">${r.txt}</text>`;
+  }).join('');
+  let numeros = '';
+  if(o.numeros){
+    const R = o.vertical ? 19 : 15;
+    numeros = [...sel.entries()].map(([id, e])=>{
+      const d = DIB.zonas[id];
+      if(!d) return '';
+      const c = T(d.num);
+      return `<circle class="d-num" cx="${r1(c.x)}" cy="${r1(c.y)}" r="${R}"/>`
+        + `<text class="d-num-t" x="${r1(c.x)}" y="${r1(c.y + R * 0.42)}" font-size="${r1(R * 1.15)}">${e.n}</text>`;
+    }).join('');
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${VW + 8} ${VH + 8}"${o.interactivo ? '' : ' aria-hidden="true" focusable="false"'} font-family="Barlow, system-ui, sans-serif">`
+    + zonas + `<g pointer-events="none">${deco}${rotulos}${numeros}</g></svg>`;
+}
+
+// --- Datos -----------------------------------------------------------------
+function hojaToRow(h){
+  return {
+    id: h.id, matricula: h.matricula, marca: h.marca || null, trabajador: h.trabajador || null,
+    fecha_recepcion: h.fechaRecepcion || null, fecha_entrega: h.fechaEntrega || null,
+    piezas: h.piezas || [], notas: h.notas || null, estado: h.estado || 'abierta',
+    fecha_terminada: h.fechaTerminada || null, insp_id: h.inspId || null,
+    anotado_por: h.anotadoPor || null, creada: h.creada || null, updated_at: new Date().toISOString()
+  };
+}
+function rowToHoja(r){
+  let piezas = [];
+  try{ piezas = Array.isArray(r.piezas) ? r.piezas : (r.piezas ? JSON.parse(r.piezas) : []); }catch(e){ piezas = []; }
+  return {
+    id: r.id, matricula: r.matricula || '', marca: r.marca || '', trabajador: r.trabajador || '',
+    fechaRecepcion: r.fecha_recepcion || '', fechaEntrega: r.fecha_entrega || '',
+    piezas: normalizarPiezas(piezas.map(p=>Object.assign({ id:p.id, nombre:p.nombre || nombrePieza(p.id), acciones:Array.isArray(p.acciones) ? p.acciones : [], nota:p.nota || '' }, Array.isArray(p.lados) ? { lados:p.lados } : {}))),
+    notas: r.notas || '', estado: r.estado || 'abierta', fechaTerminada: r.fecha_terminada || '',
+    inspId: r.insp_id || null, anotadoPor: r.anotado_por || '', creada: r.creada || ''
+  };
+}
+function hojasLocales(){
+  try{ return JSON.parse(localStorage.getItem(HOJAS_LOCAL) || '[]').map(h=> Object.assign(h, { piezas: normalizarPiezas(h.piezas) })); }catch(e){ return []; }
+}
+function guardarHojasLocales(){
+  try{ localStorage.setItem(HOJAS_LOCAL, JSON.stringify(hojas)); }catch(e){}
+}
+async function loadHojas(){
+  if(!usingSupabase()) return hojasLocales();
+  try{
+    const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_HOJ}?select=*`);
+    if(res.status === 404 || res.status === 400){ tablaHojas = false; return hojasLocales(); }
+    if(!res.ok) throw new Error('load hojas ' + res.status);
+    tablaHojas = true;
+    const remotas = (await res.json()).map(rowToHoja);
+    // Hojas guardadas en este dispositivo antes de crear la tabla: se suben ahora.
+    const locales = hojasLocales().filter(l=> !remotas.some(r=>r.id === l.id));
+    if(locales.length){
+      try{
+        await sbInsertMany(T_HOJ, locales.map(hojaToRow));
+        remotas.push(...locales);
+        localStorage.removeItem(HOJAS_LOCAL);
+      }catch(e){}
+    }
+    return remotas;
+  }catch(e){
+    return hojasLocales();
+  }
+}
+function avisarHojasLocales(){
+  if(!usingSupabase() || avisoHojasLocal) return;
+  avisoHojasLocal = true;
+  showToast('Guardado solo en este dispositivo: falta crear la tabla de trabajos en Supabase (supabase-hojas.sql).', true);
+}
+async function saveHoja(h){
+  if(usingSupabase() && tablaHojas){
+    try{ await sbUpsertRow(T_HOJ, hojaToRow(h)); return; }
+    catch(e){ showToast('No se pudo guardar el trabajo en la base de datos.', true); return; }
+  }
+  guardarHojasLocales();
+  avisarHojasLocales();
+}
+async function removeHoja(id){
+  if(usingSupabase() && tablaHojas){
+    try{ await sbDeleteRow(T_HOJ, id); }
+    catch(e){ showToast('No se pudo eliminar en la base de datos.', true); }
+    return;
+  }
+  guardarHojasLocales();
+}
+
+// --- Lista ------------------------------------------------------------------
+function accionesTxt(piezas){
+  return ACCIONES.map(a=>{
+    const n = totalPiezas(piezas.filter(p=>p.acciones.includes(a.id)));
+    return n ? `${numPiezas(n)} ${a.txt.toLowerCase()}` : '';
+  }).filter(Boolean).join(' · ');
+}
+function hojaEnRetraso(h){
+  return h.estado !== 'terminada' && h.fechaEntrega && diasDesde(h.fechaEntrega) > 0;
+}
+function estadoEntrega(h){
+  if(h.estado === 'terminada') return { cls:'ok', txt:'Terminada' };
+  if(!h.fechaEntrega) return { cls:'', txt:'Sin fecha de entrega' };
+  const pasados = diasDesde(h.fechaEntrega);
+  if(pasados > 0) return { cls:'late', txt:`Retraso · ${pasados} ${plural(pasados, 'día', 'días')}` };
+  if(pasados === 0) return { cls:'act', txt:'Entrega hoy' };
+  if(pasados === -1) return { cls:'warn', txt:'Entrega mañana' };
+  return { cls:'', txt:`Entrega ${formatFecha(h.fechaEntrega)}` };
+}
+function hojaMatchesQ(h, q){
+  if(!q) return true;
+  const nq = norm(q);
+  if(nq && norm(h.matricula).includes(nq)) return true;
+  return (h.marca || '').toLowerCase().includes(q)
+    || (h.trabajador || '').toLowerCase().includes(q)
+    || h.piezas.some(p=> p.nombre.toLowerCase().includes(q));
+}
+function listaHeadTrabHTML(){
+  return `<div class="lista-h trab"><span>Matrícula</span><span>Coche</span><span>Trabajo</span><span>Entrega</span><span></span></div>`;
+}
+function hojaPiezaHTML(p, i){
+  const acc = p.acciones.length
+    ? p.acciones.map(a=>`<span class="tag acc">${ACCION[a].txt}</span>`).join('')
+    : '<span class="tag">Solo marcada</span>';
+  return `<div class="trab-pz"><span class="trab-pz-n">${i + 1}</span><span class="trab-pz-name">${escapeHTML(p.nombre)}</span><span class="trab-pz-acc">${acc}</span>${p.nota ? `<span class="trab-pz-nota">${escapeHTML(p.nota)}</span>` : ''}</div>`;
+}
+function hojaCardHTML(h){
+  const key = 'hoja_' + h.id;
+  const open = expandedGroups.has(key);
+  const n = totalPiezas(h.piezas);
+  const est = estadoEntrega(h);
+  const acc = accionesTxt(h.piezas);
+  const metaD = [
+    h.fechaRecepcion ? `recibido ${formatFecha(h.fechaRecepcion)}` : '',
+    h.fechaEntrega ? `entrega ${formatFecha(h.fechaEntrega)}` : ''
+  ].filter(Boolean).join(' · ');
+  const metaM = [h.trabajador ? escapeHTML(h.trabajador) : '', txtPiezas(n)].filter(Boolean).join(' · ');
+  const sel = selDibujo(h.piezas);
+  const terminada = h.estado === 'terminada';
+  return `
+    <div class="coche trab${open ? ' open' : ''}" data-key="${key}">
+      <div class="coche-row" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleGroup('${key}')" onkeydown="teclaFila(event,'${key}')">
+        ${plateHTML(escapeHTML(h.matricula))}
+        <div class="coche-car">
+          <div class="coche-name">${h.marca ? escapeHTML(h.marca) : '<span class="sin-marca">Sin marca</span>'}${h.trabajador ? `<span class="chip">${escapeHTML(h.trabajador)}</span>` : ''}</div>
+          <div class="coche-meta d">${metaD}</div>
+          <div class="coche-meta m">${metaM}</div>
+        </div>
+        <div class="coche-trabajo"><b>${txtPiezas(n)}</b>${acc ? ' · ' + acc : ''}</div>
+        <div class="coche-tag"><span class="tag ${est.cls}">${est.txt}</span></div>
+        <span class="chevron" aria-hidden="true">${ICON_CHEVRON}</span>
+      </div>
+      <div class="coche-detail">
+        <div class="coche-detail-in">
+          <div class="trab-det">
+            <div class="trab-mini">${cocheSVG({ sel })}</div>
+            <div class="trab-lado">
+              <div>${h.piezas.map(hojaPiezaHTML).join('')}</div>
+              ${h.notas ? `<div class="trab-notas"><b>Indicaciones</b>${escapeHTML(h.notas)}</div>` : ''}
+            </div>
+          </div>
+          <div class="coche-foot">
+            <span>${[h.anotadoPor ? `Anotada por ${escapeHTML(h.anotadoPor)}` : '', terminada && h.fechaTerminada ? `terminada el ${formatFecha(h.fechaTerminada)}` : ''].filter(Boolean).join(' · ')}</span>
+            <span class="foot-act">
+              <button type="button" class="act-btn pri" onclick="verHojaTrabajo('${h.id}')">${ICON_PDF}Hoja de trabajo</button>
+              ${terminada
+                ? `<button type="button" class="act-btn" onclick="terminarHoja('${h.id}', false)">${ICON_UNDO}Reabrir</button>`
+                : `<button type="button" class="act-btn" onclick="terminarHoja('${h.id}', true)">${ICON_CHECK}Terminada</button>`}
+              <button type="button" class="act-btn" onclick="startEditHoja('${h.id}')">${ICON_EDIT}Editar</button>
+              <button type="button" class="act-btn ghost del" onclick="deleteHoja('${h.id}')">Eliminar</button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+function porEntrega(a, b){
+  if(a.fechaEntrega && b.fechaEntrega && a.fechaEntrega !== b.fechaEntrega) return a.fechaEntrega.localeCompare(b.fechaEntrega);
+  if(!!a.fechaEntrega !== !!b.fechaEntrega) return a.fechaEntrega ? -1 : 1;
+  return (a.creada || '').localeCompare(b.creada || '');
+}
+function renderTrabSummary(abiertas){
+  const el = document.getElementById('trab-summary');
+  if(!abiertas.length){ el.innerHTML = ''; el.hidden = true; return; }
+  el.hidden = false;
+  const tarde = abiertas.filter(hojaEnRetraso).length;
+  const hoy = abiertas.filter(h=> h.fechaEntrega && diasDesde(h.fechaEntrega) === 0).length;
+  el.innerHTML = `
+    <div class="sb-cell${tarde ? ' late' : ''}"><div class="sb-big">${tarde}</div><div class="sb-lab">${plural(tarde, 'coche con retraso', 'coches con retraso')}</div></div>
+    <div class="sb-cell${hoy ? ' act' : ''}"><div class="sb-big">${hoy}</div><div class="sb-lab">para entregar hoy</div></div>
+    <div class="sb-cell"><div class="sb-big">${abiertas.length}</div><div class="sb-lab">${plural(abiertas.length, 'coche en el taller', 'coches en el taller')}</div></div>`;
+}
+function renderTrabajos(){
+  const q = document.getElementById('trab-search').value.trim().toLowerCase();
+  const list = hojas.filter(h=>hojaMatchesQ(h, q));
+  const abiertas = list.filter(h=>h.estado !== 'terminada').sort(porEntrega);
+  const terminadas = list.filter(h=>h.estado === 'terminada');
+  const tarde = abiertas.filter(hojaEnRetraso);
+  const resto = abiertas.filter(h=>!hojaEnRetraso(h));
+
+  const el = document.getElementById('trab-list');
+  if(!abiertas.length){
+    el.innerHTML = `<div class="empty">${q ? 'Ningún trabajo abierto coincide con la búsqueda.' : 'No hay trabajos abiertos. Pulsa «Nuevo trabajo» para preparar el primero.'}</div>`;
+  }else{
+    el.innerHTML =
+      (tarde.length ? `<div class="grupo-h late">Con retraso <span class="n">${tarde.length}</span></div><div class="lista">${listaHeadTrabHTML()}${tarde.map(hojaCardHTML).join('')}</div>` : '')
+      + (resto.length ? `<div class="grupo-h">En el taller <span class="n">${resto.length} ${plural(resto.length, 'coche', 'coches')}</span></div><div class="lista">${listaHeadTrabHTML()}${resto.map(hojaCardHTML).join('')}</div>` : '');
+  }
+
+  // Terminadas, por el mes en que se terminaron.
+  const doneEl = document.getElementById('trab-done-list');
+  if(!terminadas.length){
+    doneEl.innerHTML = `<div class="empty">${q ? 'Ningún trabajo terminado coincide con la búsqueda.' : 'Todavía no hay trabajos terminados.'}</div>`;
+  }else{
+    const porMes = new Map();
+    terminadas.slice().sort((a,b)=> (b.fechaTerminada || b.creada || '').localeCompare(a.fechaTerminada || a.creada || '')).forEach(h=>{
+      const ym = (h.fechaTerminada || h.creada || '').slice(0,7) || 'sin-fecha';
+      if(!porMes.has(ym)) porMes.set(ym, []);
+      porMes.get(ym).push(h);
+    });
+    doneEl.innerHTML = Array.from(porMes.keys()).sort((a,b)=> b.localeCompare(a)).map(ym=>{
+      const items = porMes.get(ym);
+      return `<div class="grupo-h">${monthLabel(ym)} <span class="n">${items.length} ${plural(items.length, 'trabajo', 'trabajos')}</span></div>
+        <div class="lista">${listaHeadTrabHTML()}${items.map(hojaCardHTML).join('')}</div>`;
+    }).join('');
+  }
+  renderTrabSummary(hojas.filter(h=>h.estado !== 'terminada'));
+  // En el menú: cuántos coches van con retraso.
+  const retrasos = hojas.filter(hojaEnRetraso).length;
+  const badge = document.getElementById('nav-trabajos-n');
+  badge.hidden = !retrasos;
+  badge.textContent = String(retrasos);
+  badge.setAttribute('aria-label', `${retrasos} con retraso`);
+
+  const verHechas = trabHechasVisible || (!!q && terminadas.length > 0);
+  doneEl.hidden = !verHechas;
+  document.getElementById('trab-hechas-n').textContent = terminadas.length ? String(terminadas.length) : '';
+  document.getElementById('toggle-trab-hechas').textContent = verHechas ? 'Ocultar' : 'Mostrar';
+}
+
+async function terminarHoja(id, terminada){
+  const h = hojas.find(x=>x.id === id);
+  if(!h) return;
+  h.estado = terminada ? 'terminada' : 'abierta';
+  h.fechaTerminada = terminada ? todayISO() : '';
+  await saveHoja(h);
+  renderTrabajos();
+  showToast(terminada ? 'Trabajo terminado.' : 'Trabajo abierto otra vez.');
+}
+async function deleteHoja(id){
+  const h = hojas.find(x=>x.id === id);
+  if(!h) return;
+  const ok = await showConfirm(`¿Eliminar el trabajo de ${h.matricula}? No se puede deshacer.`);
+  if(!ok) return;
+  hojas = hojas.filter(x=>x.id !== id);
+  await removeHoja(id);
+  renderTrabajos();
+  showToast('Trabajo eliminado.');
+}
+
+// --- Formulario ---------------------------------------------------------------
+const mqMovil = window.matchMedia('(max-width: 899px)');
+function ordenarHojaPiezas(){
+  const pos = id => { const i = ORDEN_PIEZAS.indexOf(id); return i < 0 ? 1000 : i; };
+  hojaPiezas.sort((a,b)=> (pos(a.id) - pos(b.id)) || ((a.orden || 0) - (b.orden || 0)));
+}
+function focoActual(){
+  const el = document.activeElement;
+  if(!el || !el.dataset) return null;
+  if(el.dataset.zona) return `[data-zona="${el.dataset.zona}"]`;
+  if(el.dataset.foco) return `[data-foco="${el.dataset.foco}"]`;
+  return null;
+}
+function pintarEditorHoja(){
+  const foco = focoActual();
+  const sel = selDibujo(hojaPiezas);
+  const dib = document.getElementById('w-dibujo');
+  const vertical = mqMovil.matches;
+  dib.classList.toggle('vert', vertical);
+  dib.innerHTML = cocheSVG({ sel, vertical, numeros:true, interactivo:true });
+
+  const otras = hojaPiezas.filter(p=> !GRUPOS[p.id] && !ZONAS.some(z=>z.id === p.id) && !EXTRAS.some(x=>x.id === p.id));
+  document.getElementById('w-extras').innerHTML = `<span class="car-extras-l">Fuera del dibujo:</span>`
+    + EXTRAS.map(x=>`<button type="button" class="pz-chip" data-foco="extra:${x.id}" aria-pressed="${sel.has(x.id)}" onclick="toggleZona('${x.id}')">${x.nombre}</button>`).join('')
+    + otras.map(p=>`<button type="button" class="pz-chip" data-foco="extra:${p.id}" aria-pressed="true" onclick="toggleZona('${p.id}')">${escapeHTML(p.nombre)}</button>`).join('')
+    + `<button type="button" class="pz-chip add" data-foco="extra:otra" onclick="addOtraPieza()">+ Otra pieza</button>`;
+
+  const n = totalPiezas(hojaPiezas);
+  document.getElementById('w-count').innerHTML = `${numPiezas(n)}<small>${n === 1 ? 'pieza' : 'piezas'}</small>`;
+  document.getElementById('w-sel').innerHTML = hojaPiezas.length
+    ? hojaPiezas.map((p, i)=>`
+      <div class="w-pz">
+        <div class="w-pz-name"><span class="w-pz-n" aria-hidden="true">${i + 1}</span>${escapeHTML(p.nombre)}${GRUPOS[p.id] ? `<small class="w-pz-peso">${p.lados.length > 1 ? 'cuentan 1 pieza' : 'cuenta media pieza'}</small>` : ''}</div>
+        <div class="w-pz-acc" role="group" aria-label="Qué hacer en ${escapeHTML(p.nombre)}">
+          ${ACCIONES.map(a=>`<button type="button" class="acc-btn" data-foco="acc:${p.id}:${a.id}" aria-pressed="${p.acciones.includes(a.id)}" onclick="toggleAccion('${p.id}','${a.id}')">${ICON_CHECK}${a.txt}</button>`).join('')}
+        </div>
+        <input class="w-pz-nota" type="text" maxlength="80" data-foco="nota:${p.id}" placeholder="Nota (opcional)" value="${escapeHTML(p.nota || '').replace(/"/g, '&quot;')}" oninput="notaPieza('${p.id}', this.value)" aria-label="Nota para ${escapeHTML(p.nombre)}">
+        <button type="button" class="act-btn ghost x" data-foco="quitar:${p.id}" aria-label="Quitar ${escapeHTML(p.nombre)}" onclick="quitarPieza('${p.id}')">×</button>
+      </div>`).join('')
+    : '<div class="w-vacio">Todavía no has marcado ninguna pieza. Tócalas en el dibujo.</div>';
+
+  if(foco){ const el = document.querySelector('#trabajo-sheet ' + foco); if(el) el.focus({ preventScroll:true }); }
+}
+function quitarPieza(id){
+  const i = hojaPiezas.findIndex(p=>p.id === id);
+  if(i < 0) return;
+  hojaRecordadas.set(id, hojaPiezas[i]);
+  hojaPiezas.splice(i, 1);
+  mensajeForm('trabajo-form-msg', '');
+  pintarEditorHoja();
+}
+function toggleZona(id){
+  // Un lado de retrovisor o estribo: se añade o se quita de su fila.
+  const zg = ZONA_GRUPO[id];
+  if(zg){
+    let e = hojaPiezas.find(p=>p.id === zg.g);
+    if(e && e.lados.includes(zg.lado)){
+      e.lados = e.lados.filter(l=> l !== zg.lado);
+      if(!e.lados.length){ quitarPieza(zg.g); return; }
+    }else if(e){
+      e.lados = ['der', 'izq'].filter(l=> l === zg.lado || e.lados.includes(l));
+    }else{
+      e = Object.assign(hojaRecordadas.get(zg.g) || { id:zg.g, acciones:[], nota:'', orden:Date.now() }, { lados:[zg.lado] });
+      hojaPiezas.push(e);
+      ordenarHojaPiezas();
+    }
+    e.nombre = nombreGrupo(zg.g, e.lados);
+    mensajeForm('trabajo-form-msg', '');
+    pintarEditorHoja();
+    return;
+  }
+  const i = hojaPiezas.findIndex(p=>p.id === id);
+  if(i >= 0){
+    hojaRecordadas.set(id, hojaPiezas[i]);
+    hojaPiezas.splice(i, 1);
+  }else{
+    hojaPiezas.push(hojaRecordadas.get(id) || { id, nombre:nombrePieza(id), acciones:[], nota:'', orden:Date.now() });
+    ordenarHojaPiezas();
+  }
+  mensajeForm('trabajo-form-msg', '');
+  pintarEditorHoja();
+}
+function toggleAccion(id, accion){
+  const p = hojaPiezas.find(x=>x.id === id);
+  if(!p) return;
+  if(p.acciones.includes(accion)) p.acciones = p.acciones.filter(a=>a !== accion);
+  else p.acciones = ACCIONES.map(a=>a.id).filter(a=> a === accion || p.acciones.includes(a));
+  pintarEditorHoja();
+}
+function notaPieza(id, valor){
+  const p = hojaPiezas.find(x=>x.id === id);
+  if(p) p.nota = valor;
+}
+async function addOtraPieza(){
+  const nombre = await showPrompt('¿Qué pieza es?', '', 'Ej. Pilar A derecho');
+  if(!nombre) return;
+  hojaPiezas.push({ id:'otra_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), nombre, acciones:[], nota:'', orden:Date.now() });
+  pintarEditorHoja();
+}
+document.getElementById('w-dibujo').addEventListener('click', e=>{
+  const z = e.target.closest('[data-zona]');
+  if(z) toggleZona(z.dataset.zona);
+});
+document.getElementById('w-dibujo').addEventListener('keydown', e=>{
+  const z = e.target.closest('[data-zona]');
+  if(z && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); toggleZona(z.dataset.zona); }
+});
+mqMovil.addEventListener('change', ()=>{
+  if(!document.getElementById('trabajo-sheet').hidden) pintarEditorHoja();
+});
+
+// Matrícula: si el coche ya está en Inspecciones o en Pedidos, se rellena solo.
+function cochesConocidos(){
+  const mapa = new Map();
+  pedidos.forEach(p=>{ if(p.matricula) mapa.set(norm(p.matricula), { matricula:p.matricula, marca:p.marca || '', insp:null }); });
+  inspecciones.slice().sort((a,b)=> (a.creada || '').localeCompare(b.creada || '')).forEach(i=>{
+    if(!i.matricula) return;
+    const prev = mapa.get(norm(i.matricula));
+    mapa.set(norm(i.matricula), { matricula:i.matricula, marca:i.marca || (prev && prev.marca) || '', insp:i });
+  });
+  return mapa;
+}
+function rellenarListasHoja(){
+  document.getElementById('w-matriculas').innerHTML = Array.from(cochesConocidos().values())
+    .map(c=>`<option value="${escapeHTML(c.matricula)}">${escapeHTML(c.marca)}</option>`).join('');
+  const nombres = Array.from(new Set(hojas.map(h=>h.trabajador).filter(Boolean))).sort((a,b)=>a.localeCompare(b));
+  document.getElementById('w-trabajadores').innerHTML = nombres.map(n=>`<option value="${escapeHTML(n)}"></option>`).join('');
+}
+function cocheDeMatricula(){
+  const v = document.getElementById('w-matricula').value;
+  const c = norm(v) ? cochesConocidos().get(norm(v)) : null;
+  const hint = document.getElementById('w-matricula-hint');
+  hojaInspId = c && c.insp ? c.insp.id : null;
+  if(!c){ hint.textContent = ''; return; }
+  const marca = document.getElementById('w-marca');
+  if(!marca.value.trim() && c.marca) marca.value = c.marca;
+  hint.textContent = c.insp && c.insp.creada
+    ? `Coche de la inspección del ${formatFecha(c.insp.creada.slice(0,10))}`
+    : 'Coche que ya está en Pedidos';
+}
+document.getElementById('w-matricula').addEventListener('input', cocheDeMatricula);
+
+function limpiarFormHoja(){
+  editingHojaId = null;
+  hojaInspId = null;
+  hojaPiezas = [];
+  hojaRecordadas.clear();
+  ['w-matricula', 'w-marca', 'w-trabajador', 'w-entrega', 'w-notas'].forEach(id=>{ document.getElementById(id).value = ''; });
+  document.getElementById('w-recibido').value = formatFecha(todayISO());
+  document.getElementById('w-matricula-hint').textContent = '';
+  document.getElementById('trabajo-form-title').textContent = 'Nuevo trabajo';
+  document.getElementById('trabajo-save-btn').textContent = 'Guardar';
+  mensajeForm('trabajo-form-msg', '');
+}
+function abrirFormHoja(){
+  rellenarListasHoja();
+  if(!document.getElementById('w-recibido').value) document.getElementById('w-recibido').value = formatFecha(todayISO());
+  pintarEditorHoja();
+  abrirSheet('trabajo-sheet', editingHojaId ? null : 'w-matricula');
+}
+function nuevaHoja(){
+  if(editingHojaId) limpiarFormHoja();
+  abrirFormHoja();
+}
+// Desde una inspección: el coche ya viene puesto.
+function nuevaHojaDesdeInsp(inspId){
+  const insp = inspecciones.find(x=>x.id === inspId);
+  if(!insp) return;
+  limpiarFormHoja();
+  document.getElementById('w-matricula').value = insp.matricula;
+  document.getElementById('w-marca').value = insp.marca || '';
+  cocheDeMatricula();
+  hojaInspId = insp.id;
+  rellenarListasHoja();
+  pintarEditorHoja();
+  abrirSheet('trabajo-sheet', 'w-trabajador');
+}
+function startEditHoja(id){
+  const h = hojas.find(x=>x.id === id);
+  if(!h) return;
+  limpiarFormHoja();
+  editingHojaId = id;
+  hojaInspId = h.inspId || null;
+  document.getElementById('w-matricula').value = h.matricula;
+  document.getElementById('w-marca').value = h.marca || '';
+  document.getElementById('w-trabajador').value = h.trabajador || '';
+  document.getElementById('w-recibido').value = h.fechaRecepcion ? formatFecha(h.fechaRecepcion) : '';
+  document.getElementById('w-entrega').value = h.fechaEntrega ? formatFecha(h.fechaEntrega) : '';
+  document.getElementById('w-notas').value = h.notas || '';
+  hojaPiezas = h.piezas.map((p, i)=> Object.assign({ id:p.id, nombre:p.nombre, acciones:p.acciones.slice(), nota:p.nota || '', orden:i }, p.lados ? { lados:p.lados.slice() } : {}));
+  document.getElementById('trabajo-form-title').textContent = 'Editar trabajo';
+  document.getElementById('trabajo-save-btn').textContent = 'Guardar cambios';
+  abrirFormHoja();
+}
+function cancelEditHoja(){
+  limpiarFormHoja();
+  cerrarSheet('trabajo-sheet');
+}
+
+async function guardarHoja(conPDF){
+  const matricula = document.getElementById('w-matricula').value.trim().toUpperCase();
+  const leerFecha = id => {
+    const v = document.getElementById(id).value.trim();
+    if(!v) return '';
+    return parseDDMMYY(v) || null;
+  };
+  const fechaRecepcion = leerFecha('w-recibido');
+  const fechaEntrega = leerFecha('w-entrega');
+  if(!matricula){ mensajeForm('trabajo-form-msg', 'Indica la matrícula del coche.'); document.getElementById('w-matricula').focus(); return; }
+  if(fechaRecepcion === null || fechaEntrega === null){ mensajeForm('trabajo-form-msg', 'Las fechas deben tener el formato dd/mm/aa.'); return; }
+  if(fechaRecepcion && fechaEntrega && fechaEntrega < fechaRecepcion){ mensajeForm('trabajo-form-msg', 'La fecha de entrega no puede ser anterior a la de recepción.'); return; }
+  if(!hojaPiezas.length){ mensajeForm('trabajo-form-msg', 'Marca en el dibujo al menos una pieza.'); return; }
+  mensajeForm('trabajo-form-msg', '');
+
+  const datos = {
+    matricula,
+    marca: document.getElementById('w-marca').value.trim(),
+    trabajador: document.getElementById('w-trabajador').value.trim(),
+    fechaRecepcion, fechaEntrega,
+    notas: document.getElementById('w-notas').value.trim(),
+    piezas: hojaPiezas.map(p=> Object.assign({ id:p.id, nombre:p.nombre, acciones:p.acciones.slice(), nota:(p.nota || '').trim() }, p.lados ? { lados:p.lados.slice() } : {})),
+    inspId: hojaInspId
+  };
+  let h;
+  if(editingHojaId){
+    h = hojas.find(x=>x.id === editingHojaId);
+    if(!h){ cancelEditHoja(); return; }
+    Object.assign(h, datos);
+  }else{
+    h = Object.assign({
+      id: 'hoja_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      estado: 'abierta', fechaTerminada: '',
+      anotadoPor: nombreUsuario(),
+      creada: new Date().toISOString()
+    }, datos);
+    hojas.push(h);
+  }
+  const editando = !!editingHojaId;
+  limpiarFormHoja();
+  cerrarSheet('trabajo-sheet');
+  if(conPDF) verHojaTrabajo(h.id);
+  await saveHoja(h);
+  renderTrabajos();
+  if(!conPDF) showToast(editando ? 'Trabajo actualizado.' : 'Trabajo guardado.');
+}
+document.getElementById('nueva-hoja-btn').addEventListener('click', nuevaHoja);
+document.getElementById('trabajo-save-btn').addEventListener('click', ()=> guardarHoja(false));
+document.getElementById('trabajo-pdf-btn').addEventListener('click', ()=> guardarHoja(true));
+document.getElementById('trab-search').addEventListener('input', conEspera(renderTrabajos, 180));
+document.getElementById('toggle-trab-hechas').addEventListener('click', ()=>{
+  trabHechasVisible = !trabHechasVisible;
+  renderTrabajos();
+});
+['w-recibido', 'w-entrega'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', formatFechaInput);
+  createDatePicker(id, id + '-cal-btn', id + '-calendar', null);
+});
+
+// --- PDF: la hoja que se imprime y se le da al trabajador ---------------------
+// Todo cabe siempre en una sola página A4: con muchas piezas o notas largas, el
+// dibujo y las filas se hacen más pequeños y las notas muy largas se recortan.
+const NIVELES_HOJA = [
+  { dib:122, fila:8.5, fsP:9.5, lhP:4.2, fsN:8,   lhN:3.6, pad:4.5, nomMax:2, notaMax:3, fsI:9,   lhI:4.2, indMax:8, obs:2, caja:4.4 },
+  { dib:112, fila:7.5, fsP:9.5, lhP:4.2, fsN:8,   lhN:3.6, pad:3.5, nomMax:2, notaMax:2, fsI:9,   lhI:4.2, indMax:6, obs:2, caja:4.2 },
+  { dib:102, fila:6.5, fsP:9,   lhP:3.9, fsN:7.5, lhN:3.3, pad:3,   nomMax:2, notaMax:2, fsI:8.5, lhI:3.9, indMax:4, obs:1, caja:4 },
+  { dib:92,  fila:5.6, fsP:8.5, lhP:3.6, fsN:7,   lhN:3,   pad:2.4, nomMax:1, notaMax:1, fsI:8,   lhI:3.6, indMax:3, obs:1, caja:3.6 }
+];
+function crearPdfHoja(h){
+  if(!window.jspdf){
+    showToast('No se pudo cargar el generador de PDF. Comprueba tu conexión e inténtalo de nuevo.', true);
+    return null;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'mm', format:'a4'});
+  const M = 16, ANCHO = 210 - M*2, FIN = 282;   // FIN: la línea de la firma, encima del pie
+  const INK = [19,20,16], MUTED = [107,109,102], FAINT = [139,141,133], LINE = [222,222,215], SOFT = [244,244,241], ACCENT = [232,162,61];
+  const PT = 0.3528;
+  const t = s => String(s == null ? '' : s).replace(/[  ]/g, ' ').replace(/−/g, '-').replace(/[←↑]/g, '').replace(/…/g, '...');
+  const color = c => doc.setTextColor(c[0], c[1], c[2]);
+  const fuente = (size, bold) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); };
+  const hoy = formatFecha(todayISO());
+  const piezas = h.piezas;
+
+  // Texto partido en líneas; si pasa de max líneas, se corta con «...».
+  const recortar = (texto, fs, bold, ancho, max) => {
+    fuente(fs, bold);
+    let l = doc.splitTextToSize(t(texto), ancho);
+    if(l.length > max){
+      l = l.slice(0, max);
+      let u = l[max - 1];
+      while(u.length && doc.getTextWidth(u + '...') > ancho) u = u.slice(0, -1);
+      l[max - 1] = u.replace(/[\s,.;:]+$/, '') + '...';
+    }
+    return l;
+  };
+  const cols = [
+    {t:'Nº', w:9}, {t:'Pieza', w:56}, {t:'Reparar', w:19, c:true}, {t:'Sustituir', w:19, c:true},
+    {t:'Pintar', w:19, c:true}, {t:'Hecho', w:15, c:true}, {t:'Notas', w:41}
+  ];
+  const ARR = 14, ABA = DIB_H - 14;              // el dibujo, sin el margen vacío del lienzo
+  const ALTO_DIB = (ABA - ARR) / DIB_W;          // mm de alto por mm de ancho
+  const Y_DATOS = 66;                            // donde acaban la cabecera y los datos
+
+  // Cuánto ocupa todo con un nivel de tamaños.
+  function plan(L){
+    const filas = piezas.map(p=>{
+      const nombre = recortar(p.nombre, L.fsP, true, cols[1].w - 4, L.nomMax);
+      const nota = p.nota ? recortar(p.nota, L.fsN, false, cols[6].w - 4, L.notaMax) : [];
+      return { nombre, nota, alto: Math.max(L.fila, Math.max(nombre.length * L.lhP, nota.length * L.lhN) + L.pad) };
+    });
+    const ind = h.notas ? recortar(h.notas, L.fsI, false, ANCHO - 8, L.indMax) : [];
+    const altoInd = ind.length ? ind.length * L.lhI + 9 + 5 : 0;
+    const altoFilas = filas.reduce((s, f)=> s + f.alto, 0);
+    const fin = Y_DATOS + L.dib * ALTO_DIB + 4 + 7 + altoFilas + 13 + altoInd + 2 + L.obs * 7.5 + 9;
+    return { L, filas, ind, altoInd, altoFilas, fin };
+  }
+  let pl = null;
+  for(const L of NIVELES_HOJA){ pl = plan(L); if(pl.fin <= FIN) break; }
+  if(pl.fin > FIN){
+    // Muchísimas piezas: dibujo pequeño y filas tan bajas como haga falta.
+    const n = Math.max(1, piezas.length);
+    let base = Object.assign({}, NIVELES_HOJA[NIVELES_HOJA.length - 1], { dib:80, nomMax:1, notaMax:1, indMax:2, pad:1.2 });
+    let p0 = plan(base);
+    if((FIN - (p0.fin - p0.altoFilas)) / n < 3.2){
+      base = Object.assign(base, { dib:64, indMax:1 });
+      p0 = plan(base);
+    }
+    const fila = (FIN - (p0.fin - p0.altoFilas)) / n;
+    const pad = Math.min(1.2, fila * 0.3), lh = fila - pad;
+    pl = plan(Object.assign(base, { fila, pad, lhP:lh, lhN:lh, fsP:Math.min(8.5, lh / 0.42), fsN:Math.min(7, lh / 0.42), caja:Math.max(1, Math.min(3.6, fila - 0.9)) }));
+  }
+  const L = pl.L;
+  let y = 20;
+
+  // Cabecera, igual que la hoja de precios.
+  const marcaEl = document.querySelector('.brandmark');
+  const segunda = marcaEl && marcaEl.querySelector('span') ? marcaEl.querySelector('span').textContent : '';
+  const primera = marcaEl ? marcaEl.textContent.slice(0, marcaEl.textContent.length - segunda.length) : 'Bielify';
+  fuente(19, true); color(INK);
+  doc.text(t(primera.toUpperCase()), M, y);
+  if(segunda){ color(ACCENT); doc.text(t(segunda.toUpperCase()), M + doc.getTextWidth(t(primera.toUpperCase())), y); }
+  fuente(12, true); color(INK);
+  doc.text('HOJA DE TRABAJO', 210 - M, y - 1.5, {align:'right'});
+  fuente(9, false); color(MUTED);
+  doc.text(`Fecha: ${hoy}`, 210 - M, y + 4, {align:'right'});
+  y += 9;
+  doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.5); doc.line(M, y, 210 - M, y);
+  y += 9;
+
+  // Datos del coche y del trabajo, en tres columnas.
+  const datos = [
+    ['Matrícula', h.matricula, 13],
+    ['Vehículo', h.marca || '—'],
+    ['Trabajo realizado por', h.trabajador || '—'],
+    ['Fecha de recepción', h.fechaRecepcion ? formatFecha(h.fechaRecepcion) : '—'],
+    ['Fecha de entrega', h.fechaEntrega ? formatFecha(h.fechaEntrega) : '—'],
+    ['Cantidad de piezas', numPiezas(totalPiezas(piezas))]
+  ];
+  datos.forEach((d, i)=>{
+    const x = M + (i % 3) * (ANCHO / 3);
+    const yy = y + Math.floor(i / 3) * 12.5;
+    fuente(7.5, false); color(FAINT); doc.text(t(d[0].toUpperCase()), x, yy);
+    fuente(d[2] || 11, true); color(INK);
+    doc.text(doc.splitTextToSize(t(d[1]), ANCHO / 3 - 4)[0], x, yy + 5.5);
+  });
+  y = Y_DATOS;
+
+  // El dibujo del coche, con las piezas marcadas en negro y su número de la tabla.
+  const k = L.dib / DIB_W, esc = L.dib / 122;
+  const x0 = M + (ANCHO - L.dib) / 2, y0 = y;
+  const P = p => ({ x: x0 + p.x * k, y: y0 + (p.y - ARR) * k });
+  const trazo = (pts, estilo, cerrado) => {
+    const q = pts.map(P);
+    doc.lines(q.slice(1).map((p, i)=>[p.x - q[i].x, p.y - q[i].y]), q[0].x, q[0].y, [1,1], estilo, cerrado);
+  };
+  const sel = selDibujo(piezas);
+  doc.setLineJoin('round');
+  ZONAS.forEach(z=>{
+    const on = sel.has(z.id), d = DIB.zonas[z.id];
+    doc.setLineWidth(0.22);
+    if(on){ doc.setFillColor(INK[0], INK[1], INK[2]); doc.setDrawColor(255, 255, 255); }
+    else  { doc.setFillColor(255, 255, 255); doc.setDrawColor(INK[0], INK[1], INK[2]); }
+    d.formas.forEach(f=> trazo(f, 'FD', true));
+    doc.setLineWidth(0.15);
+    if(on) doc.setDrawColor(150, 151, 145); else doc.setDrawColor(MUTED[0], MUTED[1], MUTED[2]);
+    d.deco.forEach(f=> trazo(f.pts, 'S', f.cerrado));
+  });
+  doc.setFillColor(255, 255, 255);
+  DIB.deco.forEach(d=>{
+    if(d.c){
+      const c = P(d.c);
+      doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.2);
+      doc.circle(c.x, c.y, d.r * k, 'FD');
+    }else{
+      if(d.suave){ doc.setDrawColor(MUTED[0], MUTED[1], MUTED[2]); doc.setLineWidth(0.15); }
+      else { doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.22); }
+      trazo(d.pts, 'S', d.cerrado);
+    }
+  });
+  fuente(Math.max(5.5, 6.5 * esc), true); color(FAINT);
+  DIB.rotulos.forEach(r=>{
+    const p = P(r.h);
+    doc.text(t(r.txt), p.x, p.y, { align: r.h.a === 'end' ? 'right' : 'center' });
+  });
+  const rNum = Math.max(1.8, 2.3 * esc);
+  [...sel.entries()].forEach(([id, e])=>{
+    const d = DIB.zonas[id];
+    if(!d) return;
+    const c = P(d.num);
+    doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]);
+    doc.circle(c.x, c.y, rNum, 'F');
+    fuente(rNum * 3.25, true); color(INK);
+    doc.text(String(e.n), c.x, c.y + rNum * 0.41, {align:'center'});
+  });
+  y = y0 + (ABA - ARR) * k + 4;
+
+  // Tabla: qué hacer en cada pieza y una casilla para marcar lo terminado.
+  doc.setFillColor(SOFT[0], SOFT[1], SOFT[2]);
+  doc.rect(M, y, ANCHO, 7, 'F');
+  fuente(8, true); color(MUTED);
+  let xc = M;
+  cols.forEach(c=>{
+    if(c.c) doc.text(c.t, xc + c.w / 2, y + 4.7, {align:'center'});
+    else doc.text(c.t, xc + 2, y + 4.7);
+    xc += c.w;
+  });
+  y += 7;
+  const caja = (cx, cy, marcada) => {
+    const s = L.caja, x = cx - s / 2, yy = cy - s / 2, f = s / 4.4;
+    doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.3);
+    if(marcada){
+      doc.setFillColor(INK[0], INK[1], INK[2]);
+      doc.rect(x, yy, s, s, 'FD');
+      doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.55 * f);
+      doc.lines([[1.1 * f, 1.1 * f], [2.1 * f, -2.5 * f]], x + 0.95 * f, yy + 2.25 * f, [1,1], 'S', false);
+    }else{
+      doc.rect(x, yy, s, s, 'S');
+    }
+  };
+  // Varias líneas centradas en vertical alrededor de «medio».
+  const bloque = (lineas, fs, lh, x, medio) => {
+    doc.text(lineas, x, medio + fs * PT * 0.35 - (lineas.length - 1) * lh / 2, { lineHeightFactor: lh / (fs * PT) });
+  };
+  pl.filas.forEach((f, i)=>{
+    const p = piezas[i];
+    const medio = y + f.alto / 2;
+    let x = M;
+    // El número, en el mismo círculo que en el dibujo.
+    const r = Math.max(0.6, Math.min(2.3, f.alto / 2 - 0.4));
+    doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]);
+    doc.circle(x + 4.2, medio, r, 'F');
+    fuente(r * 3.25, true); color(INK); doc.text(String(i + 1), x + 4.2, medio + r * 0.41, {align:'center'}); x += cols[0].w;
+    fuente(L.fsP, true); color(INK); bloque(f.nombre, L.fsP, L.lhP, x + 2, medio); x += cols[1].w;
+    ['reparar', 'sustituir', 'pintar'].forEach((a, j)=>{
+      const c = cols[2 + j];
+      if(p.acciones.includes(a)) caja(x + c.w / 2, medio, true);
+      x += c.w;
+    });
+    caja(x + cols[5].w / 2, medio, false); x += cols[5].w;
+    if(f.nota.length){ fuente(L.fsN, false); color(MUTED); bloque(f.nota, L.fsN, L.lhN, x + 2, medio); }
+    y += f.alto;
+    doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y, 210 - M, y);
+  });
+
+  // Total y resumen.
+  y += 6;
+  fuente(11, true); color(INK);
+  doc.text(`Total: ${txtPiezas(totalPiezas(piezas))}`, 210 - M, y, {align:'right'});
+  const resumen = ACCIONES.map(a=>{
+    const n = totalPiezas(piezas.filter(p=>p.acciones.includes(a.id)));
+    return n ? `${a.txt}: ${numPiezas(n)}` : '';
+  }).filter(Boolean).join('   ·   ');
+  if(resumen){ fuente(9, false); color(MUTED); doc.text(t(resumen), M, y); }
+  y += 7;
+
+  if(pl.ind.length){
+    const alto = pl.ind.length * L.lhI + 9;
+    doc.setFillColor(SOFT[0], SOFT[1], SOFT[2]);
+    doc.roundedRect(M, y, ANCHO, alto, 2, 2, 'F');
+    fuente(7.5, true); color(MUTED); doc.text('INDICACIONES', M + 4, y + 5);
+    fuente(L.fsI, false); color(INK);
+    doc.text(pl.ind, M + 4, y + 9.5, { lineHeightFactor: L.lhI / (L.fsI * PT) });
+    y += alto + 5;
+  }
+
+  // Para rellenar a mano: usa el sitio que quede, hasta 4 líneas.
+  // Va siempre al pie de la página.
+  const lineasObs = Math.min(4, Math.max(L.obs, Math.floor((FIN - y - 11) / 7.5)));
+  y = Math.max(y, FIN - (2 + lineasObs * 7.5 + 9));
+  fuente(7.5, true); color(MUTED);
+  doc.text('OBSERVACIONES DEL TRABAJADOR', M, y + 2);
+  doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.3);
+  for(let i = 1; i <= lineasObs; i++) doc.line(M, y + 2 + i * 7.5, 210 - M, y + 2 + i * 7.5);
+  y += 2 + lineasObs * 7.5 + 9;
+  fuente(9, false); color(INK);
+  doc.text('Terminado el  ____ / ____ / ______', M, y);
+  doc.text('Firma  ______________________________', 210 - M, y, {align:'right'});
+
+  fuente(7.5, false); color(FAINT);
+  doc.text(t(`Documento interno del taller · ${h.matricula} · generado el ${hoy}.`), M, 288);
+
+  return {
+    blob: doc.output('blob'),
+    nombre: `hoja-trabajo_${norm(h.matricula).toUpperCase()}_${hoy.replace(/\//g,'-')}.pdf`
+  };
+}
+
+// --- Vista previa de la hoja, con Descargar e Imprimir -------------------------
+let pdfjsCarga = null;
+function cargarPdfjs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(!pdfjsCarga) pdfjsCarga = new Promise((res, rej)=>{
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = ()=>{
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      res(window.pdfjsLib);
+    };
+    s.onerror = ()=>{ pdfjsCarga = null; s.remove(); rej(new Error('pdf.js')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsCarga;
+}
+let hojaPrev = null;   // { blob, nombre, img }: la hoja que se está viendo
+function soltarHojaPrev(){
+  if(hojaPrev && hojaPrev.img) URL.revokeObjectURL(hojaPrev.img);
+  hojaPrev = null;
+  document.getElementById('hoja-print').innerHTML = '';
+}
+async function verHojaTrabajo(id){
+  const h = hojas.find(x=>x.id === id);
+  if(!h) return;
+  const r = crearPdfHoja(h);
+  if(!r) return;
+  soltarHojaPrev();
+  const actual = hojaPrev = { blob:r.blob, nombre:r.nombre, img:null };
+  const cont = document.getElementById('hoja-prev');
+  cont.innerHTML = '<div class="hoja-prev-msg">Preparando la vista previa…</div>';
+  document.getElementById('hoja-prev-title').textContent = 'Hoja de trabajo · ' + h.matricula;
+  abrirSheet('hoja-sheet', 'hoja-dl-btn');
+  try{
+    const lib = await cargarPdfjs();
+    const pdf = await lib.getDocument({ data: await r.blob.arrayBuffer() }).promise;
+    const page = await pdf.getPage(1);
+    // A unos 215 ppp: se ve nítida en pantalla y sirve también para imprimir.
+    const vp = page.getViewport({ scale: 3 });
+    const c = document.createElement('canvas');
+    c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    const png = await new Promise(res=> c.toBlob(res, 'image/png'));
+    if(hojaPrev !== actual) return;   // se cerró o se abrió otra mientras tanto
+    actual.img = URL.createObjectURL(png);
+    cont.innerHTML = `<img src="${actual.img}" alt="Vista previa de la hoja de trabajo de ${escapeHTML(h.matricula)}">`;
+    document.getElementById('hoja-print').innerHTML = `<img src="${actual.img}" alt="">`;
+  }catch(e){
+    if(hojaPrev !== actual) return;
+    cont.innerHTML = '<div class="hoja-prev-msg">No se pudo mostrar la vista previa (¿sin conexión?). Puedes descargarla o imprimirla igualmente.</div>';
+  }
+}
+document.getElementById('hoja-dl-btn').addEventListener('click', ()=>{
+  if(!hojaPrev) return;
+  saveOrShareFile(hojaPrev.blob, hojaPrev.nombre, 'application/pdf', 'Hoja de trabajo')
+    .then(r=>{ if(r === 'downloaded') showToast('PDF descargado.'); })
+    .catch(()=> showToast('No se pudo descargar el PDF.', true));
+});
+document.getElementById('hoja-print-btn').addEventListener('click', ()=>{
+  if(!hojaPrev) return;
+  if(!hojaPrev.img){
+    // Sin vista previa: se abre el PDF y se imprime desde el visor del navegador.
+    const url = URL.createObjectURL(hojaPrev.blob);
+    if(!window.open(url, '_blank')) saveOrShareFile(hojaPrev.blob, hojaPrev.nombre, 'application/pdf', 'Hoja de trabajo');
+    setTimeout(()=> URL.revokeObjectURL(url), 60000);
+    return;
+  }
+  // Se imprime solo la hoja, a tamaño A4 y sin márgenes del navegador.
+  let pag = document.getElementById('hoja-print-pagina');
+  if(!pag){
+    pag = document.createElement('style');
+    pag.id = 'hoja-print-pagina';
+    pag.textContent = '@page{size:A4 portrait; margin:0;}';
+    document.head.appendChild(pag);
+  }
+  document.body.classList.add('imprimiendo-hoja');
+  window.print();
+});
+window.addEventListener('afterprint', ()=>{
+  document.body.classList.remove('imprimiendo-hoja');
+  const pag = document.getElementById('hoja-print-pagina');
+  if(pag) pag.remove();
+});
+
 function showLoginGate(){
   document.getElementById('login-gate').classList.add('show');
   document.getElementById('login-password').value = '';
@@ -4104,24 +5707,28 @@ async function startApp(){
     // Se vuelve a la pestaña en la que se estaba, en vez de siempre a Pedidos.
     try{
       const ultima = localStorage.getItem('carservice-vista');
-      if(ultima === 'inspecciones') switchView('inspecciones');
+      if(ultima && ultima !== 'pedidos') switchView(ultima);
     }catch(e){}
   }
   pedidos = await loadPedidos();
   inspecciones = await loadInspecciones();
   proveedorTels = await loadProveedores();
+  hojas = await loadHojas();
   render();
   renderInspecciones();
+  renderTrabajos();
   autoBackup(); // copia automática diaria (no bloquea la interfaz)
 }
 
 // Al volver a la pestaña, recargar por si otro dispositivo cambió algo.
 document.addEventListener('visibilitychange', async ()=>{
-  if(document.visibilityState === 'visible' && appStarted && usingSupabase() && hasValidSession() && !editingId && !editingInspId){
+  if(document.visibilityState === 'visible' && appStarted && usingSupabase() && hasValidSession() && !editingId && !editingInspId && !editingHojaId){
     pedidos = await loadPedidos();
     inspecciones = await loadInspecciones();
+    hojas = await loadHojas();
     render();
     renderInspecciones();
+    renderTrabajos();
   }
 });
 
