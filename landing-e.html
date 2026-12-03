@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bielify · La pieza que mueve tu taller</title>
+<meta name="description" content="Pedidos de recambios, peritajes y presupuestos para clientes y aseguradoras, conectados en un solo lugar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* Bielify · página de inicio
+     Mismos colores y letra que la app (index.html).
+     Variante E: solo la palabra BIELIFY enorme. */
+  :root{
+    --font:'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bg:#EFEEEA; --surface:#FFFFFF; --line:#E2E1DB;
+    --ink:#131410; --muted:#5A5C55; --accent:#E8A23D; --accent-text:#7C4F17;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+  a{color:inherit}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+  /* Cabecera */
+  header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:24px clamp(20px,3.4vw,48px)}
+  .logo{font-weight:800;font-size:26px;letter-spacing:0.02em;text-transform:uppercase;text-decoration:none}
+  .pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--surface);border:0;font:600 14px var(--font);letter-spacing:0.04em;text-transform:uppercase;text-decoration:none;color:var(--ink);cursor:pointer}
+  .pill:hover{background:#F7F7F4}
+  .pill-dark{background:var(--ink);color:#fff}
+  .pill-dark:hover{background:#2E2F2A}
+  .lang{display:flex;gap:2px;background:var(--surface);border-radius:999px;padding:4px}
+  .lang button{border:0;border-radius:999px;min-height:36px;padding:0 13px;font:600 13px var(--font);letter-spacing:0.04em;background:transparent;color:var(--muted);cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+  /* Escena principal */
+  .hero{position:relative;min-height:calc(100vh - 92px);overflow:hidden}
+  .shadows{position:absolute;inset:-92px 0 0 0;pointer-events:none;overflow:hidden}
+  .shadows g{filter:blur(22px);opacity:.11}
+  .spin{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}
+  .spin.rev{animation-direction:reverse;animation-duration:80s}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .stage{position:relative;display:block;width:100%;max-width:1600px;height:auto;margin:0 auto}
+  .word{font-family:var(--font);font-weight:900;letter-spacing:-0.02em}
+
+  .intro{position:absolute;left:clamp(20px,3.4vw,48px);bottom:40px;z-index:3;width:min(440px,34vw)}
+  h1{margin:0;font-weight:700;font-size:clamp(30px,2.9vw,44px);line-height:1.05;letter-spacing:-0.015em;text-wrap:balance}
+  .sub{margin:14px 0 0;font-size:17px;line-height:1.5;color:var(--muted)}
+  .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:999px;font:600 16px var(--font);text-decoration:none;border:1px solid transparent}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark:hover{background:#2E2F2A}
+  .btn-light{background:var(--surface);color:var(--ink)}
+  .btn-light:hover{border-color:var(--ink)}
+
+  .live{position:absolute;right:clamp(20px,3.4vw,48px);bottom:40px;z-index:3;width:300px;background:var(--ink);color:#fff;border-radius:18px;padding:18px 20px}
+  .live-top{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#C9CAC2}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .live-body{display:flex;gap:12px;align-items:flex-start;margin-top:12px;transition:opacity .35s ease}
+  .live-ico{flex:0 0 auto;width:34px;height:34px;border-radius:10px;background:var(--accent);display:flex;align-items:center;justify-content:center}
+  .live-title{margin:0;font-size:17px;font-weight:700}
+  .live-meta{margin:3px 0 0;font-size:14px;line-height:1.4;color:#C9CAC2}
+
+  /* Cómo funciona */
+  .how{padding:clamp(48px,7vw,96px) clamp(20px,3.4vw,48px);background:var(--surface)}
+  .how h2{margin:0;font-weight:800;font-size:clamp(28px,3vw,40px);letter-spacing:-0.015em}
+  .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}
+  .step{border-top:2px solid var(--ink);padding-top:16px}
+  .step b{display:block;font-weight:800;font-size:15px;color:var(--accent-text)}
+  .step h3{margin:6px 0 0;font-size:22px;font-weight:700}
+  .step p{margin:8px 0 0;font-size:16px;line-height:1.5;color:var(--muted)}
+  footer{padding:24px clamp(20px,3.4vw,48px);font-size:14px;color:var(--muted)}
+
+  @media (max-width:900px){
+    header{padding:16px 18px}
+    .logo{font-size:21px}
+    .pill-product{display:none}
+    .pill{padding:0 16px}
+    .hero{min-height:0}
+    .stage{width:112%;margin-left:-6%}
+    .intro,.live{position:static;width:auto;margin:0 20px}
+    .intro{margin-top:24px}
+    .live{margin-top:28px;margin-bottom:8px}
+    .ctas{flex-direction:column}
+      .ctas .btn{width:100%}
+    .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+  }
+  @media (max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+  @media (prefers-reduced-motion: reduce){.spin,.dot{animation:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="./landing-e.html">Bielify</a>
+  <nav class="pills" aria-label="Principal">
+    <a class="pill pill-product" href="#como" data-i18n="product">Producto</a>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="es" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="pill pill-dark" href="./" data-i18n="login">Entrar</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <!-- Sombras difusas de engranajes, como luz que entra en el taller -->
+  <svg class="shadows" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <defs>
+      <g id="gear"><path d="M0-100l14 0 6-22 26 11-6 22 12 9 19-12 18 20-13 18 7 13 22-3 5 27-22 6 0 15 21 9-9 26-22-6-8 13 14 18-20 18-17-14-13 7 2 22-27 5-6-22h-15l-8 21-26-9 5-22-13-8-17 14-19-20 13-18-7-13-22 2-5-27 22-6v-15l-21-8 9-26 22 5 8-13-14-17 20-19 18 13 13-7-2-22z" /><circle r="42" fill="#EFEEEA"/></g>
+    </defs>
+    <g fill="#131410">
+      <g transform="translate(1260 110) scale(1.9)"><use href="#gear" class="spin"/></g>
+      <g transform="translate(1500 330) scale(1.1)"><use href="#gear" class="spin rev"/></g>
+      <g transform="translate(170 160) scale(1.4)"><use href="#gear" class="spin rev"/></g>
+      <rect x="380" y="-40" width="560" height="70" rx="35" transform="rotate(-12 660 0)"/>
+    </g>
+  </svg>
+
+  <svg class="stage" viewBox="0 0 1600 900" role="img" data-i18n-label="stageLabel" aria-label="">
+    <text class="word" x="800" y="430" text-anchor="middle" font-size="330" fill="#131410">BIELIFY</text>
+  </svg>
+
+  <div class="intro">
+    <h1 data-i18n="h1">La pieza que mueve tu taller.</h1>
+    <p class="sub" data-i18n="sub">Pedidos de recambios, peritajes y presupuestos para clientes y aseguradoras — conectados en un solo lugar.</p>
+    <div class="ctas">
+      <a class="btn btn-dark" href="./"><span data-i18n="cta1">Bielifica tu taller</span>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4l5 5-5 5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn btn-light" href="#como" data-i18n="cta2">Ver cómo funciona</a>
+    </div>
+  </div>
+
+  <aside class="live" aria-live="polite">
+    <div class="live-top"><span class="dot" aria-hidden="true"></span><span data-i18n="liveLabel">Ahora en el taller</span></div>
+    <div class="live-body" id="live-body"></div>
+  </aside>
+</section>
+
+<section class="how" id="como">
+  <h2 data-i18n="howTitle">Cómo funciona</h2>
+  <div class="steps" id="steps"></div>
+</section>
+</main>
+
+<footer>© Bielify</footer>
+
+<script>
+{
+  const T = {
+    es:{
+      title:'Bielify · La pieza que mueve tu taller', product:'Producto', login:'Entrar',
+      h1:'La pieza que mueve tu taller.',
+      sub:'Pedidos de recambios, peritajes y presupuestos para clientes y aseguradoras — conectados en un solo lugar.',
+      cta1:'Bielifica tu taller', cta2:'Ver cómo funciona', liveLabel:'Ahora en el taller', howTitle:'Cómo funciona',
+      stageLabel:'Bielify',
+      live:[['Aseguradora · Presupuesto enviado','Peritaje con 6 fotos, pendiente de aprobación'],
+            ['Proveedor · Pedido de recambios','Pastillas de freno, discos y filtro de aceite'],
+            ['Cliente · Reparación aprobada','Aprobado desde el móvil, listo para empezar']],
+      steps:[['Peritaje','El mecánico revisa el coche y anota las piezas que necesita.'],
+             ['Presupuesto','Precios para el cliente o la aseguradora, listos en PDF.'],
+             ['Pedido','Un toque en «Pedir» y la pieza pasa a pedido con proveedor y precio.'],
+             ['Entrega','Cada pieza queda registrada: qué necesitaba el coche y cuándo llegó.']]
+    },
+    en:{
+      title:'Bielify · The part that keeps your shop moving', product:'Product', login:'Log in',
+      h1:'The part that keeps your shop moving.',
+      sub:'Parts orders, inspections and quotes for customers and insurers — connected in one place.',
+      cta1:'Bielify your shop', cta2:'See how it works', liveLabel:'Now in the shop', howTitle:'How it works',
+      stageLabel:'Bielify',
+      live:[['Insurer · Quote sent','Inspection with 6 photos, awaiting approval'],
+            ['Supplier · Parts order placed','Brake pads, discs and oil filter'],
+            ['Customer · Repair approved','Approved from their phone, ready to start']],
+      steps:[['Inspection','The mechanic checks the car and lists the parts it needs.'],
+             ['Quote','Prices for the customer or the insurer, ready as a PDF.'],
+             ['Order','One tap on “Order” and the part becomes an order with supplier and price.'],
+             ['Handover','Every part stays on record: what the car needed and when it arrived.']]
+    }
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const check = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.2 3L14 5.5" fill="none" stroke="#131410" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  let lang = 'es', liveI = 0;
+  const liveBody = document.getElementById('live-body');
+
+  function renderLive(){
+    const [title, meta] = T[lang].live[liveI];
+    liveBody.innerHTML = `<div class="live-ico">${check}</div><div><p class="live-title">${esc(title)}</p><p class="live-meta">${esc(meta)}</p></div>`;
+  }
+  function setLang(l){
+    lang = l;
+    const t = T[l];
+    document.documentElement.lang = l;
+    document.title = t.title;
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
+    document.querySelectorAll('[data-i18n-label]').forEach(el => el.setAttribute('aria-label', t[el.dataset.i18nLabel]));
+    document.getElementById('steps').innerHTML = t.steps.map((s, i) =>
+      `<div class="step"><b>0${i + 1}</b><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join('');
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+    renderLive();
+    try { localStorage.setItem('bielify-lang', l); } catch (e) {}
+  }
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  let start = 'es';
+  try { start = localStorage.getItem('bielify-lang') || 'es'; } catch (e) {}
+  setLang(T[start] ? start : 'es');
+
+  // En móvil, recortar el lienzo para que no quede hueco bajo la palabra
+  const stage = document.querySelector('.stage');
+  const mq = window.matchMedia('(max-width:900px)');
+  const fit = () => stage.setAttribute('viewBox', mq.matches ? '0 110 1600 410' : '0 0 1600 900');
+  fit(); mq.addEventListener ? mq.addEventListener('change', fit) : mq.addListener(fit);
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // La tarjeta cambia de estado cada pocos segundos
+  setInterval(() => {
+    liveBody.style.opacity = 0;
+    setTimeout(() => { liveI = (liveI + 1) % 3; renderLive(); liveBody.style.opacity = 1; }, 350);
+  }, reduce ? 6000 : 3200);
+}
+</script>
+</body>
+</html>
