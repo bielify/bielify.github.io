@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bielify · Pedidos e inspecciones del taller</title>
+<script>try{if(localStorage.getItem('bielify-idioma')==='en'){document.documentElement.lang='en';document.documentElement.classList.add('i18n-esp');setTimeout(function(){document.documentElement.classList.remove('i18n-esp');},2000);}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -121,6 +122,8 @@
     text-align:left;
   }
   .side-item svg{width:24px; height:24px; flex-shrink:0;}
+  /* Iconos de línea en el ordenador; en el móvil se rellena el de la sección abierta */
+  .side-item svg .ic-f{fill:transparent;}
   .side-item:hover{background:var(--t-surface);}
   .side-item.active{font-weight:700;}
   .side-badge{
@@ -692,6 +695,7 @@
     .side-nav{flex:1; flex-direction:row; gap:0;}
     .side-item{flex:1; flex-direction:column; justify-content:center; gap:2px; padding:7px 2px 5px; border-radius:var(--t-r-sm); font-size:11.5px;}
     .side-item svg{width:23px; height:23px;}
+    .side-item.active svg .ic-f{fill:currentColor;}
     .side-item:hover{background:none;}
     .side-badge{position:absolute; top:3px; left:calc(50% + 7px); margin:0; min-width:18px; padding:1px 5px; font-size:10.5px;}
 
@@ -1307,6 +1311,9 @@
     .login-wordmark{font-size:2rem;}
     .login-form-panel{flex:1 1 auto; justify-content:flex-start; padding:30px 24px 34px;}
   }
+  /* Mientras se pasa la pantalla al inglés, no se enseña en español. */
+  html.i18n-esp body{visibility:hidden;}
+  .aj-idioma{display:flex; gap:6px;}
 </style>
 </head>
 <body>
@@ -1396,10 +1403,10 @@
 <div class="shell">
   <aside class="sidebar">
     <nav class="side-nav" aria-label="Menú principal">
-      <button type="button" class="side-item active" data-seccion="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.55 3.05 3.95 8.6A2.6 2.6 0 0 0 3 10.6v8.6A2.3 2.3 0 0 0 5.3 21.5h3.4v-4.8a3.3 3.3 0 0 1 6.6 0v4.8h3.4a2.3 2.3 0 0 0 2.3-2.3v-8.6a2.6 2.6 0 0 0-.95-2L13.45 3.05a2.25 2.25 0 0 0-2.9 0Z"/></svg><span class="side-txt">Inicio</span></button>
-      <button type="button" class="side-item" data-seccion="trabajos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><defs><mask id="ic-llave-boca"><rect width="24" height="24" fill="#fff"/><path d="M7.9 5.2 5.2 7.9-1.6 1.1 1.1-1.6Z" fill="#000"/></mask></defs><g mask="url(#ic-llave-boca)"><circle cx="7.6" cy="7.6" r="5.6"/></g><path d="M9.5 9.5 19.2 19.2" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg><span class="side-txt">Trabajos</span><span class="side-badge" id="nav-trabajos-n" hidden></span></button>
-      <button type="button" class="side-item" data-seccion="analisis"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 17 9 10.5l5 4.5 6.5-7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3.5" cy="17" r="2.4"/><circle cx="9" cy="10.5" r="2.4"/><circle cx="14" cy="15" r="2.4"/><circle cx="20.5" cy="7.5" r="2.4"/></svg><span class="side-txt">Análisis</span></button>
-      <button type="button" class="side-item" data-seccion="ajustes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9.75 3.3Q12 2 14.25 3.3l4.16 2.4Q20.66 7 20.66 9.6v4.8q0 2.6-2.25 3.9l-4.16 2.4Q12 22 9.75 20.7l-4.16-2.4Q3.34 17 3.34 14.4V9.6q0-2.6 2.25-3.9ZM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8Z"/></svg><span class="side-txt">Ajustes</span></button>
+      <button type="button" class="side-item active" data-seccion="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ic-f" d="M3.5 10.4 11.4 4a1 1 0 0 1 1.2 0l7.9 6.4V20a1 1 0 0 1-1 1H15v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5H4.5a1 1 0 0 1-1-1Z"/></svg><span class="side-txt">Inicio</span></button>
+      <button type="button" class="side-item" data-seccion="trabajos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(2.6 2.2) scale(.84)" stroke-width="2.4"><path class="ic-f" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><path d="M4.2 1.8000000000000003Q4.2 4.4 6.800000000000001 4.4Q4.2 4.4 4.2 7.0Q4.2 4.4 1.6 4.4Q4.2 4.4 4.2 1.8000000000000003Z" fill="currentColor" stroke-width="1"/><path d="M17.6 17.6Q17.6 19.8 19.8 19.8Q17.6 19.8 17.6 22.0Q17.6 19.8 15.400000000000002 19.8Q17.6 19.8 17.6 17.6Z" fill="currentColor" stroke-width="1"/></svg><span class="side-txt">Área de trabajo</span><span class="side-badge" id="nav-trabajos-n" hidden></span></button>
+      <button type="button" class="side-item" data-seccion="analisis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke-width="1.7"><rect class="ic-f" x="1.35" y="14" width="3.3" height="7" rx="1"/><rect class="ic-f" x="7.35" y="3" width="3.3" height="18" rx="1"/><rect class="ic-f" x="13.35" y="10.5" width="3.3" height="10.5" rx="1"/><rect class="ic-f" x="19.35" y="7" width="3.3" height="14" rx="1"/></g></svg><span class="side-txt">Análisis</span></button>
+      <button type="button" class="side-item" data-seccion="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ic-f" fill-rule="evenodd" d="M12.00 2.45L12.61 2.62L13.17 3.10L13.64 3.76L14.03 4.44L14.38 4.99L14.77 5.30L15.27 5.36L15.91 5.22L16.67 5.02L17.46 4.88L18.20 4.94L18.75 5.25L19.06 5.80L19.12 6.54L18.98 7.33L18.78 8.09L18.64 8.73L18.70 9.23L19.01 9.62L19.56 9.97L20.24 10.36L20.90 10.83L21.38 11.39L21.55 12.00L21.38 12.61L20.90 13.17L20.24 13.64L19.56 14.03L19.01 14.38L18.70 14.77L18.64 15.27L18.78 15.91L18.98 16.67L19.12 17.46L19.06 18.20L18.75 18.75L18.20 19.06L17.46 19.12L16.67 18.98L15.91 18.78L15.27 18.64L14.77 18.70L14.38 19.01L14.03 19.56L13.64 20.24L13.17 20.90L12.61 21.38L12.00 21.55L11.39 21.38L10.83 20.90L10.36 20.24L9.97 19.56L9.62 19.01L9.23 18.70L8.73 18.64L8.09 18.78L7.33 18.98L6.54 19.12L5.80 19.06L5.25 18.75L4.94 18.20L4.88 17.46L5.02 16.67L5.22 15.91L5.36 15.27L5.30 14.77L4.99 14.38L4.44 14.03L3.76 13.64L3.10 13.17L2.62 12.61L2.45 12.00L2.62 11.39L3.10 10.83L3.76 10.36L4.44 9.97L4.99 9.62L5.30 9.23L5.36 8.73L5.22 8.09L5.02 7.33L4.88 6.54L4.94 5.80L5.25 5.25L5.80 4.94L6.54 4.88L7.33 5.02L8.09 5.22L8.73 5.36L9.23 5.30L9.62 4.99L9.97 4.44L10.36 3.76L10.83 3.10L11.39 2.62ZM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6Z"/></svg><span class="side-txt">Ajustes</span></button>
     </nav>
   </aside>
   <div class="shell-main">
@@ -1457,9 +1464,9 @@
     <p class="data-note">Anota lo que el mecánico detecta. Cuando llames al proveedor, pulsa «Pedir» en cada pieza para pasarla a Pedidos.</p>
   </section>
 
-  <section id="view-trabajos" class="view" aria-label="Trabajos" hidden>
+  <section id="view-trabajos" class="view" aria-label="Área de trabajo" hidden>
     <div class="view-head">
-      <h1 class="view-title">Trabajos</h1>
+      <h1 class="view-title">Área de trabajo</h1>
       <button type="button" class="btn-nuevo" id="nueva-hoja-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo trabajo</button>
     </div>
 
@@ -1498,6 +1505,10 @@
         <div class="aj-fila">
           <div class="aj-txt"><b>Quién usa este dispositivo</b><span>Su nombre se guarda en cada pedido, inspección y trabajo que anote.</span></div>
           <div class="aj-val"><span class="avatar" data-quien-av>?</span><span data-quien-nombre>¿Quién eres?</span><button type="button" class="act-btn whoami-open">Cambiar</button></div>
+        </div>
+        <div class="aj-fila">
+          <div class="aj-txt"><b>Idioma</b><span>El idioma de la app en este dispositivo.</span></div>
+          <div class="aj-val aj-idioma" role="group" aria-label="Idioma" translate="no"><button type="button" class="act-btn" data-idioma="es" lang="es">Español</button><button type="button" class="act-btn" data-idioma="en" lang="en">English</button></div>
         </div>
       </div>
     </div>
@@ -1877,6 +1888,319 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
+// ===== IDIOMA ================================================================
+// La app está escrita en español. En inglés, todo lo que sale en pantalla (y en
+// los PDF) pasa por este diccionario. Lo que escribe el taller (matrículas,
+// piezas, notas, proveedores...) se queda tal cual.
+// Claves: {n} = número, fecha o importe; {*} = cualquier texto.
+const IDIOMA = (()=>{ try{ return localStorage.getItem('bielify-idioma') === 'en' ? 'en' : 'es'; }catch(e){ return 'es'; } })();
+const EN = {
+  // Menú y pantallas
+  'Inicio':'Home', 'Área de trabajo':'Work area', 'Análisis':'Analytics', 'Ajustes':'Settings', 'Menú principal':'Main menu',
+  'Pedidos':'Orders', 'Inspecciones':'Inspections', 'Recibidos':'Received', 'Inspecciones hechas':'Completed inspections',
+  'Terminadas':'Finished', 'Trabajos':'Jobs', 'Pendientes':'Pending',
+  'Inspecciones y pedidos':'Inspections and orders', 'Pedidos e inspecciones en un solo sitio':'Orders and inspections in one place',
+  'Pedidos e inspecciones del taller':'Workshop orders and inspections',
+  'Control de pedidos de piezas e inspecciones, para todo el taller.':'Track parts orders and inspections for the whole workshop.',
+  // Acceso
+  'Acceso al taller':'Workshop sign-in', 'Acceso protegido con contraseña':'Password-protected access', 'Inicia sesión':'Sign in',
+  'Introduce el correo y la contraseña del taller.':'Enter the workshop email and password.',
+  'Correo':'Email', 'Contraseña':'Password', 'correo@taller.com':'email@workshop.com', 'Entrar':'Sign in', 'Entrando…':'Signing in…',
+  'Herramienta interna':'Internal tool', 'Conexión cifrada (HTTPS)':'Encrypted connection (HTTPS)',
+  'Correo o contraseña incorrectos.':'Wrong email or password.', 'No se pudo iniciar sesión.':'Could not sign in.',
+  'No se pudo iniciar sesión. Revisa tu conexión.':'Could not sign in. Check your connection.', 'Sesión caducada':'Session expired',
+  'Para el taller':'For the workshop', 'Compartido entre todos los dispositivos':'Shared across all devices',
+  'Los datos se guardan en la base de datos del taller y se comparten entre todos los dispositivos que abran esta página.':'Data is saved in the workshop database and shared with every device that opens this page.',
+  // Botones
+  'Nuevo pedido':'New order', 'Nueva inspección':'New inspection', 'Nuevo trabajo':'New job',
+  'Añadir pedido':'Add order', 'Añadir inspección':'Add inspection', 'Editar pedido':'Edit order', 'Editar inspección':'Edit inspection', 'Editar trabajo':'Edit job',
+  'Exportar CSV':'Export CSV', 'Importar CSV':'Import CSV', 'Exportar ahora':'Export now', 'Descargar PDF':'Download PDF', 'Imprimir':'Print',
+  'Guardar':'Save', 'Guardar cambios':'Save changes', 'Guardar precio':'Save price', 'Guardar y ver hoja':'Save and view sheet',
+  'Cancelar':'Cancel', 'Cerrar':'Close', 'Confirmar':'Confirm', 'Continuar':'Continue', 'Cambiar':'Change', 'Editar':'Edit',
+  'Eliminar':'Delete', 'Eliminar inspección':'Delete inspection', 'Eliminar pieza':'Delete part', 'Quitar':'Remove', 'Quitar {*}':'Remove {*}',
+  'Ver':'View', 'Mostrar':'Show', 'Ocultar':'Hide', 'Salir':'Sign out', 'Cerrar sesión':'Sign out', 'Deshacer':'Undo',
+  'Deshacer: volver a por pedir':'Undo: back to “to order”', 'Devolver':'Undo', 'Devolver a pendientes':'Back to pending', 'Reabrir':'Reopen',
+  'Restaurar':'Restore', 'Pedir':'Order', 'Pedir a este':'Order from this one', 'Reclamar':'Chase', 'Reclamar al proveedor por WhatsApp':'Chase the supplier on WhatsApp',
+  'Recibido':'Received', 'Crear trabajo':'Create job', 'Hoja de trabajo':'Job sheet', 'Hoja de precios':'Price sheet', 'Hoja de precios en PDF':'Price sheet as PDF',
+  'Presupuesto':'Quote', 'Presupuesto de piezas':'Parts quote', 'Presupuesto para el cliente o la mutua':'Quote for the customer or insurer',
+  'Anotar precio':'Add price', '+ Precio':'+ Price', '+ Precio para el cliente':'+ Customer price', '+ Añadir otra pieza':'+ Add another part', '+ Otra pieza':'+ Other part',
+  'Ya está pedida':'Already ordered', 'Se pidió por otro sitio: marcarla como pedida sin registrar el pedido':'Ordered elsewhere: mark it as ordered without recording the order',
+  'Anotar el precio que te da un proveedor, aunque no se pida todavía':'Note the price a supplier gives you, even if you don’t order yet',
+  'Borrar este precio':'Delete this price', 'Terminada':'Finished', 'Terminado':'Finished',
+  // Buscar y cargar
+  'Buscar en inspecciones':'Search inspections', 'Buscar en pedidos':'Search orders', 'Buscar en trabajos':'Search jobs',
+  'Buscar matrícula, modelo, pieza o cliente':'Search plate, model, part or customer', 'Buscar matrícula, pieza o proveedor':'Search plate, part or supplier',
+  'Buscar matrícula, trabajador o pieza':'Search plate, technician or part', 'Limpiar búsqueda':'Clear search',
+  'Cargando inspecciones…':'Loading inspections…', 'Cargando pedidos…':'Loading orders…', 'Cargando trabajos…':'Loading jobs…', 'Cargando copias…':'Loading backups…',
+  // Formularios
+  'Matrícula':'Plate', 'Matricula':'Plate', 'Marca / modelo':'Make / model', 'Marca / modelo — opcional':'Make / model — optional', 'Marca':'Make',
+  'Pieza':'Part', 'Piezas':'Parts', 'Proveedor':'Supplier', 'Cliente':'Customer', 'Cliente — opcional':'Customer — optional',
+  'Particular, seguro…':'Private, insurer…', '¿Para quién es?':'Who is it for?', 'Bastidor (VIN) — opcional':'Chassis number (VIN) — optional',
+  'Bastidor':'VIN', 'Bastidor {*}':'VIN {*}', 'Fecha de matriculación (dd/mm/aa) — opcional':'Registration date (dd/mm/yy) — optional',
+  'Matriculación':'Registration', 'matriculado {n}':'registered {n}', 'Fecha de pedido (dd/mm/aa)':'Order date (dd/mm/yy)',
+  'Fecha de recepción':'Check-in date', 'Fecha de entrega':'Delivery date', 'Fecha de la inspección':'Inspection date', 'dd/mm/aa':'dd/mm/yy',
+  'Elegir fecha en el calendario':'Pick a date on the calendar', 'Mes anterior':'Previous month', 'Mes siguiente':'Next month',
+  'Nota — opcional':'Note — optional', 'Nota (opcional)':'Note (optional)', 'Nota para {*}':'Note for {*}', 'Notas':'Notes',
+  'Plazo de entrega, original o compatible…':'Lead time, OEM or aftermarket…', 'Precio sin IVA ni descuento (€)':'Price excl. VAT and discount (€)',
+  'Descuento (%) — opcional':'Discount (%) — optional', 'Descuento (%)':'Discount (%)', 'Recambio, sin IVA (€)':'Part, excl. VAT (€)',
+  'Mano de obra, sin IVA (€)':'Labour, excl. VAT (€)', 'Precio para el cliente':'Customer price', 'Piezas necesarias':'Parts needed',
+  'Pastillas de freno':'Brake pads', 'Pastillas de freno delanteras':'Front brake pads', 'Nº de referencia':'Part number', 'Recambios Pérez':'Smith Motor Parts',
+  'Color, código de pintura, avisos…':'Colour, paint code, warnings…',
+  'Anota lo que el mecánico detecta. Cuando llames al proveedor, pulsa «Pedir» en cada pieza para pasarla a Pedidos.':'Note what the mechanic finds. When you call the supplier, tap “Order” on each part to move it to Orders.',
+  'Nombre del trabajador':'Technician name', 'Trabajo realizado por':'Work done by', 'Indicaciones para el trabajador — opcional':'Instructions for the technician — optional',
+  'Indicaciones':'Instructions', 'Piezas de carrocería — toca las que hay que trabajar':'Body panels — tap the ones to work on',
+  'Qué hay que hacer en cada pieza':'What to do on each part',
+  'Marca en el dibujo las piezas de carrocería y qué hay que hacer en cada una. Imprime la hoja de trabajo y dásela al trabajador.':'Mark the body panels on the drawing and what to do on each one. Print the job sheet and give it to the technician.',
+  'Cantidad de piezas':'Number of parts', 'Todavía no has marcado ninguna pieza. Tócalas en el dibujo.':'You haven’t marked any parts yet. Tap them on the drawing.',
+  'Fuera del dibujo:':'Not on the drawing:', 'Ej. Pilar A derecho':'E.g. Right A-pillar', 'Qué hacer en {*}':'What to do on {*}',
+  'cuenta media pieza':'counts as half a part', 'cuentan 1 pieza':'count as 1 part', '¿Qué pieza es?':'Which part is it?',
+  'Coche de la inspección del {n}':'Car from the inspection on {n}', 'Coche que ya está en Pedidos':'Car already in Orders', 'Vehículo':'Vehicle',
+  // Piezas del dibujo
+  'Paragolpes delantero':'Front bumper', 'Capó':'Bonnet', 'Techo':'Roof', 'Portón / maletero':'Tailgate / boot', 'Paragolpes trasero':'Rear bumper',
+  'Aleta delantera derecha':'Right front wing', 'Puerta delantera derecha':'Right front door', 'Puerta trasera derecha':'Right rear door', 'Aleta trasera derecha':'Right rear wing',
+  'Aleta delantera izquierda':'Left front wing', 'Puerta delantera izquierda':'Left front door', 'Puerta trasera izquierda':'Left rear door', 'Aleta trasera izquierda':'Left rear wing',
+  'Estribo derecho':'Right sill', 'Estribo izquierdo':'Left sill', 'Retrovisor derecho':'Right mirror', 'Retrovisor izquierdo':'Left mirror',
+  'Retrovisores derecho e izquierdo':'Right and left mirrors', 'Estribos derecho e izquierdo':'Right and left sills',
+  'Retrovisor':'Mirror', 'Retrovisores':'Mirrors', 'Estribo':'Sill', 'Estribos':'Sills', 'Bajos':'Underbody',
+  'Lado derecho':'Right side', 'Lado izquierdo':'Left side', 'Delante':'Front', 'Detrás':'Rear',
+  'Reparar':'Repair', 'Sustituir':'Replace', 'Pintar':'Paint', 'SUST':'REPL', 'PINT':'PNT', 'Hecho':'Done',
+  // Listas y etiquetas
+  'Coche':'Car', 'Estado':'Status', 'Trabajo':'Job', 'Entrega':'Delivery', 'Con IVA':'Incl. VAT', 'Sin IVA':'Excl. VAT', 'Lista':'List', 'Dto.':'Disc.',
+  'con IVA':'incl. VAT', 'Total con IVA':'Total incl. VAT', 'sin IVA {n}':'excl. VAT {n}', '{n} con IVA':'{n} incl. VAT', '{n} sin IVA':'{n} excl. VAT',
+  '{n} −{n}% sin IVA':'{n} −{n}% excl. VAT', 'Coste con IVA':'Cost incl. VAT', 'Para el cliente con IVA':'Customer price incl. VAT', 'Para el cliente, con IVA':'Customer price, incl. VAT',
+  'el precio más barato de {n} de {n} pieza':'cheapest price for {n} of {n} part', 'el precio más barato de {n} de {n} piezas':'cheapest price for {n} of {n} parts',
+  'recambio y mano de obra de {n} de {n} pieza':'part and labour for {n} of {n} part', 'recambio y mano de obra de {n} de {n} piezas':'parts and labour for {n} of {n} parts',
+  'Para el cliente: {*}':'Customer: {*}', 'recambio {n}':'part {n}', 'mano de obra {n}':'labour {n}', 'recambio {n} + mano de obra {n}':'part {n} + labour {n}',
+  'margen {*}':'margin {*}', 'margen {*} en el recambio':'margin {*} on the part',
+  'Os cuesta {n} sin IVA ({*}).':'It costs you {n} excl. VAT ({*}).', '{*}, el más barato':'{*}, the cheapest', 'precio sin descuento':'price without discount',
+  'Más barato':'Cheapest', 'más barato':'cheapest', 'Pedido ✓':'Ordered ✓', 'Todo pedido':'All ordered', 'Sin piezas':'No parts', '{n} sin registrar':'{n} not recorded',
+  'Por pedir':'To order', 'Solo marcada':'Marked only', 'En camino':'On the way', 'Falta registrar':'Not recorded yet', 'En el taller':'In the workshop',
+  'Con retraso':'Late', 'Retraso':'Late', 'Espera':'Waiting', 'Sin fecha de entrega':'No delivery date', 'Entrega hoy':'Due today', 'Entrega mañana':'Due tomorrow',
+  'Entrega {n}':'Due {n}', 'entrega {n}':'due {n}', 'Sin fecha':'No date', 'Sin marca':'No make', 'Sin precio':'No price', 'Sin precio anotado':'No price noted',
+  'Sin piezas anotadas.':'No parts noted.', 'Hoy':'Today', 'Ayer':'Yesterday', 'hoy':'today', '{n} días':'{n} days', '{n} día':'{n} day',
+  'pedido el {n}':'ordered {n}', 'recibida el {n}':'received {n}', 'recibidas el {n}':'received {n}', 'recibido {n}':'received {n}', 'anotada el {n}':'noted {n}',
+  'terminada el {n}':'finished {n}', 'anotado por {*}':'noted by {*}', 'pedida a {*}':'ordered from {*}', 'en pedido':'on order',
+  '{n} de {n} pedida':'{n} of {n} ordered', '{n} de {n} pedidas':'{n} of {n} ordered', '{n} con precio':'{n} priced', '{n} con retraso':'{n} late', '{n} por pedir':'{n} to order',
+  '{n} proveedor':'{n} supplier', '{n} proveedores':'{n} suppliers', 'pieza':'part', 'piezas':'parts', '{n} pieza':'{n} part', '{n} piezas':'{n} parts', '{n} coche':'{n} car', '{n} coches':'{n} cars',
+  '{n} inspección':'{n} inspection', '{n} inspecciones':'{n} inspections', '{n} trabajo':'{n} job', '{n} trabajos':'{n} jobs', '{n} pedido':'{n} order', '{n} pedidos':'{n} orders',
+  '{n} reparar':'{n} repair', '{n} sustituir':'{n} replace', '{n} pintar':'{n} paint',
+  'pedido {n} ({n} días)':'ordered {n} ({n} days)', 'pedido {n} ({n} día)':'ordered {n} ({n} day)', 'pedido {n} (hoy)':'ordered {n} (today)',
+  // Resumen de arriba
+  'pieza sin registrar':'part not recorded', 'piezas sin registrar':'parts not recorded', 'pieza por pedir':'part to order', 'piezas por pedir':'parts to order',
+  'coche en revisión':'car being inspected', 'coches en revisión':'cars being inspected', 'coche con retraso':'car running late', 'coches con retraso':'cars running late',
+  'para entregar hoy':'due today', 'coche en el taller':'car in the workshop', 'coches en el taller':'cars in the workshop',
+  'pieza con retraso':'part running late', 'piezas con retraso':'parts running late', 'pieza pendiente':'part pending', 'piezas pendientes':'parts pending',
+  'por recibir, con IVA':'to receive, incl. VAT',
+  // Listas vacías
+  'Aún no hay piezas recibidas.':'No parts received yet.', 'Ninguna pieza recibida coincide con la búsqueda.':'No received parts match your search.',
+  'Ningún pedido pendiente coincide con la búsqueda.':'No pending orders match your search.',
+  'No hay pedidos pendientes. Pulsa «Nuevo pedido» para añadir el primero.':'No pending orders. Tap “New order” to add the first one.', 'No hay pedidos pendientes.':'No pending orders.',
+  'Ningún trabajo abierto coincide con la búsqueda.':'No open jobs match your search.',
+  'No hay trabajos abiertos. Pulsa «Nuevo trabajo» para preparar el primero.':'No open jobs. Tap “New job” to set up the first one.',
+  'Ningún trabajo terminado coincide con la búsqueda.':'No finished jobs match your search.', 'Todavía no hay trabajos terminados.':'No finished jobs yet.',
+  'Ninguna inspección hecha coincide con la búsqueda.':'No completed inspections match your search.',
+  'Ninguna inspección pendiente coincide con la búsqueda.':'No pending inspections match your search.',
+  'No hay inspecciones abiertas. Pulsa «Nueva inspección» para anotar la primera.':'No open inspections. Tap “New inspection” to add the first one.',
+  'Todavía no hay inspecciones con todas las piezas pedidas.':'No inspections with all parts ordered yet.', 'Aún no hay copias de seguridad.':'No backups yet.',
+  'Se muestran las {n} piezas más recientes. Hay {n} más: busca por matrícula o pieza para encontrarlas.':'Showing the {n} most recent parts. There are {n} more: search by plate or part to find them.',
+  'Todavía no hay precio de proveedor para esta pieza.':'No supplier price for this part yet.',
+  // Ajustes
+  'Este dispositivo':'This device', 'Quién usa este dispositivo':'Who uses this device',
+  'Su nombre se guarda en cada pedido, inspección y trabajo que anote.':'Their name is saved on every order, inspection and job they record.',
+  '¿Quién eres?':'Who are you?', 'Datos del taller':'Workshop data', 'Copias de seguridad':'Backups',
+  'Cada día se guarda una copia automática. Puedes volver a cualquiera de ellas.':'An automatic backup is saved every day. You can go back to any of them.',
+  'Ver copias':'View backups', 'Cuenta':'Account', 'Idioma':'Language', 'El idioma de la app en este dispositivo.':'The app language on this device.',
+  'En este dispositivo habrá que volver a entrar con el correo y la contraseña del taller.':'You will need to sign in again on this device with the workshop email and password.',
+  'Aquí irán más ajustes del taller, como los datos que salen en los PDF.':'More workshop settings will go here, such as the details shown on the PDFs.',
+  'Quién está usando la app en este dispositivo':'Who is using the app on this device',
+  '¿Quién está usando la app en este dispositivo? Se guardará junto a lo que anotes, para saber después quién hizo cada cosa.':'Who is using the app on this device? It is saved with what you record, so you can see later who did what.',
+  'Nombre':'Name', 'Nombre borrado.':'Name cleared.', 'Hecho. A partir de ahora se anota como {*}':'Done. From now on it is recorded as {*}',
+  'Se guarda una copia automática cada día. Puedes restaurar cualquiera; antes de restaurar se guarda otra del estado actual.':'An automatic backup is saved every day. You can restore any of them; before restoring, a backup of the current state is saved.',
+  'Crear copia ahora':'Create backup now', 'automática':'automatic', 'antes de restaurar':'before restoring',
+  'Copia de seguridad creada.':'Backup created.', 'Copia no encontrada.':'Backup not found.', 'Copia restaurada.':'Backup restored.', 'Restaurando copia…':'Restoring backup…',
+  'Hubo un problema al restaurar. Revisa la conexión.':'Something went wrong while restoring. Check your connection.', 'No se pudo leer la copia.':'Could not read the backup.',
+  '¿Restaurar esta copia? Se reemplazan los pedidos e inspecciones actuales por los de la copia. (Antes se guarda una copia del estado actual, por si acaso.)':'Restore this backup? Current orders and inspections are replaced with the ones in the backup. (A backup of the current state is saved first, just in case.)',
+  'Las copias de seguridad necesitan la base de datos (Supabase). Ver README.':'Backups need the database (Supabase). See README.',
+  // Análisis
+  'Las estadísticas del taller, en preparación':'Workshop statistics, coming soon',
+  'Aquí verás en gráficos cómo va el taller mes a mes:':'Here you will see charts of how the workshop is doing month by month:',
+  'Lo que se gasta en piezas cada mes, con IVA.':'What is spent on parts each month, incl. VAT.',
+  'Los proveedores que más usáis y quién da mejor precio.':'The suppliers you use most and who gives the best price.',
+  'Trabajos terminados por trabajador y entregas con retraso.':'Jobs finished per technician and late deliveries.',
+  'El margen entre lo que cuesta la pieza y lo que paga el cliente.':'The margin between what the part costs and what the customer pays.',
+  // Hoja de precios y presupuesto
+  'Todos los precios anotados, con proveedores, descuentos y notas.':'All noted prices, with suppliers, discounts and notes.',
+  'Vuestro precio de cada pieza y la mano de obra, con IVA. Sin proveedores, costes ni márgenes.':'Your price for each part and the labour, incl. VAT. No suppliers, costs or margins.',
+  'Concepto':'Item', 'Recambio':'Part', 'Mano de obra':'Labour', 'Importe':'Amount', 'Tarifa':'List price', 'Base imponible':'Taxable base', 'IVA ({n} %)':'VAT ({n}%)', 'Total':'Total',
+  'Fecha: {n}':'Date: {n}', 'Página {n} de {n}':'Page {n} of {n}',
+  'Precios facilitados por los proveedores. Documento interno del taller, generado el {n}.':'Prices given by the suppliers. Internal workshop document, generated {n}.',
+  'Presupuesto orientativo. Importes sin IVA; el IVA ({n} %) se aplica en el total. Este documento no es una factura.':'Estimated quote. Amounts excl. VAT; VAT ({n}%) is added to the total. This document is not an invoice.',
+  'Coste con el precio más barato de {n} de {n} pieza.':'Cost using the cheapest price for {n} of {n} part.', 'Coste con el precio más barato de {n} de {n} piezas.':'Cost using the cheapest price for {n} of {n} parts.',
+  'Para el cliente: {n} sin IVA ({n} pieza).':'For the customer: {n} excl. VAT ({n} part).', 'Para el cliente: {n} sin IVA ({n} piezas).':'For the customer: {n} excl. VAT ({n} parts).',
+  '{n} pieza sin precio no está incluida en el total.':'{n} part without a price is not included in the total.',
+  '{n} piezas sin precio no están incluidas en el total.':'{n} parts without a price are not included in the total.',
+  '{n} sin precio anotado.':'{n} without a noted price.',
+  // Hoja de trabajo (vista previa y PDF)
+  'Preparando la vista previa…':'Preparing the preview…',
+  'No se pudo mostrar la vista previa (¿sin conexión?). Puedes descargarla o imprimirla igualmente.':'Could not show the preview (offline?). You can still download or print it.',
+  'Vista previa de la hoja de trabajo de {*}':'Job sheet preview for {*}', 'Nº':'No.',
+  'Total: {n} pieza':'Total: {n} part', 'Total: {n} piezas':'Total: {n} parts', 'Reparar: {n}':'Repair: {n}', 'Sustituir: {n}':'Replace: {n}', 'Pintar: {n}':'Paint: {n}',
+  'Observaciones del trabajador':"Technician's notes", 'Terminado el ____ / ____ / ______':'Finished on ____ / ____ / ______',
+  'Firma ______________________________':'Signature ______________________________', 'Documento interno del taller':'Internal workshop document', 'generado el {n}.':'generated {n}.',
+  // Informe de pedidos (PDF)
+  'Control de Pedidos de Piezas':'Parts Order Tracking', 'Informe de pedidos':'Orders report', 'Informe generado el {n} a las {n}':'Report generated on {n} at {n}',
+  'Pedidos pendientes: {n}':'Pending orders: {n}', 'Sin descuento: {n}':'Without discount: {n}', 'Con descuento: {n}':'With discount: {n}', 'Con retraso ({n}+ días): {n}':'Late ({n}+ days): {n}',
+  'Recibidos (últimos {n})':'Received (last {n})', 'RECIBIDOS (últimos {n})':'RECEIVED (last {n})', 'Total con IVA: {n} (sin IVA: {n})':'Total incl. VAT: {n} (excl. VAT: {n})',
+  'Total con IVA: {n} (sin IVA: {n}) (lista: {n})':'Total incl. VAT: {n} (excl. VAT: {n}) (list: {n})', 'Pedidos de piezas':'Parts orders',
+  // Avisos
+  'Anota al menos una pieza.':'Add at least one part.', 'CSV listo.':'CSV ready.', 'Cambios guardados.':'Changes saved.',
+  'Escribe el precio del recambio, la mano de obra o los dos.':'Enter the part price, the labour, or both.',
+  'Guardado solo en este dispositivo: falta crear la tabla de trabajos en Supabase (supabase-hojas.sql).':'Saved on this device only: the jobs table still has to be created in Supabase (supabase-hojas.sql).',
+  'Guardado, pero el campo "{*}" no: falta esa columna en la base de datos. Ejecuta supabase-upgrade-{n}.sql en Supabase.':'Saved, except the "{*}" field: that column is missing in the database. Run supabase-upgrade-{n}.sql in Supabase.',
+  'Importadas {n} inspecciones correctamente.':'Imported {n} inspections.', 'Importados {n} pedidos correctamente.':'Imported {n} orders.',
+  'Indica al menos la matrícula.':'Enter at least the plate.', 'Indica el proveedor y el precio.':'Enter the supplier and the price.', 'Indica la matrícula del coche.':'Enter the car’s plate.',
+  'Inspección actualizada.':'Inspection updated.', 'Inspección añadida.':'Inspection added.', 'Inspección eliminada.':'Inspection deleted.',
+  'La fecha de entrega no puede ser anterior a la de recepción.':'The delivery date cannot be before the check-in date.',
+  'La fecha debe tener el formato dd/mm/aa, por ejemplo {n}.':'The date must use the dd/mm/yy format, for example {n}.',
+  'La fecha debe tener el formato dd/mm/aa.':'The date must use the dd/mm/yy format.', 'Las fechas deben tener el formato dd/mm/aa.':'Dates must use the dd/mm/yy format.',
+  'Las piezas ya guardadas conservan su estado. Para quitar una, usa la × de esa pieza en la lista.':'Parts already saved keep their status. To remove one, use the × next to it in the list.',
+  'Marca en el dibujo al menos una pieza.':'Mark at least one part on the drawing.',
+  'Mensaje copiado y WhatsApp abierto.':'Message copied and WhatsApp opened.', 'Mensaje copiado. Pégalo en WhatsApp al proveedor.':'Message copied. Paste it into WhatsApp for the supplier.',
+  'No se han encontrado inspecciones válidas en ese archivo. Comprueba que es un CSV exportado desde esta misma herramienta.':'No valid inspections found in that file. Check that it is a CSV exported from this same tool.',
+  'No se han encontrado pedidos válidos en ese archivo. Comprueba que es un CSV exportado desde esta misma herramienta.':'No valid orders found in that file. Check that it is a CSV exported from this same tool.',
+  'No se pudieron guardar los cambios en la base de datos.':'Could not save the changes to the database.', 'No se pudieron guardar todas las inspecciones.':'Could not save all the inspections.',
+  'No se pudieron guardar todos los pedidos.':'Could not save all the orders.',
+  'No se pudo cargar el generador de PDF. Comprueba tu conexión e inténtalo de nuevo.':'Could not load the PDF generator. Check your connection and try again.',
+  'No se pudo conectar con la base de datos. Revisa tu conexión.':'Could not connect to the database. Check your connection.',
+  'No se pudo descargar el PDF.':'Could not download the PDF.', 'No se pudo eliminar en la base de datos.':'Could not delete it in the database.',
+  'No se pudo generar el CSV.':'Could not create the CSV.', 'No se pudo generar el PDF.':'Could not create the PDF.',
+  'No se pudo guardar el trabajo en la base de datos.':'Could not save the job to the database.',
+  'No se pudo leer el archivo. Asegúrate de que es un .csv válido.':'Could not read the file. Make sure it is a valid .csv.',
+  'No se pudo preparar el mensaje. Inténtalo de nuevo.':'Could not prepare the message. Try again.', 'PDF descargado.':'PDF downloaded.', 'PDF listo.':'PDF ready.',
+  'Pedido añadido.':'Order added.', 'Pedido añadido. La pieza queda cerrada en la inspección.':'Order added. The part is now closed in the inspection.',
+  'Pedido devuelto a pendientes.':'Order moved back to pending.', 'Pedido eliminado.':'Order deleted.', 'Pedido eliminado. La pieza vuelve a estar por pedir.':'Order deleted. The part is back to “to order”.',
+  'Pieza devuelta a pendiente.':'Part moved back to pending.', 'Pieza eliminada.':'Part deleted.', 'Pieza marcada como pedida.':'Part marked as ordered.', 'Pieza marcada como recibida.':'Part marked as received.',
+  'Precio anotado.':'Price saved.', 'Precio borrado.':'Price deleted.', 'Precio para el cliente guardado.':'Customer price saved.', 'Precio para el cliente quitado.':'Customer price removed.',
+  'Primero pon el precio para el cliente en alguna pieza («+ Precio para el cliente»).':'First set the customer price on at least one part (“+ Customer price”).',
+  'Rellena todos los campos.':'Fill in all the fields.',
+  'Se han encontrado {n} inspecciones en el archivo. Se añadirán a las que ya tienes ahora mismo (no se borra nada existente). ¿Continuar?':'Found {n} inspections in the file. They will be added to the ones you already have (nothing is deleted). Continue?',
+  'Se han encontrado {n} pedidos en el archivo. Se añadirán a los que ya tienes ahora mismo (no se borra nada existente). ¿Continuar?':'Found {n} orders in the file. They will be added to the ones you already have (nothing is deleted). Continue?',
+  'Se pulsó «Pedir» pero el pedido no llegó a guardarse.':'“Order” was tapped but the order was not saved.',
+  'Trabajo abierto otra vez.':'Job reopened.', 'Trabajo actualizado.':'Job updated.', 'Trabajo eliminado.':'Job deleted.', 'Trabajo guardado.':'Job saved.', 'Trabajo terminado.':'Job finished.',
+  'Viene de la inspección con el precio de {*}. Revísalo y guarda.':'Comes from the inspection with the price from {*}. Check it and save.',
+  'Viene de la inspección: añade proveedor y precio para completar el pedido.':'Comes from the inspection: add the supplier and price to complete the order.',
+  'WhatsApp abierto con el mensaje listo.':'WhatsApp opened with the message ready.',
+  'Ya hay un pedido pendiente de "{*}" para {*} a {*}, del {n}. ¿Añadirlo otra vez de todos modos?':'There is already a pending order for "{*}" for {*} from {*}, dated {n}. Add it again anyway?',
+  '¿Borrar este precio anotado?':'Delete this noted price?',
+  '¿Cuál es el WhatsApp de {*}? Se guarda para no tener que buscarlo cada vez. Puedes dejarlo en blanco y elegir el contacto a mano.':'What is the WhatsApp number for {*}? It is saved so you don’t have to look it up each time. You can leave it blank and pick the contact yourself.',
+  'Ej. {n} {n} {n}':'E.g. {n} {n} {n}',
+  '¿Eliminar el trabajo de {*}? No se puede deshacer.':'Delete the job for {*}? This cannot be undone.',
+  '¿Eliminar esta inspección y todas sus piezas? No se puede deshacer.':'Delete this inspection and all its parts? This cannot be undone.',
+  '¿Eliminar esta pieza de la inspección?':'Delete this part from the inspection?', '¿Eliminar este pedido? No se puede deshacer.':'Delete this order? This cannot be undone.',
+  'Hola, ¿cómo va el pedido de "{*}" que os hice el {n}? Ya han pasado {n} días y lo necesitamos para un coche que tenemos en el taller. ¿Me podéis confirmar cuándo llega? Gracias.':'Hi, how is the order for "{*}" I placed on {n} going? It has been {n} days and we need it for a car we have in the workshop. Could you confirm when it will arrive? Thanks.',
+  // Columnas del CSV
+  'Precio sin IVA':'Price excl. VAT', 'Precio con descuento (sin IVA)':'Discounted price (excl. VAT)', 'Precio con IVA (21%)':'Price incl. VAT (21%)',
+  'Fecha pedido':'Order date', 'Fecha recibido':'Received date', 'Anotado por':'Noted by', 'Fecha matriculacion':'Registration date', 'Referencia':'Reference',
+  'Estado pieza':'Part status', 'Precios anotados (con IVA)':'Noted prices (incl. VAT)', 'Precio cliente recambio (sin IVA)':'Customer part price (excl. VAT)',
+  'Mano de obra (sin IVA)':'Labour (excl. VAT)'
+};
+const tr = (()=>{
+  if(IDIOMA !== 'en') return s => s;
+  const NUM = /€\s?\d+(?:[.,]\d+)*|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}:\d{2}|\d+(?:[.,]\d+)*(?:\s?€)?/g;
+  const LETRAS = /[A-Za-zÁÉÍÓÚÑáéíóúñ]{2}/;
+  const may = s => s.toUpperCase().replace(/\{N\}/g, '{n}');
+  const EXACTO = new Map(), PATRONES = [];
+  Object.entries(EN).forEach(([k, v])=>{
+    if(k.includes('{*}')){
+      const re = new RegExp('^' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{\\\*\\\}/g, '(.+?)') + '$');
+      PATRONES.push([re, v, k.length]);
+    }else EXACTO.set(k, v);
+  });
+  // Los títulos en mayúsculas (PDF, dibujo) salen de las mismas claves.
+  [...EXACTO].forEach(([k, v])=>{ const K = may(k); if(K !== k && !EXACTO.has(K)) EXACTO.set(K, may(v)); });
+  PATRONES.sort((a, b)=> b[2] - a[2]);
+  const SALIDAS = new Set(EXACTO.values());
+  function nucleo(c){
+    if(!c) return c;
+    let r = EXACTO.get(c);
+    if(r !== undefined) return r;
+    if(!LETRAS.test(c) || SALIDAS.has(c)) return c;
+    const nums = [];
+    const tpl = c.replace(NUM, m=>{ nums.push(m); return '{n}'; });
+    const llenar = s=>{ let i = 0; return s.replace(/\{n\}/g, ()=> nums[i] !== undefined ? nums[i++] : '{n}'); };
+    if(nums.length && (r = EXACTO.get(tpl)) !== undefined) return llenar(r);
+    // Textos compuestos con " · " o " | ": cada trozo por separado.
+    const trozos = c.split(/(\s*·\s*|\s+\|\s+)/);
+    if(trozos.length > 1) return trozos.map((p, i)=> i % 2 ? p : nucleo(p)).join('');
+    for(const [re, v] of PATRONES){
+      const m = tpl.match(re);
+      // Lo que va entre comillas es del taller (el nombre de una pieza...): tal cual.
+      if(m){ let i = 1; return llenar(v.replace(/"\{\*\}"|\{\*\}/g, x=> x.length > 3 ? '"' + m[i++] + '"' : nucleo(m[i++]))); }
+    }
+    // Varias frases seguidas: cada una por separado.
+    const frases = c.split(/(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ¿¡\d€])/);
+    if(frases.length > 1) return frases.map(nucleo).join(' ');
+    return c;
+  }
+  const cache = new Map();
+  return function(s){
+    if(typeof s !== 'string' || !s) return s;
+    let r = cache.get(s);
+    if(r !== undefined) return r;
+    const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    const c = m[2].replace(/\s+/g, ' ');
+    const t = nucleo(c);
+    r = t === c ? s : m[1] + t + m[3];
+    if(cache.size > 4000) cache.clear();
+    cache.set(s, r);
+    return r;
+  };
+})();
+// Los PDF: lo que se escribe en ellos pasa también por el diccionario.
+function traducirPdf(doc){
+  if(IDIOMA !== 'en') return doc;
+  const f = v => Array.isArray(v) ? v.map(f) : (typeof v === 'string' ? tr(v) : v);
+  const text = doc.text.bind(doc), partir = doc.splitTextToSize.bind(doc), ancho = doc.getTextWidth.bind(doc);
+  doc.text = (s, ...r)=> text(f(s), ...r);
+  doc.splitTextToSize = (s, ...r)=> partir(f(s), ...r);
+  doc.getTextWidth = s => ancho(f(s));
+  return doc;
+}
+// Columnas del CSV: se exportan en el idioma elegido y se importan en cualquiera de los dos.
+const CSV_ES = {};
+['Matricula','Marca','Pieza','Proveedor','Precio sin IVA','Descuento (%)','Precio con descuento (sin IVA)','Precio con IVA (21%)','Fecha pedido','Estado',
+ 'Fecha recibido','Anotado por','Cliente','Bastidor','Fecha matriculacion','Referencia','Estado pieza','Precios anotados (con IVA)',
+ 'Precio cliente recambio (sin IVA)','Mano de obra (sin IVA)'].forEach(es=>{ CSV_ES[EN[es].toLowerCase()] = es.toLowerCase(); });
+const campoCSV = h => { h = (h || '').trim().toLowerCase(); return CSV_ES[h] || h; };
+// La pantalla: se traduce entera al abrir y luego todo lo que cambia.
+(function(){
+  document.documentElement.lang = IDIOMA;
+  const quitarVelo = ()=> document.documentElement.classList.remove('i18n-esp');
+  if(IDIOMA !== 'en'){ quitarVelo(); return; }
+  try{
+    document.title = tr(document.title);
+    document.querySelectorAll('.calendar-weekday').forEach((s, i)=>{ s.textContent = 'MTWTFSS'[i % 7]; });
+    const ATR = ['placeholder', 'aria-label', 'title', 'alt'];
+    const saltar = el => !el || !!el.closest('script,style,textarea,[translate="no"]');
+    const texto = n => { if(saltar(n.parentElement)) return; const v = n.nodeValue, t = tr(v); if(t !== v) n.nodeValue = t; };
+    const atributos = el => el.closest('script,style,[translate="no"]') || ATR.forEach(a=>{ const v = el.getAttribute(a); if(v){ const t = tr(v); if(t !== v) el.setAttribute(a, t); } });
+    const arbol = raiz => {
+      if(raiz.nodeType === 3){ texto(raiz); return; }
+      if(raiz.nodeType !== 1) return;
+      atributos(raiz);
+      if(saltar(raiz)) return;
+      raiz.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(atributos);
+      const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+      while(w.nextNode()) texto(w.currentNode);
+    };
+    arbol(document.body);
+    new MutationObserver(ms=> ms.forEach(m=>{
+      if(m.type === 'childList') m.addedNodes.forEach(arbol);
+      else if(m.type === 'characterData') texto(m.target);
+      else if(m.target.nodeType === 1) atributos(m.target);
+    })).observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:ATR });
+  }finally{ quitarVelo(); }
+})();
 // ============================================================
 //  CONFIGURACIÓN DE LA BASE DE DATOS (Supabase)
 //  Rellena estos dos valores con los de tu proyecto Supabase.
@@ -2365,7 +2689,7 @@ function formatFecha(iso){
 }
 
 function formatEuro(n){
-  return new Intl.NumberFormat('es-ES', {style:'currency', currency:'EUR'}).format(n);
+  return new Intl.NumberFormat(IDIOMA === 'en' ? 'en-IE' : 'es-ES', {style:'currency', currency:'EUR'}).format(n);
 }
 
 function precioFinal(p){
@@ -2796,7 +3120,7 @@ function mensajeReclamacion(p){
 async function reclamarPedido(id){
   const p = pedidos.find(x=>x.id===id);
   if(!p) return;
-  const msg = mensajeReclamacion(p);
+  const msg = tr(mensajeReclamacion(p));
 
   // Si no se conoce el teléfono de este proveedor, se pregunta una vez y queda
   // guardado para todas las reclamaciones siguientes.
@@ -2887,7 +3211,9 @@ async function deletePedido(id){
 
 document.getElementById('f-fecha').addEventListener('input', formatFechaInput);
 
-const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESES_ES = IDIOMA === 'en'
+  ? ['January','February','March','April','May','June','July','August','September','October','November','December']
+  : ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
 function createDatePicker(inputId, btnId, popupId, msgId){
   const input = document.getElementById(inputId);
@@ -3094,6 +3420,17 @@ document.querySelectorAll('.buscador-limpiar').forEach(btn=>{
 document.getElementById('whoami-btn').addEventListener('click', pedirNombreUsuario);
 document.querySelectorAll('.whoami-open').forEach(el=> el.addEventListener('click', pedirNombreUsuario));
 document.getElementById('aj-salir').addEventListener('click', signOut);
+// Idioma: se guarda en este dispositivo y la app se vuelve a abrir en ese idioma.
+document.querySelectorAll('[data-idioma]').forEach(b=>{
+  const actual = b.dataset.idioma === IDIOMA;
+  b.classList.toggle('pri', actual);
+  b.setAttribute('aria-pressed', actual);
+  b.addEventListener('click', ()=>{
+    if(b.dataset.idioma === IDIOMA) return;
+    try{ localStorage.setItem('bielify-idioma', b.dataset.idioma); }catch(e){}
+    location.reload();
+  });
+});
 // Sin base de datos (demo) no hay sesión que cerrar.
 if(!usingSupabase()) document.getElementById('aj-cuenta').hidden = true;
 
@@ -3194,7 +3531,13 @@ document.getElementById('toggle-insp-hechas').addEventListener('click', ()=>{
 });
 
 
+// En inglés, los archivos también se llaman en inglés.
+const ARCHIVOS_EN = { 'presupuesto':'quote', 'hoja-precios':'price-sheet', 'hoja-trabajo':'job-sheet', 'informe_pedidos':'orders-report', 'pedidos_piezas':'parts-orders', 'inspecciones':'inspections' };
 function saveOrShareFile(blob, filename, mimeType, shareTitle){
+  if(IDIOMA === 'en'){
+    filename = filename.replace(new RegExp('^(' + Object.keys(ARCHIVOS_EN).join('|') + ')'), m=> ARCHIVOS_EN[m]);
+    shareTitle = tr(shareTitle);
+  }
   return (async ()=>{
     try{
       if(navigator.canShare){
@@ -3222,7 +3565,7 @@ function saveOrShareFile(blob, filename, mimeType, shareTitle){
 }
 
 document.getElementById('export-btn').addEventListener('click', async ()=>{
-  const rows = [['Matricula','Marca','Pieza','Proveedor','Precio sin IVA','Descuento (%)','Precio con descuento (sin IVA)','Precio con IVA (21%)','Fecha pedido','Estado','Fecha recibido','Anotado por']];
+  const rows = [['Matricula','Marca','Pieza','Proveedor','Precio sin IVA','Descuento (%)','Precio con descuento (sin IVA)','Precio con IVA (21%)','Fecha pedido','Estado','Fecha recibido','Anotado por'].map(tr)];
   pedidos.forEach(p=>{
     rows.push([p.matricula, p.marca||'', p.pieza, p.proveedor, p.precio, p.descuento||0,
       precioFinal(p), precioConIVA(p), p.fechaPedido, p.estado, p.fechaRecibido||'', p.anotadoPor||'']);
@@ -3244,7 +3587,7 @@ function generarPDF(){
     return;
   }
   const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({unit:'mm', format:'a4'});
+  const doc = traducirPdf(new jsPDF({unit:'mm', format:'a4'}));
   const marginX = 15;
   const maxWidth = 210 - marginX*2;
   const pageBottom = 282;
@@ -3378,7 +3721,7 @@ function generarHojaPrecios(inspId, tipo){
     return;
   }
   const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({unit:'mm', format:'a4'});
+  const doc = traducirPdf(new jsPDF({unit:'mm', format:'a4'}));
   const M = 16, ANCHO = 210 - M*2, FONDO = 276;
   const INK = [19,20,16], MUTED = [107,109,102], FAINT = [139,141,133], LINE = [222,222,215], SOFT = [244,244,241], ACCENT = [232,162,61];
   // Las letras estándar del PDF no tienen algunos espacios y signos tipográficos.
@@ -3591,7 +3934,7 @@ function parseCSV(text){
 function pedidosDesdeCSV(text){
   const rows = parseCSV(text.replace(/^\uFEFF/, ''));
   if(rows.length < 2) return [];
-  const header = rows[0].map(h=>(h||'').trim().toLowerCase());
+  const header = rows[0].map(campoCSV);
   const idx = (name) => header.indexOf(name);
   const iMat = idx('matricula');
   const iMarca = idx('marca');
@@ -4361,7 +4704,7 @@ createDatePicker('i-fecha', 'i-fecha-cal-btn', 'i-fecha-calendar', 'insp-form-ms
 
 // export / import de inspecciones (copia de seguridad)
 document.getElementById('insp-export-btn').addEventListener('click', async ()=>{
-  const rows = [['Matricula','Marca','Cliente','Bastidor','Fecha matriculacion','Pieza','Referencia','Estado pieza','Precios anotados (con IVA)','Precio cliente recambio (sin IVA)','Mano de obra (sin IVA)']];
+  const rows = [['Matricula','Marca','Cliente','Bastidor','Fecha matriculacion','Pieza','Referencia','Estado pieza','Precios anotados (con IVA)','Precio cliente recambio (sin IVA)','Mano de obra (sin IVA)'].map(tr)];
   const preciosTxt = pz => (pz.precios || []).map(q=> `${q.proveedor}: ${formatEuro(conIVA(precioFinal(q)))}`).join(' | ');
   inspecciones.forEach(insp=>{
     const base = [insp.matricula, insp.marca||'', insp.cliente||'', insp.bastidor||'', insp.fechaMatriculacion||''];
@@ -4396,7 +4739,7 @@ async function openBackupsModal(){
   list.innerHTML = backups.map(b=>{
     const np = Array.isArray(b.pedidos) ? b.pedidos.length : 0;
     const ni = Array.isArray(b.inspecciones) ? b.inspecciones.length : 0;
-    const fecha = new Date(b.created_at).toLocaleString('es-ES', {day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit'});
+    const fecha = new Date(b.created_at).toLocaleString(IDIOMA === 'en' ? 'en-GB' : 'es-ES', {day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit'});
     return `<div class="backup-item">
       <div class="backup-info">
         <div class="backup-date">${fecha}</div>
@@ -4427,7 +4770,7 @@ document.getElementById('backups-create-btn').addEventListener('click', async ()
 function inspeccionesDesdeCSV(text){
   const rows = parseCSV(text.replace(/^\uFEFF/, ''));
   if(rows.length < 2) return [];
-  const header = rows[0].map(h=>(h||'').trim().toLowerCase());
+  const header = rows[0].map(campoCSV);
   const idx = (name) => header.indexOf(name);
   const iMat = idx('matricula');
   const iMarca = idx('marca');
@@ -4578,7 +4921,7 @@ function nombrePieza(id){
 // Cuánto cuenta cada fila: 1 pieza, o media por cada lado de retrovisor/estribo.
 const pesoPieza = p => GRUPOS[p.id] ? 0.5 * (p.lados || []).length : 1;
 const totalPiezas = piezas => piezas.reduce((s, p)=> s + pesoPieza(p), 0);
-const numPiezas = n => String(n).replace('.', ',');
+const numPiezas = n => IDIOMA === 'en' ? String(n) : String(n).replace('.', ',');
 const txtPiezas = n => `${numPiezas(n)} ${n === 1 ? 'pieza' : 'piezas'}`;
 // Junta en una fila los dos lados de retrovisores y estribos (también los de
 // hojas guardadas antes, cuando cada lado era una fila).
@@ -5370,7 +5713,7 @@ function crearPdfHoja(h){
     return null;
   }
   const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({unit:'mm', format:'a4'});
+  const doc = traducirPdf(new jsPDF({unit:'mm', format:'a4'}));
   const M = 16, ANCHO = 210 - M*2, FIN = 282;   // FIN: la línea de la firma, encima del pie
   const INK = [19,20,16], MUTED = [107,109,102], FAINT = [139,141,133], LINE = [222,222,215], SOFT = [244,244,241], ACCENT = [232,162,61];
   const PT = 0.3528;
