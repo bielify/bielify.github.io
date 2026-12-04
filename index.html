@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bielify · Pedidos e inspecciones del taller</title>
-<script>try{if(localStorage.getItem('bielify-idioma')==='en'){document.documentElement.lang='en';document.documentElement.classList.add('i18n-esp');setTimeout(function(){document.documentElement.classList.remove('i18n-esp');},2000);}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -85,61 +84,7 @@
   button:active{transform:scale(0.97);}
   :focus-visible{outline:2px solid var(--t-brand); outline-offset:2px;}
 
-  /* ---------- Estructura: menú lateral + página (como X) ----------
-     Mismo ancho que X: 1265 px de contenido + 32 px de margen a cada lado.
-     En el ordenador el menú va a la izquierda; en el móvil, abajo. */
-  .shell{
-    display:grid;
-    grid-template-columns:228px minmax(0,1fr);
-    column-gap:32px;
-    max-width:1329px;
-    margin:0 auto;
-    padding:0 32px;
-  }
-  .shell-main{min-width:0;}
-  /* El menú queda debajo de la barra de arriba y se queda fijo al bajar. */
-  .sidebar{
-    position:sticky;
-    top:65px;
-    align-self:start;
-    height:calc(100vh - 65px);
-    display:flex;
-    flex-direction:column;
-    padding:20px 16px 20px 0;
-    border-right:1px solid var(--t-line);
-  }
-  /* Los iconos quedan en la misma vertical que el logo. */
-  .side-nav{display:flex; flex-direction:column; gap:2px; margin-left:-14px;}
-  .side-item{
-    position:relative;
-    display:flex;
-    align-items:center;
-    gap:16px;
-    padding:11px 14px;
-    font-size:17px;
-    font-weight:500;
-    color:var(--t-ink);
-    text-align:left;
-  }
-  .side-item svg{width:24px; height:24px; flex-shrink:0;}
-  /* Iconos de línea en el ordenador; en el móvil se rellena el de la sección abierta */
-  .side-item svg .ic-f{fill:transparent;}
-  .side-item:hover{background:var(--t-surface);}
-  .side-item.active{font-weight:700;}
-  .side-badge{
-    margin-left:auto;
-    min-width:20px;
-    padding:2px 6px;
-    border-radius:var(--t-r-pill);
-    background:var(--s-late);
-    color:var(--s-late-on);
-    font-size:11.5px;
-    font-weight:700;
-    line-height:1.3;
-    text-align:center;
-  }
-
-  /* ---------- Barra superior: logo, pestañas, buscador y usuario ---------- */
+  /* ---------- Barra superior ---------- */
   .topbar{
     position:sticky;
     top:0;
@@ -147,6 +92,9 @@
     background:var(--t-surface);
     border-bottom:1px solid var(--t-line);
   }
+  /* Mismo ancho que X: 1265 px de contenido + 32 px de margen a cada lado.
+     La barra y la página comparten ancho para que el logo y los títulos
+     queden en la misma vertical. */
   .topbar-inner{
     max-width:1329px;
     margin:0 auto;
@@ -249,7 +197,7 @@
   .logout-btn:hover{color:var(--t-ink);}
 
   /* ---------- Página ---------- */
-  .wrap{padding:28px 0 64px;}
+  .wrap{max-width:1329px; margin:0 auto; padding:28px 32px 64px;}
   .view{display:flex; flex-direction:column; gap:14px;}
   .view-head{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
   .view-title{margin:0 auto 0 0; font-size:28px; font-weight:700; letter-spacing:-0.01em; line-height:1.1;}
@@ -554,7 +502,7 @@
   }
   input:focus, textarea:focus{outline:none; border-color:var(--t-ink);}
   input::placeholder{color:var(--t-faint);}
-  #f-matricula, #i-matricula, #w-matricula{
+  #f-matricula, #i-matricula{
     text-transform:uppercase;
     font-family:'Barlow Condensed', 'Barlow', sans-serif;
     font-weight:600;
@@ -670,39 +618,97 @@
   .calendar-day.outside{color:var(--t-line); cursor:default;}
   .calendar-day.outside:hover{background:none;}
 
+
+  /* ---------- Área de trabajo: subnavegación ---------- */
+  .subnav{display:flex; gap:6px; margin:-4px 0 18px;}
+  .subtab{display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--t-line); background:var(--t-surface); color:var(--t-muted); font-size:14px; font-weight:600;}
+  .subtab:hover{color:var(--t-ink); border-color:var(--t-field);}
+  .subtab.active{background:var(--t-brand); border-color:var(--t-brand); color:var(--t-on-brand);}
+  .subtab .n{min-width:20px; padding:1px 6px; border-radius:var(--t-r-pill); background:var(--t-soft); color:var(--t-muted); font-size:11.5px; font-weight:700; text-align:center;}
+  .subtab .n:empty{display:none;}
+  .subtab.active .n{background:var(--t-brand-line); color:var(--t-on-brand);}
+
+  /* ---------- Inicio ---------- */
+  .home-head{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap;}
+  .home-hello{margin:0; font-size:28px; font-weight:700; letter-spacing:-0.01em; line-height:1.1;}
+  .home-date{margin:4px 0 0; font-size:14px; color:var(--t-muted);}
+  .hbtn{display:inline-flex; align-items:center; gap:6px; padding:10px 18px; background:var(--t-brand); color:var(--t-on-brand);}
+  .hbtn svg{width:16px; height:16px;}
+  .hbtn.sec{background:var(--t-surface); color:var(--t-ink); border:1px solid var(--t-field);}
+  .hbtn:hover{opacity:0.92;}
+  .home-sum{grid-template-columns:auto auto minmax(0,1fr);}
+  .home-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:0 28px; align-items:start;}
+  .home-h{display:flex; align-items:baseline; gap:8px; margin:22px 4px 10px;}
+  .home-h h2{margin:0; font-size:16px; font-weight:700;}
+  .home-h .n{font-size:14px; font-weight:500; color:var(--t-faint);}
+
+  .att{display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:12px; width:100%; padding:12px 14px; border-radius:0; text-align:left; font-weight:inherit;}
+  .att + .att{border-top:1px solid var(--t-line2);}
+  .att:hover{background:color-mix(in srgb, var(--t-bg) 45%, var(--t-surface));}
+  .att:active{transform:none;}
+  .att-ico{display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:var(--t-soft); color:var(--t-muted);}
+  .att-ico svg{width:18px; height:18px;}
+  .att-ico.late{background:var(--s-late); color:var(--s-late-on);}
+  .att-ico.act{background:var(--s-act-bg); color:var(--s-act-text);}
+  .att-ico.warn{background:var(--s-warn-bg); color:var(--s-warn-text);}
+  .att-ico.ok{background:var(--s-ok-bg); color:var(--s-ok-text);}
+  .att-main{display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .att-t{font-size:15px; font-weight:600;}
+  .att-s{font-size:12.5px; color:var(--t-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .att-go{width:16px; height:16px; color:var(--t-faint);}
+  .att-go svg{width:100%; height:100%; display:block;}
+  .att-ok{display:flex; align-items:center; gap:10px; padding:16px; font-size:14.5px; color:var(--s-ok-text);}
+  .att-ok svg{width:20px; height:20px;}
+
+  .cars{display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px;}
+  .car{display:flex; flex-direction:column; align-items:stretch; gap:4px; padding:14px; background:var(--t-surface); border:1px solid var(--t-line); border-radius:var(--t-r); text-align:left; font-weight:inherit;}
+  .car:hover{border-color:var(--t-field);}
+  .car:active{transform:scale(0.99);}
+  .car-top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
+  .car-name{font-size:16px; font-weight:700;}
+  .car-cli{font-size:14px; font-weight:500; color:var(--t-muted);}
+  .car-det{font-size:13px; color:var(--t-muted);}
+  .steps{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; margin:12px 0 0; padding:0; list-style:none;}
+  .steps li{display:flex; flex-direction:column; gap:6px; font-size:11px; font-weight:600; color:var(--t-faint);}
+  .steps i{display:block; height:5px; border-radius:999px; background:var(--t-soft);}
+  .steps li.done i{background:var(--t-ink);}
+  .steps li.done{color:var(--t-muted);}
+  .steps li.now i{background:var(--t-accent);}
+  .steps li.now{color:var(--t-ink);}
+
+  .feed{padding:4px 0;}
+  .ev{display:flex; gap:10px; padding:10px 14px; font-size:13.5px; line-height:1.35;}
+  .ev .avatar{margin-top:1px;}
+  .ev .avatar.ok{background:var(--s-ok-bg); color:var(--s-ok-text);}
+  .ev .avatar svg{width:14px; height:14px;}
+  .ev-t{display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .ev-s{font-size:12px; color:var(--t-faint);}
+
+  @media (min-width:1100px){
+    .home-grid{grid-template-columns:minmax(0,1fr) 340px;}
+  }
+  @media (max-width:899px){
+    .home-head{align-items:flex-start;}
+    .home-hello{font-size:24px;}
+    .hbtn{flex:1; justify-content:center; padding:12px 14px;}
+    .home-sum{grid-template-columns:repeat(2, minmax(0,1fr)) minmax(0,1.5fr);}
+    .subnav{margin:0 0 14px;}
+    .subtab{flex:1; justify-content:center;}
+    .att{grid-template-columns:auto minmax(0,1fr) auto; padding:12px;}
+    .att .plate{display:none;}
+    .att-s{white-space:normal;}
+  }
+
   @media (prefers-reduced-motion: reduce){
     .coche-detail, .chevron, .sheet-panel, .sheet-backdrop{transition:none;}
   }
 
   /* ---------- Móvil y tableta ---------- */
   @media (max-width:899px){
-    .shell{display:block; padding:0;}
-    /* El menú lateral pasa a ser la barra de abajo, como en las apps. */
-    .sidebar{
-      position:fixed;
-      top:auto;
-      left:0;
-      right:0;
-      bottom:0;
-      z-index:120;
-      height:auto;
-      flex-direction:row;
-      padding:4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
-      border-right:none;
-      border-top:1px solid var(--t-line);
-      background:var(--t-surface);
-    }
-    .side-nav{flex:1; flex-direction:row; gap:0;}
-    .side-item{flex:1; flex-direction:column; justify-content:center; gap:2px; padding:7px 2px 5px; border-radius:var(--t-r-sm); font-size:11.5px;}
-    .side-item svg{width:23px; height:23px;}
-    .side-item.active svg .ic-f{fill:currentColor;}
-    .side-item:hover{background:none;}
-    .side-badge{position:absolute; top:3px; left:calc(50% + 7px); margin:0; min-width:18px; padding:1px 5px; font-size:10.5px;}
-
     .topbar-inner{
       display:grid;
       grid-template-columns:minmax(0,1fr) auto;
-      grid-template-areas:"brand user" "tabs tabs" "search search";
+      grid-template-areas:"brand user" "search search";
       gap:10px 12px;
       padding:12px 14px;
       min-height:0;
@@ -716,17 +722,16 @@
     .whoami-btn{max-width:130px; font-size:13px;}
     .logout-btn{font-size:12.5px;}
 
-    .wrap{padding:16px 14px calc(170px + env(safe-area-inset-bottom, 0px));}
-    /* En Inicio el título lo dan las pestañas; en las demás secciones sí se ve. */
+    .wrap{padding:16px 14px calc(110px + env(safe-area-inset-bottom, 0px));}
     .view-title{display:none;}
-    #view-trabajos .view-title, #view-analisis .view-title, #view-ajustes .view-title{display:block; font-size:24px;}
-    /* "Nuevo" flota abajo: la cabecera de Inicio queda vacía y no debe dejar hueco. */
-    #view-pedidos .view-head, #view-inspecciones .view-head{margin-bottom:-14px;}
+    /* En el móvil el título lo dan las pestañas y "Nuevo" flota abajo:
+       la cabecera queda vacía y no debe dejar hueco. */
+    .view-head{margin-bottom:-14px;}
     .view-tools{margin-top:28px;}
     .btn-nuevo{
       position:fixed;
       right:max(16px, env(safe-area-inset-right, 0px));
-      bottom:calc(78px + env(safe-area-inset-bottom, 0px));
+      bottom:calc(18px + env(safe-area-inset-bottom, 0px));
       z-index:90;
       margin:0;
       padding:13px 18px;
@@ -761,14 +766,11 @@
     .sheet-foot .btn-primary{flex:1;}
     .calendar-popup{width:auto; left:0; right:0;}
 
-    .toast{bottom:calc(144px + env(safe-area-inset-bottom, 0px));}
+    .toast{bottom:calc(84px + env(safe-area-inset-bottom, 0px));}
   }
 
   /* ---------- Ordenador: las listas pasan a columnas ---------- */
   @media (min-width:900px){
-    /* El logo ocupa el ancho del menú lateral: las pestañas empiezan
-       pasada la línea, a la altura del contenido. */
-    .topbar .brandmark{width:228px; flex-shrink:0; margin-right:8px;}
     .lista-h{
       display:grid;
       align-items:center;
@@ -843,116 +845,6 @@
   /* En pantallas grandes las piezas se alinean con la columna "Coche". */
   @media (min-width:1200px){
     .coche-detail-in > *{margin-left:156px;}
-  }
-
-  /* ---------- Análisis (en preparación) ---------- */
-  .proximo{padding:36px 32px; background:var(--t-surface); border:1px solid var(--t-line); border-radius:var(--t-r);}
-  .proximo svg{width:40px; height:40px; color:var(--t-faint);}
-  .proximo h2{margin:14px 0 6px; font-size:20px; font-weight:700;}
-  .proximo p{margin:0; color:var(--t-muted);}
-  .proximo ul{margin:12px 0 0; padding-left:20px; color:var(--t-muted); line-height:1.7;}
-
-  /* ---------- Ajustes ---------- */
-  .aj-grupo{display:flex; flex-direction:column; gap:8px;}
-  .aj-grupo h2{margin:8px 4px 0; font-size:14px; font-weight:600; color:var(--t-muted);}
-  .aj-fila{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; padding:16px 20px;}
-  .aj-fila + .aj-fila{border-top:1px solid var(--t-line2);}
-  .aj-txt{display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 260px;}
-  .aj-txt b{font-size:15px; font-weight:600;}
-  .aj-txt span{font-size:13px; color:var(--t-muted);}
-  .aj-val{display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600;}
-
-  /* ---------- Trabajos ---------- */
-  .coche.trab > .coche-row{grid-template-areas:"plate car tag";}
-  .coche-trabajo{display:none;}
-  .trab-det{display:flex; flex-direction:column; gap:14px; padding:12px 14px 4px;}
-  .trab-mini{width:100%; max-width:340px;}
-  .trab-mini svg{display:block; width:100%; height:auto;}
-  .trab-mini .d-rotulo{display:none;}
-  .trab-lado{flex:1; min-width:0; display:flex; flex-direction:column; gap:10px;}
-  .trab-pz{display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 10px; padding:8px 0;}
-  .trab-pz + .trab-pz{border-top:1px solid var(--t-line2);}
-  .trab-pz-n{min-width:18px; font-size:12px; color:var(--t-faint);}
-  .trab-pz-name{flex:1; min-width:140px; font-size:14px; font-weight:500;}
-  .trab-pz-acc{display:flex; flex-wrap:wrap; gap:4px;}
-  .tag.acc{background:var(--t-surface); color:var(--t-ink); box-shadow:inset 0 0 0 1px var(--t-field);}
-  .trab-pz-nota{flex-basis:100%; padding-left:28px; font-size:12px; color:var(--t-muted);}
-  .trab-notas{padding:10px 12px; background:var(--t-bg); border-radius:var(--t-r-sm); font-size:13px; white-space:pre-wrap;}
-  .trab-notas b{display:block; margin-bottom:2px; font-size:12px; font-weight:600; color:var(--t-muted);}
-
-  /* El dibujo del coche: piezas de carrocería que se marcan tocándolas */
-  .car-dibujo{width:100%; max-width:720px; margin:0 auto;}
-  .car-dibujo.vert{max-width:340px;}
-  .car-dibujo svg{display:block; width:100%; height:auto; -webkit-user-select:none; user-select:none;}
-  .zona{cursor:pointer; outline:none;}
-  .car-dibujo path, .car-dibujo circle, .trab-mini path, .trab-mini circle{vector-effect:non-scaling-stroke; stroke-linejoin:round;}
-  .z-fill{fill:var(--t-surface); stroke:var(--t-ink); stroke-width:1.2px; transition:fill 0.12s ease;}
-  .z-deco{fill:none; stroke:var(--t-muted); stroke-width:0.8px;}
-  .zsel .z-deco{stroke:rgba(255,255,255,0.45);}
-  .d-linea{fill:none; stroke:var(--t-ink); stroke-width:1.1px;}
-  .d-suave{fill:none; stroke:var(--t-faint); stroke-width:0.8px;}
-  .d-rueda{fill:var(--t-surface); stroke:var(--t-ink); stroke-width:1.1px;}
-  .d-rotulo{fill:var(--t-faint); font-weight:600; letter-spacing:0.08em;}
-  .d-num{fill:var(--t-accent); stroke:var(--t-surface); stroke-width:1.5px;}
-  .d-num-t{fill:var(--t-ink); font-weight:700; text-anchor:middle;}
-  .w-pz-peso{margin-left:8px; font-size:12px; font-weight:500; color:var(--t-faint);}
-  .w-pz-n{display:inline-grid; place-items:center; width:20px; height:20px; margin-right:8px; border-radius:50%; background:var(--t-accent); color:var(--t-ink); font-size:11.5px; font-weight:700; vertical-align:1px;}
-  .zona:hover .z-fill{fill:var(--t-soft);}
-  .zona:focus-visible .z-fill{fill:var(--s-act-bg);}
-  .zsel .z-fill{fill:var(--t-ink); stroke:var(--t-on-brand);}
-  .zona.zsel:hover .z-fill, .zona.zsel:focus-visible .z-fill{fill:var(--t-brand-line);}
-  .car-extras{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px;}
-  .car-extras-l{margin-right:4px; font-size:12.5px; color:var(--t-muted);}
-  .pz-chip{padding:7px 13px; border:1px solid var(--t-field); background:var(--t-surface); font-size:13px; font-weight:500;}
-  .pz-chip:hover{border-color:var(--t-muted);}
-  .pz-chip[aria-pressed="true"]{background:var(--t-ink); border-color:var(--t-ink); color:var(--t-on-brand);}
-  .pz-chip.add{border-style:dashed;}
-
-  /* Vista previa de la hoja de trabajo, y lo que se imprime */
-  .hoja-prev-body{display:block; background:var(--t-bg);}
-  .hoja-prev img, .hoja-prev-msg{display:block; width:100%; max-width:620px; aspect-ratio:210 / 297; margin:0 auto; background:#FFFFFF; box-shadow:0 1px 2px rgba(19,20,16,0.10), 0 10px 28px -8px rgba(19,20,16,0.22);}
-  .hoja-prev-msg{display:grid; place-items:center; padding:24px; text-align:center; font-size:14px; color:var(--t-muted);}
-  #hoja-print{display:none;}
-  @media print{
-    body.imprimiendo-hoja > *:not(#hoja-print){display:none !important;}
-    body.imprimiendo-hoja{margin:0; padding:0; background:#FFFFFF;}
-    body.imprimiendo-hoja #hoja-print{display:block;}
-    #hoja-print img{display:block; width:209mm; height:296mm; margin:0 auto;}
-  }
-
-  /* Lista de piezas marcadas, con lo que hay que hacer en cada una */
-  .w-sel{display:flex; flex-direction:column; border:1px solid var(--t-line); border-radius:var(--t-r-sm);}
-  .w-pz{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"name x" "acc acc" "nota nota"; align-items:center; gap:8px; padding:10px 12px;}
-  .w-pz + .w-pz{border-top:1px solid var(--t-line2);}
-  .w-pz-name{grid-area:name; font-size:14.5px; font-weight:600;}
-  .w-pz-acc{grid-area:acc; display:flex; flex-wrap:wrap; gap:6px;}
-  .w-pz > .act-btn.x{grid-area:x;}
-  input.w-pz-nota{grid-area:nota; font-size:14px; padding:7px 10px;}
-  .acc-btn{display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border:1px solid var(--t-field); background:var(--t-surface); font-size:13px; font-weight:500; color:var(--t-muted);}
-  .acc-btn:hover{border-color:var(--t-muted); color:var(--t-ink);}
-  .acc-btn svg{display:none; width:13px; height:13px;}
-  .acc-btn[aria-pressed="true"]{background:var(--t-ink); border-color:var(--t-ink); color:var(--t-on-brand); font-weight:600;}
-  .acc-btn[aria-pressed="true"] svg{display:block;}
-  .w-vacio{padding:16px; font-size:13px; color:var(--t-faint); text-align:center;}
-  .w-count{display:flex; align-items:center; min-height:44px; padding:0 12px; border-radius:var(--t-r-sm); background:var(--t-soft); font-size:17px; font-weight:700;}
-  .w-count small{margin-left:6px; font-size:13px; font-weight:500; color:var(--t-muted);}
-  .lbl{font-size:13px; font-weight:500; color:var(--t-muted);}
-  .field-hint{font-size:12px; color:var(--s-act-text);}
-  .field-hint:empty{display:none;}
-  /* Las fechas están arriba del panel: el calendario se abre hacia abajo. */
-  #trabajo-sheet .calendar-popup{top:calc(100% + 8px); bottom:auto;}
-
-  @media (min-width:900px){
-    #trabajo-sheet .sheet-panel{width:min(820px, 100%);}
-    #hoja-sheet .sheet-panel{width:min(720px, 100%);}
-    #trabajo-sheet .sheet-body{grid-template-columns:repeat(3, minmax(0,1fr));}
-    .w-pz{grid-template-columns:minmax(0,1fr) 272px minmax(0,0.9fr) auto; grid-template-areas:"name acc nota x"; gap:12px;}
-    /* La pista debajo de la matrícula no debe descolocar la fila. */
-    #trabajo-sheet .sheet-body{align-items:start;}
-    .lista-h.trab, .coche.trab > .coche-row{grid-template-columns:118px minmax(0,1.5fr) minmax(0,1.2fr) 170px 16px;}
-    .coche-trabajo{display:block; min-width:0; font-size:13px; color:var(--t-muted);}
-    .trab-det{flex-direction:row; align-items:flex-start; gap:32px; padding:10px 0 2px;}
-    .trab-mini{width:300px; flex-shrink:0;}
   }
 
   /* Custom confirm modal (replaces native confirm(), which can be blocked in embedded views) */
@@ -1311,9 +1203,62 @@
     .login-wordmark{font-size:2rem;}
     .login-form-panel{flex:1 1 auto; justify-content:flex-start; padding:30px 24px 34px;}
   }
-  /* Mientras se pasa la pantalla al inglés, no se enseña en español. */
-  html.i18n-esp body{visibility:hidden;}
-  .aj-idioma{display:flex; gap:6px;}
+
+  /* ---------- Calendario y secciones en preparación ---------- */
+  .cal{background:var(--t-surface); border:1px solid var(--t-line); border-radius:var(--t-r); padding:18px;}
+  .cal-head{display:flex; align-items:center; gap:6px; margin-bottom:14px;}
+  .cal-head h2{margin:0 auto 0 8px; font-size:18px; font-weight:700; order:-1;}
+  .cal-nav{width:36px; height:36px; font-size:20px; line-height:1; border:1px solid var(--t-field);}
+  .cal-hoy{padding:8px 14px; border:1px solid var(--t-field); font-size:13.5px;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px;}
+  .cal-dow{padding:0 8px 4px; font-size:12px; font-weight:600; color:var(--t-faint);}
+  .cal-day{min-height:92px; padding:8px; border-radius:var(--t-r-sm); background:var(--t-bg); font-size:13.5px; font-weight:600;}
+  .cal-day.out{background:none;}
+  .cal-day.finde{color:var(--t-faint);}
+  .cal-day.hoy span{display:inline-grid; place-items:center; width:26px; height:26px; margin:-3px 0 0 -4px; border-radius:50%; background:var(--t-accent); color:var(--t-ink);}
+  .soon-note{margin:4px 4px 0; font-size:14px; color:var(--t-muted);}
+  .soon{display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; padding:56px 24px; background:var(--t-surface); border:1px solid var(--t-line); border-radius:var(--t-r);}
+  .soon svg{width:36px; height:36px; color:var(--t-faint);}
+  .soon h2{margin:6px 0 0; font-size:18px;}
+  .soon p{margin:0; max-width:420px; font-size:14.5px; color:var(--t-muted);}
+  .btn-nuevo:disabled{opacity:0.35; cursor:default;}
+  @media (max-width:899px){
+    body.sin-buscador .topbar-inner{grid-template-areas:"brand user";}
+    .cal{padding:12px;}
+    .cal-grid{gap:4px;}
+    .cal-day{min-height:52px; padding:6px;}
+    .cal-dow{padding:0 6px 2px;}
+  }
+
+  /* ---------- Resumen: tres tarjetas separadas, claras ---------- */
+  .sumband, .sumband.ins, .home-sum{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; background:none; color:var(--t-ink); border-radius:0; overflow:visible;}
+  .sb-cell, .sb-cell.money{padding:22px 26px 22px; background:var(--t-surface); border:none; border-radius:24px; text-align:left; box-shadow:0 2px 14px rgba(19,20,16,0.06);}
+  .sb-cell + .sb-cell{border-left:none;}
+  .sb-eye{font-size:12.5px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--orange-text); margin-bottom:10px;}
+  .sb-cell.late .sb-eye{color:var(--s-late-text);}
+  .sb-cell.act .sb-eye{color:var(--s-act-text);}
+  .sb-big{font-size:46px; font-weight:700; letter-spacing:-0.02em;}
+  .sb-big small{color:var(--t-faint);}
+  .sb-lab{margin-top:10px; font-size:14px; color:var(--t-muted);}
+  .sb-cell.late .sb-big{color:var(--s-late-text);}
+  .sb-cell.act .sb-big{color:var(--s-act-text);}
+  @media (max-width:899px){
+    .sumband, .sumband.ins, .home-sum{grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px;}
+    .sb-cell, .sb-cell.money{padding:14px 12px 13px; border-radius:18px;}
+    .sb-eye{font-size:10.5px; margin-bottom:6px; letter-spacing:0.02em;}
+    .sb-big{font-size:28px;}
+    .sb-lab{font-size:12px; margin-top:6px;}
+  }
+
+  /* Inicio: tarjetas al estilo de las del resumen */
+  #view-inicio .lista, #view-inicio .car{border:none; border-radius:22px; box-shadow:0 2px 14px rgba(19,20,16,0.06);}
+  #view-inicio .car:hover{box-shadow:0 6px 22px rgba(19,20,16,0.10);}
+  #view-inicio .att{padding:14px 18px;}
+  .home-hello{font-size:32px; letter-spacing:-0.02em;}
+  .home-head{margin-bottom:8px;}
+  .home-hello span{color:var(--t-faint);}
+  .home-h h2{font-size:18px;}
+  @media (max-width:899px){ .home-hello{font-size:25px;} }
 </style>
 </head>
 <body>
@@ -1372,11 +1317,13 @@
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brandmark">Bielify</div>
-    <nav class="tabs" role="tablist" aria-label="Inspecciones y pedidos">
-      <button class="tab" id="tab-inspecciones" role="tab" aria-selected="false" onclick="switchView('inspecciones')">Inspecciones</button>
-      <button class="tab active" id="tab-pedidos" role="tab" aria-selected="true" onclick="switchView('pedidos')">Pedidos</button>
-    </nav>
-    <div class="buscador" data-vista="pedidos">
+    <div class="buscador" data-vista="inicio">
+      <svg class="buscador-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="home-search" placeholder="Buscar matrícula, coche o cliente" aria-label="Buscar en el inicio" autocomplete="off">
+      <button type="button" class="buscador-limpiar" data-limpia="home-search" aria-label="Limpiar búsqueda">×</button>
+      <kbd class="buscador-kbd" aria-hidden="true">/</kbd>
+    </div>
+    <div class="buscador" data-vista="pedidos" hidden>
       <svg class="buscador-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="text" id="search" placeholder="Buscar matrícula, pieza o proveedor" aria-label="Buscar en pedidos" autocomplete="off">
       <button type="button" class="buscador-limpiar" data-limpia="search" aria-label="Limpiar búsqueda">×</button>
@@ -1388,32 +1335,75 @@
       <button type="button" class="buscador-limpiar" data-limpia="insp-search" aria-label="Limpiar búsqueda">×</button>
       <kbd class="buscador-kbd" aria-hidden="true">/</kbd>
     </div>
-    <div class="buscador" data-vista="trabajos" hidden>
-      <svg class="buscador-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="text" id="trab-search" placeholder="Buscar matrícula, trabajador o pieza" aria-label="Buscar en trabajos" autocomplete="off">
-      <button type="button" class="buscador-limpiar" data-limpia="trab-search" aria-label="Limpiar búsqueda">×</button>
-      <kbd class="buscador-kbd" aria-hidden="true">/</kbd>
-    </div>
     <div class="user-box">
-      <button type="button" id="whoami-btn" class="whoami-btn" title="Quién está usando la app en este dispositivo"><span class="avatar" data-quien-av>?</span><span class="whoami-name" data-quien-nombre>¿Quién eres?</span></button>
+      <button type="button" id="whoami-btn" class="whoami-btn" title="Quién está usando la app en este dispositivo"><span class="avatar" id="whoami-av">?</span><span class="whoami-name" id="whoami-name">¿Quién eres?</span></button>
       <button type="button" id="logout-btn" class="logout-btn">Salir</button>
     </div>
   </div>
 </header>
-<div class="shell">
-  <aside class="sidebar">
-    <nav class="side-nav" aria-label="Menú principal">
-      <button type="button" class="side-item active" data-seccion="inicio" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ic-f" d="M3.5 10.4 11.4 4a1 1 0 0 1 1.2 0l7.9 6.4V20a1 1 0 0 1-1 1H15v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5H4.5a1 1 0 0 1-1-1Z"/></svg><span class="side-txt">Inicio</span></button>
-      <button type="button" class="side-item" data-seccion="trabajos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(2.6 2.2) scale(.84)" stroke-width="2.4"><path class="ic-f" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><path d="M4.2 1.8000000000000003Q4.2 4.4 6.800000000000001 4.4Q4.2 4.4 4.2 7.0Q4.2 4.4 1.6 4.4Q4.2 4.4 4.2 1.8000000000000003Z" fill="currentColor" stroke-width="1"/><path d="M17.6 17.6Q17.6 19.8 19.8 19.8Q17.6 19.8 17.6 22.0Q17.6 19.8 15.400000000000002 19.8Q17.6 19.8 17.6 17.6Z" fill="currentColor" stroke-width="1"/></svg><span class="side-txt">Área de trabajo</span><span class="side-badge" id="nav-trabajos-n" hidden></span></button>
-      <button type="button" class="side-item" data-seccion="analisis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke-width="1.7"><rect class="ic-f" x="1.35" y="14" width="3.3" height="7" rx="1"/><rect class="ic-f" x="7.35" y="3" width="3.3" height="18" rx="1"/><rect class="ic-f" x="13.35" y="10.5" width="3.3" height="10.5" rx="1"/><rect class="ic-f" x="19.35" y="7" width="3.3" height="14" rx="1"/></g></svg><span class="side-txt">Análisis</span></button>
-      <button type="button" class="side-item" data-seccion="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ic-f" fill-rule="evenodd" d="M12.00 2.45L12.61 2.62L13.17 3.10L13.64 3.76L14.03 4.44L14.38 4.99L14.77 5.30L15.27 5.36L15.91 5.22L16.67 5.02L17.46 4.88L18.20 4.94L18.75 5.25L19.06 5.80L19.12 6.54L18.98 7.33L18.78 8.09L18.64 8.73L18.70 9.23L19.01 9.62L19.56 9.97L20.24 10.36L20.90 10.83L21.38 11.39L21.55 12.00L21.38 12.61L20.90 13.17L20.24 13.64L19.56 14.03L19.01 14.38L18.70 14.77L18.64 15.27L18.78 15.91L18.98 16.67L19.12 17.46L19.06 18.20L18.75 18.75L18.20 19.06L17.46 19.12L16.67 18.98L15.91 18.78L15.27 18.64L14.77 18.70L14.38 19.01L14.03 19.56L13.64 20.24L13.17 20.90L12.61 21.38L12.00 21.55L11.39 21.38L10.83 20.90L10.36 20.24L9.97 19.56L9.62 19.01L9.23 18.70L8.73 18.64L8.09 18.78L7.33 18.98L6.54 19.12L5.80 19.06L5.25 18.75L4.94 18.20L4.88 17.46L5.02 16.67L5.22 15.91L5.36 15.27L5.30 14.77L4.99 14.38L4.44 14.03L3.76 13.64L3.10 13.17L2.62 12.61L2.45 12.00L2.62 11.39L3.10 10.83L3.76 10.36L4.44 9.97L4.99 9.62L5.30 9.23L5.36 8.73L5.22 8.09L5.02 7.33L4.88 6.54L4.94 5.80L5.25 5.25L5.80 4.94L6.54 4.88L7.33 5.02L8.09 5.22L8.73 5.36L9.23 5.30L9.62 4.99L9.97 4.44L10.36 3.76L10.83 3.10L11.39 2.62ZM12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6Z"/></svg><span class="side-txt">Ajustes</span></button>
-    </nav>
-  </aside>
-  <div class="shell-main">
-
 
 <main class="wrap">
-  <section id="view-pedidos" class="view" aria-label="Pedidos">
+  <!-- INICIO: lo que hay que hacer ahora y dónde está cada coche -->
+  <section id="view-inicio" class="view" aria-label="Inicio">
+    <div class="home-head">
+      <div>
+        <h1 class="home-hello" id="home-hello">Hola</h1>
+        <p class="home-date" id="home-date"></p>
+      </div>
+    </div>
+
+    <div class="sumband home-sum" id="home-summary"></div>
+
+    <div class="home-grid">
+      <div class="home-main">
+        <div class="home-h"><h2>Necesita atención</h2><span class="n" id="att-n"></span></div>
+        <div class="lista att-list" id="att-list"></div>
+
+        <div class="home-h"><h2>Coches en el taller</h2><span class="n" id="cars-n"></span></div>
+        <div class="cars" id="cars-list"></div>
+      </div>
+      <aside class="home-side">
+        <div class="home-h"><h2>Actividad reciente</h2></div>
+        <div class="lista feed" id="feed-list"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- CALENDARIO: citas de clientes (en preparación) -->
+  <section id="view-calendario" class="view" aria-label="Calendario" hidden>
+    <div class="view-head">
+      <h1 class="view-title">Calendario</h1>
+      <button type="button" class="btn-nuevo" disabled title="Muy pronto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva cita</button>
+    </div>
+    <div class="cal">
+      <div class="cal-head">
+        <button type="button" class="cal-nav" onclick="moverMes(-1)" aria-label="Mes anterior">‹</button>
+        <h2 id="cal-mes"></h2>
+        <button type="button" class="cal-nav" onclick="moverMes(1)" aria-label="Mes siguiente">›</button>
+        <button type="button" class="cal-hoy" onclick="moverMes(0)">Hoy</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <p class="soon-note">Aquí apuntaréis las citas de los clientes: qué coche viene, a qué hora y para qué. Lo estamos preparando.</p>
+  </section>
+
+  <section id="view-analisis" class="view" aria-label="Análisis" hidden>
+    <div class="view-head"><h1 class="view-title">Análisis</h1></div>
+    <div class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><h2>Muy pronto</h2><p>Gasto en piezas por mes, proveedores más usados, márgenes y tiempos de espera.</p></div>
+  </section>
+
+  <section id="view-ajustes" class="view" aria-label="Ajustes" hidden>
+    <div class="view-head"><h1 class="view-title">Ajustes</h1></div>
+    <div class="soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><h2>Muy pronto</h2><p>Datos del taller, usuarios, proveedores y copias de seguridad.</p></div>
+  </section>
+
+  <!-- ÁREA DE TRABAJO: las herramientas del taller -->
+  <nav class="subnav" id="subnav" aria-label="Área de trabajo" hidden>
+    <button type="button" class="subtab" id="tab-inspecciones" aria-selected="false" onclick="switchView('inspecciones')">Inspecciones<span class="n" id="sub-n-insp"></span></button>
+    <button type="button" class="subtab" id="tab-pedidos" aria-selected="false" onclick="switchView('pedidos')">Pedidos<span class="n" id="sub-n-ped"></span></button>
+  </nav>
+
+  <section id="view-pedidos" class="view" aria-label="Pedidos" hidden>
     <div class="view-head">
       <h1 class="view-title">Pedidos</h1>
       <button type="button" class="btn-nuevo" id="nuevo-pedido-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo pedido</button>
@@ -1463,78 +1453,7 @@
     </div>
     <p class="data-note">Anota lo que el mecánico detecta. Cuando llames al proveedor, pulsa «Pedir» en cada pieza para pasarla a Pedidos.</p>
   </section>
-
-  <section id="view-trabajos" class="view" aria-label="Área de trabajo" hidden>
-    <div class="view-head">
-      <h1 class="view-title">Área de trabajo</h1>
-      <button type="button" class="btn-nuevo" id="nueva-hoja-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo trabajo</button>
-    </div>
-
-    <div class="sumband ins" id="trab-summary" hidden></div>
-    <div id="trab-list"><div class="loading">Cargando trabajos…</div></div>
-
-    <div class="sec-head">
-      <h2>Terminadas<span class="n" id="trab-hechas-n"></span></h2>
-      <button type="button" class="link-btn" id="toggle-trab-hechas">Mostrar</button>
-    </div>
-    <div id="trab-done-list" hidden></div>
-
-    <p class="data-note" id="trab-note">Marca en el dibujo las piezas de carrocería y qué hay que hacer en cada una. Imprime la hoja de trabajo y dásela al trabajador.</p>
-  </section>
-
-  <section id="view-analisis" class="view" aria-label="Análisis" hidden>
-    <div class="view-head"><h1 class="view-title">Análisis</h1></div>
-    <div class="proximo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-      <h2>Las estadísticas del taller, en preparación</h2>
-      <p>Aquí verás en gráficos cómo va el taller mes a mes:</p>
-      <ul>
-        <li>Lo que se gasta en piezas cada mes, con IVA.</li>
-        <li>Los proveedores que más usáis y quién da mejor precio.</li>
-        <li>El margen entre lo que cuesta la pieza y lo que paga el cliente.</li>
-        <li>Trabajos terminados por trabajador y entregas con retraso.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section id="view-ajustes" class="view" aria-label="Ajustes" hidden>
-    <div class="view-head"><h1 class="view-title">Ajustes</h1></div>
-    <div class="aj-grupo">
-      <h2>Este dispositivo</h2>
-      <div class="lista">
-        <div class="aj-fila">
-          <div class="aj-txt"><b>Quién usa este dispositivo</b><span>Su nombre se guarda en cada pedido, inspección y trabajo que anote.</span></div>
-          <div class="aj-val"><span class="avatar" data-quien-av>?</span><span data-quien-nombre>¿Quién eres?</span><button type="button" class="act-btn whoami-open">Cambiar</button></div>
-        </div>
-        <div class="aj-fila">
-          <div class="aj-txt"><b>Idioma</b><span>El idioma de la app en este dispositivo.</span></div>
-          <div class="aj-val aj-idioma" role="group" aria-label="Idioma" translate="no"><button type="button" class="act-btn" data-idioma="es" lang="es">Español</button><button type="button" class="act-btn" data-idioma="en" lang="en">English</button></div>
-        </div>
-      </div>
-    </div>
-    <div class="aj-grupo">
-      <h2>Datos del taller</h2>
-      <div class="lista">
-        <div class="aj-fila">
-          <div class="aj-txt"><b>Copias de seguridad</b><span>Cada día se guarda una copia automática. Puedes volver a cualquiera de ellas.</span></div>
-          <div class="aj-val"><button type="button" class="act-btn backups-open">Ver copias</button></div>
-        </div>
-      </div>
-    </div>
-    <div class="aj-grupo" id="aj-cuenta">
-      <h2>Cuenta</h2>
-      <div class="lista">
-        <div class="aj-fila">
-          <div class="aj-txt"><b>Cerrar sesión</b><span>En este dispositivo habrá que volver a entrar con el correo y la contraseña del taller.</span></div>
-          <div class="aj-val"><button type="button" class="act-btn" id="aj-salir">Salir</button></div>
-        </div>
-      </div>
-    </div>
-    <p class="data-note">Aquí irán más ajustes del taller, como los datos que salen en los PDF.</p>
-  </section>
 </main>
-  </div>
-</div>
 
 <!-- Panel: nuevo pedido / editar pedido -->
 <div class="sheet" id="pedido-sheet" hidden>
@@ -1733,114 +1652,6 @@
   </div>
 </div>
 
-<!-- Panel: nuevo trabajo / editar trabajo -->
-<div class="sheet" id="trabajo-sheet" hidden>
-  <div class="sheet-backdrop" data-cierra="trabajo-sheet"></div>
-  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="trabajo-form-title">
-    <div class="sheet-grab" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <h2 id="trabajo-form-title">Nuevo trabajo</h2>
-      <button type="button" class="sheet-x" data-cierra="trabajo-sheet" aria-label="Cerrar">×</button>
-    </div>
-    <form id="trabajo-form" class="sheet-body" autocomplete="off" onsubmit="return false">
-      <div class="form-msg" id="trabajo-form-msg"></div>
-      <div class="field">
-        <label for="w-matricula">Matrícula</label>
-        <input id="w-matricula" type="text" list="w-matriculas" placeholder="1234 ABC" required maxlength="12" autocomplete="off">
-        <datalist id="w-matriculas"></datalist>
-        <span class="field-hint" id="w-matricula-hint"></span>
-      </div>
-      <div class="field">
-        <label for="w-marca">Marca / modelo</label>
-        <input id="w-marca" type="text" placeholder="Seat León" maxlength="40" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="w-trabajador">Trabajo realizado por</label>
-        <input id="w-trabajador" type="text" list="w-trabajadores" placeholder="Nombre del trabajador" maxlength="40" autocomplete="off">
-        <datalist id="w-trabajadores"></datalist>
-      </div>
-      <div class="field">
-        <label for="w-recibido">Fecha de recepción</label>
-        <div class="date-input-wrap">
-          <input id="w-recibido" type="text" inputmode="numeric" placeholder="dd/mm/aa" maxlength="8" autocomplete="off">
-          <button type="button" id="w-recibido-cal-btn" class="calendar-btn" aria-label="Elegir fecha en el calendario">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          </button>
-          <div id="w-recibido-calendar" class="calendar-popup">
-            <div class="calendar-popup-header">
-              <button type="button" class="calendar-nav-btn" data-nav="prev" aria-label="Mes anterior">‹</button>
-              <span class="calendar-popup-title"></span>
-              <button type="button" class="calendar-nav-btn" data-nav="next" aria-label="Mes siguiente">›</button>
-            </div>
-            <div class="calendar-weekdays">
-              <span class="calendar-weekday">L</span><span class="calendar-weekday">M</span><span class="calendar-weekday">X</span><span class="calendar-weekday">J</span><span class="calendar-weekday">V</span><span class="calendar-weekday">S</span><span class="calendar-weekday">D</span>
-            </div>
-            <div class="calendar-days"></div>
-          </div>
-        </div>
-      </div>
-      <div class="field">
-        <label for="w-entrega">Fecha de entrega</label>
-        <div class="date-input-wrap">
-          <input id="w-entrega" type="text" inputmode="numeric" placeholder="dd/mm/aa" maxlength="8" autocomplete="off">
-          <button type="button" id="w-entrega-cal-btn" class="calendar-btn" aria-label="Elegir fecha en el calendario">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          </button>
-          <div id="w-entrega-calendar" class="calendar-popup">
-            <div class="calendar-popup-header">
-              <button type="button" class="calendar-nav-btn" data-nav="prev" aria-label="Mes anterior">‹</button>
-              <span class="calendar-popup-title"></span>
-              <button type="button" class="calendar-nav-btn" data-nav="next" aria-label="Mes siguiente">›</button>
-            </div>
-            <div class="calendar-weekdays">
-              <span class="calendar-weekday">L</span><span class="calendar-weekday">M</span><span class="calendar-weekday">X</span><span class="calendar-weekday">J</span><span class="calendar-weekday">V</span><span class="calendar-weekday">S</span><span class="calendar-weekday">D</span>
-            </div>
-            <div class="calendar-days"></div>
-          </div>
-        </div>
-      </div>
-      <div class="field">
-        <span class="lbl" id="w-count-l">Cantidad de piezas</span>
-        <div class="w-count" id="w-count" aria-labelledby="w-count-l" aria-live="polite">0</div>
-      </div>
-      <div class="field full">
-        <label id="w-dibujo-l">Piezas de carrocería — toca las que hay que trabajar</label>
-        <div id="w-dibujo" class="car-dibujo" role="group" aria-labelledby="w-dibujo-l"></div>
-        <div class="car-extras" id="w-extras"></div>
-      </div>
-      <div class="field full">
-        <label>Qué hay que hacer en cada pieza</label>
-        <div class="w-sel" id="w-sel"></div>
-      </div>
-      <div class="field full">
-        <label for="w-notas">Indicaciones para el trabajador — opcional</label>
-        <textarea id="w-notas" rows="2" maxlength="600" placeholder="Color, código de pintura, avisos…"></textarea>
-      </div>
-    </form>
-    <div class="sheet-foot">
-      <button type="button" id="trabajo-save-btn" class="btn-secondary">Guardar</button>
-      <button type="button" id="trabajo-pdf-btn" class="btn-primary">Guardar y ver hoja</button>
-    </div>
-  </div>
-</div>
-
-<div class="sheet" id="hoja-sheet" hidden>
-  <div class="sheet-backdrop" data-cierra="hoja-sheet"></div>
-  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="hoja-prev-title">
-    <div class="sheet-grab" aria-hidden="true"></div>
-    <div class="sheet-head">
-      <h2 id="hoja-prev-title">Hoja de trabajo</h2>
-      <button type="button" class="sheet-x" data-cierra="hoja-sheet" aria-label="Cerrar">×</button>
-    </div>
-    <div class="sheet-body hoja-prev-body"><div class="hoja-prev" id="hoja-prev"></div></div>
-    <div class="sheet-foot">
-      <button type="button" id="hoja-print-btn" class="btn-secondary">Imprimir</button>
-      <button type="button" id="hoja-dl-btn" class="btn-primary">Descargar PDF</button>
-    </div>
-  </div>
-</div>
-<div id="hoja-print" aria-hidden="true"></div>
-
 <div id="confirm-modal" class="modal-overlay">
   <div class="modal-box">
     <p id="confirm-message"></p>
@@ -1888,319 +1699,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
-// ===== IDIOMA ================================================================
-// La app está escrita en español. En inglés, todo lo que sale en pantalla (y en
-// los PDF) pasa por este diccionario. Lo que escribe el taller (matrículas,
-// piezas, notas, proveedores...) se queda tal cual.
-// Claves: {n} = número, fecha o importe; {*} = cualquier texto.
-const IDIOMA = (()=>{ try{ return localStorage.getItem('bielify-idioma') === 'en' ? 'en' : 'es'; }catch(e){ return 'es'; } })();
-const EN = {
-  // Menú y pantallas
-  'Inicio':'Home', 'Área de trabajo':'Work area', 'Análisis':'Analytics', 'Ajustes':'Settings', 'Menú principal':'Main menu',
-  'Pedidos':'Orders', 'Inspecciones':'Inspections', 'Recibidos':'Received', 'Inspecciones hechas':'Completed inspections',
-  'Terminadas':'Finished', 'Trabajos':'Jobs', 'Pendientes':'Pending',
-  'Inspecciones y pedidos':'Inspections and orders', 'Pedidos e inspecciones en un solo sitio':'Orders and inspections in one place',
-  'Pedidos e inspecciones del taller':'Workshop orders and inspections',
-  'Control de pedidos de piezas e inspecciones, para todo el taller.':'Track parts orders and inspections for the whole workshop.',
-  // Acceso
-  'Acceso al taller':'Workshop sign-in', 'Acceso protegido con contraseña':'Password-protected access', 'Inicia sesión':'Sign in',
-  'Introduce el correo y la contraseña del taller.':'Enter the workshop email and password.',
-  'Correo':'Email', 'Contraseña':'Password', 'correo@taller.com':'email@workshop.com', 'Entrar':'Sign in', 'Entrando…':'Signing in…',
-  'Herramienta interna':'Internal tool', 'Conexión cifrada (HTTPS)':'Encrypted connection (HTTPS)',
-  'Correo o contraseña incorrectos.':'Wrong email or password.', 'No se pudo iniciar sesión.':'Could not sign in.',
-  'No se pudo iniciar sesión. Revisa tu conexión.':'Could not sign in. Check your connection.', 'Sesión caducada':'Session expired',
-  'Para el taller':'For the workshop', 'Compartido entre todos los dispositivos':'Shared across all devices',
-  'Los datos se guardan en la base de datos del taller y se comparten entre todos los dispositivos que abran esta página.':'Data is saved in the workshop database and shared with every device that opens this page.',
-  // Botones
-  'Nuevo pedido':'New order', 'Nueva inspección':'New inspection', 'Nuevo trabajo':'New job',
-  'Añadir pedido':'Add order', 'Añadir inspección':'Add inspection', 'Editar pedido':'Edit order', 'Editar inspección':'Edit inspection', 'Editar trabajo':'Edit job',
-  'Exportar CSV':'Export CSV', 'Importar CSV':'Import CSV', 'Exportar ahora':'Export now', 'Descargar PDF':'Download PDF', 'Imprimir':'Print',
-  'Guardar':'Save', 'Guardar cambios':'Save changes', 'Guardar precio':'Save price', 'Guardar y ver hoja':'Save and view sheet',
-  'Cancelar':'Cancel', 'Cerrar':'Close', 'Confirmar':'Confirm', 'Continuar':'Continue', 'Cambiar':'Change', 'Editar':'Edit',
-  'Eliminar':'Delete', 'Eliminar inspección':'Delete inspection', 'Eliminar pieza':'Delete part', 'Quitar':'Remove', 'Quitar {*}':'Remove {*}',
-  'Ver':'View', 'Mostrar':'Show', 'Ocultar':'Hide', 'Salir':'Sign out', 'Cerrar sesión':'Sign out', 'Deshacer':'Undo',
-  'Deshacer: volver a por pedir':'Undo: back to “to order”', 'Devolver':'Undo', 'Devolver a pendientes':'Back to pending', 'Reabrir':'Reopen',
-  'Restaurar':'Restore', 'Pedir':'Order', 'Pedir a este':'Order from this one', 'Reclamar':'Chase', 'Reclamar al proveedor por WhatsApp':'Chase the supplier on WhatsApp',
-  'Recibido':'Received', 'Crear trabajo':'Create job', 'Hoja de trabajo':'Job sheet', 'Hoja de precios':'Price sheet', 'Hoja de precios en PDF':'Price sheet as PDF',
-  'Presupuesto':'Quote', 'Presupuesto de piezas':'Parts quote', 'Presupuesto para el cliente o la mutua':'Quote for the customer or insurer',
-  'Anotar precio':'Add price', '+ Precio':'+ Price', '+ Precio para el cliente':'+ Customer price', '+ Añadir otra pieza':'+ Add another part', '+ Otra pieza':'+ Other part',
-  'Ya está pedida':'Already ordered', 'Se pidió por otro sitio: marcarla como pedida sin registrar el pedido':'Ordered elsewhere: mark it as ordered without recording the order',
-  'Anotar el precio que te da un proveedor, aunque no se pida todavía':'Note the price a supplier gives you, even if you don’t order yet',
-  'Borrar este precio':'Delete this price', 'Terminada':'Finished', 'Terminado':'Finished',
-  // Buscar y cargar
-  'Buscar en inspecciones':'Search inspections', 'Buscar en pedidos':'Search orders', 'Buscar en trabajos':'Search jobs',
-  'Buscar matrícula, modelo, pieza o cliente':'Search plate, model, part or customer', 'Buscar matrícula, pieza o proveedor':'Search plate, part or supplier',
-  'Buscar matrícula, trabajador o pieza':'Search plate, technician or part', 'Limpiar búsqueda':'Clear search',
-  'Cargando inspecciones…':'Loading inspections…', 'Cargando pedidos…':'Loading orders…', 'Cargando trabajos…':'Loading jobs…', 'Cargando copias…':'Loading backups…',
-  // Formularios
-  'Matrícula':'Plate', 'Matricula':'Plate', 'Marca / modelo':'Make / model', 'Marca / modelo — opcional':'Make / model — optional', 'Marca':'Make',
-  'Pieza':'Part', 'Piezas':'Parts', 'Proveedor':'Supplier', 'Cliente':'Customer', 'Cliente — opcional':'Customer — optional',
-  'Particular, seguro…':'Private, insurer…', '¿Para quién es?':'Who is it for?', 'Bastidor (VIN) — opcional':'Chassis number (VIN) — optional',
-  'Bastidor':'VIN', 'Bastidor {*}':'VIN {*}', 'Fecha de matriculación (dd/mm/aa) — opcional':'Registration date (dd/mm/yy) — optional',
-  'Matriculación':'Registration', 'matriculado {n}':'registered {n}', 'Fecha de pedido (dd/mm/aa)':'Order date (dd/mm/yy)',
-  'Fecha de recepción':'Check-in date', 'Fecha de entrega':'Delivery date', 'Fecha de la inspección':'Inspection date', 'dd/mm/aa':'dd/mm/yy',
-  'Elegir fecha en el calendario':'Pick a date on the calendar', 'Mes anterior':'Previous month', 'Mes siguiente':'Next month',
-  'Nota — opcional':'Note — optional', 'Nota (opcional)':'Note (optional)', 'Nota para {*}':'Note for {*}', 'Notas':'Notes',
-  'Plazo de entrega, original o compatible…':'Lead time, OEM or aftermarket…', 'Precio sin IVA ni descuento (€)':'Price excl. VAT and discount (€)',
-  'Descuento (%) — opcional':'Discount (%) — optional', 'Descuento (%)':'Discount (%)', 'Recambio, sin IVA (€)':'Part, excl. VAT (€)',
-  'Mano de obra, sin IVA (€)':'Labour, excl. VAT (€)', 'Precio para el cliente':'Customer price', 'Piezas necesarias':'Parts needed',
-  'Pastillas de freno':'Brake pads', 'Pastillas de freno delanteras':'Front brake pads', 'Nº de referencia':'Part number', 'Recambios Pérez':'Smith Motor Parts',
-  'Color, código de pintura, avisos…':'Colour, paint code, warnings…',
-  'Anota lo que el mecánico detecta. Cuando llames al proveedor, pulsa «Pedir» en cada pieza para pasarla a Pedidos.':'Note what the mechanic finds. When you call the supplier, tap “Order” on each part to move it to Orders.',
-  'Nombre del trabajador':'Technician name', 'Trabajo realizado por':'Work done by', 'Indicaciones para el trabajador — opcional':'Instructions for the technician — optional',
-  'Indicaciones':'Instructions', 'Piezas de carrocería — toca las que hay que trabajar':'Body panels — tap the ones to work on',
-  'Qué hay que hacer en cada pieza':'What to do on each part',
-  'Marca en el dibujo las piezas de carrocería y qué hay que hacer en cada una. Imprime la hoja de trabajo y dásela al trabajador.':'Mark the body panels on the drawing and what to do on each one. Print the job sheet and give it to the technician.',
-  'Cantidad de piezas':'Number of parts', 'Todavía no has marcado ninguna pieza. Tócalas en el dibujo.':'You haven’t marked any parts yet. Tap them on the drawing.',
-  'Fuera del dibujo:':'Not on the drawing:', 'Ej. Pilar A derecho':'E.g. Right A-pillar', 'Qué hacer en {*}':'What to do on {*}',
-  'cuenta media pieza':'counts as half a part', 'cuentan 1 pieza':'count as 1 part', '¿Qué pieza es?':'Which part is it?',
-  'Coche de la inspección del {n}':'Car from the inspection on {n}', 'Coche que ya está en Pedidos':'Car already in Orders', 'Vehículo':'Vehicle',
-  // Piezas del dibujo
-  'Paragolpes delantero':'Front bumper', 'Capó':'Bonnet', 'Techo':'Roof', 'Portón / maletero':'Tailgate / boot', 'Paragolpes trasero':'Rear bumper',
-  'Aleta delantera derecha':'Right front wing', 'Puerta delantera derecha':'Right front door', 'Puerta trasera derecha':'Right rear door', 'Aleta trasera derecha':'Right rear wing',
-  'Aleta delantera izquierda':'Left front wing', 'Puerta delantera izquierda':'Left front door', 'Puerta trasera izquierda':'Left rear door', 'Aleta trasera izquierda':'Left rear wing',
-  'Estribo derecho':'Right sill', 'Estribo izquierdo':'Left sill', 'Retrovisor derecho':'Right mirror', 'Retrovisor izquierdo':'Left mirror',
-  'Retrovisores derecho e izquierdo':'Right and left mirrors', 'Estribos derecho e izquierdo':'Right and left sills',
-  'Retrovisor':'Mirror', 'Retrovisores':'Mirrors', 'Estribo':'Sill', 'Estribos':'Sills', 'Bajos':'Underbody',
-  'Lado derecho':'Right side', 'Lado izquierdo':'Left side', 'Delante':'Front', 'Detrás':'Rear',
-  'Reparar':'Repair', 'Sustituir':'Replace', 'Pintar':'Paint', 'SUST':'REPL', 'PINT':'PNT', 'Hecho':'Done',
-  // Listas y etiquetas
-  'Coche':'Car', 'Estado':'Status', 'Trabajo':'Job', 'Entrega':'Delivery', 'Con IVA':'Incl. VAT', 'Sin IVA':'Excl. VAT', 'Lista':'List', 'Dto.':'Disc.',
-  'con IVA':'incl. VAT', 'Total con IVA':'Total incl. VAT', 'sin IVA {n}':'excl. VAT {n}', '{n} con IVA':'{n} incl. VAT', '{n} sin IVA':'{n} excl. VAT',
-  '{n} −{n}% sin IVA':'{n} −{n}% excl. VAT', 'Coste con IVA':'Cost incl. VAT', 'Para el cliente con IVA':'Customer price incl. VAT', 'Para el cliente, con IVA':'Customer price, incl. VAT',
-  'el precio más barato de {n} de {n} pieza':'cheapest price for {n} of {n} part', 'el precio más barato de {n} de {n} piezas':'cheapest price for {n} of {n} parts',
-  'recambio y mano de obra de {n} de {n} pieza':'part and labour for {n} of {n} part', 'recambio y mano de obra de {n} de {n} piezas':'parts and labour for {n} of {n} parts',
-  'Para el cliente: {*}':'Customer: {*}', 'recambio {n}':'part {n}', 'mano de obra {n}':'labour {n}', 'recambio {n} + mano de obra {n}':'part {n} + labour {n}',
-  'margen {*}':'margin {*}', 'margen {*} en el recambio':'margin {*} on the part',
-  'Os cuesta {n} sin IVA ({*}).':'It costs you {n} excl. VAT ({*}).', '{*}, el más barato':'{*}, the cheapest', 'precio sin descuento':'price without discount',
-  'Más barato':'Cheapest', 'más barato':'cheapest', 'Pedido ✓':'Ordered ✓', 'Todo pedido':'All ordered', 'Sin piezas':'No parts', '{n} sin registrar':'{n} not recorded',
-  'Por pedir':'To order', 'Solo marcada':'Marked only', 'En camino':'On the way', 'Falta registrar':'Not recorded yet', 'En el taller':'In the workshop',
-  'Con retraso':'Late', 'Retraso':'Late', 'Espera':'Waiting', 'Sin fecha de entrega':'No delivery date', 'Entrega hoy':'Due today', 'Entrega mañana':'Due tomorrow',
-  'Entrega {n}':'Due {n}', 'entrega {n}':'due {n}', 'Sin fecha':'No date', 'Sin marca':'No make', 'Sin precio':'No price', 'Sin precio anotado':'No price noted',
-  'Sin piezas anotadas.':'No parts noted.', 'Hoy':'Today', 'Ayer':'Yesterday', 'hoy':'today', '{n} días':'{n} days', '{n} día':'{n} day',
-  'pedido el {n}':'ordered {n}', 'recibida el {n}':'received {n}', 'recibidas el {n}':'received {n}', 'recibido {n}':'received {n}', 'anotada el {n}':'noted {n}',
-  'terminada el {n}':'finished {n}', 'anotado por {*}':'noted by {*}', 'pedida a {*}':'ordered from {*}', 'en pedido':'on order',
-  '{n} de {n} pedida':'{n} of {n} ordered', '{n} de {n} pedidas':'{n} of {n} ordered', '{n} con precio':'{n} priced', '{n} con retraso':'{n} late', '{n} por pedir':'{n} to order',
-  '{n} proveedor':'{n} supplier', '{n} proveedores':'{n} suppliers', 'pieza':'part', 'piezas':'parts', '{n} pieza':'{n} part', '{n} piezas':'{n} parts', '{n} coche':'{n} car', '{n} coches':'{n} cars',
-  '{n} inspección':'{n} inspection', '{n} inspecciones':'{n} inspections', '{n} trabajo':'{n} job', '{n} trabajos':'{n} jobs', '{n} pedido':'{n} order', '{n} pedidos':'{n} orders',
-  '{n} reparar':'{n} repair', '{n} sustituir':'{n} replace', '{n} pintar':'{n} paint',
-  'pedido {n} ({n} días)':'ordered {n} ({n} days)', 'pedido {n} ({n} día)':'ordered {n} ({n} day)', 'pedido {n} (hoy)':'ordered {n} (today)',
-  // Resumen de arriba
-  'pieza sin registrar':'part not recorded', 'piezas sin registrar':'parts not recorded', 'pieza por pedir':'part to order', 'piezas por pedir':'parts to order',
-  'coche en revisión':'car being inspected', 'coches en revisión':'cars being inspected', 'coche con retraso':'car running late', 'coches con retraso':'cars running late',
-  'para entregar hoy':'due today', 'coche en el taller':'car in the workshop', 'coches en el taller':'cars in the workshop',
-  'pieza con retraso':'part running late', 'piezas con retraso':'parts running late', 'pieza pendiente':'part pending', 'piezas pendientes':'parts pending',
-  'por recibir, con IVA':'to receive, incl. VAT',
-  // Listas vacías
-  'Aún no hay piezas recibidas.':'No parts received yet.', 'Ninguna pieza recibida coincide con la búsqueda.':'No received parts match your search.',
-  'Ningún pedido pendiente coincide con la búsqueda.':'No pending orders match your search.',
-  'No hay pedidos pendientes. Pulsa «Nuevo pedido» para añadir el primero.':'No pending orders. Tap “New order” to add the first one.', 'No hay pedidos pendientes.':'No pending orders.',
-  'Ningún trabajo abierto coincide con la búsqueda.':'No open jobs match your search.',
-  'No hay trabajos abiertos. Pulsa «Nuevo trabajo» para preparar el primero.':'No open jobs. Tap “New job” to set up the first one.',
-  'Ningún trabajo terminado coincide con la búsqueda.':'No finished jobs match your search.', 'Todavía no hay trabajos terminados.':'No finished jobs yet.',
-  'Ninguna inspección hecha coincide con la búsqueda.':'No completed inspections match your search.',
-  'Ninguna inspección pendiente coincide con la búsqueda.':'No pending inspections match your search.',
-  'No hay inspecciones abiertas. Pulsa «Nueva inspección» para anotar la primera.':'No open inspections. Tap “New inspection” to add the first one.',
-  'Todavía no hay inspecciones con todas las piezas pedidas.':'No inspections with all parts ordered yet.', 'Aún no hay copias de seguridad.':'No backups yet.',
-  'Se muestran las {n} piezas más recientes. Hay {n} más: busca por matrícula o pieza para encontrarlas.':'Showing the {n} most recent parts. There are {n} more: search by plate or part to find them.',
-  'Todavía no hay precio de proveedor para esta pieza.':'No supplier price for this part yet.',
-  // Ajustes
-  'Este dispositivo':'This device', 'Quién usa este dispositivo':'Who uses this device',
-  'Su nombre se guarda en cada pedido, inspección y trabajo que anote.':'Their name is saved on every order, inspection and job they record.',
-  '¿Quién eres?':'Who are you?', 'Datos del taller':'Workshop data', 'Copias de seguridad':'Backups',
-  'Cada día se guarda una copia automática. Puedes volver a cualquiera de ellas.':'An automatic backup is saved every day. You can go back to any of them.',
-  'Ver copias':'View backups', 'Cuenta':'Account', 'Idioma':'Language', 'El idioma de la app en este dispositivo.':'The app language on this device.',
-  'En este dispositivo habrá que volver a entrar con el correo y la contraseña del taller.':'You will need to sign in again on this device with the workshop email and password.',
-  'Aquí irán más ajustes del taller, como los datos que salen en los PDF.':'More workshop settings will go here, such as the details shown on the PDFs.',
-  'Quién está usando la app en este dispositivo':'Who is using the app on this device',
-  '¿Quién está usando la app en este dispositivo? Se guardará junto a lo que anotes, para saber después quién hizo cada cosa.':'Who is using the app on this device? It is saved with what you record, so you can see later who did what.',
-  'Nombre':'Name', 'Nombre borrado.':'Name cleared.', 'Hecho. A partir de ahora se anota como {*}':'Done. From now on it is recorded as {*}',
-  'Se guarda una copia automática cada día. Puedes restaurar cualquiera; antes de restaurar se guarda otra del estado actual.':'An automatic backup is saved every day. You can restore any of them; before restoring, a backup of the current state is saved.',
-  'Crear copia ahora':'Create backup now', 'automática':'automatic', 'antes de restaurar':'before restoring',
-  'Copia de seguridad creada.':'Backup created.', 'Copia no encontrada.':'Backup not found.', 'Copia restaurada.':'Backup restored.', 'Restaurando copia…':'Restoring backup…',
-  'Hubo un problema al restaurar. Revisa la conexión.':'Something went wrong while restoring. Check your connection.', 'No se pudo leer la copia.':'Could not read the backup.',
-  '¿Restaurar esta copia? Se reemplazan los pedidos e inspecciones actuales por los de la copia. (Antes se guarda una copia del estado actual, por si acaso.)':'Restore this backup? Current orders and inspections are replaced with the ones in the backup. (A backup of the current state is saved first, just in case.)',
-  'Las copias de seguridad necesitan la base de datos (Supabase). Ver README.':'Backups need the database (Supabase). See README.',
-  // Análisis
-  'Las estadísticas del taller, en preparación':'Workshop statistics, coming soon',
-  'Aquí verás en gráficos cómo va el taller mes a mes:':'Here you will see charts of how the workshop is doing month by month:',
-  'Lo que se gasta en piezas cada mes, con IVA.':'What is spent on parts each month, incl. VAT.',
-  'Los proveedores que más usáis y quién da mejor precio.':'The suppliers you use most and who gives the best price.',
-  'Trabajos terminados por trabajador y entregas con retraso.':'Jobs finished per technician and late deliveries.',
-  'El margen entre lo que cuesta la pieza y lo que paga el cliente.':'The margin between what the part costs and what the customer pays.',
-  // Hoja de precios y presupuesto
-  'Todos los precios anotados, con proveedores, descuentos y notas.':'All noted prices, with suppliers, discounts and notes.',
-  'Vuestro precio de cada pieza y la mano de obra, con IVA. Sin proveedores, costes ni márgenes.':'Your price for each part and the labour, incl. VAT. No suppliers, costs or margins.',
-  'Concepto':'Item', 'Recambio':'Part', 'Mano de obra':'Labour', 'Importe':'Amount', 'Tarifa':'List price', 'Base imponible':'Taxable base', 'IVA ({n} %)':'VAT ({n}%)', 'Total':'Total',
-  'Fecha: {n}':'Date: {n}', 'Página {n} de {n}':'Page {n} of {n}',
-  'Precios facilitados por los proveedores. Documento interno del taller, generado el {n}.':'Prices given by the suppliers. Internal workshop document, generated {n}.',
-  'Presupuesto orientativo. Importes sin IVA; el IVA ({n} %) se aplica en el total. Este documento no es una factura.':'Estimated quote. Amounts excl. VAT; VAT ({n}%) is added to the total. This document is not an invoice.',
-  'Coste con el precio más barato de {n} de {n} pieza.':'Cost using the cheapest price for {n} of {n} part.', 'Coste con el precio más barato de {n} de {n} piezas.':'Cost using the cheapest price for {n} of {n} parts.',
-  'Para el cliente: {n} sin IVA ({n} pieza).':'For the customer: {n} excl. VAT ({n} part).', 'Para el cliente: {n} sin IVA ({n} piezas).':'For the customer: {n} excl. VAT ({n} parts).',
-  '{n} pieza sin precio no está incluida en el total.':'{n} part without a price is not included in the total.',
-  '{n} piezas sin precio no están incluidas en el total.':'{n} parts without a price are not included in the total.',
-  '{n} sin precio anotado.':'{n} without a noted price.',
-  // Hoja de trabajo (vista previa y PDF)
-  'Preparando la vista previa…':'Preparing the preview…',
-  'No se pudo mostrar la vista previa (¿sin conexión?). Puedes descargarla o imprimirla igualmente.':'Could not show the preview (offline?). You can still download or print it.',
-  'Vista previa de la hoja de trabajo de {*}':'Job sheet preview for {*}', 'Nº':'No.',
-  'Total: {n} pieza':'Total: {n} part', 'Total: {n} piezas':'Total: {n} parts', 'Reparar: {n}':'Repair: {n}', 'Sustituir: {n}':'Replace: {n}', 'Pintar: {n}':'Paint: {n}',
-  'Observaciones del trabajador':"Technician's notes", 'Terminado el ____ / ____ / ______':'Finished on ____ / ____ / ______',
-  'Firma ______________________________':'Signature ______________________________', 'Documento interno del taller':'Internal workshop document', 'generado el {n}.':'generated {n}.',
-  // Informe de pedidos (PDF)
-  'Control de Pedidos de Piezas':'Parts Order Tracking', 'Informe de pedidos':'Orders report', 'Informe generado el {n} a las {n}':'Report generated on {n} at {n}',
-  'Pedidos pendientes: {n}':'Pending orders: {n}', 'Sin descuento: {n}':'Without discount: {n}', 'Con descuento: {n}':'With discount: {n}', 'Con retraso ({n}+ días): {n}':'Late ({n}+ days): {n}',
-  'Recibidos (últimos {n})':'Received (last {n})', 'RECIBIDOS (últimos {n})':'RECEIVED (last {n})', 'Total con IVA: {n} (sin IVA: {n})':'Total incl. VAT: {n} (excl. VAT: {n})',
-  'Total con IVA: {n} (sin IVA: {n}) (lista: {n})':'Total incl. VAT: {n} (excl. VAT: {n}) (list: {n})', 'Pedidos de piezas':'Parts orders',
-  // Avisos
-  'Anota al menos una pieza.':'Add at least one part.', 'CSV listo.':'CSV ready.', 'Cambios guardados.':'Changes saved.',
-  'Escribe el precio del recambio, la mano de obra o los dos.':'Enter the part price, the labour, or both.',
-  'Guardado solo en este dispositivo: falta crear la tabla de trabajos en Supabase (supabase-hojas.sql).':'Saved on this device only: the jobs table still has to be created in Supabase (supabase-hojas.sql).',
-  'Guardado, pero el campo "{*}" no: falta esa columna en la base de datos. Ejecuta supabase-upgrade-{n}.sql en Supabase.':'Saved, except the "{*}" field: that column is missing in the database. Run supabase-upgrade-{n}.sql in Supabase.',
-  'Importadas {n} inspecciones correctamente.':'Imported {n} inspections.', 'Importados {n} pedidos correctamente.':'Imported {n} orders.',
-  'Indica al menos la matrícula.':'Enter at least the plate.', 'Indica el proveedor y el precio.':'Enter the supplier and the price.', 'Indica la matrícula del coche.':'Enter the car’s plate.',
-  'Inspección actualizada.':'Inspection updated.', 'Inspección añadida.':'Inspection added.', 'Inspección eliminada.':'Inspection deleted.',
-  'La fecha de entrega no puede ser anterior a la de recepción.':'The delivery date cannot be before the check-in date.',
-  'La fecha debe tener el formato dd/mm/aa, por ejemplo {n}.':'The date must use the dd/mm/yy format, for example {n}.',
-  'La fecha debe tener el formato dd/mm/aa.':'The date must use the dd/mm/yy format.', 'Las fechas deben tener el formato dd/mm/aa.':'Dates must use the dd/mm/yy format.',
-  'Las piezas ya guardadas conservan su estado. Para quitar una, usa la × de esa pieza en la lista.':'Parts already saved keep their status. To remove one, use the × next to it in the list.',
-  'Marca en el dibujo al menos una pieza.':'Mark at least one part on the drawing.',
-  'Mensaje copiado y WhatsApp abierto.':'Message copied and WhatsApp opened.', 'Mensaje copiado. Pégalo en WhatsApp al proveedor.':'Message copied. Paste it into WhatsApp for the supplier.',
-  'No se han encontrado inspecciones válidas en ese archivo. Comprueba que es un CSV exportado desde esta misma herramienta.':'No valid inspections found in that file. Check that it is a CSV exported from this same tool.',
-  'No se han encontrado pedidos válidos en ese archivo. Comprueba que es un CSV exportado desde esta misma herramienta.':'No valid orders found in that file. Check that it is a CSV exported from this same tool.',
-  'No se pudieron guardar los cambios en la base de datos.':'Could not save the changes to the database.', 'No se pudieron guardar todas las inspecciones.':'Could not save all the inspections.',
-  'No se pudieron guardar todos los pedidos.':'Could not save all the orders.',
-  'No se pudo cargar el generador de PDF. Comprueba tu conexión e inténtalo de nuevo.':'Could not load the PDF generator. Check your connection and try again.',
-  'No se pudo conectar con la base de datos. Revisa tu conexión.':'Could not connect to the database. Check your connection.',
-  'No se pudo descargar el PDF.':'Could not download the PDF.', 'No se pudo eliminar en la base de datos.':'Could not delete it in the database.',
-  'No se pudo generar el CSV.':'Could not create the CSV.', 'No se pudo generar el PDF.':'Could not create the PDF.',
-  'No se pudo guardar el trabajo en la base de datos.':'Could not save the job to the database.',
-  'No se pudo leer el archivo. Asegúrate de que es un .csv válido.':'Could not read the file. Make sure it is a valid .csv.',
-  'No se pudo preparar el mensaje. Inténtalo de nuevo.':'Could not prepare the message. Try again.', 'PDF descargado.':'PDF downloaded.', 'PDF listo.':'PDF ready.',
-  'Pedido añadido.':'Order added.', 'Pedido añadido. La pieza queda cerrada en la inspección.':'Order added. The part is now closed in the inspection.',
-  'Pedido devuelto a pendientes.':'Order moved back to pending.', 'Pedido eliminado.':'Order deleted.', 'Pedido eliminado. La pieza vuelve a estar por pedir.':'Order deleted. The part is back to “to order”.',
-  'Pieza devuelta a pendiente.':'Part moved back to pending.', 'Pieza eliminada.':'Part deleted.', 'Pieza marcada como pedida.':'Part marked as ordered.', 'Pieza marcada como recibida.':'Part marked as received.',
-  'Precio anotado.':'Price saved.', 'Precio borrado.':'Price deleted.', 'Precio para el cliente guardado.':'Customer price saved.', 'Precio para el cliente quitado.':'Customer price removed.',
-  'Primero pon el precio para el cliente en alguna pieza («+ Precio para el cliente»).':'First set the customer price on at least one part (“+ Customer price”).',
-  'Rellena todos los campos.':'Fill in all the fields.',
-  'Se han encontrado {n} inspecciones en el archivo. Se añadirán a las que ya tienes ahora mismo (no se borra nada existente). ¿Continuar?':'Found {n} inspections in the file. They will be added to the ones you already have (nothing is deleted). Continue?',
-  'Se han encontrado {n} pedidos en el archivo. Se añadirán a los que ya tienes ahora mismo (no se borra nada existente). ¿Continuar?':'Found {n} orders in the file. They will be added to the ones you already have (nothing is deleted). Continue?',
-  'Se pulsó «Pedir» pero el pedido no llegó a guardarse.':'“Order” was tapped but the order was not saved.',
-  'Trabajo abierto otra vez.':'Job reopened.', 'Trabajo actualizado.':'Job updated.', 'Trabajo eliminado.':'Job deleted.', 'Trabajo guardado.':'Job saved.', 'Trabajo terminado.':'Job finished.',
-  'Viene de la inspección con el precio de {*}. Revísalo y guarda.':'Comes from the inspection with the price from {*}. Check it and save.',
-  'Viene de la inspección: añade proveedor y precio para completar el pedido.':'Comes from the inspection: add the supplier and price to complete the order.',
-  'WhatsApp abierto con el mensaje listo.':'WhatsApp opened with the message ready.',
-  'Ya hay un pedido pendiente de "{*}" para {*} a {*}, del {n}. ¿Añadirlo otra vez de todos modos?':'There is already a pending order for "{*}" for {*} from {*}, dated {n}. Add it again anyway?',
-  '¿Borrar este precio anotado?':'Delete this noted price?',
-  '¿Cuál es el WhatsApp de {*}? Se guarda para no tener que buscarlo cada vez. Puedes dejarlo en blanco y elegir el contacto a mano.':'What is the WhatsApp number for {*}? It is saved so you don’t have to look it up each time. You can leave it blank and pick the contact yourself.',
-  'Ej. {n} {n} {n}':'E.g. {n} {n} {n}',
-  '¿Eliminar el trabajo de {*}? No se puede deshacer.':'Delete the job for {*}? This cannot be undone.',
-  '¿Eliminar esta inspección y todas sus piezas? No se puede deshacer.':'Delete this inspection and all its parts? This cannot be undone.',
-  '¿Eliminar esta pieza de la inspección?':'Delete this part from the inspection?', '¿Eliminar este pedido? No se puede deshacer.':'Delete this order? This cannot be undone.',
-  'Hola, ¿cómo va el pedido de "{*}" que os hice el {n}? Ya han pasado {n} días y lo necesitamos para un coche que tenemos en el taller. ¿Me podéis confirmar cuándo llega? Gracias.':'Hi, how is the order for "{*}" I placed on {n} going? It has been {n} days and we need it for a car we have in the workshop. Could you confirm when it will arrive? Thanks.',
-  // Columnas del CSV
-  'Precio sin IVA':'Price excl. VAT', 'Precio con descuento (sin IVA)':'Discounted price (excl. VAT)', 'Precio con IVA (21%)':'Price incl. VAT (21%)',
-  'Fecha pedido':'Order date', 'Fecha recibido':'Received date', 'Anotado por':'Noted by', 'Fecha matriculacion':'Registration date', 'Referencia':'Reference',
-  'Estado pieza':'Part status', 'Precios anotados (con IVA)':'Noted prices (incl. VAT)', 'Precio cliente recambio (sin IVA)':'Customer part price (excl. VAT)',
-  'Mano de obra (sin IVA)':'Labour (excl. VAT)'
-};
-const tr = (()=>{
-  if(IDIOMA !== 'en') return s => s;
-  const NUM = /€\s?\d+(?:[.,]\d+)*|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}:\d{2}|\d+(?:[.,]\d+)*(?:\s?€)?/g;
-  const LETRAS = /[A-Za-zÁÉÍÓÚÑáéíóúñ]{2}/;
-  const may = s => s.toUpperCase().replace(/\{N\}/g, '{n}');
-  const EXACTO = new Map(), PATRONES = [];
-  Object.entries(EN).forEach(([k, v])=>{
-    if(k.includes('{*}')){
-      const re = new RegExp('^' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{\\\*\\\}/g, '(.+?)') + '$');
-      PATRONES.push([re, v, k.length]);
-    }else EXACTO.set(k, v);
-  });
-  // Los títulos en mayúsculas (PDF, dibujo) salen de las mismas claves.
-  [...EXACTO].forEach(([k, v])=>{ const K = may(k); if(K !== k && !EXACTO.has(K)) EXACTO.set(K, may(v)); });
-  PATRONES.sort((a, b)=> b[2] - a[2]);
-  const SALIDAS = new Set(EXACTO.values());
-  function nucleo(c){
-    if(!c) return c;
-    let r = EXACTO.get(c);
-    if(r !== undefined) return r;
-    if(!LETRAS.test(c) || SALIDAS.has(c)) return c;
-    const nums = [];
-    const tpl = c.replace(NUM, m=>{ nums.push(m); return '{n}'; });
-    const llenar = s=>{ let i = 0; return s.replace(/\{n\}/g, ()=> nums[i] !== undefined ? nums[i++] : '{n}'); };
-    if(nums.length && (r = EXACTO.get(tpl)) !== undefined) return llenar(r);
-    // Textos compuestos con " · " o " | ": cada trozo por separado.
-    const trozos = c.split(/(\s*·\s*|\s+\|\s+)/);
-    if(trozos.length > 1) return trozos.map((p, i)=> i % 2 ? p : nucleo(p)).join('');
-    for(const [re, v] of PATRONES){
-      const m = tpl.match(re);
-      // Lo que va entre comillas es del taller (el nombre de una pieza...): tal cual.
-      if(m){ let i = 1; return llenar(v.replace(/"\{\*\}"|\{\*\}/g, x=> x.length > 3 ? '"' + m[i++] + '"' : nucleo(m[i++]))); }
-    }
-    // Varias frases seguidas: cada una por separado.
-    const frases = c.split(/(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ¿¡\d€])/);
-    if(frases.length > 1) return frases.map(nucleo).join(' ');
-    return c;
-  }
-  const cache = new Map();
-  return function(s){
-    if(typeof s !== 'string' || !s) return s;
-    let r = cache.get(s);
-    if(r !== undefined) return r;
-    const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
-    const c = m[2].replace(/\s+/g, ' ');
-    const t = nucleo(c);
-    r = t === c ? s : m[1] + t + m[3];
-    if(cache.size > 4000) cache.clear();
-    cache.set(s, r);
-    return r;
-  };
-})();
-// Los PDF: lo que se escribe en ellos pasa también por el diccionario.
-function traducirPdf(doc){
-  if(IDIOMA !== 'en') return doc;
-  const f = v => Array.isArray(v) ? v.map(f) : (typeof v === 'string' ? tr(v) : v);
-  const text = doc.text.bind(doc), partir = doc.splitTextToSize.bind(doc), ancho = doc.getTextWidth.bind(doc);
-  doc.text = (s, ...r)=> text(f(s), ...r);
-  doc.splitTextToSize = (s, ...r)=> partir(f(s), ...r);
-  doc.getTextWidth = s => ancho(f(s));
-  return doc;
-}
-// Columnas del CSV: se exportan en el idioma elegido y se importan en cualquiera de los dos.
-const CSV_ES = {};
-['Matricula','Marca','Pieza','Proveedor','Precio sin IVA','Descuento (%)','Precio con descuento (sin IVA)','Precio con IVA (21%)','Fecha pedido','Estado',
- 'Fecha recibido','Anotado por','Cliente','Bastidor','Fecha matriculacion','Referencia','Estado pieza','Precios anotados (con IVA)',
- 'Precio cliente recambio (sin IVA)','Mano de obra (sin IVA)'].forEach(es=>{ CSV_ES[EN[es].toLowerCase()] = es.toLowerCase(); });
-const campoCSV = h => { h = (h || '').trim().toLowerCase(); return CSV_ES[h] || h; };
-// La pantalla: se traduce entera al abrir y luego todo lo que cambia.
-(function(){
-  document.documentElement.lang = IDIOMA;
-  const quitarVelo = ()=> document.documentElement.classList.remove('i18n-esp');
-  if(IDIOMA !== 'en'){ quitarVelo(); return; }
-  try{
-    document.title = tr(document.title);
-    document.querySelectorAll('.calendar-weekday').forEach((s, i)=>{ s.textContent = 'MTWTFSS'[i % 7]; });
-    const ATR = ['placeholder', 'aria-label', 'title', 'alt'];
-    const saltar = el => !el || !!el.closest('script,style,textarea,[translate="no"]');
-    const texto = n => { if(saltar(n.parentElement)) return; const v = n.nodeValue, t = tr(v); if(t !== v) n.nodeValue = t; };
-    const atributos = el => el.closest('script,style,[translate="no"]') || ATR.forEach(a=>{ const v = el.getAttribute(a); if(v){ const t = tr(v); if(t !== v) el.setAttribute(a, t); } });
-    const arbol = raiz => {
-      if(raiz.nodeType === 3){ texto(raiz); return; }
-      if(raiz.nodeType !== 1) return;
-      atributos(raiz);
-      if(saltar(raiz)) return;
-      raiz.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(atributos);
-      const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
-      while(w.nextNode()) texto(w.currentNode);
-    };
-    arbol(document.body);
-    new MutationObserver(ms=> ms.forEach(m=>{
-      if(m.type === 'childList') m.addedNodes.forEach(arbol);
-      else if(m.type === 'characterData') texto(m.target);
-      else if(m.target.nodeType === 1) atributos(m.target);
-    })).observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:ATR });
-  }finally{ quitarVelo(); }
-})();
 // ============================================================
 //  CONFIGURACIÓN DE LA BASE DE DATOS (Supabase)
 //  Rellena estos dos valores con los de tu proyecto Supabase.
@@ -2235,9 +1733,10 @@ async function pedirNombreUsuario(){
 }
 function pintarNombreUsuario(){
   const n = nombreUsuario();
-  // El nombre sale en la barra de arriba y en Ajustes.
-  document.querySelectorAll('[data-quien-nombre]').forEach(el=>{ el.textContent = n || '¿Quién eres?'; });
-  document.querySelectorAll('[data-quien-av]').forEach(el=>{ el.textContent = n ? n.trim().charAt(0).toUpperCase() : '?'; });
+  const nombre = document.getElementById('whoami-name');
+  const av = document.getElementById('whoami-av');
+  if(nombre) nombre.textContent = n || '¿Quién eres?';
+  if(av) av.textContent = n ? n.trim().charAt(0).toUpperCase() : '?';
 }
 let inspHechasVisible = false;
 let expandedGroups = new Set(); // cards start collapsed; a key here means expanded
@@ -2594,7 +2093,7 @@ async function createBackup(etiqueta){
     await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}`, {
       method:'POST',
       headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify(Object.assign({ etiqueta: etiqueta || 'manual', pedidos, inspecciones }, tablaHojas ? { hojas: hojas.map(hojaToRow) } : {}))
+      body: JSON.stringify({ etiqueta: etiqueta || 'manual', pedidos, inspecciones })
     });
     lastBackupISO = todayISO();
     pruneBackups();
@@ -2628,12 +2127,12 @@ async function autoBackup(){
       if(lastBackupISO === todayISO()) return; // ya hay copia de hoy
     }
   }catch(e){ return; }
-  if(pedidos.length || inspecciones.length || hojas.length){ await createBackup('automática'); }
+  if(pedidos.length || inspecciones.length){ await createBackup('automática'); }
 }
 async function restoreBackup(id){
   if(!usingSupabase()) return;
   await createBackup('antes de restaurar'); // red de seguridad del estado actual
-  const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}?id=eq.${id}&select=*`);
+  const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}?id=eq.${id}&select=pedidos,inspecciones`);
   if(!res.ok){ showToast('No se pudo leer la copia.', true); return; }
   const snap = (await res.json())[0];
   if(!snap){ showToast('Copia no encontrada.', true); return; }
@@ -2644,18 +2143,11 @@ async function restoreBackup(id){
     await sbFetch(`${SUPABASE_URL}/rest/v1/${T_INS}?id=not.is.null`, { method:'DELETE' });
     await sbInsertMany(T_PED, snapPed.map(pedidoToRow));
     await sbInsertMany(T_INS, snapIns.map(inspToRow));
-    // Las copias antiguas no tienen hojas: en ese caso las hojas actuales se quedan.
-    if(tablaHojas && Array.isArray(snap.hojas)){
-      await sbFetch(`${SUPABASE_URL}/rest/v1/${T_HOJ}?id=not.is.null`, { method:'DELETE' });
-      await sbInsertMany(T_HOJ, snap.hojas);
-    }
   }catch(e){ showToast('Hubo un problema al restaurar. Revisa la conexión.', true); }
   pedidos = await loadPedidos();
   inspecciones = await loadInspecciones();
-  hojas = await loadHojas();
   render();
   renderInspecciones();
-  renderTrabajos();
 }
 
 // Con copias automáticas ya no hace falta el aviso; se deja oculto.
@@ -2689,7 +2181,7 @@ function formatFecha(iso){
 }
 
 function formatEuro(n){
-  return new Intl.NumberFormat(IDIOMA === 'en' ? 'en-IE' : 'es-ES', {style:'currency', currency:'EUR'}).format(n);
+  return new Intl.NumberFormat('es-ES', {style:'currency', currency:'EUR'}).format(n);
 }
 
 function precioFinal(p){
@@ -2787,7 +2279,6 @@ const ICON_CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
 const ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>';
 const ICON_PDF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
-const ICON_HOJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg>';
 const ICON_UNDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H10"/></svg>';
 
 function plateHTML(matricula){
@@ -2811,9 +2302,9 @@ function renderSummary(pendientes){
   const tarde = pendientes.filter(p=>diasDesde(p.fechaPedido)>=5).length;
   const [entero, resto] = importePartes(conIVA(totalDesc));
   el.innerHTML = `
-    <div class="sb-cell${tarde ? ' late' : ''}"><div class="sb-big">${tarde}</div><div class="sb-lab">${plural(tarde, 'pieza con retraso', 'piezas con retraso')}</div></div>
-    <div class="sb-cell"><div class="sb-big">${pendientes.length}</div><div class="sb-lab">${plural(pendientes.length, 'pieza pendiente', 'piezas pendientes')}</div></div>
-    <div class="sb-cell money"><div class="sb-big">${entero}<small>${resto}</small></div><div class="sb-lab">por recibir, con IVA</div></div>`;
+    <div class="sb-cell${tarde ? ' late' : ''}"><div class="sb-eye">Retrasos</div><div class="sb-big">${tarde}</div><div class="sb-lab">${plural(tarde, 'pieza con retraso', 'piezas con retraso')}</div></div>
+    <div class="sb-cell"><div class="sb-eye">Pendientes</div><div class="sb-big">${pendientes.length}</div><div class="sb-lab">${plural(pendientes.length, 'pieza pendiente', 'piezas pendientes')}</div></div>
+    <div class="sb-cell money"><div class="sb-eye">Por recibir</div><div class="sb-big">${entero}<small>${resto}</small></div><div class="sb-lab">con IVA</div></div>`;
 }
 
 function escapeHTML(str){
@@ -3000,6 +2491,7 @@ function render(){
 
   updateProveedoresList();
   renderBackupBanner();
+  pintarSubnav();
 }
 
 // Recibidos: un renglón por mes con lo gastado; al abrirlo salen sus coches.
@@ -3120,7 +2612,7 @@ function mensajeReclamacion(p){
 async function reclamarPedido(id){
   const p = pedidos.find(x=>x.id===id);
   if(!p) return;
-  const msg = tr(mensajeReclamacion(p));
+  const msg = mensajeReclamacion(p);
 
   // Si no se conoce el teléfono de este proveedor, se pregunta una vez y queda
   // guardado para todas las reclamaciones siguientes.
@@ -3211,9 +2703,7 @@ async function deletePedido(id){
 
 document.getElementById('f-fecha').addEventListener('input', formatFechaInput);
 
-const MESES_ES = IDIOMA === 'en'
-  ? ['January','February','March','April','May','June','July','August','September','October','November','December']
-  : ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
 function createDatePicker(inputId, btnId, popupId, msgId){
   const input = document.getElementById(inputId);
@@ -3411,28 +2901,11 @@ document.querySelectorAll('.buscador-limpiar').forEach(btn=>{
     inp.value = '';
     inp.closest('.buscador').classList.remove('tiene-texto');
     inp.focus();
-    if(btn.dataset.limpia === 'search') render();
-    else if(btn.dataset.limpia === 'trab-search') renderTrabajos();
-    else renderInspecciones();
+    if(btn.dataset.limpia === 'search') render(); else renderInspecciones();
   });
 });
 
 document.getElementById('whoami-btn').addEventListener('click', pedirNombreUsuario);
-document.querySelectorAll('.whoami-open').forEach(el=> el.addEventListener('click', pedirNombreUsuario));
-document.getElementById('aj-salir').addEventListener('click', signOut);
-// Idioma: se guarda en este dispositivo y la app se vuelve a abrir en ese idioma.
-document.querySelectorAll('[data-idioma]').forEach(b=>{
-  const actual = b.dataset.idioma === IDIOMA;
-  b.classList.toggle('pri', actual);
-  b.setAttribute('aria-pressed', actual);
-  b.addEventListener('click', ()=>{
-    if(b.dataset.idioma === IDIOMA) return;
-    try{ localStorage.setItem('bielify-idioma', b.dataset.idioma); }catch(e){}
-    location.reload();
-  });
-});
-// Sin base de datos (demo) no hay sesión que cerrar.
-if(!usingSupabase()) document.getElementById('aj-cuenta').hidden = true;
 
 // --- Paneles de formulario (a la derecha en el ordenador, desde abajo en el móvil) ---
 let sheetAbierto = null;
@@ -3463,7 +2936,6 @@ function cerrarSheet(id){
 function cerrarFormulario(id){
   if(id === 'pedido-sheet' && editingId){ cancelEdit(); return; }
   if(id === 'insp-sheet' && editingInspId){ cancelEditInsp(); return; }
-  if(id === 'trabajo-sheet' && editingHojaId){ cancelEditHoja(); return; }
   if(id === 'precio-sheet') precioPara = null;   // el precio va ligado a una pieza: no se guarda borrador
   if(id === 'venta-sheet') ventaPara = null;
   cerrarSheet(id);
@@ -3519,10 +2991,9 @@ document.addEventListener('keydown', e=>{
   const t = e.target;
   if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   if(sheetAbierto || document.querySelector('.modal-overlay.show')) return;
-  const buscador = { pedidos:'search', inspecciones:'insp-search', trabajos:'trab-search' }[currentView];
-  if(!buscador) return;
   e.preventDefault();
-  document.getElementById(buscador).focus();
+  const id = { pedidos:'search', inspecciones:'insp-search', inicio:'home-search' }[currentView];
+  if(id) document.getElementById(id).focus();
 });
 
 document.getElementById('toggle-insp-hechas').addEventListener('click', ()=>{
@@ -3531,13 +3002,7 @@ document.getElementById('toggle-insp-hechas').addEventListener('click', ()=>{
 });
 
 
-// En inglés, los archivos también se llaman en inglés.
-const ARCHIVOS_EN = { 'presupuesto':'quote', 'hoja-precios':'price-sheet', 'hoja-trabajo':'job-sheet', 'informe_pedidos':'orders-report', 'pedidos_piezas':'parts-orders', 'inspecciones':'inspections' };
 function saveOrShareFile(blob, filename, mimeType, shareTitle){
-  if(IDIOMA === 'en'){
-    filename = filename.replace(new RegExp('^(' + Object.keys(ARCHIVOS_EN).join('|') + ')'), m=> ARCHIVOS_EN[m]);
-    shareTitle = tr(shareTitle);
-  }
   return (async ()=>{
     try{
       if(navigator.canShare){
@@ -3565,7 +3030,7 @@ function saveOrShareFile(blob, filename, mimeType, shareTitle){
 }
 
 document.getElementById('export-btn').addEventListener('click', async ()=>{
-  const rows = [['Matricula','Marca','Pieza','Proveedor','Precio sin IVA','Descuento (%)','Precio con descuento (sin IVA)','Precio con IVA (21%)','Fecha pedido','Estado','Fecha recibido','Anotado por'].map(tr)];
+  const rows = [['Matricula','Marca','Pieza','Proveedor','Precio sin IVA','Descuento (%)','Precio con descuento (sin IVA)','Precio con IVA (21%)','Fecha pedido','Estado','Fecha recibido','Anotado por']];
   pedidos.forEach(p=>{
     rows.push([p.matricula, p.marca||'', p.pieza, p.proveedor, p.precio, p.descuento||0,
       precioFinal(p), precioConIVA(p), p.fechaPedido, p.estado, p.fechaRecibido||'', p.anotadoPor||'']);
@@ -3587,7 +3052,7 @@ function generarPDF(){
     return;
   }
   const { jsPDF } = window.jspdf;
-  const doc = traducirPdf(new jsPDF({unit:'mm', format:'a4'}));
+  const doc = new jsPDF({unit:'mm', format:'a4'});
   const marginX = 15;
   const maxWidth = 210 - marginX*2;
   const pageBottom = 282;
@@ -3721,7 +3186,7 @@ function generarHojaPrecios(inspId, tipo){
     return;
   }
   const { jsPDF } = window.jspdf;
-  const doc = traducirPdf(new jsPDF({unit:'mm', format:'a4'}));
+  const doc = new jsPDF({unit:'mm', format:'a4'});
   const M = 16, ANCHO = 210 - M*2, FONDO = 276;
   const INK = [19,20,16], MUTED = [107,109,102], FAINT = [139,141,133], LINE = [222,222,215], SOFT = [244,244,241], ACCENT = [232,162,61];
   // Las letras estándar del PDF no tienen algunos espacios y signos tipográficos.
@@ -3934,7 +3399,7 @@ function parseCSV(text){
 function pedidosDesdeCSV(text){
   const rows = parseCSV(text.replace(/^\uFEFF/, ''));
   if(rows.length < 2) return [];
-  const header = rows[0].map(campoCSV);
+  const header = rows[0].map(h=>(h||'').trim().toLowerCase());
   const idx = (name) => header.indexOf(name);
   const iMat = idx('matricula');
   const iMarca = idx('marca');
@@ -3992,43 +3457,289 @@ document.getElementById('import-file').addEventListener('change', async (e)=>{
 //  INSPECCIONES
 // ============================================================
 
-let currentView = 'pedidos';
+let currentView = 'inicio';
 let editingInspId = null;
 
-// Inicio = Inspecciones y Pedidos (con pestañas arriba). Las demás
-// secciones van en el menú lateral.
-const VISTAS = ['pedidos', 'inspecciones', 'trabajos', 'analisis', 'ajustes'];
-const seccionDe = v => (v === 'pedidos' || v === 'inspecciones') ? 'inicio' : v;
-let ultimaInicio = 'pedidos';
+const VISTAS = ['inicio', 'inspecciones', 'pedidos', 'calendario', 'analisis', 'ajustes'];
 function switchView(view){
-  if(!VISTAS.includes(view)) view = 'pedidos';
-  const cambiaSeccion = seccionDe(view) !== seccionDe(currentView);
   currentView = view;
-  const sec = seccionDe(view);
-  if(sec === 'inicio') ultimaInicio = view;
+  const enArea = view === 'inspecciones' || view === 'pedidos';
   VISTAS.forEach(v=>{ document.getElementById('view-' + v).hidden = v !== view; });
-  ['pedidos', 'inspecciones'].forEach(v=>{
-    const tab = document.getElementById('tab-' + v);
-    tab.classList.toggle('active', v === view);
-    // Un lector de pantalla necesita saber cuál está activa.
-    tab.setAttribute('aria-selected', String(v === view));
-  });
-  document.querySelector('.topbar .tabs').hidden = sec !== 'inicio';
-  // El buscador de la barra superior es el de la sección activa.
+  document.getElementById('subnav').hidden = !enArea;
+  // El buscador de la barra superior es el de la vista activa (algunas no tienen).
   document.querySelectorAll('.topbar .buscador').forEach(b=>{ b.hidden = b.dataset.vista !== view; });
-  document.querySelectorAll('.side-item').forEach(b=>{
-    const on = b.dataset.seccion === sec;
-    b.classList.toggle('active', on);
-    if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  document.body.classList.toggle('sin-buscador', !document.querySelector(`.topbar .buscador[data-vista="${view}"]`));
+  const menu = enArea ? 'area' : view;
+  // Menú del taller: cualquier elemento con data-menu="inicio|area|calendario|analisis|ajustes"
+  // se marca solo como activo.
+  document.querySelectorAll('[data-menu]').forEach(el=>{
+    const on = el.dataset.menu === menu;
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-current', on ? 'page' : 'false');
   });
-  try{ localStorage.setItem('carservice-vista', view); }catch(e){}
+  document.dispatchEvent(new CustomEvent('bielify:vista', { detail:{ vista:view, menu } }));
+  ['inspecciones', 'pedidos'].forEach(v=>{
+    const el = document.getElementById('tab-' + v);
+    el.classList.toggle('active', view === v);
+    el.setAttribute('aria-selected', String(view === v));
+  });
+  if(enArea){ try{ localStorage.setItem('carservice-vista', view); }catch(e){} }
   if(view === 'inspecciones') renderInspecciones();
-  if(view === 'trabajos') renderTrabajos();
-  if(cambiaSeccion) window.scrollTo(0, 0);
+  if(view === 'inicio') renderInicio();
+  if(view === 'calendario') renderCalendario();
+  window.scrollTo(0, 0);
 }
-document.querySelectorAll('.side-item').forEach(b=>{
-  b.addEventListener('click', ()=> switchView(b.dataset.seccion === 'inicio' ? ultimaInicio : b.dataset.seccion));
-});
+
+// --- Calendario (por ahora solo el mes; las citas llegarán después) ---
+let calMes = null;
+function moverMes(d){
+  const hoy = new Date();
+  if(d === 0 || !calMes) calMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+  else calMes = new Date(calMes.getFullYear(), calMes.getMonth() + d, 1);
+  renderCalendario();
+}
+function renderCalendario(){
+  if(!calMes){ const h = new Date(); calMes = new Date(h.getFullYear(), h.getMonth(), 1); }
+  const t = calMes.toLocaleDateString('es-ES', { month:'long', year:'numeric' });
+  document.getElementById('cal-mes').textContent = t.charAt(0).toUpperCase() + t.slice(1);
+  const hoy = new Date();
+  const primero = (calMes.getDay() + 6) % 7;            // lunes = 0
+  const dias = new Date(calMes.getFullYear(), calMes.getMonth() + 1, 0).getDate();
+  let html = ['L','M','X','J','V','S','D'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for(let i = 0; i < primero; i++) html += '<div class="cal-day out"></div>';
+  for(let d = 1; d <= dias; d++){
+    const esHoy = d === hoy.getDate() && calMes.getMonth() === hoy.getMonth() && calMes.getFullYear() === hoy.getFullYear();
+    const finde = ((primero + d - 1) % 7) >= 5;
+    html += `<div class="cal-day${esHoy ? ' hoy' : ''}${finde ? ' finde' : ''}"><span>${d}</span></div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+// El área de trabajo se abre en la última herramienta usada.
+function abrirArea(){
+  let v = 'inspecciones';
+  try{ const u = localStorage.getItem('carservice-vista'); if(u === 'pedidos' || u === 'inspecciones') v = u; }catch(e){}
+  switchView(v);
+}
+
+// Desde el inicio: ir a un coche concreto y dejarlo abierto.
+function irA(view, key){
+  switchView(view);
+  if(key){
+    expandedGroups.add(key);
+    if(view === 'pedidos') render(); else renderInspecciones();
+    requestAnimationFrame(()=>{
+      const el = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+      if(el) el.scrollIntoView({block:'center', behavior:'smooth'});
+    });
+  }
+}
+
+// Números de la subnavegación: lo que espera en cada herramienta.
+function pintarSubnav(){
+  const porPedir = inspecciones.filter(i=>!inspAllDone(i)).flatMap(i=>i.piezas).filter(p=>(p.estado || 'pendiente') !== 'pedido').length;
+  const enCamino = pedidos.filter(p=>p.estado === 'pedido').length;
+  document.getElementById('sub-n-insp').textContent = porPedir ? String(porPedir) : '';
+  document.getElementById('sub-n-ped').textContent = enCamino ? String(enCamino) : '';
+  // Contador para el menú: cualquier elemento con data-menu-n="area".
+  document.querySelectorAll('[data-menu-n="area"]').forEach(el=>{ el.textContent = (porPedir + enCamino) ? String(porPedir + enCamino) : ''; });
+}
+
+// ============================================================
+// INICIO
+// ============================================================
+const PASOS = ['Inspección', 'Precios', 'Pedido', 'Recibido'];
+const ICON_ALERT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>';
+const ICON_TAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12 12 20l-8-8V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>';
+const ICON_CART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>';
+const ICON_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const ICON_GO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+
+const matKey = m => (m || '').toUpperCase().replace(/\s+/g, ' ').trim();
+const listaPiezas = (arr) => arr.length <= 2 ? arr.join(' y ') : `${arr.slice(0,2).join(', ')} y ${arr.length - 2} más`;
+
+// Junta todo lo de cada matrícula: su inspección abierta, lo pedido y lo recibido.
+function cochesDelTaller(){
+  const map = new Map();
+  const coche = (mat) => {
+    const k = matKey(mat);
+    if(!map.has(k)) map.set(k, { matricula: mat, marca: '', cliente: '', insp: null, pend: [], recib: [] });
+    return map.get(k);
+  };
+  inspecciones.forEach(i=>{
+    if(inspAllDone(i)) return;
+    const c = coche(i.matricula);
+    if(!c.insp || (i.creada || '') > (c.insp.creada || '')) c.insp = i;
+    c.marca = c.marca || i.marca || ''; c.cliente = c.cliente || i.cliente || '';
+  });
+  pedidos.forEach(p=>{
+    if(p.estado === 'pedido') coche(p.matricula).pend.push(p);
+  });
+  // Lo recibido en los últimos 3 días sigue en el taller: falta montarlo y entregar el coche.
+  pedidos.forEach(p=>{
+    if(p.estado !== 'recibido' || !p.fechaRecibido || diasDesde(p.fechaRecibido) > 3) return;
+    const k = matKey(p.matricula);
+    coche(p.matricula).recib.push(p);
+  });
+  const lista = [...map.values()];
+  lista.forEach(c=>{
+    c.marca = c.marca || [...c.pend, ...c.recib].map(p=>p.marca).find(Boolean) || '';
+    c.cliente = c.cliente || clienteDeMatricula(c.matricula);
+    const pz = c.insp ? c.insp.piezas : [];
+    const sinPrecio = pz.filter(p=>(p.estado || 'pendiente') === 'pendiente' && !(p.precios || []).length);
+    const porPedir = pz.filter(p=>(p.estado || 'pendiente') !== 'pedido');
+    const hechos = [
+      true,
+      !sinPrecio.length,
+      !porPedir.length && (c.pend.length + c.recib.length > 0 || !c.insp),
+      !porPedir.length && !c.pend.length && c.recib.length > 0
+    ];
+    c.paso = hechos.indexOf(false); if(c.paso < 0) c.paso = 4;
+    c.sinPrecio = sinPrecio; c.porPedir = porPedir;
+    c.dias = c.pend.length ? Math.max(...c.pend.map(p=>diasDesde(p.fechaPedido))) : 0;
+    c.urgencia = c.dias >= 5 ? 0 : c.paso === 1 ? 1 : c.paso === 2 ? 2 : c.paso === 3 ? 3 : 4;
+  });
+  return lista.sort((a,b)=> a.urgencia - b.urgencia || b.dias - a.dias);
+}
+
+function cocheCoincide(c, q){
+  if(!q) return true;
+  const nq = norm(q);
+  return (nq && norm(c.matricula).includes(nq)) || (c.marca || '').toLowerCase().includes(q) || (c.cliente || '').toLowerCase().includes(q);
+}
+
+// Lo que alguien tiene que hacer hoy, de más a menos urgente.
+function avisosDe(coches){
+  const out = [];
+  coches.forEach(c=>{
+    const nombre = c.marca || 'Sin marca';
+    const late = c.pend.filter(p=>diasDesde(p.fechaPedido) >= 5);
+    if(late.length){
+      const provs = [...new Set(late.map(p=>p.proveedor))];
+      const d = Math.max(...late.map(p=>diasDesde(p.fechaPedido)));
+      out.push({ prio:0, tipo:'late', icon:ICON_ALERT, c,
+        titulo:`Reclamar a ${provs.length > 1 ? provs.length + ' proveedores' : provs[0]}`,
+        sub:`${nombre} · ${late.length} ${plural(late.length,'pieza','piezas')} · ${d} días esperando`,
+        ir:()=>irA('pedidos', c.matricula + '_p') });
+    }
+    const sinReg = c.insp ? c.insp.piezas.filter(p=>p.estado === 'en-pedido') : [];
+    if(sinReg.length) out.push({ prio:1, tipo:'act', icon:ICON_PEN, c,
+      titulo:`Registrar ${plural(sinReg.length,'el pedido','los pedidos')}`,
+      sub:`${nombre} · ${listaPiezas(sinReg.map(p=>p.nombre))}`,
+      ir:()=>irA('inspecciones', 'insp_' + c.insp.id) });
+    const listas = c.porPedir.filter(p=>(p.estado || 'pendiente') === 'pendiente' && (p.precios || []).length);
+    if(listas.length){
+      const total = listas.reduce((s,p)=> s + Math.min(...p.precios.map(precioFinal)), 0);
+      out.push({ prio:2, tipo:'ok', icon:ICON_CART, c,
+        titulo:`Pedir ${listas.length} ${plural(listas.length,'pieza','piezas')}`,
+        sub:`${nombre} · ${listaPiezas(listas.map(p=>p.nombre))} · desde ${formatEuro(conIVA(total))} con IVA`,
+        ir:()=>irA('inspecciones', 'insp_' + c.insp.id) });
+    }
+    if(c.sinPrecio.length) out.push({ prio:3, tipo:'warn', icon:ICON_TAG, c,
+      titulo:`Pedir precio de ${c.sinPrecio.length} ${plural(c.sinPrecio.length,'pieza','piezas')}`,
+      sub:`${nombre} · ${listaPiezas(c.sinPrecio.map(p=>p.nombre))}`,
+      ir:()=>irA('inspecciones', 'insp_' + c.insp.id) });
+  });
+  return out.sort((a,b)=> a.prio - b.prio);
+}
+
+let avisosActuales = [], cochesActuales = [];
+function abrirAviso(i){ const a = avisosActuales[i]; if(a) a.ir(); }
+function abrirCoche(i){
+  const c = cochesActuales[i]; if(!c) return;
+  if(c.insp && c.paso <= 2) irA('inspecciones', 'insp_' + c.insp.id);
+  else if(c.pend.length) irA('pedidos', c.matricula + '_p');
+  else if(c.insp) irA('inspecciones', 'insp_' + c.insp.id);
+  else irA('pedidos');
+}
+
+// Etiqueta corta (arriba) y detalle (debajo del coche).
+function estadoCoche(c){
+  const camino = c.pend.length ? `${c.pend.length} en camino · ${diasTxt(c.dias)}` : '';
+  if(c.dias >= 5) return { tag:'Con retraso', cls:'late', det:`${c.pend.length} ${plural(c.pend.length,'pieza','piezas')} en camino · ${c.dias} días` };
+  if(c.paso === 1) return { tag:'Sin precio', cls:'warn', det:`${c.sinPrecio.length} ${plural(c.sinPrecio.length,'pieza','piezas')} sin precio de proveedor` };
+  if(c.paso === 2){
+    const sinReg = c.porPedir.filter(p=>p.estado === 'en-pedido').length;
+    if(sinReg === c.porPedir.length) return { tag:'Sin registrar', cls:'act', det:`${sinReg} ${plural(sinReg,'pedido','pedidos')} por registrar` };
+    return { tag:'Por pedir', cls:'', det:[`${c.porPedir.length} ${plural(c.porPedir.length,'pieza','piezas')} por pedir`, camino].filter(Boolean).join(' · ') };
+  }
+  if(c.paso === 3) return { tag:'En camino', cls: c.dias >= 2 ? 'warn' : '', det:`${c.pend.length} ${plural(c.pend.length,'pieza','piezas')} · pedido ${diasTxt(c.dias).toLowerCase()}` };
+  return { tag:'Listo', cls:'ok', det:'Todo recibido · listo para montar' };
+}
+
+function fechaCorta(iso){
+  const d = diasDesde(iso);
+  return d === 0 ? 'Hoy' : d === 1 ? 'Ayer' : formatFecha(iso);
+}
+
+function renderInicio(){
+  const q = document.getElementById('home-search').value.trim().toLowerCase();
+  const quien = nombreUsuario();
+  document.getElementById('home-hello').innerHTML = `${quien ? 'Hola, ' + escapeHTML(quien) + '.' : 'Hola.'} <span>Esto es lo de hoy.</span>`;
+  const hoy = new Date().toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
+  document.getElementById('home-date').textContent = hoy.charAt(0).toUpperCase() + hoy.slice(1);
+
+  const todos = cochesDelTaller();
+  const coches = todos.filter(c=>cocheCoincide(c, q));
+  cochesActuales = coches;
+
+  // Resumen: coches, retrasos y dinero por recibir.
+  const pend = pedidos.filter(p=>p.estado === 'pedido');
+  const tarde = pend.filter(p=>diasDesde(p.fechaPedido) >= 5).length;
+  const [entero, resto] = importePartes(conIVA(pend.reduce((s,p)=>s+precioFinal(p),0)));
+  document.getElementById('home-summary').innerHTML = `
+    <div class="sb-cell"><div class="sb-eye">En el taller</div><div class="sb-big">${todos.length}</div><div class="sb-lab">${plural(todos.length,'coche en curso','coches en curso')}</div></div>
+    <div class="sb-cell${tarde ? ' late' : ''}"><div class="sb-eye">Retrasos</div><div class="sb-big">${tarde}</div><div class="sb-lab">${plural(tarde,'pieza lleva 5 días o más','piezas llevan 5 días o más')}</div></div>
+    <div class="sb-cell money"><div class="sb-eye">Por recibir</div><div class="sb-big">${entero}<small>${resto}</small></div><div class="sb-lab">en piezas, con IVA</div></div>`;
+
+  // Necesita atención
+  avisosActuales = avisosDe(coches);
+  document.getElementById('att-n').textContent = avisosActuales.length ? String(avisosActuales.length) : '';
+  document.getElementById('att-list').innerHTML = avisosActuales.length
+    ? avisosActuales.map((a, i)=>`
+      <button type="button" class="att" onclick="abrirAviso(${i})">
+        <span class="att-ico ${a.tipo}">${a.icon}</span>
+        <span class="att-main"><span class="att-t">${escapeHTML(a.titulo)}</span><span class="att-s">${escapeHTML(a.sub)}</span></span>
+        ${plateHTML(escapeHTML(a.c.matricula))}
+        <span class="att-go">${ICON_GO}</span>
+      </button>`).join('')
+    : `<div class="att-ok">${ICON_CHECK}<span>${q ? 'Nada pendiente para esta búsqueda.' : 'Todo al día. No hay nada pendiente.'}</span></div>`;
+
+  // Coches en el taller
+  document.getElementById('cars-n').textContent = coches.length ? String(coches.length) : '';
+  document.getElementById('cars-list').innerHTML = coches.length
+    ? coches.map((c, i)=>{
+        const e = estadoCoche(c);
+        const pasos = PASOS.map((p, k)=>`<li class="${k < c.paso ? 'done' : k === c.paso ? 'now' : ''}"><i></i><span>${p}</span></li>`).join('');
+        return `
+        <button type="button" class="car" onclick="abrirCoche(${i})">
+          <span class="car-top">${plateHTML(escapeHTML(c.matricula))}<span class="tag ${e.cls}">${escapeHTML(e.tag)}</span></span>
+          <span class="car-name">${c.marca ? escapeHTML(c.marca) : '<span class="sin-marca">Sin marca</span>'}${c.cliente ? `<span class="car-cli"> · ${escapeHTML(c.cliente)}</span>` : ''}</span>
+          <span class="car-det">${escapeHTML(e.det)}</span>
+          <ol class="steps" aria-label="Paso: ${PASOS[Math.min(c.paso, 3)]}">${pasos}</ol>
+        </button>`;
+      }).join('')
+    : `<div class="empty">${q ? 'Ningún coche coincide con la búsqueda.' : 'No hay coches en el taller ahora mismo.'}</div>`;
+
+  // Actividad reciente
+  const ev = [];
+  pedidos.forEach(p=>{
+    if(p.fechaPedido) ev.push({ f:p.fechaPedido, o:1, who:p.anotadoPor, txt:`pidió ${p.pieza}`, mat:p.matricula });
+    if(p.estado === 'recibido' && p.fechaRecibido) ev.push({ f:p.fechaRecibido, o:2, who:'', txt:`Llegó ${p.pieza}`, mat:p.matricula });
+  });
+  inspecciones.forEach(i=>{
+    if(i.creada) ev.push({ f:i.creada.slice(0,10), o:0, who:i.anotadoPor, txt:`abrió la inspección${i.marca ? ' del ' + i.marca : ''}`, mat:i.matricula });
+  });
+  ev.sort((a,b)=> b.f.localeCompare(a.f) || b.o - a.o);
+  document.getElementById('feed-list').innerHTML = ev.length
+    ? ev.slice(0, 8).map(e=>{
+        const ini = e.who ? e.who.trim().charAt(0).toUpperCase() : '';
+        const frase = e.who ? `<b>${escapeHTML(e.who)}</b> ${escapeHTML(e.txt)}` : escapeHTML(e.txt);
+        return `<div class="ev"><span class="avatar ${e.who ? '' : 'ok'}">${e.who ? escapeHTML(ini) : ICON_CHECK}</span><span class="ev-t"><span>${frase}</span><span class="ev-s">${escapeHTML(e.mat)} · ${fechaCorta(e.f)}</span></span></div>`;
+      }).join('')
+    : '<div class="empty">Todavía no hay actividad.</div>';
+}
+document.getElementById('home-search').addEventListener('input', renderInicio);
 
 function inspMatchesQ(insp, q){
   if(!q) return true;
@@ -4180,7 +3891,6 @@ function inspCardHTML(insp){
             <span>${insp.anotadoPor ? `Anotada por ${escapeHTML(insp.anotadoPor)}` : ''}</span>
             <span class="foot-act">
               ${conPrecio.length || conVenta.length ? `<button type="button" class="act-btn" onclick="elegirHoja('${insp.id}')">${ICON_PDF}Hoja de precios</button>` : ''}
-              <button type="button" class="act-btn" onclick="nuevaHojaDesdeInsp('${insp.id}')">${ICON_HOJA}Crear trabajo</button>
               <button type="button" class="act-btn" onclick="startEditInsp('${insp.id}')">${ICON_EDIT}Editar</button>
               <button type="button" class="act-btn ghost del" onclick="deleteInsp('${insp.id}')">Eliminar inspección</button>
             </span>
@@ -4237,9 +3947,9 @@ function renderInspSummary(){
   const sinReg = piezas.filter(p=>p.estado === 'en-pedido').length;
   const porPedir = piezas.filter(p=>(p.estado || 'pendiente') === 'pendiente').length;
   el.innerHTML = `
-    <div class="sb-cell${sinReg ? ' act' : ''}"><div class="sb-big">${sinReg}</div><div class="sb-lab">${plural(sinReg, 'pieza sin registrar', 'piezas sin registrar')}</div></div>
-    <div class="sb-cell"><div class="sb-big">${porPedir}</div><div class="sb-lab">${plural(porPedir, 'pieza por pedir', 'piezas por pedir')}</div></div>
-    <div class="sb-cell"><div class="sb-big">${activas.length}</div><div class="sb-lab">${plural(activas.length, 'coche en revisión', 'coches en revisión')}</div></div>`;
+    <div class="sb-cell${sinReg ? ' act' : ''}"><div class="sb-eye">Sin registrar</div><div class="sb-big">${sinReg}</div><div class="sb-lab">${plural(sinReg, 'pieza sin registrar', 'piezas sin registrar')}</div></div>
+    <div class="sb-cell"><div class="sb-eye">Por pedir</div><div class="sb-big">${porPedir}</div><div class="sb-lab">${plural(porPedir, 'pieza por pedir', 'piezas por pedir')}</div></div>
+    <div class="sb-cell"><div class="sb-eye">En revisión</div><div class="sb-big">${activas.length}</div><div class="sb-lab">${plural(activas.length, 'coche en revisión', 'coches en revisión')}</div></div>`;
 }
 
 function renderInspecciones(){
@@ -4270,6 +3980,7 @@ function renderInspecciones(){
   document.getElementById('insp-done-list').hidden = !showDone;
   document.getElementById('insp-hechas-n').textContent = hechas.length ? String(hechas.length) : '';
   document.getElementById('toggle-insp-hechas').textContent = showDone ? 'Ocultar' : 'Mostrar';
+  pintarSubnav();
 }
 
 // --- Dynamic part rows (name + optional reference) ---
@@ -4704,7 +4415,7 @@ createDatePicker('i-fecha', 'i-fecha-cal-btn', 'i-fecha-calendar', 'insp-form-ms
 
 // export / import de inspecciones (copia de seguridad)
 document.getElementById('insp-export-btn').addEventListener('click', async ()=>{
-  const rows = [['Matricula','Marca','Cliente','Bastidor','Fecha matriculacion','Pieza','Referencia','Estado pieza','Precios anotados (con IVA)','Precio cliente recambio (sin IVA)','Mano de obra (sin IVA)'].map(tr)];
+  const rows = [['Matricula','Marca','Cliente','Bastidor','Fecha matriculacion','Pieza','Referencia','Estado pieza','Precios anotados (con IVA)','Precio cliente recambio (sin IVA)','Mano de obra (sin IVA)']];
   const preciosTxt = pz => (pz.precios || []).map(q=> `${q.proveedor}: ${formatEuro(conIVA(precioFinal(q)))}`).join(' | ');
   inspecciones.forEach(insp=>{
     const base = [insp.matricula, insp.marca||'', insp.cliente||'', insp.bastidor||'', insp.fechaMatriculacion||''];
@@ -4739,7 +4450,7 @@ async function openBackupsModal(){
   list.innerHTML = backups.map(b=>{
     const np = Array.isArray(b.pedidos) ? b.pedidos.length : 0;
     const ni = Array.isArray(b.inspecciones) ? b.inspecciones.length : 0;
-    const fecha = new Date(b.created_at).toLocaleString(IDIOMA === 'en' ? 'en-GB' : 'es-ES', {day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit'});
+    const fecha = new Date(b.created_at).toLocaleString('es-ES', {day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit'});
     return `<div class="backup-item">
       <div class="backup-info">
         <div class="backup-date">${fecha}</div>
@@ -4770,7 +4481,7 @@ document.getElementById('backups-create-btn').addEventListener('click', async ()
 function inspeccionesDesdeCSV(text){
   const rows = parseCSV(text.replace(/^\uFEFF/, ''));
   if(rows.length < 2) return [];
-  const header = rows[0].map(campoCSV);
+  const header = rows[0].map(h=>(h||'').trim().toLowerCase());
   const idx = (name) => header.indexOf(name);
   const iMat = idx('matricula');
   const iMarca = idx('marca');
@@ -4841,1196 +4552,6 @@ document.getElementById('insp-import-file').addEventListener('change', async (e)
 });
 
 // --- Login gate + arranque -------------------------------------------------
-// ============================================================
-//  HOJAS DE TRABAJO
-//  Se marcan en un dibujo del coche las piezas de carrocería y qué
-//  hay que hacer en cada una (reparar, sustituir, pintar). Sale un
-//  PDF para imprimir y dárselo al trabajador.
-// ============================================================
-const T_HOJ = 'hojas_trabajo';
-const HOJAS_LOCAL = 'hojas-trabajo-data';
-let hojas = [];
-// false: la tabla aún no existe en Supabase y las hojas se guardan en este dispositivo.
-let tablaHojas = true;
-let avisoHojasLocal = false;
-let editingHojaId = null;
-let hojaPiezas = [];              // piezas marcadas en el formulario: {id, nombre, acciones:[], nota, orden}
-let hojaInspId = null;
-const hojaRecordadas = new Map(); // si se desmarca y se vuelve a marcar, recupera lo que tenía
-let trabHechasVisible = false;
-
-const ACCIONES = [
-  { id:'reparar',   txt:'Reparar',   corto:'REP' },
-  { id:'sustituir', txt:'Sustituir', corto:'SUST' },
-  { id:'pintar',    txt:'Pintar',    corto:'PINT' }
-];
-const ACCION = Object.fromEntries(ACCIONES.map(a=>[a.id, a]));
-
-// --- El dibujo del coche ------------------------------------------------------
-// Coche "desplegado", en un lienzo de 1004 × 700: vista de arriba en el centro
-// (morro a la izquierda), el lado derecho encima (con las ruedas hacia fuera),
-// el lado izquierdo debajo, el frontal a la izquierda y la trasera a la derecha.
-// Dibujo propio, solo líneas. Cada pieza puede aparecer en varias vistas.
-const DIB_W = 1004, DIB_H = 700;
-const ZONAS = [
-  { id:'paragolpes-del',  nombre:'Paragolpes delantero' },
-  { id:'capo',            nombre:'Capó' },
-  { id:'techo',           nombre:'Techo' },
-  { id:'porton',          nombre:'Portón / maletero' },
-  { id:'paragolpes-tras', nombre:'Paragolpes trasero' },
-  { id:'aleta-del-der',   nombre:'Aleta delantera derecha' },
-  { id:'puerta-del-der',  nombre:'Puerta delantera derecha' },
-  { id:'puerta-tras-der', nombre:'Puerta trasera derecha' },
-  { id:'aleta-tras-der',  nombre:'Aleta trasera derecha' },
-  { id:'estribo-der',     nombre:'Estribo derecho' },
-  { id:'aleta-del-izq',   nombre:'Aleta delantera izquierda' },
-  { id:'puerta-del-izq',  nombre:'Puerta delantera izquierda' },
-  { id:'puerta-tras-izq', nombre:'Puerta trasera izquierda' },
-  { id:'aleta-tras-izq',  nombre:'Aleta trasera izquierda' },
-  { id:'estribo-izq',     nombre:'Estribo izquierdo' },
-  // Los retrovisores, al final: se dibujan encima de las puertas.
-  { id:'retrovisor-der',  nombre:'Retrovisor derecho' },
-  { id:'retrovisor-izq',  nombre:'Retrovisor izquierdo' }
-];
-// Piezas que no se ven en el dibujo: van como botones debajo.
-const EXTRAS = [
-  { id:'bajos', nombre:'Bajos' }
-];
-// Orden de la lista y del PDF: de delante hacia atrás, como se recorre el coche.
-const ORDEN_PIEZAS = ['paragolpes-del','capo','aleta-del-der','aleta-del-izq','retrovisores',
-  'puerta-del-der','puerta-del-izq','puerta-tras-der','puerta-tras-izq','techo','aleta-tras-der','aleta-tras-izq',
-  'porton','paragolpes-tras','estribos','bajos'];
-// Retrovisores y estribos: los dos lados van en una sola fila y cada lado
-// cuenta como media pieza. En el dibujo cada lado se sigue marcando aparte.
-const GRUPOS = {
-  retrovisores: { uno:'Retrovisor', dos:'Retrovisores', zonas:{ der:'retrovisor-der', izq:'retrovisor-izq' } },
-  estribos:     { uno:'Estribo',    dos:'Estribos',     zonas:{ der:'estribo-der',    izq:'estribo-izq' } }
-};
-const ZONA_GRUPO = {};
-Object.entries(GRUPOS).forEach(([g, d])=> Object.entries(d.zonas).forEach(([lado, z])=>{ ZONA_GRUPO[z] = { g, lado }; }));
-const LADO_TXT = { der:'derecho', izq:'izquierdo' };
-function nombreGrupo(g, lados){
-  const d = GRUPOS[g];
-  return lados.length > 1 ? `${d.dos} derecho e izquierdo` : `${d.uno} ${LADO_TXT[lados[0]]}`;
-}
-function nombrePieza(id){
-  if(GRUPOS[id]) return GRUPOS[id].dos;
-  const z = ZONAS.find(x=>x.id === id) || EXTRAS.find(x=>x.id === id);
-  return z ? z.nombre : id;
-}
-// Cuánto cuenta cada fila: 1 pieza, o media por cada lado de retrovisor/estribo.
-const pesoPieza = p => GRUPOS[p.id] ? 0.5 * (p.lados || []).length : 1;
-const totalPiezas = piezas => piezas.reduce((s, p)=> s + pesoPieza(p), 0);
-const numPiezas = n => IDIOMA === 'en' ? String(n) : String(n).replace('.', ',');
-const txtPiezas = n => `${numPiezas(n)} ${n === 1 ? 'pieza' : 'piezas'}`;
-// Junta en una fila los dos lados de retrovisores y estribos (también los de
-// hojas guardadas antes, cuando cada lado era una fila).
-function normalizarPiezas(piezas){
-  const out = [];
-  (piezas || []).forEach(p=>{
-    const zg = ZONA_GRUPO[p.id];
-    const g = zg ? zg.g : (GRUPOS[p.id] ? p.id : null);
-    if(!g){ out.push(p); return; }
-    const lados = zg ? [zg.lado] : (Array.isArray(p.lados) ? p.lados.filter(l=> LADO_TXT[l]) : []);
-    let e = out.find(x=>x.id === g);
-    if(!e){ e = { id:g, lados:[], nombre:'', acciones:[], nota:'' }; out.push(e); }
-    lados.forEach(l=>{ if(!e.lados.includes(l)) e.lados.push(l); });
-    (p.acciones || []).forEach(a=>{ if(!e.acciones.includes(a)) e.acciones.push(a); });
-    if(p.nota) e.nota = e.nota ? e.nota + ' · ' + p.nota : p.nota;
-  });
-  out.forEach(e=>{
-    if(!GRUPOS[e.id]) return;
-    e.lados = ['der', 'izq'].filter(l=> e.lados.includes(l));
-    e.nombre = e.lados.length ? nombreGrupo(e.id, e.lados) : '';
-    e.acciones = ACCIONES.map(a=>a.id).filter(a=> e.acciones.includes(a));
-  });
-  return out.filter(e=> !GRUPOS[e.id] || e.lados.length);
-}
-// Qué pieza (y con qué número de la lista) hay en cada zona del dibujo.
-function selDibujo(piezas){
-  const m = new Map();
-  piezas.forEach((p, i)=>{
-    if(GRUPOS[p.id]) (p.lados || []).forEach(l=> m.set(GRUPOS[p.id].zonas[l], { p, n:i + 1 }));
-    else m.set(p.id, { p, n:i + 1 });
-  });
-  return m;
-}
-
-const DIB = (function(){
-  function arco(cx, cy, r, desde, hasta, n){
-    const pts = [];
-    for(let i = 0; i <= n; i++){
-      const t = (desde + (hasta - desde) * i / n) * Math.PI / 180;
-      pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]);
-    }
-    return pts;
-  }
-  // Cada vista tiene sus propias medidas (en el lateral: largo 0–602, techo
-  // arriba y suelo en 170; de frente y por detrás: ancho 0–230) y se coloca
-  // en el lienzo con su giro.
-  const V = {
-    der:    ([x, y]) => ({ x: 200 + x, y: 190 - y }),   // volteado: ruedas arriba
-    izq:    ([x, y]) => ({ x: 200 + x, y: 510 + y }),
-    arriba: ([x, y]) => ({ x: 200 + x, y: 235 + y }),   // y = 0 es el lado derecho
-    frente: ([x, y]) => ({ x: 170 - y, y: 235 + x }),   // x = 0 es el lado derecho
-    detras: ([x, y]) => ({ x: 832 + y, y: 465 - x })    // x = 0 es el lado izquierdo
-  };
-  const espejoY = pts => pts.map(([x, y]) => [x, 230 - y]);
-  const espejoX = pts => pts.map(([x, y]) => [230 - x, y]);
-
-  function bz(p0, p1, p2, p3, n){
-    const pts = [];
-    for(let i = 0; i <= n; i++){
-      const t = i / n, u = 1 - t;
-      pts.push([u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
-                u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]);
-    }
-    return pts;
-  }
-
-  // Lateral (morro a la izquierda). El perfil de arriba: capó, parabrisas,
-  // techo, luneta y maletero; las piezas de arriba lo comparten.
-  const PERFIL = [].concat(
-    bz([44,79], [90,70], [150,62], [192,62], 10),
-    bz([192,62], [222,42], [250,20], [276,14], 10).slice(1),
-    bz([276,14], [320,8], [380,8], [422,16], 10).slice(1),
-    bz([422,16], [462,26], [500,50], [528,62], 10).slice(1),
-    [[578,66]]
-  );
-  const alturaPerfil = x => {
-    for(let i = 1; i < PERFIL.length; i++){
-      const a = PERFIL[i - 1], b = PERFIL[i];
-      if(x >= a[0] && x <= b[0]) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
-    }
-    return PERFIL[PERFIL.length - 1][1];
-  };
-  const perfil = (xa, xb) => [[xa, alturaPerfil(xa)]].concat(PERFIL.filter(p=> p[0] > xa && p[0] < xb), [[xb, alturaPerfil(xb)]]);
-  // Ventanilla: el perfil metido hacia dentro, cortada por la línea de cintura.
-  function ventana(xa, xb, d, cintura){
-    const pts = perfil(xa - 24, xb + 24);
-    const off = pts.map((p, i)=>{
-      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-      const tx = b[0] - a[0], ty = b[1] - a[1], L = Math.hypot(tx, ty) || 1;
-      return [p[0] - ty / L * d, p[1] + tx / L * d];
-    }).filter(p=> p[0] >= xa && p[0] <= xb && p[1] < cintura);
-    return [[off[0][0], cintura]].concat(off, [[off[off.length - 1][0], cintura]]);
-  }
-  const RD = [110, 128], RT = [490, 128];
-  const arcoRueda = c => arco(c[0], c[1], 48, 27, -207, 18);
-  const LADO = {
-    'paragolpes-del': bz([44,79], [22,80], [6,90], [3,108], 8).concat([[2,128],[5,146],[14,156],[44,156]]),
-    'aleta-del':  perfil(44, 200).concat([[200,150]], arcoRueda(RD), [[44,150]]),
-    'puerta-del': perfil(200, 345).concat([[345,150],[200,150]]),
-    'puerta-tras':perfil(345, 452).concat([[452,82],[447,150],[345,150]]),
-    'aleta-tras': perfil(452, 578).concat([[582,92],[582,150]], arcoRueda(RT), [[452,82]]),
-    'paragolpes-tras': bz([582,92], [594,93], [601,100], [602,114], 8).concat([[602,144],[596,156],[582,156]]),
-    'estribo':    [[154,150],[447,150],[442,161],[158,161]],
-    'retrovisor': [[194,56],[216,50],[226,60],[222,72],[202,74]]
-  };
-  const LADO_DECO = [
-    ['puerta-del', ventana(208, 338, 8, 62)],
-    ['puerta-tras', ventana(352, 445, 8, 62)],
-    ['aleta-tras', ventana(460, 530, 8, 58)],
-    ['paragolpes-del', [[16,94],[40,87],[42,99],[18,103]]],
-    ['paragolpes-del', [[8,134],[40,134]], false],
-    ['aleta-tras', [[560,72],[576,72],[578,88],[560,86]]],
-    ['paragolpes-tras', [[588,140],[600,140]], false],
-    ['puerta-del', [[300,80],[322,80],[322,85],[300,85]]],
-    ['puerta-tras', [[398,80],[420,80],[420,85],[398,85]]]
-  ];
-  // Vista de arriba, mitad derecha (la izquierda es su reflejo). Los bordes
-  // de delante y de atrás de capó, techo y portón van un poco curvados.
-  const qz = (a, c, b) => bz(a, [a[0] + (c[0] - a[0]) * 2/3, a[1] + (c[1] - a[1]) * 2/3], [b[0] + (c[0] - b[0]) * 2/3, b[1] + (c[1] - b[1]) * 2/3], b, 10);
-  const ARRIBA = {
-    'paragolpes-del': [[44,12],[20,18],[8,40],[3,115],[8,190],[20,212],[44,218],[44,206]].concat(qz([44,206],[30,115],[44,24]).slice(1)),
-    'capo':  [[44,24],[196,32]].concat(qz([196,32],[180,115],[196,198]).slice(1), qz([44,206],[30,115],[44,24]).slice(0,-1)),
-    'techo': [[256,42],[430,42]].concat(qz([430,42],[442,115],[430,188]).slice(1), qz([256,188],[244,115],[256,42]).slice(0,-1)),
-    'porton':[[478,36],[576,30]].concat(qz([576,30],[588,115],[576,200]).slice(1), qz([478,194],[490,115],[478,36]).slice(0,-1)),
-    'paragolpes-tras': [[576,14],[590,20],[599,46],[601,115],[599,184],[590,210],[576,216],[576,200]].concat(qz([576,200],[588,115],[576,30]).slice(1))
-  };
-  const ARRIBA_LADO = {
-    'aleta-del':  [[44,12],[196,9],[196,32],[44,24]],
-    'puerta-del': [[196,9],[345,9],[345,42],[256,42],[196,32]],
-    'puerta-tras':[[345,9],[450,10],[450,39.5],[430,42],[345,42]],
-    'aleta-tras': [[450,10],[576,14],[576,30],[478,36],[450,39.5]],
-    'retrovisor': [[200,9],[206,-6],[226,-8],[224,9]]
-  };
-  // De frente y por detrás.
-  const RUEDA_FT = [[20,156],[46,156],[46,166],[42,170],[24,170],[20,166]];
-  const ESPEJO_FT = [[-12,50],[12,52],[14,68],[-10,72]];
-  const CABINA = [[28,66],[60,14],[170,14],[202,66]];
-
-  const zonas = {};
-  ZONAS.forEach(z=>{ zonas[z.id] = { formas:[], deco:[] }; });
-  const deco = [];
-  const forma = (id, vista, pts) => zonas[id].formas.push(pts.map(vista));
-  const adorno = (id, vista, pts, cerrado) => zonas[id].deco.push({ pts: pts.map(vista), cerrado: cerrado !== false });
-  const linea = (vista, pts, cerrado, suave) => deco.push({ pts: pts.map(vista), cerrado: !!cerrado, suave: !!suave });
-  const rueda = (vista, c) => {
-    const p = vista(c);
-    deco.push({ c:p, r:40 }, { c:p, r:25 }, { c:p, r:6 });
-  };
-
-  ['der', 'izq'].forEach(s=>{
-    const v = V[s];
-    const id = k => ['paragolpes-del', 'paragolpes-tras'].includes(k) ? k : k + '-' + s;
-    Object.keys(LADO).forEach(k=> forma(id(k), v, LADO[k]));
-    LADO_DECO.forEach(([k, pts, cerrado])=> adorno(id(k), v, pts, cerrado));
-    rueda(v, RD); rueda(v, RT);
-    linea(v, [[-20,170],[620,170]]);                         // el suelo
-  });
-
-  Object.keys(ARRIBA).forEach(k=> forma(k, V.arriba, ARRIBA[k]));
-  Object.keys(ARRIBA_LADO).forEach(k=>{
-    forma(k + '-der', V.arriba, ARRIBA_LADO[k]);
-    forma(k + '-izq', V.arriba, espejoY(ARRIBA_LADO[k]));
-  });
-  linea(V.arriba, qz([204,40],[188,115],[204,190]).concat(qz([248,182],[238,115],[248,48])), true, true);   // parabrisas
-  linea(V.arriba, qz([436,47],[448,115],[436,183]).concat(qz([472,188],[484,115],[472,42])), true, true);   // luneta
-
-  forma('capo', V.frente, [[16,66],[214,66],[218,82],[12,82]]);
-  forma('paragolpes-del', V.frente, [[12,82],[218,82],[220,96],[220,146],[212,156],[18,156],[10,146],[10,96]]);
-  forma('retrovisor-der', V.frente, ESPEJO_FT);
-  forma('retrovisor-izq', V.frente, espejoX(ESPEJO_FT));
-  const faro = [[18,88],[64,88],[60,100],[20,100]];
-  adorno('paragolpes-del', V.frente, faro);
-  adorno('paragolpes-del', V.frente, espejoX(faro));
-  adorno('paragolpes-del', V.frente, [[80,90],[150,90],[146,108],[84,108]]);
-  adorno('paragolpes-del', V.frente, [[97,116],[133,116],[133,126],[97,126]]);
-  adorno('paragolpes-del', V.frente, [[62,134],[168,134],[164,146],[66,146]]);
-  linea(V.frente, CABINA);
-  linea(V.frente, [[40,62],[66,20],[164,20],[190,62]], true, true);
-  linea(V.frente, RUEDA_FT, true);
-  linea(V.frente, espejoX(RUEDA_FT), true);
-
-  forma('porton', V.detras, [[16,66],[214,66],[218,96],[12,96]]);
-  forma('paragolpes-tras', V.detras, [[12,96],[218,96],[220,104],[220,146],[212,156],[18,156],[10,146],[10,104]]);
-  forma('retrovisor-izq', V.detras, ESPEJO_FT);
-  forma('retrovisor-der', V.detras, espejoX(ESPEJO_FT));
-  const piloto = [[20,72],[56,72],[54,88],[18,88]];
-  adorno('porton', V.detras, piloto);
-  adorno('porton', V.detras, espejoX(piloto));
-  adorno('paragolpes-tras', V.detras, [[96,108],[134,108],[134,120],[96,120]]);
-  adorno('paragolpes-tras', V.detras, [[22,134],[46,134]], false);
-  adorno('paragolpes-tras', V.detras, [[184,134],[208,134]], false);
-  adorno('paragolpes-tras', V.detras, [[64,146],[166,146]], false);
-  linea(V.detras, CABINA);
-  linea(V.detras, [[42,62],[68,22],[162,22],[188,62]], true, true);
-  linea(V.detras, RUEDA_FT, true);
-  linea(V.detras, espejoX(RUEDA_FT), true);
-
-  // Dónde va el número de cada pieza marcada: en el centro de su forma más grande.
-  const area = pts => pts.reduce((s, p, i)=>{ const q = pts[(i + 1) % pts.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2;
-  const centro = pts => {
-    const a = area(pts);
-    let cx = 0, cy = 0;
-    pts.forEach((p, i)=>{ const q = pts[(i + 1) % pts.length], f = p.x * q.y - q.x * p.y; cx += (p.x + q.x) * f; cy += (p.y + q.y) * f; });
-    return { x: cx / (6 * a), y: cy / (6 * a) };
-  };
-  Object.values(zonas).forEach(z=>{
-    const mayor = z.formas.reduce((m, f)=> Math.abs(area(f)) > Math.abs(area(m)) ? f : m);
-    z.num = centro(mayor);
-  });
-  // En las aletas el centro cae sobre la rueda: el número va al lado.
-  ['der', 'izq'].forEach(s=>{
-    zonas['aleta-del-' + s].num = V[s]([174, 106]);
-    zonas['aleta-tras-' + s].num = V[s]([553, 112]);
-  });
-
-  // Rótulos de cada vista, en horizontal (h) y en vertical (v, móvil).
-  const rotulos = [
-    { txt:'LADO DERECHO',   h:{ x:186, y:108, a:'end' },    v:{ x:595, y:190, a:'middle' } },
-    { txt:'LADO IZQUIERDO', h:{ x:186, y:598, a:'end' },    v:{ x:105, y:190, a:'middle' } },
-    { txt:'DELANTE',        h:{ x:85,  y:500, a:'middle' }, v:{ x:350, y:190, a:'middle' } },
-    { txt:'DETRÁS',         h:{ x:917, y:500, a:'middle' }, v:{ x:350, y:830, a:'middle' } }
-  ];
-  return { zonas, deco, rotulos };
-})();
-
-const r1 = n => Math.round(n * 10) / 10;
-
-// El coche en SVG. sel: lo que da selDibujo() (zona -> pieza y su número).
-// vertical: morro arriba (móvil). numeros: el número de cada pieza marcada.
-function cocheSVG(opciones){
-  const o = Object.assign({ vertical:false, sel:null, numeros:false, interactivo:false }, opciones);
-  const sel = o.sel || new Map();
-  const T = o.vertical ? (p=>({ x: DIB_H - p.y, y: p.x })) : (p=>p);
-  const VW = o.vertical ? DIB_H : DIB_W, VH = o.vertical ? DIB_W : DIB_H;
-  const ruta = (pts, cerrado) => 'M' + pts.map(p=>{ const q = T(p); return `${r1(q.x)} ${r1(q.y)}`; }).join('L') + (cerrado ? 'Z' : '');
-
-  const zonas = ZONAS.map(z=>{
-    const e = sel.get(z.id);
-    const pz = e && e.p;
-    const on = !!pz;
-    const d = DIB.zonas[z.id];
-    const cls = (o.interactivo ? 'zona' : 'zona-ro') + (on ? ' zsel' : '');
-    const etiqueta = z.nombre + (on ? (pz.acciones.length ? ': ' + pz.acciones.map(a=>ACCION[a].txt.toLowerCase()).join(', ') : ': marcada') : '');
-    const attrs = o.interactivo
-      ? ` role="button" tabindex="0" aria-pressed="${on}" aria-label="${escapeHTML(etiqueta)}" data-zona="${z.id}"`
-      : '';
-    return `<g class="${cls}"${attrs}>${o.interactivo ? `<title>${escapeHTML(z.nombre)}</title>` : ''}`
-      + d.formas.map(f=>`<path class="z-fill" d="${ruta(f, true)}"/>`).join('')
-      + d.deco.map(f=>`<path class="z-deco" d="${ruta(f.pts, f.cerrado)}"/>`).join('')
-      + '</g>';
-  }).join('');
-
-  const deco = DIB.deco.map(d=>{
-    if(d.c){ const c = T(d.c); return `<circle class="d-rueda" cx="${r1(c.x)}" cy="${r1(c.y)}" r="${d.r}"/>`; }
-    return `<path class="${d.suave ? 'd-suave' : 'd-linea'}" d="${ruta(d.pts, d.cerrado)}"/>`;
-  }).join('');
-  const fs = o.vertical ? 19 : 15;
-  const rotulos = DIB.rotulos.map(r=>{
-    const p = o.vertical ? r.v : r.h;
-    return `<text class="d-rotulo" x="${p.x}" y="${p.y}" text-anchor="${p.a}" font-size="${fs}">${r.txt}</text>`;
-  }).join('');
-  let numeros = '';
-  if(o.numeros){
-    const R = o.vertical ? 19 : 15;
-    numeros = [...sel.entries()].map(([id, e])=>{
-      const d = DIB.zonas[id];
-      if(!d) return '';
-      const c = T(d.num);
-      return `<circle class="d-num" cx="${r1(c.x)}" cy="${r1(c.y)}" r="${R}"/>`
-        + `<text class="d-num-t" x="${r1(c.x)}" y="${r1(c.y + R * 0.42)}" font-size="${r1(R * 1.15)}">${e.n}</text>`;
-    }).join('');
-  }
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${VW + 8} ${VH + 8}"${o.interactivo ? '' : ' aria-hidden="true" focusable="false"'} font-family="Barlow, system-ui, sans-serif">`
-    + zonas + `<g pointer-events="none">${deco}${rotulos}${numeros}</g></svg>`;
-}
-
-// --- Datos -----------------------------------------------------------------
-function hojaToRow(h){
-  return {
-    id: h.id, matricula: h.matricula, marca: h.marca || null, trabajador: h.trabajador || null,
-    fecha_recepcion: h.fechaRecepcion || null, fecha_entrega: h.fechaEntrega || null,
-    piezas: h.piezas || [], notas: h.notas || null, estado: h.estado || 'abierta',
-    fecha_terminada: h.fechaTerminada || null, insp_id: h.inspId || null,
-    anotado_por: h.anotadoPor || null, creada: h.creada || null, updated_at: new Date().toISOString()
-  };
-}
-function rowToHoja(r){
-  let piezas = [];
-  try{ piezas = Array.isArray(r.piezas) ? r.piezas : (r.piezas ? JSON.parse(r.piezas) : []); }catch(e){ piezas = []; }
-  return {
-    id: r.id, matricula: r.matricula || '', marca: r.marca || '', trabajador: r.trabajador || '',
-    fechaRecepcion: r.fecha_recepcion || '', fechaEntrega: r.fecha_entrega || '',
-    piezas: normalizarPiezas(piezas.map(p=>Object.assign({ id:p.id, nombre:p.nombre || nombrePieza(p.id), acciones:Array.isArray(p.acciones) ? p.acciones : [], nota:p.nota || '' }, Array.isArray(p.lados) ? { lados:p.lados } : {}))),
-    notas: r.notas || '', estado: r.estado || 'abierta', fechaTerminada: r.fecha_terminada || '',
-    inspId: r.insp_id || null, anotadoPor: r.anotado_por || '', creada: r.creada || ''
-  };
-}
-function hojasLocales(){
-  try{ return JSON.parse(localStorage.getItem(HOJAS_LOCAL) || '[]').map(h=> Object.assign(h, { piezas: normalizarPiezas(h.piezas) })); }catch(e){ return []; }
-}
-function guardarHojasLocales(){
-  try{ localStorage.setItem(HOJAS_LOCAL, JSON.stringify(hojas)); }catch(e){}
-}
-async function loadHojas(){
-  if(!usingSupabase()) return hojasLocales();
-  try{
-    const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_HOJ}?select=*`);
-    if(res.status === 404 || res.status === 400){ tablaHojas = false; return hojasLocales(); }
-    if(!res.ok) throw new Error('load hojas ' + res.status);
-    tablaHojas = true;
-    const remotas = (await res.json()).map(rowToHoja);
-    // Hojas guardadas en este dispositivo antes de crear la tabla: se suben ahora.
-    const locales = hojasLocales().filter(l=> !remotas.some(r=>r.id === l.id));
-    if(locales.length){
-      try{
-        await sbInsertMany(T_HOJ, locales.map(hojaToRow));
-        remotas.push(...locales);
-        localStorage.removeItem(HOJAS_LOCAL);
-      }catch(e){}
-    }
-    return remotas;
-  }catch(e){
-    return hojasLocales();
-  }
-}
-function avisarHojasLocales(){
-  if(!usingSupabase() || avisoHojasLocal) return;
-  avisoHojasLocal = true;
-  showToast('Guardado solo en este dispositivo: falta crear la tabla de trabajos en Supabase (supabase-hojas.sql).', true);
-}
-async function saveHoja(h){
-  if(usingSupabase() && tablaHojas){
-    try{ await sbUpsertRow(T_HOJ, hojaToRow(h)); return; }
-    catch(e){ showToast('No se pudo guardar el trabajo en la base de datos.', true); return; }
-  }
-  guardarHojasLocales();
-  avisarHojasLocales();
-}
-async function removeHoja(id){
-  if(usingSupabase() && tablaHojas){
-    try{ await sbDeleteRow(T_HOJ, id); }
-    catch(e){ showToast('No se pudo eliminar en la base de datos.', true); }
-    return;
-  }
-  guardarHojasLocales();
-}
-
-// --- Lista ------------------------------------------------------------------
-function accionesTxt(piezas){
-  return ACCIONES.map(a=>{
-    const n = totalPiezas(piezas.filter(p=>p.acciones.includes(a.id)));
-    return n ? `${numPiezas(n)} ${a.txt.toLowerCase()}` : '';
-  }).filter(Boolean).join(' · ');
-}
-function hojaEnRetraso(h){
-  return h.estado !== 'terminada' && h.fechaEntrega && diasDesde(h.fechaEntrega) > 0;
-}
-function estadoEntrega(h){
-  if(h.estado === 'terminada') return { cls:'ok', txt:'Terminada' };
-  if(!h.fechaEntrega) return { cls:'', txt:'Sin fecha de entrega' };
-  const pasados = diasDesde(h.fechaEntrega);
-  if(pasados > 0) return { cls:'late', txt:`Retraso · ${pasados} ${plural(pasados, 'día', 'días')}` };
-  if(pasados === 0) return { cls:'act', txt:'Entrega hoy' };
-  if(pasados === -1) return { cls:'warn', txt:'Entrega mañana' };
-  return { cls:'', txt:`Entrega ${formatFecha(h.fechaEntrega)}` };
-}
-function hojaMatchesQ(h, q){
-  if(!q) return true;
-  const nq = norm(q);
-  if(nq && norm(h.matricula).includes(nq)) return true;
-  return (h.marca || '').toLowerCase().includes(q)
-    || (h.trabajador || '').toLowerCase().includes(q)
-    || h.piezas.some(p=> p.nombre.toLowerCase().includes(q));
-}
-function listaHeadTrabHTML(){
-  return `<div class="lista-h trab"><span>Matrícula</span><span>Coche</span><span>Trabajo</span><span>Entrega</span><span></span></div>`;
-}
-function hojaPiezaHTML(p, i){
-  const acc = p.acciones.length
-    ? p.acciones.map(a=>`<span class="tag acc">${ACCION[a].txt}</span>`).join('')
-    : '<span class="tag">Solo marcada</span>';
-  return `<div class="trab-pz"><span class="trab-pz-n">${i + 1}</span><span class="trab-pz-name">${escapeHTML(p.nombre)}</span><span class="trab-pz-acc">${acc}</span>${p.nota ? `<span class="trab-pz-nota">${escapeHTML(p.nota)}</span>` : ''}</div>`;
-}
-function hojaCardHTML(h){
-  const key = 'hoja_' + h.id;
-  const open = expandedGroups.has(key);
-  const n = totalPiezas(h.piezas);
-  const est = estadoEntrega(h);
-  const acc = accionesTxt(h.piezas);
-  const metaD = [
-    h.fechaRecepcion ? `recibido ${formatFecha(h.fechaRecepcion)}` : '',
-    h.fechaEntrega ? `entrega ${formatFecha(h.fechaEntrega)}` : ''
-  ].filter(Boolean).join(' · ');
-  const metaM = [h.trabajador ? escapeHTML(h.trabajador) : '', txtPiezas(n)].filter(Boolean).join(' · ');
-  const sel = selDibujo(h.piezas);
-  const terminada = h.estado === 'terminada';
-  return `
-    <div class="coche trab${open ? ' open' : ''}" data-key="${key}">
-      <div class="coche-row" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleGroup('${key}')" onkeydown="teclaFila(event,'${key}')">
-        ${plateHTML(escapeHTML(h.matricula))}
-        <div class="coche-car">
-          <div class="coche-name">${h.marca ? escapeHTML(h.marca) : '<span class="sin-marca">Sin marca</span>'}${h.trabajador ? `<span class="chip">${escapeHTML(h.trabajador)}</span>` : ''}</div>
-          <div class="coche-meta d">${metaD}</div>
-          <div class="coche-meta m">${metaM}</div>
-        </div>
-        <div class="coche-trabajo"><b>${txtPiezas(n)}</b>${acc ? ' · ' + acc : ''}</div>
-        <div class="coche-tag"><span class="tag ${est.cls}">${est.txt}</span></div>
-        <span class="chevron" aria-hidden="true">${ICON_CHEVRON}</span>
-      </div>
-      <div class="coche-detail">
-        <div class="coche-detail-in">
-          <div class="trab-det">
-            <div class="trab-mini">${cocheSVG({ sel })}</div>
-            <div class="trab-lado">
-              <div>${h.piezas.map(hojaPiezaHTML).join('')}</div>
-              ${h.notas ? `<div class="trab-notas"><b>Indicaciones</b>${escapeHTML(h.notas)}</div>` : ''}
-            </div>
-          </div>
-          <div class="coche-foot">
-            <span>${[h.anotadoPor ? `Anotada por ${escapeHTML(h.anotadoPor)}` : '', terminada && h.fechaTerminada ? `terminada el ${formatFecha(h.fechaTerminada)}` : ''].filter(Boolean).join(' · ')}</span>
-            <span class="foot-act">
-              <button type="button" class="act-btn pri" onclick="verHojaTrabajo('${h.id}')">${ICON_PDF}Hoja de trabajo</button>
-              ${terminada
-                ? `<button type="button" class="act-btn" onclick="terminarHoja('${h.id}', false)">${ICON_UNDO}Reabrir</button>`
-                : `<button type="button" class="act-btn" onclick="terminarHoja('${h.id}', true)">${ICON_CHECK}Terminada</button>`}
-              <button type="button" class="act-btn" onclick="startEditHoja('${h.id}')">${ICON_EDIT}Editar</button>
-              <button type="button" class="act-btn ghost del" onclick="deleteHoja('${h.id}')">Eliminar</button>
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>`;
-}
-function porEntrega(a, b){
-  if(a.fechaEntrega && b.fechaEntrega && a.fechaEntrega !== b.fechaEntrega) return a.fechaEntrega.localeCompare(b.fechaEntrega);
-  if(!!a.fechaEntrega !== !!b.fechaEntrega) return a.fechaEntrega ? -1 : 1;
-  return (a.creada || '').localeCompare(b.creada || '');
-}
-function renderTrabSummary(abiertas){
-  const el = document.getElementById('trab-summary');
-  if(!abiertas.length){ el.innerHTML = ''; el.hidden = true; return; }
-  el.hidden = false;
-  const tarde = abiertas.filter(hojaEnRetraso).length;
-  const hoy = abiertas.filter(h=> h.fechaEntrega && diasDesde(h.fechaEntrega) === 0).length;
-  el.innerHTML = `
-    <div class="sb-cell${tarde ? ' late' : ''}"><div class="sb-big">${tarde}</div><div class="sb-lab">${plural(tarde, 'coche con retraso', 'coches con retraso')}</div></div>
-    <div class="sb-cell${hoy ? ' act' : ''}"><div class="sb-big">${hoy}</div><div class="sb-lab">para entregar hoy</div></div>
-    <div class="sb-cell"><div class="sb-big">${abiertas.length}</div><div class="sb-lab">${plural(abiertas.length, 'coche en el taller', 'coches en el taller')}</div></div>`;
-}
-function renderTrabajos(){
-  const q = document.getElementById('trab-search').value.trim().toLowerCase();
-  const list = hojas.filter(h=>hojaMatchesQ(h, q));
-  const abiertas = list.filter(h=>h.estado !== 'terminada').sort(porEntrega);
-  const terminadas = list.filter(h=>h.estado === 'terminada');
-  const tarde = abiertas.filter(hojaEnRetraso);
-  const resto = abiertas.filter(h=>!hojaEnRetraso(h));
-
-  const el = document.getElementById('trab-list');
-  if(!abiertas.length){
-    el.innerHTML = `<div class="empty">${q ? 'Ningún trabajo abierto coincide con la búsqueda.' : 'No hay trabajos abiertos. Pulsa «Nuevo trabajo» para preparar el primero.'}</div>`;
-  }else{
-    el.innerHTML =
-      (tarde.length ? `<div class="grupo-h late">Con retraso <span class="n">${tarde.length}</span></div><div class="lista">${listaHeadTrabHTML()}${tarde.map(hojaCardHTML).join('')}</div>` : '')
-      + (resto.length ? `<div class="grupo-h">En el taller <span class="n">${resto.length} ${plural(resto.length, 'coche', 'coches')}</span></div><div class="lista">${listaHeadTrabHTML()}${resto.map(hojaCardHTML).join('')}</div>` : '');
-  }
-
-  // Terminadas, por el mes en que se terminaron.
-  const doneEl = document.getElementById('trab-done-list');
-  if(!terminadas.length){
-    doneEl.innerHTML = `<div class="empty">${q ? 'Ningún trabajo terminado coincide con la búsqueda.' : 'Todavía no hay trabajos terminados.'}</div>`;
-  }else{
-    const porMes = new Map();
-    terminadas.slice().sort((a,b)=> (b.fechaTerminada || b.creada || '').localeCompare(a.fechaTerminada || a.creada || '')).forEach(h=>{
-      const ym = (h.fechaTerminada || h.creada || '').slice(0,7) || 'sin-fecha';
-      if(!porMes.has(ym)) porMes.set(ym, []);
-      porMes.get(ym).push(h);
-    });
-    doneEl.innerHTML = Array.from(porMes.keys()).sort((a,b)=> b.localeCompare(a)).map(ym=>{
-      const items = porMes.get(ym);
-      return `<div class="grupo-h">${monthLabel(ym)} <span class="n">${items.length} ${plural(items.length, 'trabajo', 'trabajos')}</span></div>
-        <div class="lista">${listaHeadTrabHTML()}${items.map(hojaCardHTML).join('')}</div>`;
-    }).join('');
-  }
-  renderTrabSummary(hojas.filter(h=>h.estado !== 'terminada'));
-  // En el menú: cuántos coches van con retraso.
-  const retrasos = hojas.filter(hojaEnRetraso).length;
-  const badge = document.getElementById('nav-trabajos-n');
-  badge.hidden = !retrasos;
-  badge.textContent = String(retrasos);
-  badge.setAttribute('aria-label', `${retrasos} con retraso`);
-
-  const verHechas = trabHechasVisible || (!!q && terminadas.length > 0);
-  doneEl.hidden = !verHechas;
-  document.getElementById('trab-hechas-n').textContent = terminadas.length ? String(terminadas.length) : '';
-  document.getElementById('toggle-trab-hechas').textContent = verHechas ? 'Ocultar' : 'Mostrar';
-}
-
-async function terminarHoja(id, terminada){
-  const h = hojas.find(x=>x.id === id);
-  if(!h) return;
-  h.estado = terminada ? 'terminada' : 'abierta';
-  h.fechaTerminada = terminada ? todayISO() : '';
-  await saveHoja(h);
-  renderTrabajos();
-  showToast(terminada ? 'Trabajo terminado.' : 'Trabajo abierto otra vez.');
-}
-async function deleteHoja(id){
-  const h = hojas.find(x=>x.id === id);
-  if(!h) return;
-  const ok = await showConfirm(`¿Eliminar el trabajo de ${h.matricula}? No se puede deshacer.`);
-  if(!ok) return;
-  hojas = hojas.filter(x=>x.id !== id);
-  await removeHoja(id);
-  renderTrabajos();
-  showToast('Trabajo eliminado.');
-}
-
-// --- Formulario ---------------------------------------------------------------
-const mqMovil = window.matchMedia('(max-width: 899px)');
-function ordenarHojaPiezas(){
-  const pos = id => { const i = ORDEN_PIEZAS.indexOf(id); return i < 0 ? 1000 : i; };
-  hojaPiezas.sort((a,b)=> (pos(a.id) - pos(b.id)) || ((a.orden || 0) - (b.orden || 0)));
-}
-function focoActual(){
-  const el = document.activeElement;
-  if(!el || !el.dataset) return null;
-  if(el.dataset.zona) return `[data-zona="${el.dataset.zona}"]`;
-  if(el.dataset.foco) return `[data-foco="${el.dataset.foco}"]`;
-  return null;
-}
-function pintarEditorHoja(){
-  const foco = focoActual();
-  const sel = selDibujo(hojaPiezas);
-  const dib = document.getElementById('w-dibujo');
-  const vertical = mqMovil.matches;
-  dib.classList.toggle('vert', vertical);
-  dib.innerHTML = cocheSVG({ sel, vertical, numeros:true, interactivo:true });
-
-  const otras = hojaPiezas.filter(p=> !GRUPOS[p.id] && !ZONAS.some(z=>z.id === p.id) && !EXTRAS.some(x=>x.id === p.id));
-  document.getElementById('w-extras').innerHTML = `<span class="car-extras-l">Fuera del dibujo:</span>`
-    + EXTRAS.map(x=>`<button type="button" class="pz-chip" data-foco="extra:${x.id}" aria-pressed="${sel.has(x.id)}" onclick="toggleZona('${x.id}')">${x.nombre}</button>`).join('')
-    + otras.map(p=>`<button type="button" class="pz-chip" data-foco="extra:${p.id}" aria-pressed="true" onclick="toggleZona('${p.id}')">${escapeHTML(p.nombre)}</button>`).join('')
-    + `<button type="button" class="pz-chip add" data-foco="extra:otra" onclick="addOtraPieza()">+ Otra pieza</button>`;
-
-  const n = totalPiezas(hojaPiezas);
-  document.getElementById('w-count').innerHTML = `${numPiezas(n)}<small>${n === 1 ? 'pieza' : 'piezas'}</small>`;
-  document.getElementById('w-sel').innerHTML = hojaPiezas.length
-    ? hojaPiezas.map((p, i)=>`
-      <div class="w-pz">
-        <div class="w-pz-name"><span class="w-pz-n" aria-hidden="true">${i + 1}</span>${escapeHTML(p.nombre)}${GRUPOS[p.id] ? `<small class="w-pz-peso">${p.lados.length > 1 ? 'cuentan 1 pieza' : 'cuenta media pieza'}</small>` : ''}</div>
-        <div class="w-pz-acc" role="group" aria-label="Qué hacer en ${escapeHTML(p.nombre)}">
-          ${ACCIONES.map(a=>`<button type="button" class="acc-btn" data-foco="acc:${p.id}:${a.id}" aria-pressed="${p.acciones.includes(a.id)}" onclick="toggleAccion('${p.id}','${a.id}')">${ICON_CHECK}${a.txt}</button>`).join('')}
-        </div>
-        <input class="w-pz-nota" type="text" maxlength="80" data-foco="nota:${p.id}" placeholder="Nota (opcional)" value="${escapeHTML(p.nota || '').replace(/"/g, '&quot;')}" oninput="notaPieza('${p.id}', this.value)" aria-label="Nota para ${escapeHTML(p.nombre)}">
-        <button type="button" class="act-btn ghost x" data-foco="quitar:${p.id}" aria-label="Quitar ${escapeHTML(p.nombre)}" onclick="quitarPieza('${p.id}')">×</button>
-      </div>`).join('')
-    : '<div class="w-vacio">Todavía no has marcado ninguna pieza. Tócalas en el dibujo.</div>';
-
-  if(foco){ const el = document.querySelector('#trabajo-sheet ' + foco); if(el) el.focus({ preventScroll:true }); }
-}
-function quitarPieza(id){
-  const i = hojaPiezas.findIndex(p=>p.id === id);
-  if(i < 0) return;
-  hojaRecordadas.set(id, hojaPiezas[i]);
-  hojaPiezas.splice(i, 1);
-  mensajeForm('trabajo-form-msg', '');
-  pintarEditorHoja();
-}
-function toggleZona(id){
-  // Un lado de retrovisor o estribo: se añade o se quita de su fila.
-  const zg = ZONA_GRUPO[id];
-  if(zg){
-    let e = hojaPiezas.find(p=>p.id === zg.g);
-    if(e && e.lados.includes(zg.lado)){
-      e.lados = e.lados.filter(l=> l !== zg.lado);
-      if(!e.lados.length){ quitarPieza(zg.g); return; }
-    }else if(e){
-      e.lados = ['der', 'izq'].filter(l=> l === zg.lado || e.lados.includes(l));
-    }else{
-      e = Object.assign(hojaRecordadas.get(zg.g) || { id:zg.g, acciones:[], nota:'', orden:Date.now() }, { lados:[zg.lado] });
-      hojaPiezas.push(e);
-      ordenarHojaPiezas();
-    }
-    e.nombre = nombreGrupo(zg.g, e.lados);
-    mensajeForm('trabajo-form-msg', '');
-    pintarEditorHoja();
-    return;
-  }
-  const i = hojaPiezas.findIndex(p=>p.id === id);
-  if(i >= 0){
-    hojaRecordadas.set(id, hojaPiezas[i]);
-    hojaPiezas.splice(i, 1);
-  }else{
-    hojaPiezas.push(hojaRecordadas.get(id) || { id, nombre:nombrePieza(id), acciones:[], nota:'', orden:Date.now() });
-    ordenarHojaPiezas();
-  }
-  mensajeForm('trabajo-form-msg', '');
-  pintarEditorHoja();
-}
-function toggleAccion(id, accion){
-  const p = hojaPiezas.find(x=>x.id === id);
-  if(!p) return;
-  if(p.acciones.includes(accion)) p.acciones = p.acciones.filter(a=>a !== accion);
-  else p.acciones = ACCIONES.map(a=>a.id).filter(a=> a === accion || p.acciones.includes(a));
-  pintarEditorHoja();
-}
-function notaPieza(id, valor){
-  const p = hojaPiezas.find(x=>x.id === id);
-  if(p) p.nota = valor;
-}
-async function addOtraPieza(){
-  const nombre = await showPrompt('¿Qué pieza es?', '', 'Ej. Pilar A derecho');
-  if(!nombre) return;
-  hojaPiezas.push({ id:'otra_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), nombre, acciones:[], nota:'', orden:Date.now() });
-  pintarEditorHoja();
-}
-document.getElementById('w-dibujo').addEventListener('click', e=>{
-  const z = e.target.closest('[data-zona]');
-  if(z) toggleZona(z.dataset.zona);
-});
-document.getElementById('w-dibujo').addEventListener('keydown', e=>{
-  const z = e.target.closest('[data-zona]');
-  if(z && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); toggleZona(z.dataset.zona); }
-});
-mqMovil.addEventListener('change', ()=>{
-  if(!document.getElementById('trabajo-sheet').hidden) pintarEditorHoja();
-});
-
-// Matrícula: si el coche ya está en Inspecciones o en Pedidos, se rellena solo.
-function cochesConocidos(){
-  const mapa = new Map();
-  pedidos.forEach(p=>{ if(p.matricula) mapa.set(norm(p.matricula), { matricula:p.matricula, marca:p.marca || '', insp:null }); });
-  inspecciones.slice().sort((a,b)=> (a.creada || '').localeCompare(b.creada || '')).forEach(i=>{
-    if(!i.matricula) return;
-    const prev = mapa.get(norm(i.matricula));
-    mapa.set(norm(i.matricula), { matricula:i.matricula, marca:i.marca || (prev && prev.marca) || '', insp:i });
-  });
-  return mapa;
-}
-function rellenarListasHoja(){
-  document.getElementById('w-matriculas').innerHTML = Array.from(cochesConocidos().values())
-    .map(c=>`<option value="${escapeHTML(c.matricula)}">${escapeHTML(c.marca)}</option>`).join('');
-  const nombres = Array.from(new Set(hojas.map(h=>h.trabajador).filter(Boolean))).sort((a,b)=>a.localeCompare(b));
-  document.getElementById('w-trabajadores').innerHTML = nombres.map(n=>`<option value="${escapeHTML(n)}"></option>`).join('');
-}
-function cocheDeMatricula(){
-  const v = document.getElementById('w-matricula').value;
-  const c = norm(v) ? cochesConocidos().get(norm(v)) : null;
-  const hint = document.getElementById('w-matricula-hint');
-  hojaInspId = c && c.insp ? c.insp.id : null;
-  if(!c){ hint.textContent = ''; return; }
-  const marca = document.getElementById('w-marca');
-  if(!marca.value.trim() && c.marca) marca.value = c.marca;
-  hint.textContent = c.insp && c.insp.creada
-    ? `Coche de la inspección del ${formatFecha(c.insp.creada.slice(0,10))}`
-    : 'Coche que ya está en Pedidos';
-}
-document.getElementById('w-matricula').addEventListener('input', cocheDeMatricula);
-
-function limpiarFormHoja(){
-  editingHojaId = null;
-  hojaInspId = null;
-  hojaPiezas = [];
-  hojaRecordadas.clear();
-  ['w-matricula', 'w-marca', 'w-trabajador', 'w-entrega', 'w-notas'].forEach(id=>{ document.getElementById(id).value = ''; });
-  document.getElementById('w-recibido').value = formatFecha(todayISO());
-  document.getElementById('w-matricula-hint').textContent = '';
-  document.getElementById('trabajo-form-title').textContent = 'Nuevo trabajo';
-  document.getElementById('trabajo-save-btn').textContent = 'Guardar';
-  mensajeForm('trabajo-form-msg', '');
-}
-function abrirFormHoja(){
-  rellenarListasHoja();
-  if(!document.getElementById('w-recibido').value) document.getElementById('w-recibido').value = formatFecha(todayISO());
-  pintarEditorHoja();
-  abrirSheet('trabajo-sheet', editingHojaId ? null : 'w-matricula');
-}
-function nuevaHoja(){
-  if(editingHojaId) limpiarFormHoja();
-  abrirFormHoja();
-}
-// Desde una inspección: el coche ya viene puesto.
-function nuevaHojaDesdeInsp(inspId){
-  const insp = inspecciones.find(x=>x.id === inspId);
-  if(!insp) return;
-  limpiarFormHoja();
-  document.getElementById('w-matricula').value = insp.matricula;
-  document.getElementById('w-marca').value = insp.marca || '';
-  cocheDeMatricula();
-  hojaInspId = insp.id;
-  rellenarListasHoja();
-  pintarEditorHoja();
-  abrirSheet('trabajo-sheet', 'w-trabajador');
-}
-function startEditHoja(id){
-  const h = hojas.find(x=>x.id === id);
-  if(!h) return;
-  limpiarFormHoja();
-  editingHojaId = id;
-  hojaInspId = h.inspId || null;
-  document.getElementById('w-matricula').value = h.matricula;
-  document.getElementById('w-marca').value = h.marca || '';
-  document.getElementById('w-trabajador').value = h.trabajador || '';
-  document.getElementById('w-recibido').value = h.fechaRecepcion ? formatFecha(h.fechaRecepcion) : '';
-  document.getElementById('w-entrega').value = h.fechaEntrega ? formatFecha(h.fechaEntrega) : '';
-  document.getElementById('w-notas').value = h.notas || '';
-  hojaPiezas = h.piezas.map((p, i)=> Object.assign({ id:p.id, nombre:p.nombre, acciones:p.acciones.slice(), nota:p.nota || '', orden:i }, p.lados ? { lados:p.lados.slice() } : {}));
-  document.getElementById('trabajo-form-title').textContent = 'Editar trabajo';
-  document.getElementById('trabajo-save-btn').textContent = 'Guardar cambios';
-  abrirFormHoja();
-}
-function cancelEditHoja(){
-  limpiarFormHoja();
-  cerrarSheet('trabajo-sheet');
-}
-
-async function guardarHoja(conPDF){
-  const matricula = document.getElementById('w-matricula').value.trim().toUpperCase();
-  const leerFecha = id => {
-    const v = document.getElementById(id).value.trim();
-    if(!v) return '';
-    return parseDDMMYY(v) || null;
-  };
-  const fechaRecepcion = leerFecha('w-recibido');
-  const fechaEntrega = leerFecha('w-entrega');
-  if(!matricula){ mensajeForm('trabajo-form-msg', 'Indica la matrícula del coche.'); document.getElementById('w-matricula').focus(); return; }
-  if(fechaRecepcion === null || fechaEntrega === null){ mensajeForm('trabajo-form-msg', 'Las fechas deben tener el formato dd/mm/aa.'); return; }
-  if(fechaRecepcion && fechaEntrega && fechaEntrega < fechaRecepcion){ mensajeForm('trabajo-form-msg', 'La fecha de entrega no puede ser anterior a la de recepción.'); return; }
-  if(!hojaPiezas.length){ mensajeForm('trabajo-form-msg', 'Marca en el dibujo al menos una pieza.'); return; }
-  mensajeForm('trabajo-form-msg', '');
-
-  const datos = {
-    matricula,
-    marca: document.getElementById('w-marca').value.trim(),
-    trabajador: document.getElementById('w-trabajador').value.trim(),
-    fechaRecepcion, fechaEntrega,
-    notas: document.getElementById('w-notas').value.trim(),
-    piezas: hojaPiezas.map(p=> Object.assign({ id:p.id, nombre:p.nombre, acciones:p.acciones.slice(), nota:(p.nota || '').trim() }, p.lados ? { lados:p.lados.slice() } : {})),
-    inspId: hojaInspId
-  };
-  let h;
-  if(editingHojaId){
-    h = hojas.find(x=>x.id === editingHojaId);
-    if(!h){ cancelEditHoja(); return; }
-    Object.assign(h, datos);
-  }else{
-    h = Object.assign({
-      id: 'hoja_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
-      estado: 'abierta', fechaTerminada: '',
-      anotadoPor: nombreUsuario(),
-      creada: new Date().toISOString()
-    }, datos);
-    hojas.push(h);
-  }
-  const editando = !!editingHojaId;
-  limpiarFormHoja();
-  cerrarSheet('trabajo-sheet');
-  if(conPDF) verHojaTrabajo(h.id);
-  await saveHoja(h);
-  renderTrabajos();
-  if(!conPDF) showToast(editando ? 'Trabajo actualizado.' : 'Trabajo guardado.');
-}
-document.getElementById('nueva-hoja-btn').addEventListener('click', nuevaHoja);
-document.getElementById('trabajo-save-btn').addEventListener('click', ()=> guardarHoja(false));
-document.getElementById('trabajo-pdf-btn').addEventListener('click', ()=> guardarHoja(true));
-document.getElementById('trab-search').addEventListener('input', conEspera(renderTrabajos, 180));
-document.getElementById('toggle-trab-hechas').addEventListener('click', ()=>{
-  trabHechasVisible = !trabHechasVisible;
-  renderTrabajos();
-});
-['w-recibido', 'w-entrega'].forEach(id=>{
-  document.getElementById(id).addEventListener('input', formatFechaInput);
-  createDatePicker(id, id + '-cal-btn', id + '-calendar', null);
-});
-
-// --- PDF: la hoja que se imprime y se le da al trabajador ---------------------
-// Todo cabe siempre en una sola página A4: con muchas piezas o notas largas, el
-// dibujo y las filas se hacen más pequeños y las notas muy largas se recortan.
-const NIVELES_HOJA = [
-  { dib:122, fila:8.5, fsP:9.5, lhP:4.2, fsN:8,   lhN:3.6, pad:4.5, nomMax:2, notaMax:3, fsI:9,   lhI:4.2, indMax:8, obs:2, caja:4.4 },
-  { dib:112, fila:7.5, fsP:9.5, lhP:4.2, fsN:8,   lhN:3.6, pad:3.5, nomMax:2, notaMax:2, fsI:9,   lhI:4.2, indMax:6, obs:2, caja:4.2 },
-  { dib:102, fila:6.5, fsP:9,   lhP:3.9, fsN:7.5, lhN:3.3, pad:3,   nomMax:2, notaMax:2, fsI:8.5, lhI:3.9, indMax:4, obs:1, caja:4 },
-  { dib:92,  fila:5.6, fsP:8.5, lhP:3.6, fsN:7,   lhN:3,   pad:2.4, nomMax:1, notaMax:1, fsI:8,   lhI:3.6, indMax:3, obs:1, caja:3.6 }
-];
-function crearPdfHoja(h){
-  if(!window.jspdf){
-    showToast('No se pudo cargar el generador de PDF. Comprueba tu conexión e inténtalo de nuevo.', true);
-    return null;
-  }
-  const { jsPDF } = window.jspdf;
-  const doc = traducirPdf(new jsPDF({unit:'mm', format:'a4'}));
-  const M = 16, ANCHO = 210 - M*2, FIN = 282;   // FIN: la línea de la firma, encima del pie
-  const INK = [19,20,16], MUTED = [107,109,102], FAINT = [139,141,133], LINE = [222,222,215], SOFT = [244,244,241], ACCENT = [232,162,61];
-  const PT = 0.3528;
-  const t = s => String(s == null ? '' : s).replace(/[  ]/g, ' ').replace(/−/g, '-').replace(/[←↑]/g, '').replace(/…/g, '...');
-  const color = c => doc.setTextColor(c[0], c[1], c[2]);
-  const fuente = (size, bold) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); };
-  const hoy = formatFecha(todayISO());
-  const piezas = h.piezas;
-
-  // Texto partido en líneas; si pasa de max líneas, se corta con «...».
-  const recortar = (texto, fs, bold, ancho, max) => {
-    fuente(fs, bold);
-    let l = doc.splitTextToSize(t(texto), ancho);
-    if(l.length > max){
-      l = l.slice(0, max);
-      let u = l[max - 1];
-      while(u.length && doc.getTextWidth(u + '...') > ancho) u = u.slice(0, -1);
-      l[max - 1] = u.replace(/[\s,.;:]+$/, '') + '...';
-    }
-    return l;
-  };
-  const cols = [
-    {t:'Nº', w:9}, {t:'Pieza', w:56}, {t:'Reparar', w:19, c:true}, {t:'Sustituir', w:19, c:true},
-    {t:'Pintar', w:19, c:true}, {t:'Hecho', w:15, c:true}, {t:'Notas', w:41}
-  ];
-  const ARR = 14, ABA = DIB_H - 14;              // el dibujo, sin el margen vacío del lienzo
-  const ALTO_DIB = (ABA - ARR) / DIB_W;          // mm de alto por mm de ancho
-  const Y_DATOS = 66;                            // donde acaban la cabecera y los datos
-
-  // Cuánto ocupa todo con un nivel de tamaños.
-  function plan(L){
-    const filas = piezas.map(p=>{
-      const nombre = recortar(p.nombre, L.fsP, true, cols[1].w - 4, L.nomMax);
-      const nota = p.nota ? recortar(p.nota, L.fsN, false, cols[6].w - 4, L.notaMax) : [];
-      return { nombre, nota, alto: Math.max(L.fila, Math.max(nombre.length * L.lhP, nota.length * L.lhN) + L.pad) };
-    });
-    const ind = h.notas ? recortar(h.notas, L.fsI, false, ANCHO - 8, L.indMax) : [];
-    const altoInd = ind.length ? ind.length * L.lhI + 9 + 5 : 0;
-    const altoFilas = filas.reduce((s, f)=> s + f.alto, 0);
-    const fin = Y_DATOS + L.dib * ALTO_DIB + 4 + 7 + altoFilas + 13 + altoInd + 2 + L.obs * 7.5 + 9;
-    return { L, filas, ind, altoInd, altoFilas, fin };
-  }
-  let pl = null;
-  for(const L of NIVELES_HOJA){ pl = plan(L); if(pl.fin <= FIN) break; }
-  if(pl.fin > FIN){
-    // Muchísimas piezas: dibujo pequeño y filas tan bajas como haga falta.
-    const n = Math.max(1, piezas.length);
-    let base = Object.assign({}, NIVELES_HOJA[NIVELES_HOJA.length - 1], { dib:80, nomMax:1, notaMax:1, indMax:2, pad:1.2 });
-    let p0 = plan(base);
-    if((FIN - (p0.fin - p0.altoFilas)) / n < 3.2){
-      base = Object.assign(base, { dib:64, indMax:1 });
-      p0 = plan(base);
-    }
-    const fila = (FIN - (p0.fin - p0.altoFilas)) / n;
-    const pad = Math.min(1.2, fila * 0.3), lh = fila - pad;
-    pl = plan(Object.assign(base, { fila, pad, lhP:lh, lhN:lh, fsP:Math.min(8.5, lh / 0.42), fsN:Math.min(7, lh / 0.42), caja:Math.max(1, Math.min(3.6, fila - 0.9)) }));
-  }
-  const L = pl.L;
-  let y = 20;
-
-  // Cabecera, igual que la hoja de precios.
-  const marcaEl = document.querySelector('.brandmark');
-  const segunda = marcaEl && marcaEl.querySelector('span') ? marcaEl.querySelector('span').textContent : '';
-  const primera = marcaEl ? marcaEl.textContent.slice(0, marcaEl.textContent.length - segunda.length) : 'Bielify';
-  fuente(19, true); color(INK);
-  doc.text(t(primera.toUpperCase()), M, y);
-  if(segunda){ color(ACCENT); doc.text(t(segunda.toUpperCase()), M + doc.getTextWidth(t(primera.toUpperCase())), y); }
-  fuente(12, true); color(INK);
-  doc.text('HOJA DE TRABAJO', 210 - M, y - 1.5, {align:'right'});
-  fuente(9, false); color(MUTED);
-  doc.text(`Fecha: ${hoy}`, 210 - M, y + 4, {align:'right'});
-  y += 9;
-  doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.5); doc.line(M, y, 210 - M, y);
-  y += 9;
-
-  // Datos del coche y del trabajo, en tres columnas.
-  const datos = [
-    ['Matrícula', h.matricula, 13],
-    ['Vehículo', h.marca || '—'],
-    ['Trabajo realizado por', h.trabajador || '—'],
-    ['Fecha de recepción', h.fechaRecepcion ? formatFecha(h.fechaRecepcion) : '—'],
-    ['Fecha de entrega', h.fechaEntrega ? formatFecha(h.fechaEntrega) : '—'],
-    ['Cantidad de piezas', numPiezas(totalPiezas(piezas))]
-  ];
-  datos.forEach((d, i)=>{
-    const x = M + (i % 3) * (ANCHO / 3);
-    const yy = y + Math.floor(i / 3) * 12.5;
-    fuente(7.5, false); color(FAINT); doc.text(t(d[0].toUpperCase()), x, yy);
-    fuente(d[2] || 11, true); color(INK);
-    doc.text(doc.splitTextToSize(t(d[1]), ANCHO / 3 - 4)[0], x, yy + 5.5);
-  });
-  y = Y_DATOS;
-
-  // El dibujo del coche, con las piezas marcadas en negro y su número de la tabla.
-  const k = L.dib / DIB_W, esc = L.dib / 122;
-  const x0 = M + (ANCHO - L.dib) / 2, y0 = y;
-  const P = p => ({ x: x0 + p.x * k, y: y0 + (p.y - ARR) * k });
-  const trazo = (pts, estilo, cerrado) => {
-    const q = pts.map(P);
-    doc.lines(q.slice(1).map((p, i)=>[p.x - q[i].x, p.y - q[i].y]), q[0].x, q[0].y, [1,1], estilo, cerrado);
-  };
-  const sel = selDibujo(piezas);
-  doc.setLineJoin('round');
-  ZONAS.forEach(z=>{
-    const on = sel.has(z.id), d = DIB.zonas[z.id];
-    doc.setLineWidth(0.22);
-    if(on){ doc.setFillColor(INK[0], INK[1], INK[2]); doc.setDrawColor(255, 255, 255); }
-    else  { doc.setFillColor(255, 255, 255); doc.setDrawColor(INK[0], INK[1], INK[2]); }
-    d.formas.forEach(f=> trazo(f, 'FD', true));
-    doc.setLineWidth(0.15);
-    if(on) doc.setDrawColor(150, 151, 145); else doc.setDrawColor(MUTED[0], MUTED[1], MUTED[2]);
-    d.deco.forEach(f=> trazo(f.pts, 'S', f.cerrado));
-  });
-  doc.setFillColor(255, 255, 255);
-  DIB.deco.forEach(d=>{
-    if(d.c){
-      const c = P(d.c);
-      doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.2);
-      doc.circle(c.x, c.y, d.r * k, 'FD');
-    }else{
-      if(d.suave){ doc.setDrawColor(MUTED[0], MUTED[1], MUTED[2]); doc.setLineWidth(0.15); }
-      else { doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.22); }
-      trazo(d.pts, 'S', d.cerrado);
-    }
-  });
-  fuente(Math.max(5.5, 6.5 * esc), true); color(FAINT);
-  DIB.rotulos.forEach(r=>{
-    const p = P(r.h);
-    doc.text(t(r.txt), p.x, p.y, { align: r.h.a === 'end' ? 'right' : 'center' });
-  });
-  const rNum = Math.max(1.8, 2.3 * esc);
-  [...sel.entries()].forEach(([id, e])=>{
-    const d = DIB.zonas[id];
-    if(!d) return;
-    const c = P(d.num);
-    doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]);
-    doc.circle(c.x, c.y, rNum, 'F');
-    fuente(rNum * 3.25, true); color(INK);
-    doc.text(String(e.n), c.x, c.y + rNum * 0.41, {align:'center'});
-  });
-  y = y0 + (ABA - ARR) * k + 4;
-
-  // Tabla: qué hacer en cada pieza y una casilla para marcar lo terminado.
-  doc.setFillColor(SOFT[0], SOFT[1], SOFT[2]);
-  doc.rect(M, y, ANCHO, 7, 'F');
-  fuente(8, true); color(MUTED);
-  let xc = M;
-  cols.forEach(c=>{
-    if(c.c) doc.text(c.t, xc + c.w / 2, y + 4.7, {align:'center'});
-    else doc.text(c.t, xc + 2, y + 4.7);
-    xc += c.w;
-  });
-  y += 7;
-  const caja = (cx, cy, marcada) => {
-    const s = L.caja, x = cx - s / 2, yy = cy - s / 2, f = s / 4.4;
-    doc.setDrawColor(INK[0], INK[1], INK[2]); doc.setLineWidth(0.3);
-    if(marcada){
-      doc.setFillColor(INK[0], INK[1], INK[2]);
-      doc.rect(x, yy, s, s, 'FD');
-      doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.55 * f);
-      doc.lines([[1.1 * f, 1.1 * f], [2.1 * f, -2.5 * f]], x + 0.95 * f, yy + 2.25 * f, [1,1], 'S', false);
-    }else{
-      doc.rect(x, yy, s, s, 'S');
-    }
-  };
-  // Varias líneas centradas en vertical alrededor de «medio».
-  const bloque = (lineas, fs, lh, x, medio) => {
-    doc.text(lineas, x, medio + fs * PT * 0.35 - (lineas.length - 1) * lh / 2, { lineHeightFactor: lh / (fs * PT) });
-  };
-  pl.filas.forEach((f, i)=>{
-    const p = piezas[i];
-    const medio = y + f.alto / 2;
-    let x = M;
-    // El número, en el mismo círculo que en el dibujo.
-    const r = Math.max(0.6, Math.min(2.3, f.alto / 2 - 0.4));
-    doc.setFillColor(ACCENT[0], ACCENT[1], ACCENT[2]);
-    doc.circle(x + 4.2, medio, r, 'F');
-    fuente(r * 3.25, true); color(INK); doc.text(String(i + 1), x + 4.2, medio + r * 0.41, {align:'center'}); x += cols[0].w;
-    fuente(L.fsP, true); color(INK); bloque(f.nombre, L.fsP, L.lhP, x + 2, medio); x += cols[1].w;
-    ['reparar', 'sustituir', 'pintar'].forEach((a, j)=>{
-      const c = cols[2 + j];
-      if(p.acciones.includes(a)) caja(x + c.w / 2, medio, true);
-      x += c.w;
-    });
-    caja(x + cols[5].w / 2, medio, false); x += cols[5].w;
-    if(f.nota.length){ fuente(L.fsN, false); color(MUTED); bloque(f.nota, L.fsN, L.lhN, x + 2, medio); }
-    y += f.alto;
-    doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.2); doc.line(M, y, 210 - M, y);
-  });
-
-  // Total y resumen.
-  y += 6;
-  fuente(11, true); color(INK);
-  doc.text(`Total: ${txtPiezas(totalPiezas(piezas))}`, 210 - M, y, {align:'right'});
-  const resumen = ACCIONES.map(a=>{
-    const n = totalPiezas(piezas.filter(p=>p.acciones.includes(a.id)));
-    return n ? `${a.txt}: ${numPiezas(n)}` : '';
-  }).filter(Boolean).join('   ·   ');
-  if(resumen){ fuente(9, false); color(MUTED); doc.text(t(resumen), M, y); }
-  y += 7;
-
-  if(pl.ind.length){
-    const alto = pl.ind.length * L.lhI + 9;
-    doc.setFillColor(SOFT[0], SOFT[1], SOFT[2]);
-    doc.roundedRect(M, y, ANCHO, alto, 2, 2, 'F');
-    fuente(7.5, true); color(MUTED); doc.text('INDICACIONES', M + 4, y + 5);
-    fuente(L.fsI, false); color(INK);
-    doc.text(pl.ind, M + 4, y + 9.5, { lineHeightFactor: L.lhI / (L.fsI * PT) });
-    y += alto + 5;
-  }
-
-  // Para rellenar a mano: usa el sitio que quede, hasta 4 líneas.
-  // Va siempre al pie de la página.
-  const lineasObs = Math.min(4, Math.max(L.obs, Math.floor((FIN - y - 11) / 7.5)));
-  y = Math.max(y, FIN - (2 + lineasObs * 7.5 + 9));
-  fuente(7.5, true); color(MUTED);
-  doc.text('OBSERVACIONES DEL TRABAJADOR', M, y + 2);
-  doc.setDrawColor(LINE[0], LINE[1], LINE[2]); doc.setLineWidth(0.3);
-  for(let i = 1; i <= lineasObs; i++) doc.line(M, y + 2 + i * 7.5, 210 - M, y + 2 + i * 7.5);
-  y += 2 + lineasObs * 7.5 + 9;
-  fuente(9, false); color(INK);
-  doc.text('Terminado el  ____ / ____ / ______', M, y);
-  doc.text('Firma  ______________________________', 210 - M, y, {align:'right'});
-
-  fuente(7.5, false); color(FAINT);
-  doc.text(t(`Documento interno del taller · ${h.matricula} · generado el ${hoy}.`), M, 288);
-
-  return {
-    blob: doc.output('blob'),
-    nombre: `hoja-trabajo_${norm(h.matricula).toUpperCase()}_${hoy.replace(/\//g,'-')}.pdf`
-  };
-}
-
-// --- Vista previa de la hoja, con Descargar e Imprimir -------------------------
-let pdfjsCarga = null;
-function cargarPdfjs(){
-  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-  if(!pdfjsCarga) pdfjsCarga = new Promise((res, rej)=>{
-    const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    s.onload = ()=>{
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      res(window.pdfjsLib);
-    };
-    s.onerror = ()=>{ pdfjsCarga = null; s.remove(); rej(new Error('pdf.js')); };
-    document.head.appendChild(s);
-  });
-  return pdfjsCarga;
-}
-let hojaPrev = null;   // { blob, nombre, img }: la hoja que se está viendo
-function soltarHojaPrev(){
-  if(hojaPrev && hojaPrev.img) URL.revokeObjectURL(hojaPrev.img);
-  hojaPrev = null;
-  document.getElementById('hoja-print').innerHTML = '';
-}
-async function verHojaTrabajo(id){
-  const h = hojas.find(x=>x.id === id);
-  if(!h) return;
-  const r = crearPdfHoja(h);
-  if(!r) return;
-  soltarHojaPrev();
-  const actual = hojaPrev = { blob:r.blob, nombre:r.nombre, img:null };
-  const cont = document.getElementById('hoja-prev');
-  cont.innerHTML = '<div class="hoja-prev-msg">Preparando la vista previa…</div>';
-  document.getElementById('hoja-prev-title').textContent = 'Hoja de trabajo · ' + h.matricula;
-  abrirSheet('hoja-sheet', 'hoja-dl-btn');
-  try{
-    const lib = await cargarPdfjs();
-    const pdf = await lib.getDocument({ data: await r.blob.arrayBuffer() }).promise;
-    const page = await pdf.getPage(1);
-    // A unos 215 ppp: se ve nítida en pantalla y sirve también para imprimir.
-    const vp = page.getViewport({ scale: 3 });
-    const c = document.createElement('canvas');
-    c.width = Math.round(vp.width); c.height = Math.round(vp.height);
-    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-    const png = await new Promise(res=> c.toBlob(res, 'image/png'));
-    if(hojaPrev !== actual) return;   // se cerró o se abrió otra mientras tanto
-    actual.img = URL.createObjectURL(png);
-    cont.innerHTML = `<img src="${actual.img}" alt="Vista previa de la hoja de trabajo de ${escapeHTML(h.matricula)}">`;
-    document.getElementById('hoja-print').innerHTML = `<img src="${actual.img}" alt="">`;
-  }catch(e){
-    if(hojaPrev !== actual) return;
-    cont.innerHTML = '<div class="hoja-prev-msg">No se pudo mostrar la vista previa (¿sin conexión?). Puedes descargarla o imprimirla igualmente.</div>';
-  }
-}
-document.getElementById('hoja-dl-btn').addEventListener('click', ()=>{
-  if(!hojaPrev) return;
-  saveOrShareFile(hojaPrev.blob, hojaPrev.nombre, 'application/pdf', 'Hoja de trabajo')
-    .then(r=>{ if(r === 'downloaded') showToast('PDF descargado.'); })
-    .catch(()=> showToast('No se pudo descargar el PDF.', true));
-});
-document.getElementById('hoja-print-btn').addEventListener('click', ()=>{
-  if(!hojaPrev) return;
-  if(!hojaPrev.img){
-    // Sin vista previa: se abre el PDF y se imprime desde el visor del navegador.
-    const url = URL.createObjectURL(hojaPrev.blob);
-    if(!window.open(url, '_blank')) saveOrShareFile(hojaPrev.blob, hojaPrev.nombre, 'application/pdf', 'Hoja de trabajo');
-    setTimeout(()=> URL.revokeObjectURL(url), 60000);
-    return;
-  }
-  // Se imprime solo la hoja, a tamaño A4 y sin márgenes del navegador.
-  let pag = document.getElementById('hoja-print-pagina');
-  if(!pag){
-    pag = document.createElement('style');
-    pag.id = 'hoja-print-pagina';
-    pag.textContent = '@page{size:A4 portrait; margin:0;}';
-    document.head.appendChild(pag);
-  }
-  document.body.classList.add('imprimiendo-hoja');
-  window.print();
-});
-window.addEventListener('afterprint', ()=>{
-  document.body.classList.remove('imprimiendo-hoja');
-  const pag = document.getElementById('hoja-print-pagina');
-  if(pag) pag.remove();
-});
-
 function showLoginGate(){
   document.getElementById('login-gate').classList.add('show');
   document.getElementById('login-password').value = '';
@@ -6047,31 +4568,25 @@ async function startApp(){
     document.getElementById('f-fecha').value = formatFecha(todayISO());
     resetPiezaRows();
     pintarNombreUsuario();
-    // Se vuelve a la pestaña en la que se estaba, en vez de siempre a Pedidos.
-    try{
-      const ultima = localStorage.getItem('carservice-vista');
-      if(ultima && ultima !== 'pedidos') switchView(ultima);
-    }catch(e){}
+    // La app se abre en el Inicio; el área de trabajo recuerda la última herramienta.
   }
   pedidos = await loadPedidos();
   inspecciones = await loadInspecciones();
   proveedorTels = await loadProveedores();
-  hojas = await loadHojas();
   render();
   renderInspecciones();
-  renderTrabajos();
+  switchView(currentView);
   autoBackup(); // copia automática diaria (no bloquea la interfaz)
 }
 
 // Al volver a la pestaña, recargar por si otro dispositivo cambió algo.
 document.addEventListener('visibilitychange', async ()=>{
-  if(document.visibilityState === 'visible' && appStarted && usingSupabase() && hasValidSession() && !editingId && !editingInspId && !editingHojaId){
+  if(document.visibilityState === 'visible' && appStarted && usingSupabase() && hasValidSession() && !editingId && !editingInspId){
     pedidos = await loadPedidos();
     inspecciones = await loadInspecciones();
-    hojas = await loadHojas();
     render();
     renderInspecciones();
-    renderTrabajos();
+    if(currentView === 'inicio') renderInicio();
   }
 });
 
