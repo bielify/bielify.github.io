@@ -542,17 +542,18 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       <span className="sm:w-[104px] shrink-0">
                         <Matricula valor={item.plate} tamano="sm" />
                       </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span className={`shrink-0 ${toneColor[item.tone]}`}>
-                            {renderToneIcon(item.tone)}
-                          </span>
-                          <span className="text-[14px] font-semibold text-[var(--ink)] sm:truncate">
+                      {/* Icono en su propia columna: título y detalle empiezan en la misma línea */}
+                      <div className="flex items-start gap-3 min-w-0">
+                        <span className={`shrink-0 mt-0.5 ${toneColor[item.tone]}`}>
+                          {renderToneIcon(item.tone)}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-semibold text-[var(--ink)] sm:truncate">
                             {item.title}
-                          </span>
-                        </div>
-                        <div className="text-[13px] text-[var(--muted)] sm:truncate mt-0.5">
-                          {item.meta}
+                          </div>
+                          <div className="text-[13px] text-[var(--muted)] sm:truncate mt-0.5">
+                            {item.meta}
+                          </div>
                         </div>
                       </div>
                     </div>
