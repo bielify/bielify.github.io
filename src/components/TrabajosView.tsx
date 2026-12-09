@@ -1,0 +1,363 @@
+import React, { useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  Edit3,
+  FileText,
+  Plus,
+  Printer,
+  RotateCcw,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { COPY, formatShortDate } from '../data/seedData';
+import { AccionCarroceria, HojaTrabajo, Lang } from '../types/bielify';
+import { CarDiagram } from './CarDiagram';
+
+interface TrabajosViewProps {
+  hojas: HojaTrabajo[];
+  searchQuery: string;
+  lang: Lang;
+  onOpenNewHoja: () => void;
+  onEditHoja: (hoja: HojaTrabajo) => void;
+  onToggleComplete: (id: string) => void;
+  onDeleteHoja: (id: string) => void;
+}
+
+const ACTION_SHORT: Record<AccionCarroceria, string> = {
+  reparar: 'REP',
+  sustituir: 'SUST',
+  pintar: 'PINT',
+};
+
+export const TrabajosView: React.FC<TrabajosViewProps> = ({
+  hojas,
+  searchQuery,
+  lang,
+  onOpenNewHoja,
+  onEditHoja,
+  onToggleComplete,
+  onDeleteHoja,
+}) => {
+  const t = COPY[lang];
+  const [filter, setFilter] = useState<'abierta' | 'terminada'>('abierta');
+  const [previewHoja, setPreviewHoja] = useState<HojaTrabajo | null>(null);
+  const q = searchQuery.trim().toLowerCase();
+
+  const openCount = hojas.filter((h) => h.estado === 'abierta').length;
+  const doneCount = hojas.filter((h) => h.estado === 'terminada').length;
+
+  const filtered = useMemo(() => {
+    return hojas.filter((h) => {
+      if (h.estado !== filter) return false;
+      if (!q) return true;
+      return (
+        h.matricula.toLowerCase().includes(q) ||
+        h.marca.toLowerCase().includes(q) ||
+        h.trabajador.toLowerCase().includes(q) ||
+        h.piezas.some((p) => p.nombre.toLowerCase().includes(q))
+      );
+    });
+  }, [hojas, filter, q]);
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Header + Segmented Tabs */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
+            {t.nav.trabajos}
+          </h1>
+          <p className="text-[13px] text-[var(--muted)] mt-1">
+            {lang === 'en'
+              ? 'Mark bodywork panels on the schematic, assign technicians, and print shop-floor sheets.'
+              : 'Marca las piezas de carrocería en el esquema, asigna técnico e imprime la hoja para el taller.'}
+          </p>
+        </div>
+
+        <div
+          className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto"
+          role="tablist"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === 'abierta'}
+            onClick={() => setFilter('abierta')}
+            className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+              filter === 'abierta'
+                ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+            }`}
+          >
+            <span>{lang === 'en' ? 'Open' : 'Abiertas'}</span>
+            <span className="font-data text-[11px] opacity-75 tabular">{openCount}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter === 'terminada'}
+            onClick={() => setFilter('terminada')}
+            className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+              filter === 'terminada'
+                ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+            }`}
+          >
+            <span>{lang === 'en' ? 'Completed' : 'Terminadas'}</span>
+            <span className="font-data text-[11px] opacity-75 tabular">{doneCount}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Work Orders List */}
+      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+        {filtered.length === 0 ? (
+          <div className="px-6 py-12 text-center">
+            <p className="text-[14px] text-[var(--muted)]">
+              {q
+                ? t.emptySearch
+                : lang === 'en'
+                ? 'No work orders here.'
+                : 'No hay hojas de trabajo en esta vista.'}
+            </p>
+            {!q && filter === 'abierta' && (
+              <button
+                type="button"
+                onClick={onOpenNewHoja}
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{t.cta.trabajos}</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="divide-y divide-[var(--line)]">
+            {filtered.map((h) => (
+              <div
+                key={h.id}
+                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--surface-hover)] transition-colors"
+              >
+                <div className="min-w-0 space-y-2 flex-1">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span className="font-plate text-[17px] font-bold text-[var(--ink)]">
+                      {h.matricula}
+                    </span>
+                    <span className="text-[15px] font-semibold text-[var(--ink)]">
+                      {h.marca}
+                    </span>
+                    <span className="text-[13px] text-[var(--muted)]">
+                      · {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
+                      <strong className="font-medium text-[var(--ink-secondary)]">
+                        {h.trabajador}
+                      </strong>
+                    </span>
+                  </div>
+
+                  <div className="text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
+                    <span>
+                      {lang === 'en' ? 'Received' : 'Recepción'}{' '}
+                      {formatShortDate(h.fechaRecepcion, lang)}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {lang === 'en' ? 'Target delivery' : 'Entrega'}{' '}
+                      <strong className="font-medium text-[var(--ink-secondary)]">
+                        {formatShortDate(h.fechaEntrega, lang)}
+                      </strong>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-data">
+                      {h.piezas.length} {lang === 'en' ? 'panels' : 'piezas'}
+                    </span>
+                  </div>
+
+                  {/* Clean inline panels summary (no pill stacks) */}
+                  <div className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
+                    {h.piezas.map((pz, idx) => (
+                      <span key={pz.id}>
+                        {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
+                        <span>{pz.nombre}</span>{' '}
+                        <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
+                          ({pz.acciones.map((a) => ACTION_SHORT[a]).join('/')})
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+
+                  {h.notas && (
+                    <p className="text-[12px] text-[var(--muted)] italic">
+                      “{h.notas}”
+                    </p>
+                  )}
+                </div>
+
+                {/* Actions */}
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewHoja(h)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>{lang === 'en' ? 'View sheet' : 'Ver hoja'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onEditHoja(h)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleComplete(h.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
+                      h.estado === 'abierta'
+                        ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
+                        : 'border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
+                    }`}
+                  >
+                    {h.estado === 'abierta' ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{lang === 'en' ? 'Finish' : 'Terminar'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>{lang === 'en' ? 'Reopen' : 'Reabrir'}</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteHoja(h.id)}
+                    className="p-1.5 rounded-lg text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
+                    aria-label={lang === 'en' ? 'Delete work order' : 'Eliminar hoja'}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Printable Work Order Sheet Modal */}
+      {previewHoja && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-3xl bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden my-auto animate-fade-in"
+          >
+            <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between no-print">
+              <div className="flex items-center gap-2.5">
+                <span className="font-plate text-[18px] font-bold text-[var(--ink)]">
+                  {previewHoja.matricula}
+                </span>
+                <span className="text-[14px] text-[var(--muted)]">
+                  · {lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewHoja(null)}
+                  className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-6 max-h-[78vh] overflow-y-auto">
+              {/* Sheet Header */}
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[var(--line)]">
+                <div>
+                  <div className="font-plate text-[22px] font-bold text-[var(--ink)]">
+                    BIELIFY · {lang === 'en' ? 'WORK ORDER' : 'HOJA DE TRABAJO'}
+                  </div>
+                  <div className="text-[14px] text-[var(--ink-secondary)] mt-1">
+                    {previewHoja.marca} ·{' '}
+                    <strong className="font-plate text-[16px] text-[var(--ink)]">
+                      {previewHoja.matricula}
+                    </strong>
+                  </div>
+                </div>
+                <div className="text-right text-[13px] text-[var(--muted)] space-y-0.5">
+                  <div>
+                    {lang === 'en' ? 'Technician:' : 'Técnico:'}{' '}
+                    <strong className="text-[var(--ink)]">{previewHoja.trabajador}</strong>
+                  </div>
+                  <div>
+                    {lang === 'en' ? 'Reception:' : 'Recepción:'}{' '}
+                    <span className="font-data">{previewHoja.fechaRecepcion}</span> ·{' '}
+                    {lang === 'en' ? 'Delivery:' : 'Entrega:'}{' '}
+                    <span className="font-data">{previewHoja.fechaEntrega}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Marked Car Schematic */}
+              <CarDiagram
+                selectedIds={previewHoja.piezas.map((p) => p.id)}
+                readOnly
+                lang={lang}
+              />
+
+              {/* Numbered Panel Checklist */}
+              <div>
+                <h4 className="text-[14px] font-semibold text-[var(--ink)] mb-2">
+                  {lang === 'en'
+                    ? 'Operations per panel'
+                    : 'Operaciones por pieza'}
+                </h4>
+                <table className="w-full text-left border-collapse border-t border-[var(--line)]">
+                  <tbody className="divide-y divide-[var(--line-soft)] text-[13px]">
+                    {previewHoja.piezas.map((pz, i) => (
+                      <tr key={pz.id}>
+                        <td className="py-2.5 pr-3 w-8 font-data font-semibold text-[var(--muted)]">
+                          {i + 1}.
+                        </td>
+                        <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                          {pz.nombre}
+                        </td>
+                        <td className="py-2.5 px-3 font-data text-[12px] font-semibold text-[var(--accent-ink)]">
+                          {pz.acciones.map((a) => ACTION_SHORT[a]).join(' · ')}
+                        </td>
+                        <td className="py-2.5 pl-3 text-[var(--muted)]">
+                          {pz.nota || '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {previewHoja.notas && (
+                <div className="pt-3 border-t border-[var(--line)] text-[13px] text-[var(--ink-secondary)]">
+                  <strong className="text-[var(--ink)]">
+                    {lang === 'en' ? 'Notes: ' : 'Indicaciones: '}
+                  </strong>
+                  {previewHoja.notas}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

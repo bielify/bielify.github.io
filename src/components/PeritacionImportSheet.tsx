@@ -1,0 +1,1394 @@
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  Check,
+  FileText,
+  FileUp,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Upload,
+  Wrench,
+  X,
+} from 'lucide-react';
+import {
+  BODY_PANELS,
+  formatEur,
+  isoDaysAgo,
+  isoDaysAhead,
+  SAMPLE_PERITACION,
+} from '../data/seedData';
+import {
+  AccionCarroceria,
+  DatosSeguro,
+  HojaTrabajo,
+  Inspeccion,
+  Lang,
+  PeritacionExtraida,
+  PiezaTrabajo,
+} from '../types/bielify';
+
+export interface PeritacionImportConfirmPayload {
+  mode: 'create' | 'merge';
+  targetInspId?: string;
+  vehiculo: {
+    matricula: string;
+    marca: string;
+    bastidor: string;
+    fechaMatriculacion?: string;
+    cliente: string;
+  };
+  seguro?: DatosSeguro;
+  piezas: {
+    nombre: string;
+    referencia?: string;
+    precioPerito?: number;
+    nota?: string;
+  }[];
+  hojaTrabajo?: HojaTrabajo;
+}
+
+interface EditablePartRow {
+  uid: string;
+  selected: boolean;
+  nombre: string;
+  referencia: string;
+  precioPerito: string;
+  nota: string;
+}
+
+interface EditableBodyPanel {
+  id: string;
+  nombre: string;
+  acciones: AccionCarroceria[];
+  nota: string;
+}
+
+const ALLOWED_TYPES = new Set([
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+]);
+const MAX_BYTES = 15 * 1024 * 1024;
+
+function normalizePlateKey(plate: string): string {
+  return plate.replace(/[^A-Z0-9]/gi, '').toUpperCase();
+}
+
+function normalizeToken(value?: string): string {
+  return (value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function isPartDuplicate(
+  existing: Inspeccion | undefined,
+  nombre: string,
+  referencia?: string
+): boolean {
+  if (!existing) return false;
+  const refNorm = normalizeToken(referencia);
+  const nameNorm = normalizeToken(nombre);
+  return existing.piezas.some((p) => {
+    const pRef = normalizeToken(p.referencia);
+    if (refNorm && pRef && refNorm === pRef) return true;
+    const pName = normalizeToken(p.nombre);
+    return Boolean(nameNorm && pName && nameNorm === pName);
+  });
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo seleccionado.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+const inputCls =
+  'mt-1 w-full h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]';
+
+export const PeritacionImportSheet: React.FC<{
+  lang: Lang;
+  operatorName: string;
+  existingInspections: Inspeccion[];
+  onClose: () => void;
+  onConfirm: (payload: PeritacionImportConfirmPayload) => void;
+}> = ({ lang, operatorName, existingInspections, onClose, onConfirm }) => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const [step, setStep] = useState<'upload' | 'review'>('upload');
+  const [dragging, setDragging] = useState(false);
+  const [parsing, setParsing] = useState(false);
+  const [parsingFileName, setParsingFileName] = useState('');
+  const [lastFile, setLastFile] = useState<File | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Editable review state
+  const [sourceFileName, setSourceFileName] = useState('');
+  const [plataforma, setPlataforma] = useState('');
+  const [totalValoracion, setTotalValoracion] = useState<number | undefined>(undefined);
+
+  const [matricula, setMatricula] = useState('');
+  const [marca, setMarca] = useState('');
+  const [bastidor, setBastidor] = useState('');
+  const [fechaMatriculacion, setFechaMatriculacion] = useState('');
+  const [cliente, setCliente] = useState('');
+
+  const [compania, setCompania] = useState('');
+  const [numeroSiniestro, setNumeroSiniestro] = useState('');
+  const [perito, setPerito] = useState('');
+  const [fechaPeritacion, setFechaPeritacion] = useState(isoDaysAgo(0));
+
+  const [mergeMode, setMergeMode] = useState<'merge' | 'create'>('merge');
+  const [partRows, setPartRows] = useState<EditablePartRow[]>([]);
+
+  const [createHoja, setCreateHoja] = useState(false);
+  const [trabajador, setTrabajador] = useState('Miguel Ángel');
+  const [fechaEntrega, setFechaEntrega] = useState(isoDaysAhead(4));
+  const [notasHoja, setNotasHoja] = useState('');
+  const [bodyPanels, setBodyPanels] = useState<EditableBodyPanel[]>([]);
+  const [panelToAdd, setPanelToAdd] = useState('');
+
+  const findMatchingInspection = (plate: string): Inspeccion | undefined => {
+    const key = normalizePlateKey(plate);
+    if (!key) return undefined;
+    const matches = existingInspections.filter(
+      (i) => normalizePlateKey(i.matricula) === key
+    );
+    if (matches.length === 0) return undefined;
+    const openMatch = matches.find(
+      (i) => !(i.piezas.length > 0 && i.piezas.every((p) => p.estado === 'pedido'))
+    );
+    return openMatch || matches[0];
+  };
+
+  const matchedInspection = useMemo(
+    () => findMatchingInspection(matricula),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [matricula, existingInspections]
+  );
+
+  const effectiveMode: 'merge' | 'create' = matchedInspection ? mergeMode : 'create';
+
+  const populateReview = (parsed: PeritacionExtraida) => {
+    const plate = parsed.vehiculo.matricula || '';
+    const match = findMatchingInspection(plate);
+
+    setSourceFileName(parsed.seguro.archivoNombre || '');
+    setPlataforma(parsed.seguro.plataforma || '');
+    setTotalValoracion(parsed.seguro.totalValoracion);
+
+    setMatricula(plate);
+    setMarca(parsed.vehiculo.marca || match?.marca || '');
+    setBastidor(parsed.vehiculo.bastidor || match?.bastidor || '');
+    setFechaMatriculacion(
+      parsed.vehiculo.fechaMatriculacion || match?.fechaMatriculacion || ''
+    );
+    setCliente(
+      parsed.vehiculo.cliente ||
+        (parsed.seguro.compania && match?.cliente ? match.cliente : parsed.seguro.compania || '')
+    );
+
+    setCompania(parsed.seguro.compania || '');
+    setNumeroSiniestro(parsed.seguro.numeroSiniestro || '');
+    setPerito(parsed.seguro.perito || '');
+    setFechaPeritacion(parsed.seguro.fechaPeritacion || isoDaysAgo(0));
+
+    setMergeMode(match ? 'merge' : 'create');
+
+    const rows: EditablePartRow[] = parsed.piezas.map((p, idx) => {
+      const dup = isPartDuplicate(match, p.nombre, p.referencia);
+      return {
+        uid: `row_${Date.now()}_${idx}`,
+        selected: !dup,
+        nombre: p.nombre,
+        referencia: p.referencia || '',
+        precioPerito:
+          typeof p.precioPerito === 'number' && p.precioPerito > 0
+            ? String(p.precioPerito)
+            : '',
+        nota: p.nota || '',
+      };
+    });
+    setPartRows(rows);
+
+    const panels: EditableBodyPanel[] = parsed.trabajosCarroceria.map((t) => {
+      const def = BODY_PANELS.find((b) => b.id === t.panelId);
+      return {
+        id: t.panelId,
+        nombre: def ? (lang === 'en' ? def.labelEn : def.labelEs) : t.nombre,
+        acciones: t.acciones.length > 0 ? t.acciones : ['reparar', 'pintar'],
+        nota: t.nota || '',
+      };
+    });
+    setBodyPanels(panels);
+    setCreateHoja(panels.length > 0);
+    setNotasHoja(parsed.resumenNotas || '');
+
+    setStep('review');
+  };
+
+  const processFile = async (file: File) => {
+    setErrorMsg(null);
+
+    if (!ALLOWED_TYPES.has(file.type)) {
+      setErrorMsg(
+        lang === 'en'
+          ? 'Unsupported file type. Upload a PDF document or a JPG, PNG, or WebP photo.'
+          : 'Formato no compatible. Sube un documento PDF o una foto (JPG, PNG o WebP).'
+      );
+      return;
+    }
+
+    if (file.size > MAX_BYTES) {
+      setErrorMsg(
+        lang === 'en'
+          ? 'This file exceeds the 15 MB limit.'
+          : 'El archivo supera el tamaño máximo de 15 MB.'
+      );
+      return;
+    }
+
+    setLastFile(file);
+    setParsing(true);
+    setParsingFileName(file.name);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+
+      const response = await fetch('/api/peritaciones/parse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          data: base64,
+          mimeType: file.type,
+          fileName: file.name,
+        }),
+        signal: controller.signal,
+      });
+
+      const body = await response.json().catch(() => ({}));
+      if (response.status === 404) {
+        throw new Error(
+          lang === 'en'
+            ? 'Live AI PDF analysis requires the Bielify API server (with GEMINI_API_KEY). Use "Load sample appraisal" below to test the complete workflow right now.'
+            : 'El análisis de PDF por IA requiere el servidor API de Bielify (con GEMINI_API_KEY). Puedes usar «Cargar ejemplo de peritación» abajo para probar todo el flujo ahora mismo.'
+        );
+      }
+      if (!response.ok || !body?.data) {
+        throw new Error(
+          body?.error ||
+            (lang === 'en'
+              ? 'Could not parse the appraisal document.'
+              : 'No se ha podido leer la peritación.')
+        );
+      }
+
+      populateReview(body.data as PeritacionExtraida);
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        return;
+      }
+      setErrorMsg(
+        err?.message ||
+          (lang === 'en'
+            ? 'Network or server error while analyzing the document.'
+            : 'Error al analizar el documento. Inténtalo de nuevo.')
+      );
+    } finally {
+      setParsing(false);
+      abortRef.current = null;
+    }
+  };
+
+  const handleFileSelection = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      void processFile(file);
+    }
+    e.target.value = '';
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      void processFile(file);
+    }
+  };
+
+  const cancelParsing = () => {
+    abortRef.current?.abort();
+    setParsing(false);
+  };
+
+  const selectedParts = useMemo(
+    () => partRows.filter((r) => r.selected && r.nombre.trim().length > 0),
+    [partRows]
+  );
+
+  const allSelected =
+    partRows.length > 0 && partRows.every((r) => r.selected);
+
+  const totalPeritoRef = useMemo(
+    () =>
+      selectedParts.reduce((acc, r) => {
+        const val = parseFloat(r.precioPerito.replace(',', '.'));
+        return acc + (Number.isFinite(val) && val > 0 ? val : 0);
+      }, 0),
+    [selectedParts]
+  );
+
+  const toggleAllParts = () => {
+    const next = !allSelected;
+    setPartRows((prev) => prev.map((r) => ({ ...r, selected: next })));
+  };
+
+  const updatePartRow = (
+    uid: string,
+    patch: Partial<EditablePartRow>
+  ) => {
+    setPartRows((prev) =>
+      prev.map((r) => (r.uid === uid ? { ...r, ...patch } : r))
+    );
+  };
+
+  const addEmptyPart = () => {
+    setPartRows((prev) => [
+      ...prev,
+      {
+        uid: `row_${Date.now()}`,
+        selected: true,
+        nombre: '',
+        referencia: '',
+        precioPerito: '',
+        nota: '',
+      },
+    ]);
+  };
+
+  const toggleBodyAction = (panelId: string, action: AccionCarroceria) => {
+    setBodyPanels((prev) =>
+      prev.map((p) => {
+        if (p.id !== panelId) return p;
+        const has = p.acciones.includes(action);
+        const next = has
+          ? p.acciones.filter((a) => a !== action)
+          : [...p.acciones, action];
+        return { ...p, acciones: next.length > 0 ? next : [action] };
+      })
+    );
+  };
+
+  const addBodyPanel = (panelId: string) => {
+    if (!panelId || bodyPanels.some((p) => p.id === panelId)) return;
+    const def = BODY_PANELS.find((b) => b.id === panelId);
+    if (!def) return;
+    setBodyPanels((prev) => [
+      ...prev,
+      {
+        id: def.id,
+        nombre: lang === 'en' ? def.labelEn : def.labelEs,
+        acciones: ['reparar', 'pintar'],
+        nota: '',
+      },
+    ]);
+    setPanelToAdd('');
+  };
+
+  const availablePanelsToAdd = BODY_PANELS.filter(
+    (b) => !bodyPanels.some((p) => p.id === b.id)
+  );
+
+  const canConfirm =
+    matricula.trim().length > 0 &&
+    (selectedParts.length > 0 ||
+      (effectiveMode === 'merge' && Boolean(compania.trim())) ||
+      (createHoja && bodyPanels.length > 0));
+
+  const handleConfirm = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canConfirm) return;
+
+    const cleanPlate = matricula.trim().toUpperCase();
+    const cleanBrand =
+      marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo');
+
+    const seguro: DatosSeguro | undefined =
+      compania.trim() || numeroSiniestro.trim() || perito.trim()
+        ? {
+            compania:
+              compania.trim() ||
+              (lang === 'en' ? 'Insurance claim' : 'Aseguradora'),
+            numeroSiniestro: numeroSiniestro.trim() || undefined,
+            perito: perito.trim() || undefined,
+            fechaPeritacion: fechaPeritacion || undefined,
+            plataforma: plataforma.trim() || undefined,
+            archivoNombre: sourceFileName || undefined,
+            totalValoracion,
+          }
+        : undefined;
+
+    const formattedClient =
+      cliente.trim() ||
+      (seguro?.compania ? seguro.compania : '—');
+
+    const cleanedParts = selectedParts.map((r) => {
+      const parsedNum = parseFloat(r.precioPerito.replace(',', '.'));
+      return {
+        nombre: r.nombre.trim(),
+        referencia: r.referencia.trim() || undefined,
+        precioPerito:
+          Number.isFinite(parsedNum) && parsedNum > 0
+            ? Math.round(parsedNum * 100) / 100
+            : undefined,
+        nota: r.nota.trim() || undefined,
+      };
+    });
+
+    let hojaTrabajo: HojaTrabajo | undefined;
+    if (createHoja && bodyPanels.length > 0) {
+      const piezasHoja: PiezaTrabajo[] = bodyPanels.map((p) => ({
+        id: p.id,
+        nombre: p.nombre,
+        acciones: p.acciones,
+        nota: p.nota.trim() || undefined,
+      }));
+      const insurerHeader = seguro?.compania
+        ? `${seguro.compania}${seguro.numeroSiniestro ? ` · Sin. ${seguro.numeroSiniestro}` : ''}`
+        : '';
+      const combinedNotes = [insurerHeader, notasHoja.trim()]
+        .filter(Boolean)
+        .join(' — ');
+
+      hojaTrabajo = {
+        id: `hoj_${Date.now()}`,
+        matricula: cleanPlate,
+        marca: cleanBrand,
+        trabajador: trabajador.trim() || 'Taller',
+        fechaRecepcion: isoDaysAgo(0),
+        fechaEntrega: fechaEntrega || isoDaysAhead(4),
+        piezas: piezasHoja,
+        notas: combinedNotes || undefined,
+        estado: 'abierta',
+        anotadoPor: operatorName || 'Taller',
+      };
+    }
+
+    onConfirm({
+      mode: effectiveMode,
+      targetInspId: effectiveMode === 'merge' ? matchedInspection?.id : undefined,
+      vehiculo: {
+        matricula: cleanPlate,
+        marca: cleanBrand,
+        bastidor: bastidor.trim().toUpperCase(),
+        fechaMatriculacion: fechaMatriculacion.trim() || undefined,
+        cliente: formattedClient,
+      },
+      seguro,
+      piezas: cleanedParts,
+      hojaTrabajo,
+    });
+    onClose();
+  };
+
+  const actionDefs: { id: AccionCarroceria; es: string; en: string }[] = [
+    { id: 'reparar', es: 'Reparar', en: 'Repair' },
+    { id: 'sustituir', es: 'Sustituir', en: 'Replace' },
+    { id: 'pintar', es: 'Pintar', en: 'Paint' },
+  ];
+
+  const primaryButtonLabel = () => {
+    const partsLabel =
+      lang === 'en'
+        ? `${selectedParts.length} ${selectedParts.length === 1 ? 'part' : 'parts'}`
+        : `${selectedParts.length} ${selectedParts.length === 1 ? 'pieza' : 'piezas'}`;
+    const hojaSuffix =
+      createHoja && bodyPanels.length > 0
+        ? lang === 'en'
+          ? ' + Work order'
+          : ' + Hoja de trabajo'
+        : '';
+
+    if (effectiveMode === 'merge' && matchedInspection) {
+      return lang === 'en'
+        ? `Add ${partsLabel} to ${matchedInspection.matricula}${hojaSuffix}`
+        : `Añadir ${partsLabel} a ${matchedInspection.matricula}${hojaSuffix}`;
+    }
+    return lang === 'en'
+      ? `Save inspection (${partsLabel})${hojaSuffix}`
+      : `Guardar inspección (${partsLabel})${hojaSuffix}`;
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/45 no-print">
+      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={
+          lang === 'en' ? 'Import insurance appraisal PDF' : 'Importar peritación PDF'
+        }
+        className="relative z-10 w-full max-w-3xl h-full bg-[var(--surface)] border-l border-[var(--line)] flex flex-col animate-panel-in"
+      >
+        {/* Header */}
+        <div className="px-6 py-4 border-b border-[var(--line)] flex items-start justify-between gap-4 shrink-0">
+          <div>
+            <h2 className="text-[17px] font-semibold text-[var(--ink)]">
+              {lang === 'en'
+                ? 'Import insurance appraisal PDF'
+                : 'Importar peritación de seguro (PDF)'}
+            </h2>
+            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+              {step === 'upload'
+                ? lang === 'en'
+                  ? 'Upload an Audatex, GT Motive, SilverDAT, or insurer PDF to extract vehicle data, parts, and bodywork.'
+                  : 'Sube la valoración del perito (Audatex, GT Motive, SilverDAT o aseguradora) para rellenar la inspección automáticamente.'
+                : lang === 'en'
+                ? 'Review, edit, or uncheck parts before saving. Adjuster prices stay strictly as reference.'
+                : 'Revisa, edita o desmarca piezas antes de guardar. Los precios del perito se guardan solo como referencia.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+            aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* STEP 1: UPLOAD */}
+        {step === 'upload' && (
+          <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf,image/jpeg,image/png,image/webp"
+              onChange={handleFileSelection}
+              className="hidden"
+            />
+
+            {parsing ? (
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-8 text-center space-y-4">
+                <div className="w-11 h-11 rounded-lg bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto">
+                  <Loader2 className="w-5 h-5 text-[var(--accent)] animate-spin" />
+                </div>
+                <div className="space-y-1">
+                  <div className="text-[15px] font-semibold text-[var(--ink)]">
+                    {lang === 'en'
+                      ? 'Reading insurance appraisal…'
+                      : 'Leyendo valoración del perito…'}
+                  </div>
+                  <div className="text-[13px] text-[var(--muted)]">
+                    {lang === 'en'
+                      ? 'Extracting vehicle ID, insurer claim details, OEM part numbers, and bodywork operations.'
+                      : 'Extrayendo matrícula, datos del seguro, listado de recambios con referencias y trabajos de chapa/pintura.'}
+                  </div>
+                  {parsingFileName && (
+                    <div className="font-data text-[12px] text-[var(--ink-secondary)] pt-1">
+                      {parsingFileName}
+                    </div>
+                  )}
+                </div>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={cancelParsing}
+                    className="px-3.5 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+                  >
+                    {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                className={`rounded-xl border border-dashed p-10 text-center cursor-pointer transition-colors ${
+                  dragging
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]/40'
+                    : 'border-[var(--field-border)] bg-[var(--bg)]/50 hover:border-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]'
+                }`}
+              >
+                <div className="w-11 h-11 rounded-lg bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-3.5">
+                  <Upload className="w-5 h-5 text-[var(--ink-secondary)]" />
+                </div>
+                <div className="text-[15px] font-semibold text-[var(--ink)]">
+                  {lang === 'en'
+                    ? 'Drop the appraisal PDF here or click to select'
+                    : 'Arrastra aquí el PDF de la peritación o pulsa para seleccionarlo'}
+                </div>
+                <p className="text-[13px] text-[var(--muted)] mt-1">
+                  {lang === 'en'
+                    ? 'PDF, JPG, PNG, or WebP · Max 15 MB · Audatex, GT Motive, SilverDAT, or insurer PDFs'
+                    : 'PDF, JPG, PNG o WebP · Máx. 15 MB · Audatex, GT Motive, SilverDAT o valoración de aseguradora'}
+                </p>
+                <div className="mt-5">
+                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold">
+                    <FileUp className="w-4 h-4" />
+                    <span>
+                      {lang === 'en' ? 'Select PDF file' : 'Seleccionar archivo PDF'}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Real API / validation error display */}
+            {errorMsg && !parsing && (
+              <div
+                role="alert"
+                className="rounded-lg border border-[var(--st-late)]/40 bg-[var(--st-late-bg)] p-4 flex items-start gap-3"
+              >
+                <AlertCircle className="w-4 h-4 text-[var(--st-late)] shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="text-[13px] font-medium text-[var(--ink)]">
+                    {errorMsg}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {lastFile && (
+                      <button
+                        type="button"
+                        onClick={() => void processFile(lastFile)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)]"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>{lang === 'en' ? 'Retry' : 'Reintentar'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setErrorMsg(null);
+                        fileInputRef.current?.click();
+                      }}
+                      className="px-3 py-1.5 rounded-md text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+                    >
+                      {lang === 'en' ? 'Choose another file' : 'Elegir otro archivo'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* What gets extracted */}
+            <div className="pt-2 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-3 gap-4 text-[12px]">
+              <div>
+                <div className="font-semibold text-[var(--ink)]">
+                  {lang === 'en' ? 'Vehicle & Insurance' : 'Vehículo y ficha de seguro'}
+                </div>
+                <p className="text-[var(--muted)] mt-0.5 leading-relaxed">
+                  {lang === 'en'
+                    ? 'Plate, make/model, VIN, insurer, claim number, and adjuster name.'
+                    : 'Matrícula, marca/modelo, bastidor, aseguradora, nº de siniestro y perito.'}
+                </p>
+              </div>
+              <div>
+                <div className="font-semibold text-[var(--ink)]">
+                  {lang === 'en' ? 'Parts & OEM refs' : 'Piezas y referencias OEM'}
+                </div>
+                <p className="text-[var(--muted)] mt-0.5 leading-relaxed">
+                  {lang === 'en'
+                    ? 'Clean part names ready for supplier quotes; adjuster prices kept only as reference.'
+                    : 'Listado limpio listo para pedir precio; el importe del perito queda solo como referencia.'}
+                </p>
+              </div>
+              <div>
+                <div className="font-semibold text-[var(--ink)]">
+                  {lang === 'en' ? 'Bodywork & Paint' : 'Chapa y pintura'}
+                </div>
+                <p className="text-[var(--muted)] mt-0.5 leading-relaxed">
+                  {lang === 'en'
+                    ? 'Optionally generates the linked Work Order with repair, replace, and paint actions.'
+                    : 'Detecta los paneles afectados y permite crear a la vez la Hoja de trabajo.'}
+                </p>
+              </div>
+            </div>
+
+            {/* Sample Appraisal Shortcut for quick testing */}
+            {!parsing && (
+              <div className="pt-4 border-t border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-[12px] text-[var(--muted)]">
+                  {lang === 'en'
+                    ? 'Want to preview the review screen before uploading a real workshop PDF?'
+                    : '¿Quieres probar la vista previa editable antes de subir un PDF real del taller?'}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => populateReview(SAMPLE_PERITACION)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <FileText className="w-3.5 h-3.5 text-[var(--muted)]" />
+                  <span>
+                    {lang === 'en'
+                      ? 'Load sample appraisal'
+                      : 'Cargar peritación de ejemplo'}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* STEP 2: EDITABLE REVIEW */}
+        {step === 'review' && (
+          <form onSubmit={handleConfirm} className="flex-1 min-h-0 flex flex-col">
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+              {/* Source Document Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--muted)] pb-3 border-b border-[var(--line-soft)]">
+                <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                  <FileText className="w-3.5 h-3.5 text-[var(--ink-secondary)] shrink-0" />
+                  <span className="font-data text-[var(--ink-secondary)] truncate max-w-[280px]">
+                    {sourceFileName || (lang === 'en' ? 'Parsed document' : 'Documento analizado')}
+                  </span>
+                  {plataforma && <span>· {plataforma}</span>}
+                  {typeof totalValoracion === 'number' && totalValoracion > 0 && (
+                    <span className="font-data tabular">
+                      · {lang === 'en' ? 'Appraisal total' : 'Valoración'}:{' '}
+                      {formatEur(totalValoracion)}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep('upload');
+                    setErrorMsg(null);
+                  }}
+                  className="text-[12px] font-semibold text-[var(--accent-ink)] hover:underline whitespace-nowrap"
+                >
+                  {lang === 'en' ? 'Upload another PDF' : 'Subir otro PDF'}
+                </button>
+              </div>
+
+              {/* Existing Vehicle Detection Banner */}
+              {matchedInspection && (
+                <div className="rounded-lg border border-[var(--accent)]/45 bg-[var(--accent-soft)]/50 p-4 space-y-3">
+                  <div className="text-[13px] text-[var(--ink)]">
+                    <span className="font-semibold">
+                      {lang === 'en'
+                        ? `Existing inspection found for ${matchedInspection.matricula}`
+                        : `Ya existe una inspección para ${matchedInspection.matricula}`}
+                    </span>{' '}
+                    <span className="text-[var(--muted)]">
+                      · {matchedInspection.marca} · {matchedInspection.piezas.length}{' '}
+                      {lang === 'en' ? 'existing parts' : 'piezas actuales'}
+                    </span>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setMergeMode('merge')}
+                      className={`flex-1 flex items-start gap-2.5 p-2.5 rounded-lg border text-left transition-colors ${
+                        mergeMode === 'merge'
+                          ? 'border-[var(--accent)] bg-[var(--surface)]'
+                          : 'border-[var(--line)] bg-[var(--surface)]/60 hover:bg-[var(--surface)]'
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 w-4 h-4 rounded-full border grid place-items-center shrink-0 ${
+                          mergeMode === 'merge'
+                            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-brand)]'
+                            : 'border-[var(--field-border)] bg-[var(--surface)]'
+                        }`}
+                      >
+                        {mergeMode === 'merge' && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-[var(--ink)]">
+                          {lang === 'en'
+                            ? 'Expand existing inspection'
+                            : 'Ampliar inspección existente'}
+                        </div>
+                        <div className="text-[11px] text-[var(--muted)]">
+                          {lang === 'en'
+                            ? 'Adds checked parts & insurance info without touching existing quotes.'
+                            : 'Añade las piezas marcadas y ficha de seguro sin tocar cotizaciones previas.'}
+                        </div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMergeMode('create')}
+                      className={`flex-1 flex items-start gap-2.5 p-2.5 rounded-lg border text-left transition-colors ${
+                        mergeMode === 'create'
+                          ? 'border-[var(--accent)] bg-[var(--surface)]'
+                          : 'border-[var(--line)] bg-[var(--surface)]/60 hover:bg-[var(--surface)]'
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 w-4 h-4 rounded-full border grid place-items-center shrink-0 ${
+                          mergeMode === 'create'
+                            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-brand)]'
+                            : 'border-[var(--field-border)] bg-[var(--surface)]'
+                        }`}
+                      >
+                        {mergeMode === 'create' && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-[var(--ink)]">
+                          {lang === 'en'
+                            ? 'Create separate inspection'
+                            : 'Crear inspección nueva'}
+                        </div>
+                        <div className="text-[11px] text-[var(--muted)]">
+                          {lang === 'en'
+                            ? 'Logs a new independent claim for this plate.'
+                            : 'Abre un expediente nuevo e independiente para esta matrícula.'}
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Section 1: Vehicle & Insurance Data */}
+              <div className="space-y-3">
+                <h3 className="text-[13px] font-semibold text-[var(--ink)]">
+                  {lang === 'en'
+                    ? 'Vehicle & insurance claim'
+                    : 'Datos del vehículo y ficha de seguro'}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <label className="text-[12px] font-medium text-[var(--muted)]">
+                    {lang === 'en' ? 'License plate' : 'Matrícula'} *
+                    <input
+                      type="text"
+                      required
+                      value={matricula}
+                      onChange={(e) => setMatricula(e.target.value)}
+                      placeholder="1234 ABC"
+                      className={`${inputCls} font-plate uppercase text-[15px]`}
+                    />
+                  </label>
+                  <label className="sm:col-span-2 text-[12px] font-medium text-[var(--muted)]">
+                    {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
+                    <input
+                      type="text"
+                      value={marca}
+                      onChange={(e) => setMarca(e.target.value)}
+                      placeholder="Hyundai Tucson N-Line"
+                      className={inputCls}
+                    />
+                  </label>
+                  <label className="text-[12px] font-medium text-[var(--muted)]">
+                    {lang === 'en' ? 'VIN' : 'Bastidor / VIN'}
+                    <input
+                      type="text"
+                      maxLength={17}
+                      value={bastidor}
+                      onChange={(e) => setBastidor(e.target.value)}
+                      placeholder="TMAJC81..."
+                      className={`${inputCls} font-data uppercase text-[12px]`}
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <label className="text-[12px] font-medium text-[var(--muted)]">
+                    {lang === 'en' ? 'Insurer' : 'Aseguradora'}
+                    <input
+                      type="text"
+                      value={compania}
+                      onChange={(e) => setCompania(e.target.value)}
+                      placeholder="Mapfre, AXA, Mutua…"
+                      className={inputCls}
+                    />
+                  </label>
+                  <label className="text-[12px] font-medium text-[var(--muted)]">
+                    {lang === 'en' ? 'Claim no.' : 'Nº siniestro'}
+                    <input
+                      type="text"
+                      value={numeroSiniestro}
+                      onChange={(e) => setNumeroSiniestro(e.target.value)}
+                      placeholder="2026/904518"
+                      className={`${inputCls} font-data text-[12px]`}
+                    />
+                  </label>
+                  <label className="text-[12px] font-medium text-[var(--muted)]">
+                    {lang === 'en' ? 'Adjuster' : 'Perito / gabinete'}
+                    <input
+                      type="text"
+                      value={perito}
+                      onChange={(e) => setPerito(e.target.value)}
+                      placeholder="Nombre del perito"
+                      className={inputCls}
+                    />
+                  </label>
+                  <label className="text-[12px] font-medium text-[var(--muted)]">
+                    {lang === 'en' ? 'Appraisal date' : 'Fecha peritación'}
+                    <input
+                      type="date"
+                      value={fechaPeritacion}
+                      onChange={(e) => setFechaPeritacion(e.target.value)}
+                      className={`${inputCls} font-data text-[12px]`}
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="text-[12px] font-medium text-[var(--muted)]">
+                    {lang === 'en' ? 'Client / Policyholder' : 'Cliente / asegurado'}
+                    <input
+                      type="text"
+                      value={cliente}
+                      onChange={(e) => setCliente(e.target.value)}
+                      placeholder={lang === 'en' ? 'Owner name' : 'Nombre del cliente'}
+                      className={inputCls}
+                    />
+                  </label>
+                  <label className="text-[12px] font-medium text-[var(--muted)]">
+                    {lang === 'en'
+                      ? 'Registration date (optional)'
+                      : 'Fecha matriculación (opcional)'}
+                    <input
+                      type="text"
+                      value={fechaMatriculacion}
+                      onChange={(e) => setFechaMatriculacion(e.target.value)}
+                      placeholder="14/05/2023"
+                      className={`${inputCls} font-data text-[12px]`}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Section 2: Extracted Replacement Parts */}
+              <div className="pt-4 border-t border-[var(--line)] space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <h3 className="text-[13px] font-semibold text-[var(--ink)]">
+                      {lang === 'en'
+                        ? 'Extracted replacement parts'
+                        : 'Piezas de recambio detectadas'}
+                    </h3>
+                    <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                      {lang === 'en'
+                        ? 'Adjuster prices are saved strictly as reference — supplier quotes are added afterwards.'
+                        : 'Los precios del perito se guardan solo como referencia; los precios reales de proveedor los añadirás después.'}
+                    </p>
+                  </div>
+                  <span className="font-data text-[12px] text-[var(--ink-secondary)] tabular">
+                    {selectedParts.length}/{partRows.length}{' '}
+                    {lang === 'en' ? 'selected' : 'seleccionadas'}
+                  </span>
+                </div>
+
+                <div className="border border-[var(--line)] rounded-lg overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="bg-[var(--surface-subtle)] border-b border-[var(--line)] text-[11px] text-[var(--muted)]">
+                          <th className="py-2 pl-3 pr-2 w-9">
+                            <input
+                              type="checkbox"
+                              checked={allSelected}
+                              onChange={toggleAllParts}
+                              aria-label={
+                                lang === 'en'
+                                  ? 'Select all parts'
+                                  : 'Seleccionar todas las piezas'
+                              }
+                              className="w-4 h-4 rounded accent-[var(--brand)] cursor-pointer"
+                            />
+                          </th>
+                          <th className="py-2 px-2 font-medium">
+                            {lang === 'en' ? 'Part description' : 'Pieza'}
+                          </th>
+                          <th className="py-2 px-2 font-medium w-[150px]">
+                            {lang === 'en' ? 'OEM Ref.' : 'Ref. OEM'}
+                          </th>
+                          <th className="py-2 px-2 font-medium text-right w-[124px]">
+                            {lang === 'en' ? 'Adjuster ref. (€)' : 'Ref. perito (€)'}
+                          </th>
+                          <th className="py-2 pr-3 pl-1 w-9" />
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--line-soft)] bg-[var(--surface)]">
+                        {partRows.length === 0 ? (
+                          <tr>
+                            <td
+                              colSpan={5}
+                              className="py-6 px-4 text-center text-[13px] text-[var(--muted)]"
+                            >
+                              {lang === 'en'
+                                ? 'No replacement parts detected in this document. You can add them manually below.'
+                                : 'No se detectaron recambios en el documento. Puedes añadirlos manualmente abajo.'}
+                            </td>
+                          </tr>
+                        ) : (
+                          partRows.map((row) => {
+                            const dup =
+                              effectiveMode === 'merge' &&
+                              isPartDuplicate(
+                                matchedInspection,
+                                row.nombre,
+                                row.referencia
+                              );
+                            return (
+                              <tr
+                                key={row.uid}
+                                className={row.selected ? '' : 'opacity-55 bg-[var(--bg)]/40'}
+                              >
+                                <td className="py-2 pl-3 pr-2 align-middle">
+                                  <input
+                                    type="checkbox"
+                                    checked={row.selected}
+                                    onChange={(e) =>
+                                      updatePartRow(row.uid, {
+                                        selected: e.target.checked,
+                                      })
+                                    }
+                                    className="w-4 h-4 rounded accent-[var(--brand)] cursor-pointer"
+                                  />
+                                </td>
+                                <td className="py-2 px-2 align-middle">
+                                  <input
+                                    type="text"
+                                    value={row.nombre}
+                                    onChange={(e) =>
+                                      updatePartRow(row.uid, {
+                                        nombre: e.target.value,
+                                      })
+                                    }
+                                    placeholder={
+                                      lang === 'en'
+                                        ? 'Part name…'
+                                        : 'Nombre de la pieza…'
+                                    }
+                                    className="w-full h-8 px-2.5 rounded-md border border-[var(--line)] bg-[var(--surface)] text-[13px] text-[var(--ink)] focus:border-[var(--accent)]"
+                                  />
+                                  {(dup || row.nota) && (
+                                    <div className="mt-0.5 text-[11px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
+                                      {dup && (
+                                        <span className="text-[var(--st-warn)] font-medium">
+                                          {lang === 'en'
+                                            ? 'Already in inspection'
+                                            : 'Ya está en la inspección'}
+                                        </span>
+                                      )}
+                                      {dup && row.nota && <span aria-hidden="true">·</span>}
+                                      {row.nota && <span>{row.nota}</span>}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-2 px-2 align-middle">
+                                  <input
+                                    type="text"
+                                    value={row.referencia}
+                                    onChange={(e) =>
+                                      updatePartRow(row.uid, {
+                                        referencia: e.target.value,
+                                      })
+                                    }
+                                    placeholder="—"
+                                    className="w-full h-8 px-2 rounded-md border border-[var(--line)] bg-[var(--surface)] text-[12px] font-data text-[var(--ink)]"
+                                  />
+                                </td>
+                                <td className="py-2 px-2 align-middle">
+                                  <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    value={row.precioPerito}
+                                    onChange={(e) =>
+                                      updatePartRow(row.uid, {
+                                        precioPerito: e.target.value,
+                                      })
+                                    }
+                                    placeholder="0.00"
+                                    className="w-full h-8 px-2 rounded-md border border-[var(--line)] bg-[var(--surface)] text-[12px] font-data text-right text-[var(--ink)] tabular"
+                                  />
+                                </td>
+                                <td className="py-2 pr-3 pl-1 align-middle text-right">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setPartRows((prev) =>
+                                        prev.filter((r) => r.uid !== row.uid)
+                                      )
+                                    }
+                                    className="p-1 text-[var(--faint)] hover:text-[var(--st-late)]"
+                                    aria-label={
+                                      lang === 'en' ? 'Remove row' : 'Quitar fila'
+                                    }
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                  <button
+                    type="button"
+                    onClick={addEmptyPart}
+                    className="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)] hover:underline"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>
+                      {lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}
+                    </span>
+                  </button>
+                  {totalPeritoRef > 0 && (
+                    <span className="text-[var(--muted)]">
+                      {lang === 'en'
+                        ? 'Selected adjuster reference:'
+                        : 'Referencia perito seleccionada:'}{' '}
+                      <strong className="font-data text-[var(--ink)] tabular">
+                        {formatEur(totalPeritoRef)}
+                      </strong>{' '}
+                      {lang === 'en' ? 'excl. VAT' : 'base'}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Section 3: Optional Bodywork & Paint Work Order */}
+              <div className="pt-4 border-t border-[var(--line)] space-y-3">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={createHoja}
+                    onChange={(e) => setCreateHoja(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded accent-[var(--brand)] cursor-pointer"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-semibold text-[var(--ink)] flex items-center gap-1.5">
+                      <Wrench className="w-3.5 h-3.5 text-[var(--muted)]" />
+                      <span>
+                        {lang === 'en'
+                          ? 'Also create Bodywork & Paint Work Order'
+                          : 'Crear también Hoja de trabajo de chapa y pintura'}
+                      </span>
+                    </div>
+                    <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                      {bodyPanels.length > 0
+                        ? lang === 'en'
+                          ? `${bodyPanels.length} body panels detected from the appraisal.`
+                          : `${bodyPanels.length} paneles de carrocería detectados en la valoración.`
+                        : lang === 'en'
+                        ? 'No body panels detected automatically — check to add panels manually.'
+                        : 'No se detectaron paneles automáticamente; márcalo si quieres añadirlos ahora.'}
+                    </p>
+                  </div>
+                </label>
+
+                {createHoja && (
+                  <div className="space-y-3 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <label className="text-[12px] font-medium text-[var(--muted)]">
+                        {lang === 'en' ? 'Assigned technician' : 'Técnico asignado'}
+                        <input
+                          type="text"
+                          value={trabajador}
+                          onChange={(e) => setTrabajador(e.target.value)}
+                          placeholder="Miguel Ángel"
+                          className={inputCls}
+                        />
+                      </label>
+                      <label className="text-[12px] font-medium text-[var(--muted)]">
+                        {lang === 'en' ? 'Target delivery' : 'Fecha prevista de entrega'}
+                        <input
+                          type="date"
+                          value={fechaEntrega}
+                          onChange={(e) => setFechaEntrega(e.target.value)}
+                          className={`${inputCls} font-data text-[12px]`}
+                        />
+                      </label>
+                    </div>
+
+                    {bodyPanels.length > 0 && (
+                      <div className="divide-y divide-[var(--line-soft)] border border-[var(--line)] rounded-lg overflow-hidden">
+                        {bodyPanels.map((pz, idx) => (
+                          <div
+                            key={pz.id}
+                            className="px-3 py-2.5 bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[13px] font-medium text-[var(--ink)] flex items-center gap-1.5">
+                                <span className="font-data text-[11px] text-[var(--muted)]">
+                                  {idx + 1}.
+                                </span>
+                                <span className="truncate">{pz.nombre}</span>
+                              </div>
+                              {pz.nota && (
+                                <div className="text-[11px] text-[var(--muted)] mt-0.5">
+                                  {pz.nota}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                              {actionDefs.map((act) => {
+                                const active = pz.acciones.includes(act.id);
+                                return (
+                                  <button
+                                    key={act.id}
+                                    type="button"
+                                    onClick={() => toggleBodyAction(pz.id, act.id)}
+                                    className={`px-2 py-1 rounded text-[11px] font-semibold border transition-colors ${
+                                      active
+                                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                                        : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+                                    }`}
+                                  >
+                                    {lang === 'en' ? act.en : act.es}
+                                  </button>
+                                );
+                              })}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setBodyPanels((prev) =>
+                                    prev.filter((p) => p.id !== pz.id)
+                                  )
+                                }
+                                className="p-1 text-[var(--faint)] hover:text-[var(--st-late)]"
+                                aria-label={
+                                  lang === 'en' ? 'Remove panel' : 'Quitar panel'
+                                }
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {availablePanelsToAdd.length > 0 && (
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={panelToAdd}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setPanelToAdd(val);
+                            if (val) addBodyPanel(val);
+                          }}
+                          className="h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[12px] text-[var(--ink)]"
+                        >
+                          <option value="">
+                            {lang === 'en'
+                              ? '+ Add body panel…'
+                              : '+ Añadir otro panel de carrocería…'}
+                          </option>
+                          {availablePanelsToAdd.map((b) => (
+                            <option key={b.id} value={b.id}>
+                              {lang === 'en' ? b.labelEn : b.labelEs}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    <label className="block text-[12px] font-medium text-[var(--muted)]">
+                      {lang === 'en'
+                        ? 'Paint code & technician notes'
+                        : 'Código de pintura e indicaciones del perito'}
+                      <textarea
+                        rows={2}
+                        value={notasHoja}
+                        onChange={(e) => setNotasHoja(e.target.value)}
+                        placeholder={
+                          lang === 'en'
+                            ? 'Paint code, blending, ADAS calibration…'
+                            : 'Código de color, difuminado, calibración ADAS…'
+                        }
+                        className="mt-1 w-full p-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Sticky Review Footer */}
+            <div className="px-6 py-4 border-t border-[var(--line)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="text-[12px] text-[var(--muted)]">
+                {!matricula.trim() ? (
+                  <span className="text-[var(--st-warn)]">
+                    {lang === 'en'
+                      ? 'Enter a license plate to continue.'
+                      : 'Indica la matrícula para continuar.'}
+                  </span>
+                ) : selectedParts.length === 0 && !(createHoja && bodyPanels.length > 0) ? (
+                  <span className="text-[var(--st-warn)]">
+                    {lang === 'en'
+                      ? 'Select at least one part to import.'
+                      : 'Selecciona al menos una pieza para importar.'}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-[var(--st-ok)]" />
+                    <span>
+                      {effectiveMode === 'merge'
+                        ? lang === 'en'
+                          ? 'Ready to expand existing vehicle'
+                          : 'Listo para ampliar el coche existente'
+                        : lang === 'en'
+                        ? 'Ready to create inspection'
+                        : 'Listo para crear inspección'}
+                    </span>
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+                >
+                  {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                </button>
+                <button
+                  type="submit"
+                  disabled={!canConfirm}
+                  className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 transition-colors"
+                >
+                  {primaryButtonLabel()}
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};

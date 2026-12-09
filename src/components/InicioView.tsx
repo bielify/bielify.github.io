@@ -1,0 +1,813 @@
+import React, { useMemo } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  ShoppingCart,
+  Tag,
+  Wrench,
+} from 'lucide-react';
+import {
+  COPY,
+  daysSince,
+  formatEur,
+  formatShortDate,
+  isoDaysAgo,
+  netPrice,
+  withVat,
+} from '../data/seedData';
+import {
+  CitaCalendario,
+  DensityMode,
+  HojaTrabajo,
+  Inspeccion,
+  Lang,
+  NavSection,
+  Pedido,
+} from '../types/bielify';
+
+interface InicioViewProps {
+  inspecciones: Inspeccion[];
+  pedidos: Pedido[];
+  hojas: HojaTrabajo[];
+  citas: CitaCalendario[];
+  searchQuery: string;
+  density: DensityMode;
+  lang: Lang;
+  onNavigate: (section: NavSection, focusPlate?: string) => void;
+  onEditCita: (cita: CitaCalendario) => void;
+}
+
+interface VehiclePipeline {
+  matricula: string;
+  marca: string;
+  cliente: string;
+  stage: 1 | 2 | 3 | 4; // 1=needs quote, 2=ready to order, 3=in transit, 4=ready to fit
+  stageLabel: string;
+  detail: string;
+  statusTone: 'late' | 'warn' | 'act' | 'ok';
+  daysWaiting: number;
+  targetSection: NavSection;
+}
+
+interface AttentionItem {
+  id: string;
+  priority: number;
+  tone: 'late' | 'warn' | 'act' | 'ok';
+  title: string;
+  meta: string;
+  plate: string;
+  target: NavSection;
+}
+
+export const InicioView: React.FC<InicioViewProps> = ({
+  inspecciones,
+  pedidos,
+  hojas,
+  citas,
+  searchQuery,
+  density,
+  lang,
+  onNavigate,
+  onEditCita,
+}) => {
+  const t = COPY[lang];
+  const q = searchQuery.trim().toLowerCase();
+
+  const todayFormatted = useMemo(() => {
+    const str = new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }, [lang]);
+
+  // Build unified vehicle pipeline (mirrors Bielify's cochesDelTaller logic)
+  const vehicles = useMemo<VehiclePipeline[]>(() => {
+    const map = new Map<
+      string,
+      {
+        matricula: string;
+        marca: string;
+        cliente: string;
+        insp: Inspeccion | null;
+        pendingOrders: Pedido[];
+        recentReceived: Pedido[];
+      }
+    >();
+
+    const ensure = (mat: string) => {
+      const k = mat.toUpperCase().replace(/\s+/g, ' ').trim();
+      if (!map.has(k)) {
+        map.set(k, {
+          matricula: k,
+          marca: '',
+          cliente: '',
+          insp: null,
+          pendingOrders: [],
+          recentReceived: [],
+        });
+      }
+      return map.get(k)!;
+    };
+
+    inspecciones.forEach((insp) => {
+      const allOrdered =
+        insp.piezas.length > 0 && insp.piezas.every((p) => p.estado === 'pedido');
+      if (allOrdered) return;
+      const v = ensure(insp.matricula);
+      v.insp = insp;
+      v.marca = v.marca || insp.marca;
+      v.cliente = v.cliente || insp.cliente;
+    });
+
+    pedidos.forEach((p) => {
+      if (p.estado === 'pedido') {
+        const v = ensure(p.matricula);
+        v.pendingOrders.push(p);
+        v.marca = v.marca || p.marca;
+      } else if (p.estado === 'recibido' && p.fechaRecibido && daysSince(p.fechaRecibido) <= 3) {
+        const v = ensure(p.matricula);
+        v.recentReceived.push(p);
+        v.marca = v.marca || p.marca;
+      }
+    });
+
+    const list: VehiclePipeline[] = [];
+    map.forEach((v) => {
+      const piezas = v.insp?.piezas ?? [];
+      const noQuote = piezas.filter((p) => p.estado === 'pendiente' && p.precios.length === 0);
+      const readyToOrder = piezas.filter((p) => p.estado === 'pendiente' && p.precios.length > 0);
+      const maxDays = v.pendingOrders.length
+        ? Math.max(...v.pendingOrders.map((p) => daysSince(p.fechaPedido)))
+        : 0;
+
+      let stage: 1 | 2 | 3 | 4 = 4;
+      let stageLabel: string = t.readyToFit;
+      let detail = lang === 'en' ? 'All parts received · ready to fit' : 'Todo recibido · listo para montar';
+      let statusTone: 'late' | 'warn' | 'act' | 'ok' = 'ok';
+      let targetSection: NavSection = 'pedidos';
+
+      if (maxDays >= 5) {
+        stage = 3;
+        stageLabel = t.overdue;
+        detail =
+          lang === 'en'
+            ? `${v.pendingOrders.length} parts in transit · ${maxDays}d waiting`
+            : `${v.pendingOrders.length} ${v.pendingOrders.length === 1 ? 'pieza' : 'piezas'} en camino · ${maxDays} días`;
+        statusTone = 'late';
+        targetSection = 'pedidos';
+      } else if (noQuote.length > 0) {
+        stage = 1;
+        stageLabel = t.noQuote;
+        detail =
+          lang === 'en'
+            ? `${noQuote.length} parts without supplier quote`
+            : `${noQuote.length} ${noQuote.length === 1 ? 'pieza' : 'piezas'} sin precio de proveedor`;
+        statusTone = 'warn';
+        targetSection = 'inspecciones';
+      } else if (readyToOrder.length > 0) {
+        stage = 2;
+        stageLabel = t.readyToOrder;
+        detail =
+          lang === 'en'
+            ? `${readyToOrder.length} quoted parts ready to order`
+            : `${readyToOrder.length} ${readyToOrder.length === 1 ? 'pieza lista' : 'piezas listas'} para pedir`;
+        statusTone = 'act';
+        targetSection = 'inspecciones';
+      } else if (v.pendingOrders.length > 0) {
+        stage = 3;
+        stageLabel = t.inTransit;
+        detail =
+          lang === 'en'
+            ? `${v.pendingOrders.length} parts ordered · ${maxDays}d ago`
+            : `${v.pendingOrders.length} ${v.pendingOrders.length === 1 ? 'pieza' : 'piezas'} en camino · hace ${maxDays} d`;
+        statusTone = maxDays >= 3 ? 'warn' : 'act';
+        targetSection = 'pedidos';
+      }
+
+      list.push({
+        matricula: v.matricula,
+        marca: v.marca || (lang === 'en' ? 'Unspecified model' : 'Sin modelo'),
+        cliente: v.cliente || '—',
+        stage,
+        stageLabel,
+        detail,
+        statusTone,
+        daysWaiting: maxDays,
+        targetSection,
+      });
+    });
+
+    const filtered = q
+      ? list.filter(
+          (v) =>
+            v.matricula.toLowerCase().includes(q) ||
+            v.marca.toLowerCase().includes(q) ||
+            v.cliente.toLowerCase().includes(q)
+        )
+      : list;
+
+    const toneRank = { late: 0, warn: 1, act: 2, ok: 3 };
+    return filtered.sort(
+      (a, b) => toneRank[a.statusTone] - toneRank[b.statusTone] || b.daysWaiting - a.daysWaiting
+    );
+  }, [inspecciones, pedidos, q, lang, t]);
+
+  // Prioritized attention queue
+  const attentionItems = useMemo<AttentionItem[]>(() => {
+    const out: AttentionItem[] = [];
+
+    // 1) Overdue orders (>= 5 days)
+    const lateByPlate = new Map<string, Pedido[]>();
+    pedidos
+      .filter((p) => p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5)
+      .forEach((p) => {
+        const arr = lateByPlate.get(p.matricula) || [];
+        arr.push(p);
+        lateByPlate.set(p.matricula, arr);
+      });
+
+    lateByPlate.forEach((items, plate) => {
+      const provs = [...new Set(items.map((i) => i.proveedor))];
+      const maxD = Math.max(...items.map((i) => daysSince(i.fechaPedido)));
+      out.push({
+        id: `late_${plate}`,
+        priority: 0,
+        tone: 'late',
+        plate,
+        title:
+          lang === 'en'
+            ? `Follow up with ${provs.join(', ')}`
+            : `Reclamar a ${provs.join(', ')}`,
+        meta: `${items[0].marca} · ${items.length} ${
+          lang === 'en'
+            ? items.length === 1
+              ? 'part'
+              : 'parts'
+            : items.length === 1
+            ? 'pieza'
+            : 'piezas'
+        } · ${maxD} ${t.daysWaiting}`,
+        target: 'pedidos',
+      });
+    });
+
+    // 2) Quoted inspection parts ready to order
+    inspecciones.forEach((insp) => {
+      const ready = insp.piezas.filter((p) => p.estado === 'pendiente' && p.precios.length > 0);
+      if (ready.length > 0) {
+        const bestTotal = ready.reduce(
+          (acc, pz) => acc + Math.min(...pz.precios.map((c) => netPrice(c.precio, c.descuento))),
+          0
+        );
+        out.push({
+          id: `order_${insp.id}`,
+          priority: 1,
+          tone: 'act',
+          plate: insp.matricula,
+          title:
+            lang === 'en'
+              ? `Order ${ready.length} quoted ${ready.length === 1 ? 'part' : 'parts'}`
+              : `Pedir ${ready.length} ${ready.length === 1 ? 'pieza' : 'piezas'} con precio`,
+          meta: `${insp.marca} · ${lang === 'en' ? 'from' : 'desde'} ${formatEur(
+            withVat(bestTotal)
+          )} ${t.withVat}`,
+          target: 'inspecciones',
+        });
+      }
+
+      const missing = insp.piezas.filter((p) => p.estado === 'pendiente' && p.precios.length === 0);
+      if (missing.length > 0) {
+        out.push({
+          id: `quote_${insp.id}`,
+          priority: 2,
+          tone: 'warn',
+          plate: insp.matricula,
+          title:
+            lang === 'en'
+              ? `Request quotes for ${missing.length} ${missing.length === 1 ? 'part' : 'parts'}`
+              : `Pedir precio de ${missing.length} ${missing.length === 1 ? 'pieza' : 'piezas'}`,
+          meta: `${insp.marca} · ${missing.map((m) => m.nombre).slice(0, 2).join(', ')}`,
+          target: 'inspecciones',
+        });
+      }
+    });
+
+    const filtered = q
+      ? out.filter(
+          (item) =>
+            item.plate.toLowerCase().includes(q) ||
+            item.title.toLowerCase().includes(q) ||
+            item.meta.toLowerCase().includes(q)
+        )
+      : out;
+
+    return filtered.sort((a, b) => a.priority - b.priority);
+  }, [inspecciones, pedidos, q, lang, t]);
+
+  // KPI computations
+  const pendingOrders = pedidos.filter((p) => p.estado === 'pedido');
+  const pendingTotalVat = pendingOrders.reduce(
+    (sum, p) => sum + withVat(netPrice(p.precio, p.descuento)),
+    0
+  );
+  const openHojas = hojas.filter((h) => h.estado === 'abierta');
+  const totalOpenPanels = openHojas.reduce((sum, h) => sum + h.piezas.length, 0);
+  const overdueCount = pendingOrders.filter((p) => daysSince(p.fechaPedido) >= 5).length;
+
+  // Upcoming appointments (today & next 3 days)
+  const todayIso = isoDaysAgo(0);
+  const upcomingCitas = useMemo(
+    () =>
+      [...citas]
+        .filter((c) => c.fecha >= todayIso)
+        .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora))
+        .slice(0, 4),
+    [citas, todayIso]
+  );
+
+  // Recent activity feed derived from actual records
+  const activityFeed = useMemo(() => {
+    const events: {
+      id: string;
+      text: string;
+      plate: string;
+      who: string;
+      date: string;
+      target: NavSection;
+    }[] = [];
+
+    pedidos.slice(0, 4).forEach((p) => {
+      events.push({
+        id: `ev_p_${p.id}`,
+        text:
+          p.estado === 'recibido'
+            ? lang === 'en'
+              ? `Received ${p.pieza}`
+              : `Recibido: ${p.pieza}`
+            : lang === 'en'
+            ? `Ordered ${p.pieza} (${p.proveedor})`
+            : `Pedido a ${p.proveedor}: ${p.pieza}`,
+        plate: p.matricula,
+        who: p.anotadoPor || 'Taller',
+        date: p.fechaRecibido || p.fechaPedido,
+        target: 'pedidos',
+      });
+    });
+
+    inspecciones.slice(0, 3).forEach((i) => {
+      events.push({
+        id: `ev_i_${i.id}`,
+        text:
+          lang === 'en'
+            ? `Inspection logged (${i.piezas.length} parts)`
+            : `Inspección abierta (${i.piezas.length} piezas)`,
+        plate: i.matricula,
+        who: i.anotadoPor || 'Taller',
+        date: i.creada,
+        target: 'inspecciones',
+      });
+    });
+
+    openHojas.slice(0, 2).forEach((h) => {
+      events.push({
+        id: `ev_h_${h.id}`,
+        text:
+          lang === 'en'
+            ? `Work order assigned to ${h.trabajador}`
+            : `Hoja asignada a ${h.trabajador}`,
+        plate: h.matricula,
+        who: h.anotadoPor || 'Taller',
+        date: h.fechaRecepcion,
+        target: 'trabajos',
+      });
+    });
+
+    return events.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  }, [pedidos, inspecciones, openHojas, lang]);
+
+  const rowPad = density === 'compact' ? 'py-2.5 px-4' : 'py-3.5 px-5';
+
+  const toneColor: Record<'late' | 'warn' | 'act' | 'ok', string> = {
+    late: 'text-[var(--st-late)]',
+    warn: 'text-[var(--st-warn)]',
+    act: 'text-[var(--st-act)]',
+    ok: 'text-[var(--st-ok)]',
+  };
+
+  const renderToneIcon = (tone: 'late' | 'warn' | 'act' | 'ok') => {
+    if (tone === 'late') return <AlertTriangle className="w-4 h-4 shrink-0" />;
+    if (tone === 'warn') return <Tag className="w-4 h-4 shrink-0" />;
+    if (tone === 'act') return <ShoppingCart className="w-4 h-4 shrink-0" />;
+    return <CheckCircle2 className="w-4 h-4 shrink-0" />;
+  };
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Page Title & Date */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight balance">
+            {t.greeting}
+          </h1>
+          <p className="text-[13px] text-[var(--muted)] mt-1">{todayFormatted}</p>
+        </div>
+      </div>
+
+      {/* Unified 4-Column KPI Strip (single flat container, vertical dividers) */}
+      <section
+        aria-label={lang === 'en' ? 'Workshop summary' : 'Resumen numérico'}
+        className="bg-[var(--surface)] border border-[var(--line)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]"
+      >
+        <button
+          type="button"
+          onClick={() => onNavigate('inspecciones')}
+          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-tl-xl lg:rounded-l-xl"
+        >
+          <div className="text-[13px] text-[var(--muted)] font-medium">
+            {t.carsInShop}
+          </div>
+          <div className="mt-2 font-data text-[26px] font-semibold text-[var(--ink)] leading-none tabular">
+            {vehicles.length}
+          </div>
+          <div className="mt-2 text-[12px] text-[var(--faint)]">
+            {inspecciones.length}{' '}
+            {lang === 'en' ? 'active inspections' : 'inspecciones registradas'}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('pedidos')}
+          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-tr-xl lg:rounded-none"
+        >
+          <div className="text-[13px] text-[var(--muted)] font-medium">
+            {t.attention}
+          </div>
+          <div
+            className={`mt-2 font-data text-[26px] font-semibold leading-none tabular ${
+              overdueCount > 0 ? 'text-[var(--st-late)]' : 'text-[var(--ink)]'
+            }`}
+          >
+            {attentionItems.length}
+          </div>
+          <div className="mt-2 text-[12px] text-[var(--faint)]">
+            {overdueCount > 0
+              ? lang === 'en'
+                ? `${overdueCount} overdue > 5 days`
+                : `${overdueCount} con retraso (+5 días)`
+              : lang === 'en'
+              ? 'No overdue parts'
+              : 'Sin piezas con retraso'}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('pedidos')}
+          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-bl-xl lg:rounded-none"
+        >
+          <div className="text-[13px] text-[var(--muted)] font-medium">
+            {lang === 'en' ? 'Parts in transit' : 'Pedidos en camino'}
+          </div>
+          <div className="mt-2 flex items-baseline gap-2.5 flex-wrap">
+            <span className="font-data text-[26px] font-semibold text-[var(--ink)] leading-none tabular">
+              {pendingOrders.length}
+            </span>
+            <span className="font-data text-[13px] text-[var(--muted)] tabular">
+              {formatEur(pendingTotalVat)}
+            </span>
+          </div>
+          <div className="mt-2 text-[12px] text-[var(--faint)]">
+            {lang === 'en' ? 'Estimated total incl. 21% VAT' : 'Importe total con IVA (21%)'}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('trabajos')}
+          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-br-xl lg:rounded-r-xl"
+        >
+          <div className="text-[13px] text-[var(--muted)] font-medium">
+            {lang === 'en' ? 'Open work orders' : 'Hojas de trabajo abiertas'}
+          </div>
+          <div className="mt-2 font-data text-[26px] font-semibold text-[var(--ink)] leading-none tabular">
+            {openHojas.length}
+          </div>
+          <div className="mt-2 text-[12px] text-[var(--faint)]">
+            {totalOpenPanels}{' '}
+            {lang === 'en' ? 'body panels assigned' : 'piezas de carrocería asignadas'}
+          </div>
+        </button>
+      </section>
+
+      {/* Main 2-Column Asymmetric Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Primary Column (8 cols) */}
+        <div className="lg:col-span-8 space-y-6 min-w-0">
+          {/* Action Queue: Needs Attention */}
+          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {t.attention}
+              </h2>
+              <span className="font-data text-[12px] text-[var(--muted)] tabular">
+                {attentionItems.length}
+              </span>
+            </div>
+
+            {attentionItems.length === 0 ? (
+              <div className="px-5 py-10 text-center text-[14px] text-[var(--muted)]">
+                {q
+                  ? t.emptySearch
+                  : lang === 'en'
+                  ? 'All clear — nothing urgent pending right now.'
+                  : 'Todo al día. No hay acciones urgentes pendientes.'}
+              </div>
+            ) : (
+              <div className="divide-y divide-[var(--line-soft)]">
+                {attentionItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onNavigate(item.target, item.plate)}
+                    className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors group`}
+                  >
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <span className={`mt-0.5 ${toneColor[item.tone]}`}>
+                        {renderToneIcon(item.tone)}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <span className="text-[14px] font-semibold text-[var(--ink)]">
+                            {item.title}
+                          </span>
+                          <span className="font-plate text-[13px] font-bold text-[var(--ink-secondary)]">
+                            {item.plate}
+                          </span>
+                        </div>
+                        <div className="text-[13px] text-[var(--muted)] truncate mt-0.5">
+                          {item.meta}
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[var(--faint)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 transition-all shrink-0" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Vehicles in Workshop Pipeline Table */}
+          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {t.carsInShop}
+              </h2>
+              <span className="font-data text-[12px] text-[var(--muted)] tabular">
+                {vehicles.length} {lang === 'en' ? 'vehicles' : 'vehículos'}
+              </span>
+            </div>
+
+            {vehicles.length === 0 ? (
+              <div className="px-5 py-10 text-center text-[14px] text-[var(--muted)]">
+                {t.emptySearch}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[var(--line-soft)] text-[12px] font-medium text-[var(--muted)]">
+                      <th className="py-2.5 pl-5 pr-3 font-medium">
+                        {lang === 'en' ? 'Vehicle' : 'Vehículo'}
+                      </th>
+                      <th className="py-2.5 px-3 font-medium hidden sm:table-cell">
+                        {lang === 'en' ? 'Workflow' : 'Progreso'}
+                      </th>
+                      <th className="py-2.5 px-3 font-medium">
+                        {lang === 'en' ? 'Status' : 'Estado'}
+                      </th>
+                      <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                        {lang === 'en' ? 'Wait' : 'Espera'}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--line-soft)]">
+                    {vehicles.map((v) => (
+                      <tr
+                        key={v.matricula}
+                        onClick={() => onNavigate(v.targetSection, v.matricula)}
+                        className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+                      >
+                        <td className="py-3 pl-5 pr-3 align-middle">
+                          <div className="flex items-center gap-2.5">
+                            <span className="font-plate text-[15px] font-bold text-[var(--ink)] whitespace-nowrap">
+                              {v.matricula}
+                            </span>
+                            <span className="text-[14px] font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[240px]">
+                              {v.marca}
+                            </span>
+                          </div>
+                          <div className="text-[12px] text-[var(--muted)] mt-0.5 truncate">
+                            {v.cliente}
+                            <span className="sm:hidden"> · {v.detail}</span>
+                          </div>
+                        </td>
+
+                        <td className="py-3 px-3 align-middle hidden sm:table-cell">
+                          <div
+                            className="flex items-center gap-1 w-24"
+                            aria-label={`${v.stage} / 4`}
+                          >
+                            {[1, 2, 3, 4].map((step) => (
+                              <span
+                                key={step}
+                                className={`h-1.5 flex-1 rounded-full ${
+                                  step <= v.stage
+                                    ? v.statusTone === 'late' && step === v.stage
+                                      ? 'bg-[var(--st-late)]'
+                                      : v.statusTone === 'ok'
+                                      ? 'bg-[var(--st-ok)]'
+                                      : 'bg-[var(--accent)]'
+                                    : 'bg-[var(--line)]'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <div className="text-[12px] text-[var(--muted)] mt-1 truncate max-w-[220px]">
+                            {v.detail}
+                          </div>
+                        </td>
+
+                        <td className="py-3 px-3 align-middle whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
+                              toneColor[v.statusTone]
+                            }`}
+                          >
+                            {renderToneIcon(v.statusTone)}
+                            <span>{v.stageLabel}</span>
+                          </span>
+                        </td>
+
+                        <td className="py-3 pl-3 pr-5 align-middle text-right whitespace-nowrap">
+                          <span className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
+                            {v.daysWaiting > 0
+                              ? `${v.daysWaiting}d`
+                              : '—'}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Right Secondary Column (4 cols) */}
+        <aside className="lg:col-span-4 space-y-6 min-w-0">
+          {/* Upcoming Schedule */}
+          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Upcoming schedule' : 'Próximas citas'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('calendario')}
+                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
+              >
+                {lang === 'en' ? 'View calendar' : 'Ver agenda'}
+              </button>
+            </div>
+            <div className="divide-y divide-[var(--line-soft)]">
+              {upcomingCitas.length === 0 ? (
+                <div className="px-5 py-6 text-[13px] text-[var(--muted)]">
+                  {lang === 'en' ? 'No upcoming appointments.' : 'Sin citas próximas.'}
+                </div>
+              ) : (
+                upcomingCitas.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => onEditCita(c)}
+                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start gap-3"
+                  >
+                    <div className="shrink-0 w-12 pt-0.5">
+                      <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+                        {c.hora}
+                      </div>
+                      <div className="text-[11px] text-[var(--faint)]">
+                        {formatShortDate(c.fecha, lang)}
+                      </div>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-plate text-[14px] font-bold text-[var(--ink)]">
+                          {c.matricula}
+                        </span>
+                        <span className="text-[13px] text-[var(--ink-secondary)] truncate">
+                          {c.marca}
+                        </span>
+                      </div>
+                      <div className="text-[12px] text-[var(--muted)] truncate mt-0.5">
+                        {c.motivo}
+                      </div>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* Active Bodywork Summary */}
+          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Active bodywork' : 'Chapa y pintura'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => onNavigate('trabajos')}
+                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
+              >
+                {lang === 'en' ? 'All sheets' : 'Ver hojas'}
+              </button>
+            </div>
+            <div className="divide-y divide-[var(--line-soft)]">
+              {openHojas.length === 0 ? (
+                <div className="px-5 py-6 text-[13px] text-[var(--muted)]">
+                  {lang === 'en' ? 'No open work orders.' : 'Sin hojas abiertas.'}
+                </div>
+              ) : (
+                openHojas.map((h) => (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => onNavigate('trabajos', h.matricula)}
+                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Wrench className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                        <span className="font-plate text-[14px] font-bold text-[var(--ink)]">
+                          {h.matricula}
+                        </span>
+                        <span className="text-[13px] text-[var(--ink-secondary)] truncate">
+                          {h.marca}
+                        </span>
+                      </div>
+                      <div className="text-[12px] text-[var(--muted)] mt-0.5">
+                        {h.trabajador} · {h.piezas.length}{' '}
+                        {lang === 'en' ? 'panels' : 'piezas'} ·{' '}
+                        {lang === 'en' ? 'Due' : 'Entrega'} {formatShortDate(h.fechaEntrega, lang)}
+                      </div>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </section>
+
+          {/* Recent Activity Feed */}
+          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {t.recentActivity}
+              </h2>
+              <Clock className="w-4 h-4 text-[var(--faint)]" aria-hidden="true" />
+            </div>
+            <div className="divide-y divide-[var(--line-soft)]">
+              {activityFeed.map((ev) => (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={() => onNavigate(ev.target, ev.plate)}
+                  className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors"
+                >
+                  <div className="text-[13px] text-[var(--ink)] leading-snug">
+                    {ev.text}
+                  </div>
+                  <div className="mt-1 flex items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
+                    <span className="truncate">
+                      <span className="font-plate font-bold text-[var(--ink-secondary)]">
+                        {ev.plate}
+                      </span>{' '}
+                      · {ev.who}
+                    </span>
+                    <span className="shrink-0">{formatShortDate(ev.date, lang)}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+};
