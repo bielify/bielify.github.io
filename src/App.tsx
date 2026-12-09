@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { AjustesView } from './components/AjustesView';
 import { AnalisisView, buildAnalyticsCsv } from './components/AnalisisView';
 import { CalendarioView } from './components/CalendarioView';
@@ -928,13 +929,22 @@ export default function App() {
           onSearchChange={setSearchQuery}
           onPrimaryAction={handlePrimaryAction}
           onOpenMobile={() => setMobileMenuOpen(true)}
-          puedeVolver={active !== 'inicio' || pasosAtras > 0}
-          onBack={goBack}
           onHome={() => handleNavigate('inicio')}
           lang={lang}
         />
 
         <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          {/* Atrás: arriba a la izquierda del contenido, bajo el menú */}
+          {(active !== 'inicio' || pasosAtras > 0) && (
+            <button
+              type="button"
+              onClick={goBack}
+              className="no-print -mt-2 sm:-mt-3 mb-3 -ml-2 inline-flex items-center gap-1.5 h-8 pl-2 pr-3 rounded-lg text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
+              {lang === 'en' ? 'Back' : 'Atrás'}
+            </button>
+          )}
           {active === 'inicio' && (
             <InicioView
               inspecciones={inspecciones}

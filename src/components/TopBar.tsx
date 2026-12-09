@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Database, Download, Menu, Plus, Search, X } from 'lucide-react';
+import { Database, Download, Menu, Plus, Search, X } from 'lucide-react';
 import { COPY } from '../data/seedData';
 import { Lang, NavSection } from '../types/bielify';
 
@@ -9,8 +9,6 @@ interface TopBarProps {
   onSearchChange: (q: string) => void;
   onPrimaryAction: () => void;
   onOpenMobile: () => void;
-  puedeVolver: boolean;
-  onBack: () => void;
   onHome: () => void;
   lang: Lang;
 }
@@ -21,8 +19,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSearchChange,
   onPrimaryAction,
   onOpenMobile,
-  puedeVolver,
-  onBack,
   onHome,
   lang,
 }) => {
@@ -47,18 +43,6 @@ export const TopBar: React.FC<TopBarProps> = ({
           >
             <Menu className="w-5 h-5" />
           </button>
-          {puedeVolver && (
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex items-center gap-1.5 h-9 pl-2 pr-2 sm:pr-3 -ml-1 rounded-lg border border-[var(--line)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors"
-              aria-label={lang === 'en' ? 'Back' : 'Atrás'}
-              title={lang === 'en' ? 'Back' : 'Atrás'}
-            >
-              <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
-              <span className="hidden sm:inline">{lang === 'en' ? 'Back' : 'Atrás'}</span>
-            </button>
-          )}
           <div className="flex items-center gap-2 text-[14px] whitespace-nowrap">
             <button
               type="button"
