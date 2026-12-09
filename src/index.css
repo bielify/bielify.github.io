@@ -235,3 +235,31 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+/* Dibujo del coche (hojas de trabajo): contorno de cada pieza; al pasar el
+   cursor cambia de tono y la pieza marcada va rellena con su número. */
+.car-dibujo path,
+.car-dibujo circle {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.car-dibujo .zona { cursor: pointer; outline: none; }
+.car-dibujo .z-fill {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.2px;
+  transition: fill 0.12s ease;
+}
+.car-dibujo .z-deco { fill: none; stroke: var(--muted); stroke-width: 0.8px; }
+.car-dibujo .zsel .z-deco { stroke: color-mix(in srgb, var(--surface) 50%, transparent); }
+.car-dibujo .d-linea { fill: none; stroke: var(--ink); stroke-width: 1.1px; }
+.car-dibujo .d-suave { fill: none; stroke: var(--faint); stroke-width: 0.8px; }
+.car-dibujo .d-rueda { fill: var(--surface); stroke: var(--ink); stroke-width: 1.1px; }
+.car-dibujo .d-rotulo { fill: var(--faint); font-weight: 600; letter-spacing: 0.08em; }
+.car-dibujo .d-num { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5px; }
+.car-dibujo .d-num-t { fill: #141512; font-weight: 700; text-anchor: middle; }
+.car-dibujo .zona:hover .z-fill { fill: color-mix(in srgb, var(--ink) 12%, var(--surface)); }
+.car-dibujo .zona:focus-visible .z-fill { fill: var(--st-act-bg); }
+.car-dibujo .zsel .z-fill { fill: var(--ink); stroke: var(--surface); }
+.car-dibujo .zona.zsel:hover .z-fill,
+.car-dibujo .zona.zsel:focus-visible .z-fill { fill: color-mix(in srgb, var(--ink) 72%, var(--surface)); }
