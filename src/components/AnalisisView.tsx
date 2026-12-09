@@ -529,18 +529,18 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
   const maxSupplierVat = Math.max(1, ...metrics.suppliers.map((s) => s.totalVat));
   const maxWorkerPanels = Math.max(1, ...metrics.workers.map((w) => w.paneles));
 
-  const rowPy = density === 'compact' ? 'py-2.5' : 'py-3.5';
+  const rowPy = density === 'compact' ? 'py-3' : 'py-4';
   const hasPeriodFilter = Boolean(selectedYear || selectedMonth);
 
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header + Period Selector */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
+          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-[var(--ink)]">
             {t.nav.analisis}
           </h1>
-          <p className="text-[13px] text-[var(--muted)] mt-1">
+          <p className="text-meta text-[var(--muted)] mt-1">
             {lang === 'en'
               ? 'Detailed parts spend, supplier discounts, per-supplier & per-part stats, and bodywork by worker.'
               : 'Desglose de gasto en piezas, descuentos, estadísticas por proveedor y recambio, y carrocería por técnico.'}
@@ -555,7 +555,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               setSelectedYear(e.target.value);
               setSelectedMonth('');
             }}
-            className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] tabular"
+            className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-meta font-data text-[var(--ink)] tabular"
           >
             <option value="">{lang === 'en' ? 'All years' : 'Todos los años'}</option>
             {yearOptions.map((y) => (
@@ -569,7 +569,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             aria-label={lang === 'en' ? 'Filter by month' : 'Filtrar por mes'}
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+            className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-meta text-[var(--ink)]"
           >
             <option value="">{lang === 'en' ? 'All months' : 'Todos los meses'}</option>
             {monthOptions.map((m) => (
@@ -586,7 +586,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 setSelectedYear('');
                 setSelectedMonth('');
               }}
-              className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--accent-ink)]"
+              className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-caption font-semibold text-[var(--accent-ink)]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Reset' : 'Todo'}</span>
@@ -597,57 +597,57 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
 
       {/* Unified 4-Column Top KPI Strip */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
-        <div className="p-5">
-          <div className="text-[13px] text-[var(--muted)] font-medium">
+        <div className="p-6">
+          <div className="text-meta text-[var(--muted)] font-medium">
             {lang === 'en' ? 'Total parts spend (incl. VAT)' : 'Gasto total en piezas (con IVA)'}
           </div>
-          <div className="mt-2 font-data text-[24px] font-semibold text-[var(--ink)] tabular leading-none">
+          <div className="mt-2 font-data text-stat font-semibold text-[var(--ink)] tabular leading-none">
             {formatEur(metrics.totalWithVat)}
           </div>
-          <div className="mt-2 font-data text-[12px] text-[var(--faint)] tabular">
+          <div className="mt-2 font-data text-caption text-[var(--faint)] tabular">
             {formatEur(metrics.netTotal)} {t.base} · {formatEur(metrics.vatAmount)} IVA
           </div>
         </div>
 
-        <div className="p-5">
-          <div className="text-[13px] text-[var(--muted)] font-medium">
+        <div className="p-6">
+          <div className="text-meta text-[var(--muted)] font-medium">
             {lang === 'en' ? 'Supplier discount saved' : 'Ahorro por descuentos'}
           </div>
-          <div className="mt-2 font-data text-[24px] font-semibold text-[var(--st-ok)] tabular leading-none">
+          <div className="mt-2 font-data text-stat font-semibold text-[var(--st-ok)] tabular leading-none">
             {formatEur(metrics.discountSavedBase)}
           </div>
-          <div className="mt-2 font-data text-[12px] text-[var(--faint)] tabular">
+          <div className="mt-2 font-data text-caption text-[var(--faint)] tabular">
             {metrics.effectiveDiscountPct.toFixed(1)}%{' '}
             {lang === 'en' ? 'effective' : 'efectivo'} · {metrics.minDiscount}%–
             {metrics.maxDiscount}%
           </div>
         </div>
 
-        <div className="p-5">
-          <div className="text-[13px] text-[var(--muted)] font-medium">
+        <div className="p-6">
+          <div className="text-meta text-[var(--muted)] font-medium">
             {lang === 'en' ? 'Avg. order value (incl. VAT)' : 'Ticket medio por pieza'}
           </div>
-          <div className="mt-2 font-data text-[24px] font-semibold text-[var(--ink)] tabular leading-none">
+          <div className="mt-2 font-data text-stat font-semibold text-[var(--ink)] tabular leading-none">
             {formatEur(metrics.avgOrderVat)}
           </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
+          <div className="mt-2 text-caption text-[var(--faint)]">
             {scopedPedidos.length}{' '}
             {lang === 'en' ? 'orders' : 'pedidos'} · {metrics.parts.length}{' '}
             {lang === 'en' ? 'distinct parts' : 'piezas distintas'}
           </div>
         </div>
 
-        <div className="p-5">
-          <div className="text-[13px] text-[var(--muted)] font-medium">
+        <div className="p-6">
+          <div className="text-meta text-[var(--muted)] font-medium">
             {lang === 'en' ? 'Bodywork volume' : 'Volumen de carrocería'}
           </div>
-          <div className="mt-2 font-data text-[24px] font-semibold text-[var(--ink)] tabular leading-none">
+          <div className="mt-2 font-data text-stat font-semibold text-[var(--ink)] tabular leading-none">
             {metrics.totalBodyPanels}{' '}
-            <span className="text-[14px] font-normal text-[var(--muted)]">
+            <span className="text-body font-normal text-[var(--muted)]">
               {lang === 'en' ? 'panels' : 'piezas'}
             </span>
           </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
+          <div className="mt-2 text-caption text-[var(--faint)]">
             {scopedHojas.length} {lang === 'en' ? 'work orders' : 'hojas'} ·{' '}
             {metrics.workers.length} {lang === 'en' ? 'workers' : 'técnicos'}
           </div>
@@ -658,21 +658,21 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Detailed Parts Spend Accounting Breakdown (5 cols) */}
         <section className="lg:col-span-5 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--line)]">
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+          <div className="px-6 py-4 border-b border-[var(--line)]">
+            <h2 className="text-title font-semibold text-[var(--ink)]">
               {lang === 'en'
                 ? 'Detailed parts spend & discounts'
                 : 'Desglose de gasto y descuentos'}
             </h2>
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+            <p className="text-caption text-[var(--muted)] mt-1">
               {lang === 'en'
                 ? 'Gross list value, negotiated supplier discounts, net base, and 21% VAT.'
                 : 'Desde el PVP bruto hasta el total con IVA, separando recibidos y en camino.'}
             </p>
           </div>
 
-          <div className="divide-y divide-[var(--line-soft)] text-[13px]">
-            <div className="px-5 py-3 flex items-center justify-between gap-4">
+          <div className="divide-y divide-[var(--line-soft)] text-meta">
+            <div className="px-6 py-3 flex items-center justify-between gap-4">
               <span className="text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Gross list price (before discounts)' : 'PVP bruto (sin descuento)'}
               </span>
@@ -680,7 +680,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 {formatEur(metrics.grossTotal)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4">
+            <div className="px-6 py-3 flex items-center justify-between gap-4">
               <span className="text-[var(--ink-secondary)]">
                 {lang === 'en'
                   ? `Supplier discounts (${metrics.avgDiscountPct.toFixed(1)}% avg)`
@@ -690,7 +690,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 −{formatEur(metrics.discountSavedBase)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4">
+            <div className="px-6 py-3 flex items-center justify-between gap-4">
               <span className="text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Net base (excl. VAT)' : 'Base imponible neta (sin IVA)'}
               </span>
@@ -698,7 +698,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 {formatEur(metrics.netTotal)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4">
+            <div className="px-6 py-3 flex items-center justify-between gap-4">
               <span className="text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'VAT (21%)' : 'IVA soportado (21%)'}
               </span>
@@ -706,15 +706,15 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 {formatEur(metrics.vatAmount)}
               </span>
             </div>
-            <div className="px-5 py-3.5 flex items-center justify-between gap-4 bg-[var(--surface-subtle)]/60">
+            <div className="px-6 py-4 flex items-center justify-between gap-4 bg-[var(--surface-subtle)]/60">
               <span className="font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Total spend (incl. VAT)' : 'Gasto total (con IVA)'}
               </span>
-              <span className="font-data text-[15px] font-semibold text-[var(--ink)] tabular">
+              <span className="font-data text-title font-semibold text-[var(--ink)] tabular">
                 {formatEur(metrics.totalWithVat)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4 text-[12px]">
+            <div className="px-6 py-3 flex items-center justify-between gap-4 text-caption">
               <span className="text-[var(--muted)]">
                 {lang === 'en'
                   ? `Received (${metrics.receivedCount} orders)`
@@ -724,7 +724,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 {formatEur(metrics.receivedVat)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4 text-[12px]">
+            <div className="px-6 py-3 flex items-center justify-between gap-4 text-caption">
               <span className="text-[var(--muted)]">
                 {lang === 'en'
                   ? `In transit (${metrics.pendingCount} orders)`
@@ -734,7 +734,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 {formatEur(metrics.pendingVat)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4 text-[12px]">
+            <div className="px-6 py-3 flex items-center justify-between gap-4 text-caption">
               <span className="text-[var(--muted)]">
                 {lang === 'en'
                   ? 'Estimated gross margin (quoted inspections)'
@@ -749,42 +749,42 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
 
         {/* Monthly Parts Spend Trend Table (7 cols) */}
         <section className="lg:col-span-7 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+          <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              <h2 className="text-title font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Monthly parts spend' : 'Gasto mensual en recambios'}
               </h2>
-              <p className="text-[12px] text-[var(--muted)] mt-0.5">
+              <p className="text-caption text-[var(--muted)] mt-1">
                 {lang === 'en'
                   ? 'Chronological spend and discount savings per month.'
                   : 'Evolución mensual de compras, ahorro por descuento y total con IVA.'}
               </p>
             </div>
-            <span className="font-data text-[12px] text-[var(--muted)] tabular">
+            <span className="font-data text-caption text-[var(--muted)] tabular">
               {metrics.monthlySpend.length}{' '}
               {lang === 'en' ? 'months' : 'meses'}
             </span>
           </div>
 
           {metrics.monthlySpend.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
+            <div className="px-6 py-10 text-center text-meta text-[var(--muted)]">
               {lang === 'en' ? 'No orders in selected period.' : 'Sin pedidos en este periodo.'}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
-                    <th className="py-2.5 pl-5 pr-3 font-medium">
+                  <tr className="border-b border-[var(--line-soft)] text-caption text-[var(--muted)]">
+                    <th className="py-3 pl-6 pr-3 font-medium">
                       {lang === 'en' ? 'Month' : 'Mes'}
                     </th>
-                    <th className="py-2.5 px-3 font-medium text-right">
+                    <th className="py-3 px-3 font-medium text-right">
                       {lang === 'en' ? 'Orders' : 'Pedidos'}
                     </th>
-                    <th className="py-2.5 px-3 font-medium text-right">
+                    <th className="py-3 px-3 font-medium text-right">
                       {lang === 'en' ? 'Saved' : 'Ahorro dto.'}
                     </th>
-                    <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                    <th className="py-3 pl-3 pr-6 font-medium text-right">
                       {lang === 'en' ? 'Total (VAT)' : 'Total (IVA)'}
                     </th>
                   </tr>
@@ -794,11 +794,11 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                     const pct = Math.round((m.vat / maxMonthVat) * 100);
                     return (
                       <tr key={m.ym}>
-                        <td className={`${rowPy} pl-5 pr-3`}>
-                          <div className="text-[14px] font-medium text-[var(--ink)]">
+                        <td className={`${rowPy} pl-6 pr-3`}>
+                          <div className="text-body font-medium text-[var(--ink)]">
                             {formatYm(m.ym, lang)}
                           </div>
-                          <div className="mt-1.5 h-1.5 w-full max-w-[220px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                          <div className="mt-2 h-1.5 w-full max-w-[220px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
                             <div
                               className="h-full rounded-full bg-[var(--accent)]"
                               style={{ width: `${pct}%` }}
@@ -806,17 +806,17 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                           </div>
                         </td>
                         <td
-                          className={`${rowPy} px-3 text-right font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                          className={`${rowPy} px-3 text-right font-data text-meta text-[var(--ink-secondary)] tabular`}
                         >
                           {m.orders}
                         </td>
                         <td
-                          className={`${rowPy} px-3 text-right font-data text-[13px] text-[var(--st-ok)] tabular`}
+                          className={`${rowPy} px-3 text-right font-data text-meta text-[var(--st-ok)] tabular`}
                         >
                           {formatEur(m.saved)}
                         </td>
                         <td
-                          className={`${rowPy} pl-3 pr-5 text-right font-data text-[13px] font-semibold text-[var(--ink)] tabular`}
+                          className={`${rowPy} pl-3 pr-6 text-right font-data text-meta font-semibold text-[var(--ink)] tabular`}
                         >
                           {formatEur(m.vat)}
                         </td>
@@ -832,47 +832,47 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
 
       {/* SECTION 3: Detailed Statistics for Each Supplier (Expandable) */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+        <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+            <h2 className="text-title font-semibold text-[var(--ink)]">
               {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
             </h2>
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+            <p className="text-caption text-[var(--muted)] mt-1">
               {lang === 'en'
                 ? 'Volume, average & range of discounts, savings, delivery speed, and delays. Click a row to inspect orders.'
                 : 'Volumen, descuento medio y rango, ahorro logrado, plazo medio de entrega y retrasos. Pulsa para ver sus pedidos.'}
             </p>
           </div>
-          <span className="font-data text-[12px] text-[var(--muted)] tabular">
+          <span className="font-data text-caption text-[var(--muted)] tabular">
             {metrics.suppliers.length}
           </span>
         </div>
 
         {metrics.suppliers.length === 0 ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
+          <div className="px-6 py-10 text-center text-meta text-[var(--muted)]">
             {t.emptySearch}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
-                  <th className="py-2.5 pl-5 pr-3 font-medium">
+                <tr className="border-b border-[var(--line-soft)] text-caption text-[var(--muted)]">
+                  <th className="py-3 pl-6 pr-3 font-medium">
                     {lang === 'en' ? 'Supplier' : 'Proveedor'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Orders' : 'Pedidos'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Discount' : 'Descuento'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Saved' : 'Ahorro'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Avg. delivery' : 'Plazo med.'}
                   </th>
-                  <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                  <th className="py-3 pl-3 pr-6 font-medium text-right">
                     {lang === 'en' ? 'Total (VAT)' : 'Total (IVA)'}
                   </th>
                 </tr>
@@ -889,9 +889,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         }
                         className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
                       >
-                        <td className={`${rowPy} pl-5 pr-3 align-middle`}>
-                          <div className="flex items-start gap-2.5">
-                            <span className="mt-0.5 text-[var(--muted)] shrink-0">
+                        <td className={`${rowPy} pl-6 pr-3 align-middle`}>
+                          <div className="flex items-start gap-2">
+                            <span className="mt-1 text-[var(--muted)] shrink-0">
                               {isOpen ? (
                                 <ChevronDown className="w-4 h-4" />
                               ) : (
@@ -900,20 +900,20 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                             </span>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[14px] font-semibold text-[var(--ink)]">
+                                <span className="text-body font-semibold text-[var(--ink)]">
                                   {sup.nombre}
                                 </span>
-                                <span className="font-data text-[11px] text-[var(--muted)] tabular">
+                                <span className="font-data text-overline text-[var(--muted)] tabular">
                                   {sup.sharePct.toFixed(0)}%
                                 </span>
                               </div>
-                              <div className="mt-1.5 h-1.5 w-full max-w-[200px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                              <div className="mt-2 h-1.5 w-full max-w-[200px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
                                 <div
                                   className="h-full rounded-full bg-[var(--accent)]"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
-                              <div className="mt-1 text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
+                              <div className="mt-1 text-caption text-[var(--muted)] flex items-center gap-2 flex-wrap">
                                 <span>
                                   {sup.vehicleCount}{' '}
                                   {lang === 'en' ? 'vehicles' : 'coches'} · {sup.received}{' '}
@@ -932,16 +932,16 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         </td>
 
                         <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                          className={`${rowPy} px-3 text-right align-middle font-data text-meta text-[var(--ink-secondary)] tabular`}
                         >
                           {sup.count}
                         </td>
 
                         <td className={`${rowPy} px-3 text-right align-middle whitespace-nowrap`}>
-                          <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+                          <div className="font-data text-meta font-semibold text-[var(--ink)] tabular">
                             {sup.avgDisc.toFixed(1)}%
                           </div>
-                          <div className="font-data text-[11px] text-[var(--faint)] tabular">
+                          <div className="font-data text-overline text-[var(--faint)] tabular">
                             {sup.minDisc === sup.maxDisc
                               ? `${sup.minDisc}%`
                               : `${sup.minDisc}%–${sup.maxDisc}%`}
@@ -949,24 +949,24 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         </td>
 
                         <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] font-medium text-[var(--st-ok)] tabular whitespace-nowrap`}
+                          className={`${rowPy} px-3 text-right align-middle font-data text-meta font-medium text-[var(--st-ok)] tabular whitespace-nowrap`}
                         >
                           {formatEur(sup.saved)}
                         </td>
 
                         <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular whitespace-nowrap`}
+                          className={`${rowPy} px-3 text-right align-middle font-data text-meta text-[var(--ink-secondary)] tabular whitespace-nowrap`}
                         >
                           {sup.avgLeadDays !== null
                             ? `${sup.avgLeadDays.toFixed(1)}d`
                             : '—'}
                         </td>
 
-                        <td className={`${rowPy} pl-3 pr-5 text-right align-middle whitespace-nowrap`}>
-                          <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+                        <td className={`${rowPy} pl-3 pr-6 text-right align-middle whitespace-nowrap`}>
+                          <div className="font-data text-meta font-semibold text-[var(--ink)] tabular">
                             {formatEur(sup.totalVat)}
                           </div>
-                          <div className="font-data text-[11px] text-[var(--muted)] tabular">
+                          <div className="font-data text-overline text-[var(--muted)] tabular">
                             {formatEur(sup.net)} {t.base}
                           </div>
                         </td>
@@ -976,16 +976,16 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         <tr>
                           <td
                             colSpan={6}
-                            className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] px-5 py-3"
+                            className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] px-6 py-3"
                           >
                             <div className="divide-y divide-[var(--line-soft)]">
                               {sup.orders.map((o) => (
                                 <div
                                   key={o.id}
-                                  className="py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
+                                  className="py-2 flex flex-wrap items-center justify-between gap-2 text-caption"
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="font-plate text-[13px] font-bold text-[var(--ink)]">
+                                    <span className="font-plate text-meta font-bold text-[var(--ink)]">
                                       {o.matricula}
                                     </span>
                                     <span className="text-[var(--ink)] font-medium truncate">
@@ -1018,19 +1018,19 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
 
       {/* SECTION 4: Statistics for Each Car Part */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="px-6 py-4 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+            <h2 className="text-title font-semibold text-[var(--ink)]">
               {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
             </h2>
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+            <p className="text-caption text-[var(--muted)] mt-1">
               {lang === 'en'
                 ? 'Frequency, average net cost, supplier discount, best supplier, and total spend per part.'
                 : 'Frecuencia de compra, coste neto medio, descuento, mejor proveedor y gasto acumulado por recambio.'}
             </p>
           </div>
 
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto">
+          <div className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto">
             {(
               [
                 { id: 'spend', es: 'Mayor gasto', en: 'Top spend' },
@@ -1042,7 +1042,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 key={btn.id}
                 type="button"
                 onClick={() => setPartSort(btn.id)}
-                className={`px-2.5 py-1 rounded-md text-[12px] transition-colors whitespace-nowrap ${
+                className={`px-3 py-1 rounded-md text-caption transition-colors whitespace-nowrap ${
                   partSort === btn.id
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -1055,30 +1055,30 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         </div>
 
         {metrics.parts.length === 0 ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
+          <div className="px-6 py-10 text-center text-meta text-[var(--muted)]">
             {t.emptySearch}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
-                  <th className="py-2.5 pl-5 pr-3 font-medium">
+                <tr className="border-b border-[var(--line-soft)] text-caption text-[var(--muted)]">
+                  <th className="py-3 pl-6 pr-3 font-medium">
                     {lang === 'en' ? 'Car part' : 'Pieza / recambio'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium">
+                  <th className="py-3 px-3 font-medium">
                     {lang === 'en' ? 'Best supplier' : 'Mejor proveedor'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Orders' : 'Veces'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Avg. net' : 'Neto med.'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Avg. disc.' : 'Dto. med.'}
                   </th>
-                  <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                  <th className="py-3 pl-3 pr-6 font-medium text-right">
                     {lang === 'en' ? 'Total (VAT)' : 'Total (IVA)'}
                   </th>
                 </tr>
@@ -1089,14 +1089,14 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                     key={pt.key}
                     className="hover:bg-[var(--surface-hover)] transition-colors"
                   >
-                    <td className={`${rowPy} pl-5 pr-3 align-middle`}>
-                      <div className="text-[14px] font-medium text-[var(--ink)]">
+                    <td className={`${rowPy} pl-6 pr-3 align-middle`}>
+                      <div className="text-body font-medium text-[var(--ink)]">
                         {pt.nombre}
                       </div>
-                      <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                      <div className="text-caption text-[var(--muted)] mt-1 flex items-center gap-2 flex-wrap">
                         {pt.referencia && (
                           <>
-                            <span className="font-data text-[11px]">{pt.referencia}</span>
+                            <span className="font-data text-overline">{pt.referencia}</span>
                             <span aria-hidden="true">·</span>
                           </>
                         )}
@@ -1113,33 +1113,33 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                       </div>
                     </td>
                     <td className={`${rowPy} px-3 align-middle`}>
-                      <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                      <div className="text-meta font-medium text-[var(--ink-secondary)]">
                         {pt.bestSupplier}
                       </div>
                       {pt.supplierList.length > 1 && (
-                        <div className="text-[11px] text-[var(--faint)]">
+                        <div className="text-overline text-[var(--faint)]">
                           +{pt.supplierList.length - 1}{' '}
                           {lang === 'en' ? 'other' : 'más'}
                         </div>
                       )}
                     </td>
                     <td
-                      className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                      className={`${rowPy} px-3 text-right align-middle font-data text-meta text-[var(--ink-secondary)] tabular`}
                     >
                       {pt.count}
                     </td>
                     <td
-                      className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular whitespace-nowrap`}
+                      className={`${rowPy} px-3 text-right align-middle font-data text-meta text-[var(--ink-secondary)] tabular whitespace-nowrap`}
                     >
                       {formatEur(pt.avgNet)}
                     </td>
                     <td
-                      className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--st-ok)] font-medium tabular`}
+                      className={`${rowPy} px-3 text-right align-middle font-data text-meta text-[var(--st-ok)] font-medium tabular`}
                     >
                       {pt.avgDisc.toFixed(0)}%
                     </td>
                     <td
-                      className={`${rowPy} pl-3 pr-5 text-right align-middle font-data text-[13px] font-semibold text-[var(--ink)] tabular whitespace-nowrap`}
+                      className={`${rowPy} pl-3 pr-6 text-right align-middle font-data text-meta font-semibold text-[var(--ink)] tabular whitespace-nowrap`}
                     >
                       {formatEur(pt.totalVat)}
                     </td>
@@ -1153,25 +1153,25 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
 
       {/* SECTION 5: Bodywork by Workers (Detailed + Expandable) */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+        <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+            <h2 className="text-title font-semibold text-[var(--ink)]">
               {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
             </h2>
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+            <p className="text-caption text-[var(--muted)] mt-1">
               {lang === 'en'
                 ? 'Open vs. completed sheets, total panels, and repair/replace/paint split per technician.'
                 : 'Hojas abiertas y terminadas, piezas totales y reparto de reparar, sustituir y pintar por técnico.'}
             </p>
           </div>
-          <span className="font-data text-[12px] text-[var(--muted)] tabular">
+          <span className="font-data text-caption text-[var(--muted)] tabular">
             {metrics.workers.length}{' '}
             {lang === 'en' ? 'workers' : 'técnicos'}
           </span>
         </div>
 
         {metrics.workers.length === 0 ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
+          <div className="px-6 py-10 text-center text-meta text-[var(--muted)]">
             {lang === 'en'
               ? 'No work orders in this period.'
               : 'Sin hojas de trabajo en este periodo.'}
@@ -1180,23 +1180,23 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
-                  <th className="py-2.5 pl-5 pr-3 font-medium">
+                <tr className="border-b border-[var(--line-soft)] text-caption text-[var(--muted)]">
+                  <th className="py-3 pl-6 pr-3 font-medium">
                     {lang === 'en' ? 'Worker' : 'Trabajador'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Open / Done' : 'Abiertas / Term.'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Repair' : 'Reparar'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Replace' : 'Sustituir'}
                   </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
+                  <th className="py-3 px-3 font-medium text-right">
                     {lang === 'en' ? 'Paint' : 'Pintar'}
                   </th>
-                  <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                  <th className="py-3 pl-3 pr-6 font-medium text-right">
                     {lang === 'en' ? 'Total panels' : 'Total piezas'}
                   </th>
                 </tr>
@@ -1211,9 +1211,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         onClick={() => setExpandedWorker(isOpen ? null : w.nombre)}
                         className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
                       >
-                        <td className={`${rowPy} pl-5 pr-3 align-middle`}>
-                          <div className="flex items-start gap-2.5">
-                            <span className="mt-0.5 text-[var(--muted)] shrink-0">
+                        <td className={`${rowPy} pl-6 pr-3 align-middle`}>
+                          <div className="flex items-start gap-2">
+                            <span className="mt-1 text-[var(--muted)] shrink-0">
                               {isOpen ? (
                                 <ChevronDown className="w-4 h-4" />
                               ) : (
@@ -1221,16 +1221,16 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                               )}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="text-[14px] font-semibold text-[var(--ink)]">
+                              <div className="text-body font-semibold text-[var(--ink)]">
                                 {w.nombre}
                               </div>
-                              <div className="mt-1.5 h-1.5 w-full max-w-[180px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                              <div className="mt-2 h-1.5 w-full max-w-[180px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
                                 <div
                                   className="h-full rounded-full bg-[var(--accent)]"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
-                              <div className="mt-1 text-[12px] text-[var(--muted)]">
+                              <div className="mt-1 text-caption text-[var(--muted)]">
                                 {w.avgPanelsPerSheet.toFixed(1)}{' '}
                                 {lang === 'en' ? 'panels / sheet avg' : 'piezas/hoja de media'}
                               </div>
@@ -1238,29 +1238,29 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                           </div>
                         </td>
                         <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] tabular whitespace-nowrap`}
+                          className={`${rowPy} px-3 text-right align-middle font-data text-meta tabular whitespace-nowrap`}
                         >
                           <span className="font-semibold text-[var(--ink)]">{w.abiertas}</span>
                           <span className="text-[var(--faint)]"> / </span>
                           <span className="text-[var(--st-ok)] font-medium">{w.terminadas}</span>
                         </td>
                         <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                          className={`${rowPy} px-3 text-right align-middle font-data text-meta text-[var(--ink-secondary)] tabular`}
                         >
                           {w.reparar}
                         </td>
                         <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                          className={`${rowPy} px-3 text-right align-middle font-data text-meta text-[var(--ink-secondary)] tabular`}
                         >
                           {w.sustituir}
                         </td>
                         <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                          className={`${rowPy} px-3 text-right align-middle font-data text-meta text-[var(--ink-secondary)] tabular`}
                         >
                           {w.pintar}
                         </td>
                         <td
-                          className={`${rowPy} pl-3 pr-5 text-right align-middle font-data text-[14px] font-semibold text-[var(--ink)] tabular`}
+                          className={`${rowPy} pl-3 pr-6 text-right align-middle font-data text-body font-semibold text-[var(--ink)] tabular`}
                         >
                           {w.paneles}
                         </td>
@@ -1270,16 +1270,16 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         <tr>
                           <td
                             colSpan={6}
-                            className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] px-5 py-3"
+                            className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] px-6 py-3"
                           >
                             <div className="divide-y divide-[var(--line-soft)]">
                               {w.sheets.map((s) => (
                                 <div
                                   key={s.id}
-                                  className="py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
+                                  className="py-2 flex flex-wrap items-center justify-between gap-2 text-caption"
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="font-plate text-[13px] font-bold text-[var(--ink)]">
+                                    <span className="font-plate text-meta font-bold text-[var(--ink)]">
                                       {s.matricula}
                                     </span>
                                     <span className="text-[var(--ink)] font-medium">

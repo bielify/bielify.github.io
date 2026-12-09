@@ -389,7 +389,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
     return events.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
   }, [pedidos, inspecciones, openHojas, lang]);
 
-  const rowPad = density === 'compact' ? 'py-2.5 px-4' : 'py-3.5 px-5';
+  const rowPad = density === 'compact' ? 'py-3 px-4' : 'py-4 px-6';
 
   const toneColor: Record<'late' | 'warn' | 'act' | 'ok', string> = {
     late: 'text-[var(--st-late)]',
@@ -408,12 +408,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Page Title & Date */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight balance">
+          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-[var(--ink)] balance">
             {t.greeting}
           </h1>
-          <p className="text-[13px] text-[var(--muted)] mt-1">{todayFormatted}</p>
+          <p className="text-meta text-[var(--muted)] mt-1">{todayFormatted}</p>
         </div>
       </div>
 
@@ -425,15 +425,15 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('inspecciones')}
-          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-tl-xl lg:rounded-l-xl"
+          className="p-6 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-tl-xl lg:rounded-l-xl"
         >
-          <div className="text-[13px] text-[var(--muted)] font-medium">
+          <div className="text-meta text-[var(--muted)] font-medium">
             {t.carsInShop}
           </div>
-          <div className="mt-2 font-data text-[26px] font-semibold text-[var(--ink)] leading-none tabular">
+          <div className="mt-2 font-data text-stat font-semibold text-[var(--ink)] leading-none tabular">
             {vehicles.length}
           </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
+          <div className="mt-2 text-caption text-[var(--faint)]">
             {inspecciones.length}{' '}
             {lang === 'en' ? 'active inspections' : 'inspecciones registradas'}
           </div>
@@ -442,19 +442,19 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('pedidos')}
-          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-tr-xl lg:rounded-none"
+          className="p-6 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-tr-xl lg:rounded-none"
         >
-          <div className="text-[13px] text-[var(--muted)] font-medium">
+          <div className="text-meta text-[var(--muted)] font-medium">
             {t.attention}
           </div>
           <div
-            className={`mt-2 font-data text-[26px] font-semibold leading-none tabular ${
+            className={`mt-2 font-data text-stat font-semibold leading-none tabular ${
               overdueCount > 0 ? 'text-[var(--st-late)]' : 'text-[var(--ink)]'
             }`}
           >
             {attentionItems.length}
           </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
+          <div className="mt-2 text-caption text-[var(--faint)]">
             {overdueCount > 0
               ? lang === 'en'
                 ? `${overdueCount} overdue > 5 days`
@@ -468,20 +468,20 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('pedidos')}
-          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-bl-xl lg:rounded-none"
+          className="p-6 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-bl-xl lg:rounded-none"
         >
-          <div className="text-[13px] text-[var(--muted)] font-medium">
+          <div className="text-meta text-[var(--muted)] font-medium">
             {lang === 'en' ? 'Parts in transit' : 'Pedidos en camino'}
           </div>
-          <div className="mt-2 flex items-baseline gap-2.5 flex-wrap">
-            <span className="font-data text-[26px] font-semibold text-[var(--ink)] leading-none tabular">
+          <div className="mt-2 flex items-baseline gap-2 flex-wrap">
+            <span className="font-data text-stat font-semibold text-[var(--ink)] leading-none tabular">
               {pendingOrders.length}
             </span>
-            <span className="font-data text-[13px] text-[var(--muted)] tabular">
+            <span className="font-data text-meta text-[var(--muted)] tabular">
               {formatEur(pendingTotalVat)}
             </span>
           </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
+          <div className="mt-2 text-caption text-[var(--faint)]">
             {lang === 'en' ? 'Estimated total incl. 21% VAT' : 'Importe total con IVA (21%)'}
           </div>
         </button>
@@ -489,15 +489,15 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('trabajos')}
-          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-br-xl lg:rounded-r-xl"
+          className="p-6 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-br-xl lg:rounded-r-xl"
         >
-          <div className="text-[13px] text-[var(--muted)] font-medium">
+          <div className="text-meta text-[var(--muted)] font-medium">
             {lang === 'en' ? 'Open work orders' : 'Hojas de trabajo abiertas'}
           </div>
-          <div className="mt-2 font-data text-[26px] font-semibold text-[var(--ink)] leading-none tabular">
+          <div className="mt-2 font-data text-stat font-semibold text-[var(--ink)] leading-none tabular">
             {openHojas.length}
           </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
+          <div className="mt-2 text-caption text-[var(--faint)]">
             {totalOpenPanels}{' '}
             {lang === 'en' ? 'body panels assigned' : 'piezas de carrocería asignadas'}
           </div>
@@ -510,17 +510,17 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <div className="lg:col-span-8 space-y-6 min-w-0">
           {/* Action Queue: Needs Attention */}
           <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+            <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
+              <h2 className="text-title font-semibold text-[var(--ink)]">
                 {t.attention}
               </h2>
-              <span className="font-data text-[12px] text-[var(--muted)] tabular">
+              <span className="font-data text-caption text-[var(--muted)] tabular">
                 {attentionItems.length}
               </span>
             </div>
 
             {attentionItems.length === 0 ? (
-              <div className="px-5 py-10 text-center text-[14px] text-[var(--muted)]">
+              <div className="px-6 py-10 text-center text-body text-[var(--muted)]">
                 {q
                   ? t.emptySearch
                   : lang === 'en'
@@ -536,20 +536,20 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     onClick={() => onNavigate(item.target, item.plate)}
                     className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors group`}
                   >
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <span className={`mt-0.5 ${toneColor[item.tone]}`}>
+                    <div className="flex items-start gap-4 min-w-0">
+                      <span className={`mt-1 ${toneColor[item.tone]}`}>
                         {renderToneIcon(item.tone)}
                       </span>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <span className="text-[14px] font-semibold text-[var(--ink)]">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-body font-semibold text-[var(--ink)]">
                             {item.title}
                           </span>
-                          <span className="font-plate text-[13px] font-bold text-[var(--ink-secondary)]">
+                          <span className="font-plate text-meta font-bold text-[var(--ink-secondary)]">
                             {item.plate}
                           </span>
                         </div>
-                        <div className="text-[13px] text-[var(--muted)] truncate mt-0.5">
+                        <div className="text-meta text-[var(--muted)] truncate mt-1">
                           {item.meta}
                         </div>
                       </div>
@@ -563,34 +563,34 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
           {/* Vehicles in Workshop Pipeline Table */}
           <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+            <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
+              <h2 className="text-title font-semibold text-[var(--ink)]">
                 {t.carsInShop}
               </h2>
-              <span className="font-data text-[12px] text-[var(--muted)] tabular">
+              <span className="font-data text-caption text-[var(--muted)] tabular">
                 {vehicles.length} {lang === 'en' ? 'vehicles' : 'vehículos'}
               </span>
             </div>
 
             {vehicles.length === 0 ? (
-              <div className="px-5 py-10 text-center text-[14px] text-[var(--muted)]">
+              <div className="px-6 py-10 text-center text-body text-[var(--muted)]">
                 {t.emptySearch}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--line-soft)] text-[12px] font-medium text-[var(--muted)]">
-                      <th className="py-2.5 pl-5 pr-3 font-medium">
+                    <tr className="border-b border-[var(--line-soft)] text-caption font-medium text-[var(--muted)]">
+                      <th className="py-3 pl-6 pr-3 font-medium">
                         {lang === 'en' ? 'Vehicle' : 'Vehículo'}
                       </th>
-                      <th className="py-2.5 px-3 font-medium hidden sm:table-cell">
+                      <th className="py-3 px-3 font-medium hidden sm:table-cell">
                         {lang === 'en' ? 'Workflow' : 'Progreso'}
                       </th>
-                      <th className="py-2.5 px-3 font-medium">
+                      <th className="py-3 px-3 font-medium">
                         {lang === 'en' ? 'Status' : 'Estado'}
                       </th>
-                      <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                      <th className="py-3 pl-3 pr-6 font-medium text-right">
                         {lang === 'en' ? 'Wait' : 'Espera'}
                       </th>
                     </tr>
@@ -602,16 +602,16 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         onClick={() => onNavigate(v.targetSection, v.matricula)}
                         className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
                       >
-                        <td className="py-3 pl-5 pr-3 align-middle">
-                          <div className="flex items-center gap-2.5">
-                            <span className="font-plate text-[15px] font-bold text-[var(--ink)] whitespace-nowrap">
+                        <td className="py-3 pl-6 pr-3 align-middle">
+                          <div className="flex items-center gap-2">
+                            <span className="font-plate text-title font-bold text-[var(--ink)] whitespace-nowrap">
                               {v.matricula}
                             </span>
-                            <span className="text-[14px] font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[240px]">
+                            <span className="text-body font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[240px]">
                               {v.marca}
                             </span>
                           </div>
-                          <div className="text-[12px] text-[var(--muted)] mt-0.5 truncate">
+                          <div className="text-caption text-[var(--muted)] mt-1 truncate">
                             {v.cliente}
                             <span className="sm:hidden"> · {v.detail}</span>
                           </div>
@@ -637,14 +637,14 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               />
                             ))}
                           </div>
-                          <div className="text-[12px] text-[var(--muted)] mt-1 truncate max-w-[220px]">
+                          <div className="text-caption text-[var(--muted)] mt-1 truncate max-w-[220px]">
                             {v.detail}
                           </div>
                         </td>
 
                         <td className="py-3 px-3 align-middle whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
+                            className={`inline-flex items-center gap-2 text-meta font-semibold ${
                               toneColor[v.statusTone]
                             }`}
                           >
@@ -653,8 +653,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
                           </span>
                         </td>
 
-                        <td className="py-3 pl-3 pr-5 align-middle text-right whitespace-nowrap">
-                          <span className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
+                        <td className="py-3 pl-3 pr-6 align-middle text-right whitespace-nowrap">
+                          <span className="font-data text-meta text-[var(--ink-secondary)] tabular">
                             {v.daysWaiting > 0
                               ? `${v.daysWaiting}d`
                               : '—'}
@@ -673,21 +673,21 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <aside className="lg:col-span-4 space-y-6 min-w-0">
           {/* Upcoming Schedule */}
           <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+            <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+              <h2 className="text-title font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Upcoming schedule' : 'Próximas citas'}
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigate('calendario')}
-                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
+                className="text-caption font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
               >
                 {lang === 'en' ? 'View calendar' : 'Ver agenda'}
               </button>
             </div>
             <div className="divide-y divide-[var(--line-soft)]">
               {upcomingCitas.length === 0 ? (
-                <div className="px-5 py-6 text-[13px] text-[var(--muted)]">
+                <div className="px-6 py-6 text-meta text-[var(--muted)]">
                   {lang === 'en' ? 'No upcoming appointments.' : 'Sin citas próximas.'}
                 </div>
               ) : (
@@ -696,26 +696,26 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     key={c.id}
                     type="button"
                     onClick={() => onEditCita(c)}
-                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start gap-3"
+                    className="w-full px-6 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start gap-3"
                   >
-                    <div className="shrink-0 w-12 pt-0.5">
-                      <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+                    <div className="shrink-0 w-12 pt-1">
+                      <div className="font-data text-meta font-semibold text-[var(--ink)] tabular">
                         {c.hora}
                       </div>
-                      <div className="text-[11px] text-[var(--faint)]">
+                      <div className="text-overline text-[var(--faint)]">
                         {formatShortDate(c.fecha, lang)}
                       </div>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-plate text-[14px] font-bold text-[var(--ink)]">
+                        <span className="font-plate text-body font-bold text-[var(--ink)]">
                           {c.matricula}
                         </span>
-                        <span className="text-[13px] text-[var(--ink-secondary)] truncate">
+                        <span className="text-meta text-[var(--ink-secondary)] truncate">
                           {c.marca}
                         </span>
                       </div>
-                      <div className="text-[12px] text-[var(--muted)] truncate mt-0.5">
+                      <div className="text-caption text-[var(--muted)] truncate mt-1">
                         {c.motivo}
                       </div>
                     </div>
@@ -727,21 +727,21 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
           {/* Active Bodywork Summary */}
           <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+            <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+              <h2 className="text-title font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Active bodywork' : 'Chapa y pintura'}
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigate('trabajos')}
-                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
+                className="text-caption font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
               >
                 {lang === 'en' ? 'All sheets' : 'Ver hojas'}
               </button>
             </div>
             <div className="divide-y divide-[var(--line-soft)]">
               {openHojas.length === 0 ? (
-                <div className="px-5 py-6 text-[13px] text-[var(--muted)]">
+                <div className="px-6 py-6 text-meta text-[var(--muted)]">
                   {lang === 'en' ? 'No open work orders.' : 'Sin hojas abiertas.'}
                 </div>
               ) : (
@@ -750,19 +750,19 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     key={h.id}
                     type="button"
                     onClick={() => onNavigate('trabajos', h.matricula)}
-                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start justify-between gap-3"
+                    className="w-full px-6 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <Wrench className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
-                        <span className="font-plate text-[14px] font-bold text-[var(--ink)]">
+                        <span className="font-plate text-body font-bold text-[var(--ink)]">
                           {h.matricula}
                         </span>
-                        <span className="text-[13px] text-[var(--ink-secondary)] truncate">
+                        <span className="text-meta text-[var(--ink-secondary)] truncate">
                           {h.marca}
                         </span>
                       </div>
-                      <div className="text-[12px] text-[var(--muted)] mt-0.5">
+                      <div className="text-caption text-[var(--muted)] mt-1">
                         {h.trabajador} · {h.piezas.length}{' '}
                         {lang === 'en' ? 'panels' : 'piezas'} ·{' '}
                         {lang === 'en' ? 'Due' : 'Entrega'} {formatShortDate(h.fechaEntrega, lang)}
@@ -776,8 +776,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
           {/* Recent Activity Feed */}
           <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+            <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+              <h2 className="text-title font-semibold text-[var(--ink)]">
                 {t.recentActivity}
               </h2>
               <Clock className="w-4 h-4 text-[var(--faint)]" aria-hidden="true" />
@@ -788,12 +788,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   key={ev.id}
                   type="button"
                   onClick={() => onNavigate(ev.target, ev.plate)}
-                  className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors"
+                  className="w-full px-6 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors"
                 >
-                  <div className="text-[13px] text-[var(--ink)] leading-snug">
+                  <div className="text-meta text-[var(--ink)] leading-snug">
                     {ev.text}
                   </div>
-                  <div className="mt-1 flex items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
+                  <div className="mt-1 flex items-center justify-between gap-2 text-caption text-[var(--muted)]">
                     <span className="truncate">
                       <span className="font-plate font-bold text-[var(--ink-secondary)]">
                         {ev.plate}

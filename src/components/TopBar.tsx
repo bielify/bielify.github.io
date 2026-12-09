@@ -41,7 +41,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           >
             <Menu className="w-5 h-5" />
           </button>
-          <div className="flex items-center gap-2 text-[14px] whitespace-nowrap">
+          <div className="flex items-center gap-2 text-body whitespace-nowrap">
             <span className="hidden sm:inline text-[var(--muted)]">Bielify</span>
             <span className="hidden sm:inline text-[var(--faint)]" aria-hidden="true">
               /
@@ -62,7 +62,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full h-9 pl-9 pr-8 rounded-lg bg-[var(--surface-subtle)] border border-transparent focus:border-[var(--field-border)] focus:bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors"
+              className="w-full h-9 pl-10 pr-8 rounded-lg bg-[var(--surface-subtle)] border border-transparent focus:border-[var(--field-border)] focus:bg-[var(--surface)] text-body text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors"
             />
             {searchQuery && (
               <button
@@ -82,7 +82,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={onPrimaryAction}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-meta font-semibold transition-colors whitespace-nowrap shrink-0"
           >
             {renderCtaIcon()}
             <span>{t.cta[active]}</span>

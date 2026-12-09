@@ -40,27 +40,27 @@ const SheetFrame: React.FC<{
     >
       <div className="px-6 py-4 border-b border-[var(--line)] flex items-start justify-between gap-4 shrink-0">
         <div>
-          <h2 className="text-[17px] font-semibold text-[var(--ink)]">{title}</h2>
+          <h2 className="text-heading font-semibold text-[var(--ink)]">{title}</h2>
           {subtitle && (
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">{subtitle}</p>
+            <p className="text-caption text-[var(--muted)] mt-1">{subtitle}</p>
           )}
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+          className="p-2 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
           aria-label="Cerrar"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+      <div className="flex-1 overflow-y-auto px-6 py-6">{children}</div>
     </div>
   </div>
 );
 
 const inputCls =
-  'mt-1 w-full h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]';
+  'mt-1 w-full h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-body text-[var(--ink)] placeholder:text-[var(--faint)]';
 
 /* ==================== 1. NUEVA INSPECCIÓN ==================== */
 export const NewInspectionSheet: React.FC<{
@@ -115,14 +115,14 @@ export const NewInspectionSheet: React.FC<{
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {onOpenImportPdf && (
-          <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between gap-3">
+          <div className="p-4 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[13px] font-semibold text-[var(--ink)]">
+              <div className="text-meta font-semibold text-[var(--ink)]">
                 {lang === 'en'
                   ? 'Have an insurance appraisal PDF?'
                   : '¿Tienes la peritación del seguro en PDF?'}
               </div>
-              <div className="text-[12px] text-[var(--muted)]">
+              <div className="text-caption text-[var(--muted)]">
                 {lang === 'en'
                   ? 'Auto-fill vehicle, claim details, and parts list in seconds.'
                   : 'Extrae automáticamente el vehículo, el seguro y todas las piezas.'}
@@ -131,7 +131,7 @@ export const NewInspectionSheet: React.FC<{
             <button
               type="button"
               onClick={onOpenImportPdf}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-caption font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
             >
               <FileUp className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>{lang === 'en' ? 'Import PDF' : 'Importar PDF'}</span>
@@ -140,7 +140,7 @@ export const NewInspectionSheet: React.FC<{
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
             <input
               type="text"
@@ -148,10 +148,10 @@ export const NewInspectionSheet: React.FC<{
               value={matricula}
               onChange={(e) => setMatricula(e.target.value)}
               placeholder="1234 ABC"
-              className={`${inputCls} font-plate uppercase text-[15px]`}
+              className={`${inputCls} font-plate uppercase text-title`}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
             <input
               type="text"
@@ -161,7 +161,7 @@ export const NewInspectionSheet: React.FC<{
               className={inputCls}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Client / Insurer' : 'Cliente / aseguradora'}
             <input
               type="text"
@@ -171,7 +171,7 @@ export const NewInspectionSheet: React.FC<{
               className={inputCls}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'VIN (optional)' : 'Bastidor / VIN (opcional)'}
             <input
               type="text"
@@ -179,13 +179,13 @@ export const NewInspectionSheet: React.FC<{
               value={bastidor}
               onChange={(e) => setBastidor(e.target.value)}
               placeholder="VSSZZZ..."
-              className={`${inputCls} font-data uppercase text-[13px]`}
+              className={`${inputCls} font-data uppercase text-meta`}
             />
           </label>
         </div>
 
-        <div className="pt-2 space-y-2.5">
-          <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
+        <div className="pt-2 space-y-2">
+          <div className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Needed parts' : 'Piezas necesarias'} *
           </div>
           {partRows.map((row, idx) => (
@@ -200,7 +200,7 @@ export const NewInspectionSheet: React.FC<{
                   )
                 }
                 placeholder={lang === 'en' ? 'Part name…' : 'Nombre de la pieza…'}
-                className="flex-1 h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
+                className="flex-1 h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-body text-[var(--ink)]"
               />
               <input
                 type="text"
@@ -213,7 +213,7 @@ export const NewInspectionSheet: React.FC<{
                   )
                 }
                 placeholder="Ref."
-                className="w-32 h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)]"
+                className="w-32 h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-meta font-data text-[var(--ink)]"
               />
               {partRows.length > 1 && (
                 <button
@@ -233,7 +233,7 @@ export const NewInspectionSheet: React.FC<{
             onClick={() =>
               setPartRows((prev) => [...prev, { nombre: '', referencia: '' }])
             }
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--accent-ink)] hover:underline"
+            className="inline-flex items-center gap-1 text-meta font-semibold text-[var(--accent-ink)] hover:underline"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}</span>
@@ -244,13 +244,13 @@ export const NewInspectionSheet: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            className="px-4 py-2 rounded-lg text-meta font-medium text-[var(--muted)] hover:text-[var(--ink)]"
           >
             {lang === 'en' ? 'Cancel' : 'Cancelar'}
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)]"
           >
             {lang === 'en' ? 'Save inspection' : 'Guardar inspección'}
           </button>
@@ -310,7 +310,7 @@ export const NewOrderSheet: React.FC<{
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
             <input
               type="text"
@@ -318,10 +318,10 @@ export const NewOrderSheet: React.FC<{
               value={matricula}
               onChange={(e) => setMatricula(e.target.value)}
               placeholder="4821 MKL"
-              className={`${inputCls} font-plate uppercase text-[15px]`}
+              className={`${inputCls} font-plate uppercase text-title`}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
             <input
               type="text"
@@ -333,7 +333,7 @@ export const NewOrderSheet: React.FC<{
           </label>
         </div>
 
-        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+        <label className="block text-meta font-medium text-[var(--ink-secondary)]">
           {lang === 'en' ? 'Part description' : 'Pieza'} *
           <input
             type="text"
@@ -346,7 +346,7 @@ export const NewOrderSheet: React.FC<{
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Supplier' : 'Proveedor'} *
             <input
               type="text"
@@ -362,7 +362,7 @@ export const NewOrderSheet: React.FC<{
               ))}
             </datalist>
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'OEM Reference' : 'Referencia (opcional)'}
             <input
               type="text"
@@ -373,8 +373,8 @@ export const NewOrderSheet: React.FC<{
           </label>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+        <div className="grid grid-cols-3 gap-4">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             PVP (€) *
             <input
               type="number"
@@ -387,7 +387,7 @@ export const NewOrderSheet: React.FC<{
               className={`${inputCls} font-data`}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             Dto. (%)
             <input
               type="number"
@@ -398,26 +398,26 @@ export const NewOrderSheet: React.FC<{
               className={`${inputCls} font-data`}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Order date' : 'Fecha'}
             <input
               type="date"
               value={fechaPedido}
               onChange={(e) => setFechaPedido(e.target.value)}
-              className={`${inputCls} font-data text-[13px]`}
+              className={`${inputCls} font-data text-meta`}
             />
           </label>
         </div>
 
         {/* Live Net & VAT Preview */}
-        <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between text-[13px]">
+        <div className="p-4 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between text-meta">
           <span className="text-[var(--muted)]">
             {lang === 'en' ? 'Net base:' : 'Base neta:'}{' '}
             <strong className="font-data text-[var(--ink)]">{formatEur(net)}</strong>
           </span>
           <span className="text-[var(--muted)]">
             {lang === 'en' ? 'Total (21% VAT):' : 'Total con IVA (21%):'}{' '}
-            <strong className="font-data text-[var(--ink)] text-[15px]">
+            <strong className="font-data text-[var(--ink)] text-title">
               {formatEur(vat)}
             </strong>
           </span>
@@ -427,13 +427,13 @@ export const NewOrderSheet: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            className="px-4 py-2 rounded-lg text-meta font-medium text-[var(--muted)] hover:text-[var(--ink)]"
           >
             {lang === 'en' ? 'Cancel' : 'Cancelar'}
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)]"
           >
             {lang === 'en' ? 'Save order' : 'Guardar pedido'}
           </button>
@@ -552,9 +552,9 @@ export const WorkOrderSheet: React.FC<{
       }
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
             <input
               type="text"
@@ -562,10 +562,10 @@ export const WorkOrderSheet: React.FC<{
               value={matricula}
               onChange={(e) => setMatricula(e.target.value)}
               placeholder="6612 HVB"
-              className={`${inputCls} font-plate uppercase text-[15px]`}
+              className={`${inputCls} font-plate uppercase text-title`}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
             <input
               type="text"
@@ -575,7 +575,7 @@ export const WorkOrderSheet: React.FC<{
               className={inputCls}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Technician' : 'Técnico'}
             <input
               type="text"
@@ -587,23 +587,23 @@ export const WorkOrderSheet: React.FC<{
           </label>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+        <div className="grid grid-cols-2 gap-4">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Reception date' : 'Fecha de recepción'}
             <input
               type="date"
               value={fechaRecepcion}
               onChange={(e) => setFechaRecepcion(e.target.value)}
-              className={`${inputCls} font-data text-[13px]`}
+              className={`${inputCls} font-data text-meta`}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Target delivery' : 'Fecha de entrega'}
             <input
               type="date"
               value={fechaEntrega}
               onChange={(e) => setFechaEntrega(e.target.value)}
-              className={`${inputCls} font-data text-[13px]`}
+              className={`${inputCls} font-data text-meta`}
             />
           </label>
         </div>
@@ -611,10 +611,10 @@ export const WorkOrderSheet: React.FC<{
         {/* Interactive Car Schematic */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[13px] font-semibold text-[var(--ink)]">
+            <span className="text-meta font-semibold text-[var(--ink)]">
               {lang === 'en' ? 'Body panels' : 'Piezas de carrocería'}
             </span>
-            <span className="font-data text-[12px] text-[var(--muted)] tabular">
+            <span className="font-data text-caption text-[var(--muted)] tabular">
               {piezas.length} {lang === 'en' ? 'selected' : 'marcadas'}
             </span>
           </div>
@@ -628,7 +628,7 @@ export const WorkOrderSheet: React.FC<{
         {/* Per-Panel Operations */}
         {piezas.length > 0 && (
           <div className="space-y-2 border-t border-[var(--line)] pt-4">
-            <div className="text-[13px] font-semibold text-[var(--ink)]">
+            <div className="text-meta font-semibold text-[var(--ink)]">
               {lang === 'en'
                 ? 'Operations per selected panel'
                 : 'Qué hay que hacer en cada pieza'}
@@ -637,17 +637,17 @@ export const WorkOrderSheet: React.FC<{
               {piezas.map((pz, idx) => (
                 <div
                   key={pz.id}
-                  className="p-3 bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                  className="p-3 bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-data text-[12px] font-semibold text-[var(--muted)]">
+                    <span className="font-data text-caption font-semibold text-[var(--muted)]">
                       {idx + 1}.
                     </span>
-                    <span className="text-[13px] font-medium text-[var(--ink)] truncate">
+                    <span className="text-meta font-medium text-[var(--ink)] truncate">
                       {pz.nombre}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     {actionDefs.map((act) => {
                       const active = pz.acciones.includes(act.id);
                       return (
@@ -655,7 +655,7 @@ export const WorkOrderSheet: React.FC<{
                           key={act.id}
                           type="button"
                           onClick={() => toggleAction(pz.id, act.id)}
-                          className={`px-2.5 py-1 rounded text-[12px] font-semibold border transition-colors ${
+                          className={`px-3 py-1 rounded text-caption font-semibold border transition-colors ${
                             active
                               ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                               : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
@@ -672,7 +672,7 @@ export const WorkOrderSheet: React.FC<{
           </div>
         )}
 
-        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+        <label className="block text-meta font-medium text-[var(--ink-secondary)]">
           {lang === 'en' ? 'Paint code & technician notes' : 'Código de pintura e indicaciones'}
           <textarea
             rows={2}
@@ -683,7 +683,7 @@ export const WorkOrderSheet: React.FC<{
                 ? 'Paint code, blending notes, special checks…'
                 : 'Color, código de pintura, avisos para el técnico…'
             }
-            className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
+            className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-body text-[var(--ink)]"
           />
         </label>
 
@@ -691,14 +691,14 @@ export const WorkOrderSheet: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            className="px-4 py-2 rounded-lg text-meta font-medium text-[var(--muted)] hover:text-[var(--ink)]"
           >
             {lang === 'en' ? 'Cancel' : 'Cancelar'}
           </button>
           <button
             type="submit"
             disabled={piezas.length === 0}
-            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40"
+            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40"
           >
             {lang === 'en' ? 'Save work order' : 'Guardar hoja de trabajo'}
           </button>
@@ -799,12 +799,12 @@ export const AppointmentSheet: React.FC<{
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {isEditing && onCreateInspection && (
-          <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between gap-3">
+          <div className="p-4 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[13px] font-semibold text-[var(--ink)]">
+              <div className="text-meta font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Vehicle arrived?' : '¿Ya está el coche en el taller?'}
               </div>
-              <div className="text-[12px] text-[var(--muted)]">
+              <div className="text-caption text-[var(--muted)]">
                 {lang === 'en'
                   ? 'Start an inspection pre-filled with this vehicle.'
                   : 'Abre una inspección con esta matrícula y cliente.'}
@@ -813,7 +813,7 @@ export const AppointmentSheet: React.FC<{
             <button
               type="button"
               onClick={() => onCreateInspection(buildCurrentCita())}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-caption font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
             >
               <ClipboardCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
@@ -822,23 +822,23 @@ export const AppointmentSheet: React.FC<{
         )}
 
         <div className="grid grid-cols-2 gap-4">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Date' : 'Fecha'} *
             <input
               type="date"
               required
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
-              className={`${inputCls} font-data text-[13px]`}
+              className={`${inputCls} font-data text-meta`}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Time (24h)' : 'Hora (24 h)'} *
             <select
               required
               value={hora}
               onChange={(e) => setHora(e.target.value)}
-              className={`${inputCls} font-data text-[14px] tabular`}
+              className={`${inputCls} font-data text-body tabular`}
             >
               {timeSlots.map((slot) => (
                 <option key={slot} value={slot}>
@@ -850,7 +850,7 @@ export const AppointmentSheet: React.FC<{
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
             <input
               type="text"
@@ -858,10 +858,10 @@ export const AppointmentSheet: React.FC<{
               value={matricula}
               onChange={(e) => setMatricula(e.target.value)}
               placeholder="1234 ABC"
-              className={`${inputCls} font-plate uppercase text-[15px]`}
+              className={`${inputCls} font-plate uppercase text-title`}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
             <input
               type="text"
@@ -874,7 +874,7 @@ export const AppointmentSheet: React.FC<{
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Client' : 'Cliente'}
             <input
               type="text"
@@ -884,19 +884,19 @@ export const AppointmentSheet: React.FC<{
               className={inputCls}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-meta font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Phone (optional)' : 'Teléfono (opcional)'}
             <input
               type="tel"
               value={telefono}
               onChange={(e) => setTelefono(e.target.value)}
               placeholder="+34 600 000 000"
-              className={`${inputCls} font-data text-[13px]`}
+              className={`${inputCls} font-data text-meta`}
             />
           </label>
         </div>
 
-        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+        <label className="block text-meta font-medium text-[var(--ink-secondary)]">
           {lang === 'en' ? 'Category' : 'Tipo de cita'}
           <select
             value={tipo}
@@ -918,7 +918,7 @@ export const AppointmentSheet: React.FC<{
           </select>
         </label>
 
-        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+        <label className="block text-meta font-medium text-[var(--ink-secondary)]">
           {lang === 'en' ? 'Service reason' : 'Motivo de la cita'} *
           <input
             type="text"
@@ -934,7 +934,7 @@ export const AppointmentSheet: React.FC<{
           />
         </label>
 
-        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+        <label className="block text-meta font-medium text-[var(--ink-secondary)]">
           {lang === 'en' ? 'Extra notes (optional)' : 'Notas adicionales (opcional)'}
           <textarea
             rows={3}
@@ -945,7 +945,7 @@ export const AppointmentSheet: React.FC<{
                 ? 'Client requests, insurer adjuster details, pickup deadline…'
                 : 'Avisos del cliente, cita con perito, hora límite de entrega…'
             }
-            className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+            className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-body text-[var(--ink)] placeholder:text-[var(--faint)]"
           />
         </label>
 
@@ -958,7 +958,7 @@ export const AppointmentSheet: React.FC<{
                   onDelete(initialCita.id);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-medium text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-meta font-medium text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>{lang === 'en' ? 'Delete' : 'Eliminar'}</span>
@@ -969,13 +969,13 @@ export const AppointmentSheet: React.FC<{
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+              className="px-4 py-2 rounded-lg text-meta font-medium text-[var(--muted)] hover:text-[var(--ink)]"
             >
               {lang === 'en' ? 'Cancel' : 'Cancelar'}
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+              className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)]"
             >
               {isEditing
                 ? lang === 'en'

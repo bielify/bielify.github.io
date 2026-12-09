@@ -157,11 +157,11 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
+      <div className="mb-8">
+        <h1 className="text-h1 font-semibold tracking-[-0.02em] text-[var(--ink)]">
           {t.nav.calendario}
         </h1>
-        <p className="text-[13px] text-[var(--muted)] mt-1">
+        <p className="text-meta text-[var(--muted)] mt-1">
           {lang === 'en'
             ? 'Schedule vehicle drop-offs in 24-hour time. Click any appointment to edit, reschedule, or start an inspection.'
             : 'Organiza recepciones en horario europeo (24 h). Pulsa cualquier cita para editarla, cambiar la hora o abrir una inspección.'}
@@ -171,13 +171,13 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Month Grid (8 cols) */}
         <section className="lg:col-span-8 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
-            <h2 className="text-[16px] font-semibold text-[var(--ink)]">{monthLabel}</h2>
-            <div className="flex items-center gap-1.5">
+          <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
+            <h2 className="text-title font-semibold text-[var(--ink)]">{monthLabel}</h2>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => shiftMonth(-1)}
-                className="p-1.5 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
+                className="p-2 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
                 aria-label={lang === 'en' ? 'Previous month' : 'Mes anterior'}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -189,14 +189,14 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   setCursor(new Date(now.getFullYear(), now.getMonth(), 1));
                   setSelectedDate(todayIso);
                 }}
-                className="px-3 py-1 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink-secondary)]"
+                className="px-3 py-1 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-caption font-semibold text-[var(--ink-secondary)]"
               >
                 {lang === 'en' ? 'Today' : 'Hoy'}
               </button>
               <button
                 type="button"
                 onClick={() => shiftMonth(1)}
-                className="p-1.5 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
+                className="p-2 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
                 aria-label={lang === 'en' ? 'Next month' : 'Mes siguiente'}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -208,7 +208,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
             {weekdays.map((wd) => (
               <div
                 key={wd}
-                className="py-2.5 text-center text-[12px] font-medium text-[var(--muted)]"
+                className="py-3 text-center text-caption font-medium text-[var(--muted)]"
               >
                 {wd}
               </div>
@@ -240,7 +240,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className={`font-data text-[12px] w-6 h-6 rounded-md grid place-items-center tabular ${
+                      className={`font-data text-caption w-6 h-6 rounded-md grid place-items-center tabular ${
                         isToday
                           ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
                           : isSelected
@@ -251,14 +251,14 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                       {cell.day}
                     </span>
                     {items.length > 0 && (
-                      <span className="font-data text-[11px] font-semibold text-[var(--accent-ink)] tabular">
+                      <span className="font-data text-overline font-semibold text-[var(--accent-ink)] tabular">
                         {items.length}
                       </span>
                     )}
                   </div>
 
                   {items.length > 0 && (
-                    <div className="mt-1 space-y-0.5 overflow-hidden">
+                    <div className="mt-1 space-y-1 overflow-hidden">
                       {items.slice(0, 2).map((c) => (
                         <button
                           key={c.id}
@@ -269,14 +269,14 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                             onEditCita(c);
                           }}
                           title={`${c.hora} · ${c.matricula} · ${c.motivo}`}
-                          className="w-full text-left px-1 py-0.5 -mx-1 rounded hover:bg-[var(--surface)] text-[11px] text-[var(--ink)] truncate leading-tight transition-colors block"
+                          className="w-full text-left px-1 py-1 -mx-1 rounded hover:bg-[var(--surface)] text-overline text-[var(--ink)] truncate leading-tight transition-colors block"
                         >
                           <span className="font-data text-[var(--muted)]">{c.hora}</span>{' '}
                           <span className="font-plate font-bold">{c.matricula}</span>
                         </button>
                       ))}
                       {items.length > 2 && (
-                        <div className="text-[10px] text-[var(--muted)]">
+                        <div className="text-overline text-[var(--muted)]">
                           +{items.length - 2} {lang === 'en' ? 'more' : 'más'}
                         </div>
                       )}
@@ -290,12 +290,12 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
         {/* Selected Day Agenda (4 cols) */}
         <aside className="lg:col-span-4 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+          <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
+              <h2 className="text-title font-semibold text-[var(--ink)] truncate">
                 {selectedDayLabel}
               </h2>
-              <p className="text-[12px] text-[var(--muted)]">
+              <p className="text-caption text-[var(--muted)]">
                 {dayCitas.length}{' '}
                 {lang === 'en'
                   ? dayCitas.length === 1
@@ -309,7 +309,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenNewCita(selectedDate)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-caption font-semibold text-[var(--ink)] whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
@@ -317,8 +317,8 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
           </div>
 
           {dayCitas.length === 0 ? (
-            <div className="px-5 py-10 text-center">
-              <p className="text-[13px] text-[var(--muted)]">
+            <div className="px-6 py-10 text-center">
+              <p className="text-meta text-[var(--muted)]">
                 {lang === 'en'
                   ? 'No appointments on this day.'
                   : 'Sin citas para este día.'}
@@ -326,7 +326,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenNewCita(selectedDate)}
-                className="mt-3 text-[13px] font-semibold text-[var(--accent-ink)] hover:underline"
+                className="mt-3 text-meta font-semibold text-[var(--accent-ink)] hover:underline"
               >
                 + {lang === 'en' ? 'Schedule vehicle' : 'Programar vehículo'}
               </button>
@@ -345,35 +345,35 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                       onEditCita(c);
                     }
                   }}
-                  className="px-5 py-3.5 hover:bg-[var(--surface-hover)] transition-colors cursor-pointer space-y-2"
+                  className="px-6 py-4 hover:bg-[var(--surface-hover)] transition-colors cursor-pointer space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+                        <span className="font-data text-meta font-semibold text-[var(--ink)] tabular">
                           {c.hora}
                         </span>
                         <span className="text-[var(--faint)]" aria-hidden="true">
                           ·
                         </span>
-                        <span className="text-[12px] font-medium text-[var(--accent-ink)]">
+                        <span className="text-caption font-medium text-[var(--accent-ink)]">
                           {TIPO_LABEL[c.tipo][lang]}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="font-plate text-[15px] font-bold text-[var(--ink)]">
+                        <span className="font-plate text-title font-bold text-[var(--ink)]">
                           {c.matricula}
                         </span>
-                        <span className="text-[13px] font-medium text-[var(--ink-secondary)] truncate">
+                        <span className="text-meta font-medium text-[var(--ink-secondary)] truncate">
                           {c.marca}
                         </span>
                       </div>
-                      <div className="text-[12px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
+                      <div className="text-caption text-[var(--muted)] flex items-center gap-2 flex-wrap">
                         <span>{c.cliente}</span>
                         {c.telefono && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1 font-data text-[11px] text-[var(--ink-secondary)]">
+                            <span className="inline-flex items-center gap-1 font-data text-overline text-[var(--ink-secondary)]">
                               <Phone className="w-3 h-3 text-[var(--faint)]" />
                               {c.telefono}
                             </span>
@@ -383,13 +383,13 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                     </div>
 
                     <div
-                      className="flex items-center gap-0.5 shrink-0"
+                      className="flex items-center gap-1 shrink-0"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
                         onClick={() => onEditCita(c)}
-                        className="p-1.5 rounded text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                        className="p-2 rounded text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                         aria-label={lang === 'en' ? 'Edit appointment' : 'Editar cita'}
                         title={lang === 'en' ? 'Edit appointment' : 'Editar cita'}
                       >
@@ -398,7 +398,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeleteCita(c.id)}
-                        className="p-1.5 rounded text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)]"
+                        className="p-2 rounded text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)]"
                         aria-label={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
                         title={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
                       >
@@ -407,12 +407,12 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="text-[13px] text-[var(--ink)] leading-snug">
+                  <div className="text-meta text-[var(--ink)] leading-snug">
                     {c.motivo}
                   </div>
 
                   {c.notas && (
-                    <div className="text-[12px] text-[var(--muted)] italic leading-snug">
+                    <div className="text-caption text-[var(--muted)] italic leading-snug">
                       “{c.notas}”
                     </div>
                   )}
@@ -424,7 +424,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onCreateInspectionFromCita(c)}
-                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--accent-ink)] hover:underline"
+                      className="inline-flex items-center gap-2 text-caption font-semibold text-[var(--accent-ink)] hover:underline"
                     >
                       <ClipboardCheck className="w-3.5 h-3.5" />
                       <span>

@@ -109,6 +109,45 @@
   --focus-ring: rgba(240, 168, 64, 0.35);
 }
 
+/* ==========================================================================
+   LAYOUT SYSTEM — 8pt grid
+   Spacing (Tailwind unit = 4px). Only these steps are used:
+     4  (1)   micro: icon ↔ label, label ↔ helper text
+     8  (2)   related items inside a component
+     12 (3)   compact component padding (table cells, list rows)
+     16 (4)   between sibling components / tiles, form fields
+     24 (6)   card padding, between cards & sections
+     32 (8)   page padding, between page-level groups
+     48+ (12, 16, 20) landing-page section rhythm
+   Type scale — every line-height sits on the 4pt baseline grid.
+   ========================================================================== */
+@theme {
+  --text-overline: 11px;
+  --text-overline--line-height: 16px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-meta: 13px;
+  --text-meta--line-height: 20px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-title: 16px;
+  --text-title--line-height: 24px;
+  --text-heading: 18px;
+  --text-heading--line-height: 24px;
+  --text-subhead: 20px;
+  --text-subhead--line-height: 28px;
+  --text-h1: 24px;
+  --text-h1--line-height: 32px;
+  --text-stat: 28px;
+  --text-stat--line-height: 32px;
+  --text-display: 32px;
+  --text-display--line-height: 40px;
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 48px;
+  --text-hero: 48px;
+  --text-hero--line-height: 56px;
+}
+
 @layer base {
   html {
     font-family: 'Barlow', system-ui, -apple-system, sans-serif;
@@ -126,8 +165,8 @@
     margin: 0;
     background-color: var(--bg);
     color: var(--ink);
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: 14px;
+    line-height: 20px;
     font-variant-numeric: tabular-nums;
   }
 

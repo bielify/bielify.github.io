@@ -80,11 +80,11 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
 
   return (
     <div className="space-y-6 max-w-4xl animate-fade-in">
-      <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
+      <div className="mb-8">
+        <h1 className="text-h1 font-semibold tracking-[-0.02em] text-[var(--ink)]">
           {t.nav.ajustes}
         </h1>
-        <p className="text-[13px] text-[var(--muted)] mt-1">
+        <p className="text-meta text-[var(--muted)] mt-1">
           {lang === 'en'
             ? 'Test visual palettes, table density, language, device operator, and snapshots.'
             : 'Prueba paletas de color, densidad de tablas, idioma, operario del dispositivo y copias.'}
@@ -93,18 +93,18 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
 
       {/* Appearance & Palette Explorer */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)]">
-          <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+        <div className="px-6 py-4 border-b border-[var(--line)]">
+          <h2 className="text-title font-semibold text-[var(--ink)]">
             {lang === 'en' ? 'Visual direction & color palette' : 'Dirección visual y paleta de color'}
           </h2>
-          <p className="text-[12px] text-[var(--muted)] mt-0.5">
+          <p className="text-caption text-[var(--muted)] mt-1">
             {lang === 'en'
               ? 'Compare color systems live across dashboards, containers, and tables.'
               : 'Compara los sistemas de color en directo sobre el panel, contenedores y tablas.'}
           </p>
         </div>
 
-        <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
           {THEMES.map((item) => {
             const selected = theme === item.id;
             return (
@@ -120,20 +120,20 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[14px] font-semibold text-[var(--ink)]">
+                    <span className="text-body font-semibold text-[var(--ink)]">
                       {item.name}
                     </span>
                     {selected && (
                       <Check className="w-4 h-4 text-[var(--accent)] shrink-0" />
                     )}
                   </div>
-                  <p className="text-[12px] text-[var(--muted)] leading-snug">
+                  <p className="text-caption text-[var(--muted)] leading-snug">
                     {lang === 'en' ? item.descEn : item.descEs}
                   </p>
                 </div>
 
                 {/* Color Swatch Bar */}
-                <div className="flex items-center gap-1.5 pt-1">
+                <div className="flex items-center gap-2 pt-1">
                   {item.swatches.map((hex) => (
                     <span
                       key={hex}
@@ -148,12 +148,12 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
           })}
         </div>
 
-        <div className="px-5 py-4 border-t border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-4">
+        <div className="px-6 py-4 border-t border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[14px] font-medium text-[var(--ink)]">
+            <div className="text-body font-medium text-[var(--ink)]">
               {lang === 'en' ? 'List & table density' : 'Densidad de listas y tablas'}
             </div>
-            <div className="text-[12px] text-[var(--muted)]">
+            <div className="text-caption text-[var(--muted)]">
               {lang === 'en'
                 ? 'Adjust vertical rhythm between rows across views.'
                 : 'Ajusta el espaciado vertical entre filas en todas las vistas.'}
@@ -164,7 +164,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeDensity('comfortable')}
-              className={`px-3 py-1.5 rounded-md text-[13px] transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-meta transition-colors ${
                 density === 'comfortable'
                   ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -175,7 +175,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeDensity('compact')}
-              className={`px-3 py-1.5 rounded-md text-[13px] transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-meta transition-colors ${
                 density === 'compact'
                   ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -189,12 +189,12 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
 
       {/* Device Preferences */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl divide-y divide-[var(--line-soft)]">
-        <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[14px] font-medium text-[var(--ink)]">
+            <div className="text-body font-medium text-[var(--ink)]">
               {lang === 'en' ? 'Operator on this device' : 'Quién usa este dispositivo'}
             </div>
-            <div className="text-[12px] text-[var(--muted)]">
+            <div className="text-caption text-[var(--muted)]">
               {lang === 'en'
                 ? 'Saved alongside every new inspection, order, and work order.'
                 : 'Se guarda automáticamente en cada inspección, pedido y hoja que anotes.'}
@@ -206,23 +206,23 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
               placeholder={lang === 'en' ? 'Your name' : 'Tu nombre'}
-              className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] w-40"
+              className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-meta text-[var(--ink)] w-40"
             />
             <button
               type="submit"
-              className="h-9 px-3.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+              className="h-9 px-4 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)]"
             >
               {lang === 'en' ? 'Save' : 'Guardar'}
             </button>
           </form>
         </div>
 
-        <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[14px] font-medium text-[var(--ink)]">
+            <div className="text-body font-medium text-[var(--ink)]">
               {lang === 'en' ? 'Language' : 'Idioma de la aplicación'}
             </div>
-            <div className="text-[12px] text-[var(--muted)]">
+            <div className="text-caption text-[var(--muted)]">
               {lang === 'en'
                 ? 'Instant bilingual switch across all workspace views.'
                 : 'Cambio instantáneo bilingüe en todas las pantallas.'}
@@ -232,7 +232,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeLang('es')}
-              className={`px-3 py-1.5 rounded-md text-[13px] transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-meta transition-colors ${
                 lang === 'es'
                   ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -243,7 +243,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeLang('en')}
-              className={`px-3 py-1.5 rounded-md text-[13px] transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-meta transition-colors ${
                 lang === 'en'
                   ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -254,9 +254,9 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
           </div>
         </div>
 
-        <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-[14px] font-medium text-[var(--ink)] flex items-center gap-2">
+            <div className="text-body font-medium text-[var(--ink)] flex items-center gap-2">
               <Cloud
                 className={`w-4 h-4 ${
                   cloudSynced ? 'text-[var(--st-ok)]' : 'text-[var(--muted)]'
@@ -272,7 +272,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                   : 'Modo local del navegador'}
               </span>
             </div>
-            <div className="text-[12px] text-[var(--muted)] mt-0.5">
+            <div className="text-caption text-[var(--muted)] mt-1">
               {cloudSynced
                 ? signedInEmail ||
                   (lang === 'en'
@@ -289,7 +289,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 <button
                   type="button"
                   onClick={onSyncNow}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink)]"
+                  className="inline-flex items-center gap-2 h-8 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-caption font-medium text-[var(--ink)]"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Sync now' : 'Sincronizar'}</span>
@@ -299,7 +299,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 <button
                   type="button"
                   onClick={onSignOut}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--st-late-bg)] hover:text-[var(--st-late)] text-[12px] font-medium text-[var(--muted)]"
+                  className="inline-flex items-center gap-2 h-8 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--st-late-bg)] hover:text-[var(--st-late)] text-caption font-medium text-[var(--muted)]"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Sign out' : 'Cerrar sesión'}</span>
@@ -312,12 +312,12 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
 
       {/* Backups & Demo Reset */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+            <h2 className="text-title font-semibold text-[var(--ink)]">
               {lang === 'en' ? 'Workshop backups' : 'Copias de seguridad'}
             </h2>
-            <p className="text-[12px] text-[var(--muted)]">
+            <p className="text-caption text-[var(--muted)]">
               {lang === 'en'
                 ? 'Create restore points anytime before major changes.'
                 : 'Crea puntos de restauración y vuelve a cualquiera de ellos en un clic.'}
@@ -327,7 +327,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={onResetDemo}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+              className="inline-flex items-center gap-2 h-8 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-caption font-medium text-[var(--muted)] hover:text-[var(--ink)]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Reset sample data' : 'Restaurar datos demo'}</span>
@@ -335,7 +335,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={onCreateBackup}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)]"
+              className="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-caption font-semibold hover:bg-[var(--brand-hover)]"
             >
               <Database className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Create backup' : 'Crear copia'}</span>
@@ -344,7 +344,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
         </div>
 
         {backups.length === 0 ? (
-          <div className="px-5 py-6 text-[13px] text-[var(--muted)]">
+          <div className="px-6 py-6 text-meta text-[var(--muted)]">
             {lang === 'en'
               ? 'No manual snapshots created yet.'
               : 'Todavía no hay copias creadas en esta sesión.'}
@@ -354,11 +354,11 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             {backups.map((b) => (
               <div
                 key={b.id}
-                className="px-5 py-3 flex items-center justify-between gap-4 text-[13px]"
+                className="px-6 py-3 flex items-center justify-between gap-4 text-meta"
               >
                 <div>
                   <div className="font-medium text-[var(--ink)]">{b.etiqueta}</div>
-                  <div className="text-[12px] text-[var(--muted)] font-data">
+                  <div className="text-caption text-[var(--muted)] font-data">
                     {b.createdAt} · {b.inspeccionesCount} insp · {b.pedidosCount} ped ·{' '}
                     {b.hojasCount} hojas
                   </div>
@@ -366,7 +366,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onRestoreBackup(b.id)}
-                  className="px-3 py-1 rounded-md border border-[var(--field-border)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)]"
+                  className="px-3 py-1 rounded-md border border-[var(--field-border)] hover:bg-[var(--surface-subtle)] text-caption font-semibold text-[var(--ink)]"
                 >
                   {lang === 'en' ? 'Restore' : 'Restaurar'}
                 </button>

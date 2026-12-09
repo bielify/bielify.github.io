@@ -327,7 +327,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
 
       {/* Extra non-visual zone: Underbody / Bajos */}
       {!readOnly && (
-        <div className="flex items-center justify-between gap-2 text-[12px]">
+        <div className="flex items-center justify-between gap-2 text-caption">
           <span className="text-[var(--muted)]">
             {lang === 'en'
               ? 'Click any body panel on the schematic to toggle it.'
@@ -336,7 +336,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
           <button
             type="button"
             onClick={() => onToggle?.('bajos')}
-            className={`px-3 py-1 rounded-md border text-[12px] font-semibold transition-colors ${
+            className={`px-3 py-1 rounded-md border text-caption font-semibold transition-colors ${
               underbodySelected
                 ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                 : 'border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'

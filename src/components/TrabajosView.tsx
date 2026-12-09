@@ -62,12 +62,12 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header + Segmented Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
+          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-[var(--ink)]">
             {t.nav.trabajos}
           </h1>
-          <p className="text-[13px] text-[var(--muted)] mt-1">
+          <p className="text-meta text-[var(--muted)] mt-1">
             {lang === 'en'
               ? 'Mark bodywork panels on the schematic, assign technicians, and print shop-floor sheets.'
               : 'Marca las piezas de carrocería en el esquema, asigna técnico e imprime la hoja para el taller.'}
@@ -83,28 +83,28 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
             role="tab"
             aria-selected={filter === 'abierta'}
             onClick={() => setFilter('abierta')}
-            className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md text-meta transition-colors whitespace-nowrap flex items-center gap-2 ${
               filter === 'abierta'
                 ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                 : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
             }`}
           >
             <span>{lang === 'en' ? 'Open' : 'Abiertas'}</span>
-            <span className="font-data text-[11px] opacity-75 tabular">{openCount}</span>
+            <span className="font-data text-overline opacity-75 tabular">{openCount}</span>
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={filter === 'terminada'}
             onClick={() => setFilter('terminada')}
-            className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md text-meta transition-colors whitespace-nowrap flex items-center gap-2 ${
               filter === 'terminada'
                 ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                 : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
             }`}
           >
             <span>{lang === 'en' ? 'Completed' : 'Terminadas'}</span>
-            <span className="font-data text-[11px] opacity-75 tabular">{doneCount}</span>
+            <span className="font-data text-overline opacity-75 tabular">{doneCount}</span>
           </button>
         </div>
       </div>
@@ -113,7 +113,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
         {filtered.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <p className="text-[14px] text-[var(--muted)]">
+            <p className="text-body text-[var(--muted)]">
               {q
                 ? t.emptySearch
                 : lang === 'en'
@@ -124,7 +124,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewHoja}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.trabajos}</span>
@@ -136,17 +136,17 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
             {filtered.map((h) => (
               <div
                 key={h.id}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--surface-hover)] transition-colors"
+                className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--surface-hover)] transition-colors"
               >
                 <div className="min-w-0 space-y-2 flex-1">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <span className="font-plate text-[17px] font-bold text-[var(--ink)]">
+                    <span className="font-plate text-heading font-bold text-[var(--ink)]">
                       {h.matricula}
                     </span>
-                    <span className="text-[15px] font-semibold text-[var(--ink)]">
+                    <span className="text-title font-semibold text-[var(--ink)]">
                       {h.marca}
                     </span>
-                    <span className="text-[13px] text-[var(--muted)]">
+                    <span className="text-meta text-[var(--muted)]">
                       · {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
                       <strong className="font-medium text-[var(--ink-secondary)]">
                         {h.trabajador}
@@ -154,7 +154,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     </span>
                   </div>
 
-                  <div className="text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
+                  <div className="text-caption text-[var(--muted)] flex items-center gap-2 flex-wrap">
                     <span>
                       {lang === 'en' ? 'Received' : 'Recepción'}{' '}
                       {formatShortDate(h.fechaRecepcion, lang)}
@@ -173,12 +173,12 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   </div>
 
                   {/* Clean inline panels summary (no pill stacks) */}
-                  <div className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
+                  <div className="text-meta text-[var(--ink-secondary)] leading-relaxed">
                     {h.piezas.map((pz, idx) => (
                       <span key={pz.id}>
                         {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
                         <span>{pz.nombre}</span>{' '}
-                        <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
+                        <span className="font-data text-overline text-[var(--accent-ink)] font-semibold">
                           ({pz.acciones.map((a) => ACTION_SHORT[a]).join('/')})
                         </span>
                       </span>
@@ -186,7 +186,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   </div>
 
                   {h.notas && (
-                    <p className="text-[12px] text-[var(--muted)] italic">
+                    <p className="text-caption text-[var(--muted)] italic">
                       “{h.notas}”
                     </p>
                   )}
@@ -197,7 +197,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setPreviewHoja(h)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-meta font-semibold text-[var(--ink)] transition-colors"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>{lang === 'en' ? 'View sheet' : 'Ver hoja'}</span>
@@ -205,7 +205,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onEditHoja(h)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-meta font-medium text-[var(--ink-secondary)] transition-colors"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
@@ -213,7 +213,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleComplete(h.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-meta font-semibold transition-colors ${
                       h.estado === 'abierta'
                         ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
                         : 'border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
@@ -234,7 +234,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeleteHoja(h.id)}
-                    className="p-1.5 rounded-lg text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
+                    className="p-2 rounded-lg text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
                     aria-label={lang === 'en' ? 'Delete work order' : 'Eliminar hoja'}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -255,11 +255,11 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
             className="w-full max-w-3xl bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden my-auto animate-fade-in"
           >
             <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between no-print">
-              <div className="flex items-center gap-2.5">
-                <span className="font-plate text-[18px] font-bold text-[var(--ink)]">
+              <div className="flex items-center gap-2">
+                <span className="font-plate text-heading font-bold text-[var(--ink)]">
                   {previewHoja.matricula}
                 </span>
-                <span className="text-[14px] text-[var(--muted)]">
+                <span className="text-body text-[var(--muted)]">
                   · {lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
                 </span>
               </div>
@@ -267,7 +267,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>
@@ -275,7 +275,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPreviewHoja(null)}
-                  className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)]"
+                  className="p-2 rounded-lg text-[var(--muted)] hover:text-[var(--ink)]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -286,17 +286,17 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               {/* Sheet Header */}
               <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[var(--line)]">
                 <div>
-                  <div className="font-plate text-[22px] font-bold text-[var(--ink)]">
+                  <div className="font-plate text-h1 font-bold text-[var(--ink)]">
                     BIELIFY · {lang === 'en' ? 'WORK ORDER' : 'HOJA DE TRABAJO'}
                   </div>
-                  <div className="text-[14px] text-[var(--ink-secondary)] mt-1">
+                  <div className="text-body text-[var(--ink-secondary)] mt-1">
                     {previewHoja.marca} ·{' '}
-                    <strong className="font-plate text-[16px] text-[var(--ink)]">
+                    <strong className="font-plate text-title text-[var(--ink)]">
                       {previewHoja.matricula}
                     </strong>
                   </div>
                 </div>
-                <div className="text-right text-[13px] text-[var(--muted)] space-y-0.5">
+                <div className="text-right text-meta text-[var(--muted)] space-y-1">
                   <div>
                     {lang === 'en' ? 'Technician:' : 'Técnico:'}{' '}
                     <strong className="text-[var(--ink)]">{previewHoja.trabajador}</strong>
@@ -319,25 +319,25 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
 
               {/* Numbered Panel Checklist */}
               <div>
-                <h4 className="text-[14px] font-semibold text-[var(--ink)] mb-2">
+                <h4 className="text-body font-semibold text-[var(--ink)] mb-2">
                   {lang === 'en'
                     ? 'Operations per panel'
                     : 'Operaciones por pieza'}
                 </h4>
                 <table className="w-full text-left border-collapse border-t border-[var(--line)]">
-                  <tbody className="divide-y divide-[var(--line-soft)] text-[13px]">
+                  <tbody className="divide-y divide-[var(--line-soft)] text-meta">
                     {previewHoja.piezas.map((pz, i) => (
                       <tr key={pz.id}>
-                        <td className="py-2.5 pr-3 w-8 font-data font-semibold text-[var(--muted)]">
+                        <td className="py-3 pr-3 w-8 font-data font-semibold text-[var(--muted)]">
                           {i + 1}.
                         </td>
-                        <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                        <td className="py-3 pr-3 font-medium text-[var(--ink)]">
                           {pz.nombre}
                         </td>
-                        <td className="py-2.5 px-3 font-data text-[12px] font-semibold text-[var(--accent-ink)]">
+                        <td className="py-3 px-3 font-data text-caption font-semibold text-[var(--accent-ink)]">
                           {pz.acciones.map((a) => ACTION_SHORT[a]).join(' · ')}
                         </td>
-                        <td className="py-2.5 pl-3 text-[var(--muted)]">
+                        <td className="py-3 pl-3 text-[var(--muted)]">
                           {pz.nota || '—'}
                         </td>
                       </tr>
@@ -347,7 +347,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               </div>
 
               {previewHoja.notas && (
-                <div className="pt-3 border-t border-[var(--line)] text-[13px] text-[var(--ink-secondary)]">
+                <div className="pt-3 border-t border-[var(--line)] text-meta text-[var(--ink-secondary)]">
                   <strong className="text-[var(--ink)]">
                     {lang === 'en' ? 'Notes: ' : 'Indicaciones: '}
                   </strong>

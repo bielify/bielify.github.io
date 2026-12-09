@@ -381,7 +381,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           p.marca
         } (${p.matricula}). ¿Nos confirmáis fecha de entrega?`;
 
-  const rowPy = density === 'compact' ? 'py-2.5' : 'py-3.5';
+  const rowPy = density === 'compact' ? 'py-3' : 'py-4';
 
   const filterButtons: { id: OrderFilter; label: string; count: number }[] = [
     {
@@ -407,16 +407,16 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   ];
 
   const selectCls =
-    'h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] min-w-0';
+    'h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-meta text-[var(--ink)] min-w-0';
 
   const renderOrderActions = (p: Pedido) => (
-    <div className="inline-flex items-center gap-1.5">
+    <div className="inline-flex items-center gap-2">
       {p.estado === 'pedido' ? (
         <>
           <button
             type="button"
             onClick={() => setClaimOrder(p)}
-            className="px-2.5 py-1.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors"
+            className="px-3 py-2 rounded-md border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-caption font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors"
             title={lang === 'en' ? 'Follow up with supplier' : 'Reclamar al proveedor'}
           >
             <MessageSquare className="w-3.5 h-3.5" />
@@ -427,7 +427,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           <button
             type="button"
             onClick={() => onMarkReceived(p.id)}
-            className="px-2.5 py-1.5 rounded-md bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors"
+            className="px-3 py-2 rounded-md bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-caption font-semibold inline-flex items-center gap-1 transition-colors"
           >
             <Check className="w-3.5 h-3.5" />
             <span>{lang === 'en' ? 'Receive' : 'Recibir'}</span>
@@ -437,7 +437,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         <button
           type="button"
           onClick={() => onReopenOrder(p.id)}
-          className="px-2.5 py-1.5 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+          className="px-3 py-2 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-caption font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
         >
           {lang === 'en' ? 'Reopen' : 'Reabrir'}
         </button>
@@ -445,7 +445,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       <button
         type="button"
         onClick={() => onDeleteOrder(p.id)}
-        className="p-1.5 rounded-md text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
+        className="p-2 rounded-md text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
         aria-label={lang === 'en' ? 'Delete order' : 'Eliminar pedido'}
       >
         <Trash2 className="w-3.5 h-3.5" />
@@ -459,11 +459,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     if (p.estado === 'recibido') {
       return (
         <div>
-          <div className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--st-ok)]">
+          <div className="inline-flex items-center gap-2 text-meta font-semibold text-[var(--st-ok)]">
             <CheckCircle2 className="w-4 h-4" />
             <span>{lang === 'en' ? 'Received' : 'Recibido'}</span>
           </div>
-          <div className="text-[12px] text-[var(--faint)]">
+          <div className="text-caption text-[var(--faint)]">
             {formatShortDate(p.fechaRecibido, lang)}
           </div>
         </div>
@@ -472,13 +472,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     if (isLate) {
       return (
         <div>
-          <div className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--st-late)]">
+          <div className="inline-flex items-center gap-2 text-meta font-semibold text-[var(--st-late)]">
             <AlertTriangle className="w-4 h-4" />
             <span>
               {t.overdue} · {days}d
             </span>
           </div>
-          <div className="text-[12px] text-[var(--muted)]">
+          <div className="text-caption text-[var(--muted)]">
             {lang === 'en' ? 'Ordered' : 'Pedido'} {formatShortDate(p.fechaPedido, lang)}
           </div>
         </div>
@@ -486,10 +486,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     }
     return (
       <div>
-        <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
+        <div className="text-meta font-medium text-[var(--ink-secondary)]">
           {t.inTransit} · {days}d
         </div>
-        <div className="text-[12px] text-[var(--faint)]">
+        <div className="text-caption text-[var(--faint)]">
           {formatShortDate(p.fechaPedido, lang)}
         </div>
       </div>
@@ -500,23 +500,23 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
-            <th className="py-2.5 pl-5 pr-3 font-medium">
+          <tr className="border-b border-[var(--line-soft)] text-caption text-[var(--muted)]">
+            <th className="py-3 pl-6 pr-3 font-medium">
               {lang === 'en' ? 'Vehicle' : 'Vehículo'}
             </th>
-            <th className="py-2.5 px-3 font-medium">
+            <th className="py-3 px-3 font-medium">
               {lang === 'en' ? 'Part & Supplier' : 'Pieza y proveedor'}
             </th>
-            <th className="py-2.5 px-3 font-medium">
+            <th className="py-3 px-3 font-medium">
               {lang === 'en' ? 'Status' : 'Estado'}
             </th>
-            <th className="py-2.5 px-3 font-medium text-right">
+            <th className="py-3 px-3 font-medium text-right">
               {lang === 'en' ? 'Net' : 'Neto'}
             </th>
-            <th className="py-2.5 px-3 font-medium text-right">
+            <th className="py-3 px-3 font-medium text-right">
               {lang === 'en' ? 'Incl. VAT' : 'Con IVA'}
             </th>
-            <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+            <th className="py-3 pl-3 pr-6 font-medium text-right">
               {lang === 'en' ? 'Actions' : 'Acciones'}
             </th>
           </tr>
@@ -527,28 +527,28 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             const vat = withVat(net);
             return (
               <tr key={p.id} className="hover:bg-[var(--surface-hover)] transition-colors">
-                <td className={`${rowPy} pl-5 pr-3 align-middle whitespace-nowrap`}>
-                  <div className="font-plate text-[15px] font-bold text-[var(--ink)]">
+                <td className={`${rowPy} pl-6 pr-3 align-middle whitespace-nowrap`}>
+                  <div className="font-plate text-title font-bold text-[var(--ink)]">
                     {p.matricula}
                   </div>
-                  <div className="text-[12px] text-[var(--muted)] truncate max-w-[160px]">
+                  <div className="text-caption text-[var(--muted)] truncate max-w-[160px]">
                     {p.marca}
                   </div>
                 </td>
                 <td className={`${rowPy} px-3 align-middle`}>
-                  <div className="text-[14px] font-medium text-[var(--ink)]">{p.pieza}</div>
-                  <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <div className="text-body font-medium text-[var(--ink)]">{p.pieza}</div>
+                  <div className="text-caption text-[var(--muted)] mt-1 flex items-center gap-2 flex-wrap">
                     <span>{p.proveedor}</span>
                     {p.referencia && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-data text-[11px]">{p.referencia}</span>
+                        <span className="font-data text-overline">{p.referencia}</span>
                       </>
                     )}
                     {p.descuento > 0 && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-data text-[11px]">-{p.descuento}%</span>
+                        <span className="font-data text-overline">-{p.descuento}%</span>
                       </>
                     )}
                   </div>
@@ -557,16 +557,16 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   {renderStatusCell(p)}
                 </td>
                 <td className={`${rowPy} px-3 align-middle text-right whitespace-nowrap`}>
-                  <span className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
+                  <span className="font-data text-meta text-[var(--ink-secondary)] tabular">
                     {formatEur(net)}
                   </span>
                 </td>
                 <td className={`${rowPy} px-3 align-middle text-right whitespace-nowrap`}>
-                  <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+                  <span className="font-data text-meta font-semibold text-[var(--ink)] tabular">
                     {formatEur(vat)}
                   </span>
                 </td>
-                <td className={`${rowPy} pl-3 pr-5 align-middle text-right whitespace-nowrap`}>
+                <td className={`${rowPy} pl-3 pr-6 align-middle text-right whitespace-nowrap`}>
                   {renderOrderActions(p)}
                 </td>
               </tr>
@@ -594,7 +594,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 type="button"
                 onClick={() => toggleVehicle(vKey)}
                 className={`w-full ${
-                  density === 'compact' ? 'py-2.5 px-5' : 'py-3.5 px-5'
+                  density === 'compact' ? 'py-3 px-6' : 'py-4 px-6'
                 } flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -606,15 +606,15 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     )}
                   </span>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-plate text-[16px] font-bold text-[var(--ink)]">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-plate text-title font-bold text-[var(--ink)]">
                         {grp.matricula}
                       </span>
-                      <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
+                      <span className="text-body font-semibold text-[var(--ink)] truncate">
                         {grp.marca}
                       </span>
                     </div>
-                    <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+                    <div className="text-caption text-[var(--muted)] mt-1 flex items-center gap-2 flex-wrap">
                       <span>
                         {grp.orders.length}{' '}
                         {lang === 'en'
@@ -655,10 +655,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 </div>
 
                 <div className="text-right shrink-0">
-                  <div className="font-data text-[14px] font-semibold text-[var(--ink)] tabular">
+                  <div className="font-data text-body font-semibold text-[var(--ink)] tabular">
                     {formatEur(grp.totalVat)}
                   </div>
-                  <div className="font-data text-[11px] text-[var(--muted)] tabular">
+                  <div className="font-data text-overline text-[var(--muted)] tabular">
                     {formatEur(grp.totalNet)} {t.base}
                   </div>
                 </div>
@@ -673,16 +673,16 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                         const vat = withVat(net);
                         return (
                           <tr key={p.id}>
-                            <td className="py-2.5 pl-12 pr-3 align-middle">
-                              <div className="text-[14px] font-medium text-[var(--ink)]">
+                            <td className="py-3 pl-12 pr-3 align-middle">
+                              <div className="text-body font-medium text-[var(--ink)]">
                                 {p.pieza}
                               </div>
-                              <div className="text-[12px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
+                              <div className="text-caption text-[var(--muted)] flex items-center gap-2 flex-wrap">
                                 <span>{p.proveedor}</span>
                                 {p.referencia && (
                                   <>
                                     <span aria-hidden="true">·</span>
-                                    <span className="font-data text-[11px]">
+                                    <span className="font-data text-overline">
                                       {p.referencia}
                                     </span>
                                   </>
@@ -690,25 +690,25 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                                 {p.descuento > 0 && (
                                   <>
                                     <span aria-hidden="true">·</span>
-                                    <span className="font-data text-[11px]">
+                                    <span className="font-data text-overline">
                                       -{p.descuento}%
                                     </span>
                                   </>
                                 )}
                               </div>
                             </td>
-                            <td className="py-2.5 px-3 align-middle whitespace-nowrap">
+                            <td className="py-3 px-3 align-middle whitespace-nowrap">
                               {renderStatusCell(p)}
                             </td>
-                            <td className="py-2.5 px-3 align-middle text-right whitespace-nowrap">
-                              <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+                            <td className="py-3 px-3 align-middle text-right whitespace-nowrap">
+                              <div className="font-data text-meta font-semibold text-[var(--ink)] tabular">
                                 {formatEur(vat)}
                               </div>
-                              <div className="font-data text-[11px] text-[var(--muted)] tabular">
+                              <div className="font-data text-overline text-[var(--muted)] tabular">
                                 {formatEur(net)} {t.base}
                               </div>
                             </td>
-                            <td className="py-2.5 pl-3 pr-5 align-middle text-right whitespace-nowrap">
+                            <td className="py-3 pl-3 pr-6 align-middle text-right whitespace-nowrap">
                               {renderOrderActions(p)}
                             </td>
                           </tr>
@@ -728,12 +728,12 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header + Status Tabs + CSV Export */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
+          <h1 className="text-h1 font-semibold tracking-[-0.02em] text-[var(--ink)]">
             {t.nav.pedidos}
           </h1>
-          <p className="text-[13px] text-[var(--muted)] mt-1">
+          <p className="text-meta text-[var(--muted)] mt-1">
             {lang === 'en'
               ? 'Filter by vehicle, supplier, year, or month. Received history groups automatically by month.'
               : 'Filtra por vehículo, proveedor, año o mes. Los recibidos se agrupan automáticamente por mes.'}
@@ -754,7 +754,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(btn.id)}
-                  className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-md text-meta transition-colors whitespace-nowrap shrink-0 flex items-center gap-2 ${
                     active
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -762,7 +762,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 >
                   <span>{btn.label}</span>
                   <span
-                    className={`font-data text-[11px] tabular ${
+                    className={`font-data text-overline tabular ${
                       btn.id === 'retraso' && btn.count > 0
                         ? 'text-[var(--st-late)] font-semibold'
                         : 'opacity-75'
@@ -778,7 +778,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-meta font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             <span>CSV</span>
@@ -792,10 +792,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-4 space-y-3"
       >
         <div className="flex flex-col xl:flex-row xl:items-end gap-3">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 flex-1">
             {/* Vehicle Selector */}
             <label className="flex flex-col gap-1 min-w-0">
-              <span className="text-[12px] font-medium text-[var(--muted)]">
+              <span className="text-caption font-medium text-[var(--muted)]">
                 {lang === 'en' ? 'Vehicle' : 'Vehículo'}
               </span>
               <select
@@ -818,7 +818,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
             {/* Supplier Selector */}
             <label className="flex flex-col gap-1 min-w-0">
-              <span className="text-[12px] font-medium text-[var(--muted)]">
+              <span className="text-caption font-medium text-[var(--muted)]">
                 {lang === 'en' ? 'Supplier' : 'Proveedor'}
               </span>
               <select
@@ -839,7 +839,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
             {/* Year Selector */}
             <label className="flex flex-col gap-1 min-w-0">
-              <span className="text-[12px] font-medium text-[var(--muted)]">
+              <span className="text-caption font-medium text-[var(--muted)]">
                 {lang === 'en' ? 'Year' : 'Año'}
               </span>
               <select
@@ -872,7 +872,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
             {/* Month Selector */}
             <label className="flex flex-col gap-1 min-w-0">
-              <span className="text-[12px] font-medium text-[var(--muted)]">
+              <span className="text-caption font-medium text-[var(--muted)]">
                 {lang === 'en' ? 'Month' : 'Mes'}
               </span>
               <select
@@ -894,15 +894,15 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
           {/* Flat Table vs. Grouped by Vehicle Switch */}
           <div className="flex flex-col gap-1 shrink-0">
-            <span className="text-[12px] font-medium text-[var(--muted)]">
+            <span className="text-caption font-medium text-[var(--muted)]">
               {lang === 'en' ? 'View' : 'Vista'}
             </span>
-            <div className="inline-flex items-center p-0.5 h-9 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] self-start">
+            <div className="inline-flex items-center p-1 h-9 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] self-start">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
                 aria-pressed={viewMode === 'table'}
-                className={`h-full px-3 rounded-md text-[13px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                className={`h-full px-3 rounded-md text-meta inline-flex items-center gap-2 transition-colors whitespace-nowrap ${
                   viewMode === 'table'
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -915,7 +915,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 type="button"
                 onClick={() => setViewMode('vehicle')}
                 aria-pressed={viewMode === 'vehicle'}
-                className={`h-full px-3 rounded-md text-[13px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                className={`h-full px-3 rounded-md text-meta inline-flex items-center gap-2 transition-colors whitespace-nowrap ${
                   viewMode === 'vehicle'
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -930,7 +930,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
         {/* Contextual Footer Line inside Filter Bar (Result count + Expand/Collapse + Reset) */}
         {(hasActiveFilters || (useMonthArchive && monthBuckets.length > 1)) && (
-          <div className="pt-2.5 border-t border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
+          <div className="pt-3 border-t border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-2 text-caption text-[var(--muted)]">
             <div>
               <span className="font-data font-semibold text-[var(--ink)] tabular">
                 {summaryStats.orderCount}
@@ -1009,16 +1009,16 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
       {/* Compact Horizontal Summary Strip (reflects active view/filter totals) */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-[var(--muted)]">
+        <div className="px-6 py-4">
+          <div className="text-caption text-[var(--muted)]">
             {lang === 'en' ? 'Orders shown' : 'Pedidos mostrados'}
           </div>
-          <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink)] tabular">
+          <div className="mt-1 font-data text-subhead font-semibold text-[var(--ink)] tabular">
             {summaryStats.orderCount}
           </div>
         </div>
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-[var(--muted)]">
+        <div className="px-6 py-4">
+          <div className="text-caption text-[var(--muted)]">
             {filter === 'recibidos'
               ? lang === 'en'
                 ? 'Vehicles in period'
@@ -1028,7 +1028,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               : 'Con retraso (+5 días)'}
           </div>
           <div
-            className={`mt-1 font-data text-[20px] font-semibold tabular ${
+            className={`mt-1 font-data text-subhead font-semibold tabular ${
               filter !== 'recibidos' && summaryStats.lateCount > 0
                 ? 'text-[var(--st-late)]'
                 : 'text-[var(--ink)]'
@@ -1037,19 +1037,19 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             {filter === 'recibidos' ? summaryStats.vehicleCount : summaryStats.lateCount}
           </div>
         </div>
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-[var(--muted)]">
+        <div className="px-6 py-4">
+          <div className="text-caption text-[var(--muted)]">
             {lang === 'en' ? 'Net total (excl. VAT)' : 'Total neto (base)'}
           </div>
-          <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink)] tabular">
+          <div className="mt-1 font-data text-subhead font-semibold text-[var(--ink)] tabular">
             {formatEur(summaryStats.baseTotal)}
           </div>
         </div>
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-[var(--muted)]">
+        <div className="px-6 py-4">
+          <div className="text-caption text-[var(--muted)]">
             {lang === 'en' ? 'Total (21% VAT)' : 'Total con IVA (21%)'}
           </div>
-          <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink)] tabular">
+          <div className="mt-1 font-data text-subhead font-semibold text-[var(--ink)] tabular">
             {formatEur(summaryStats.vatTotal)}
           </div>
         </div>
@@ -1058,7 +1058,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       {/* Main Orders Content: Collapsible Month Archive (Recibidos / Todos) OR Direct List */}
       {filtered.length === 0 ? (
         <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl px-6 py-12 text-center">
-          <p className="text-[14px] text-[var(--muted)]">
+          <p className="text-body text-[var(--muted)]">
             {hasActiveFilters || q
               ? t.emptySearch
               : lang === 'en'
@@ -1069,7 +1069,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-meta font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Reset filters' : 'Quitar filtros'}</span>
@@ -1079,7 +1079,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewOrder}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.pedidos}</span>
@@ -1100,7 +1100,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   type="button"
                   onClick={() => toggleMonth(bucket.key, idx)}
                   aria-expanded={open}
-                  className="w-full px-5 py-3.5 flex items-center justify-between gap-4 bg-[var(--surface)] hover:bg-[var(--surface-hover)] transition-colors text-left"
+                  className="w-full px-6 py-4 flex items-center justify-between gap-4 bg-[var(--surface)] hover:bg-[var(--surface-hover)] transition-colors text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-[var(--muted)] shrink-0">
@@ -1110,11 +1110,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                         <ChevronRight className="w-4 h-4" />
                       )}
                     </span>
-                    <div className="flex items-baseline gap-2.5 flex-wrap min-w-0">
-                      <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                    <div className="flex items-baseline gap-2 flex-wrap min-w-0">
+                      <h2 className="text-title font-semibold text-[var(--ink)]">
                         {bucket.label}
                       </h2>
-                      <span className="text-[12px] text-[var(--muted)]">
+                      <span className="text-caption text-[var(--muted)]">
                         {bucket.vehicleCount}{' '}
                         {lang === 'en'
                           ? bucket.vehicleCount === 1
@@ -1136,10 +1136,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="font-data text-[14px] font-semibold text-[var(--ink)] tabular">
+                    <span className="font-data text-body font-semibold text-[var(--ink)] tabular">
                       {formatEur(bucket.totalVat)}
                     </span>
-                    <span className="hidden sm:inline font-data text-[11px] text-[var(--muted)] ml-2">
+                    <span className="hidden sm:inline font-data text-overline text-[var(--muted)] ml-2">
                       {t.withVat}
                     </span>
                   </div>
@@ -1172,8 +1172,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             aria-modal="true"
             className="w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden animate-fade-in"
           >
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between">
-              <h3 className="text-[16px] font-semibold text-[var(--ink)]">
+            <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between">
+              <h3 className="text-title font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Supplier follow-up' : 'Reclamar al proveedor'}
               </h3>
               <button
@@ -1184,19 +1184,19 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5 space-y-4">
-              <div className="text-[13px] text-[var(--muted)]">
+            <div className="p-6 space-y-4">
+              <div className="text-meta text-[var(--muted)]">
                 <strong className="text-[var(--ink)]">{claimOrder.proveedor}</strong> ·{' '}
                 <span className="font-data">{supplierPhone(claimOrder.proveedor)}</span>
               </div>
-              <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] text-[13px] text-[var(--ink)] leading-relaxed">
+              <div className="p-4 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] text-meta text-[var(--ink)] leading-relaxed">
                 {claimMessage(claimOrder)}
               </div>
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setClaimOrder(null)}
-                  className="px-3.5 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+                  className="px-4 py-2 rounded-lg text-meta font-medium text-[var(--muted)] hover:text-[var(--ink)]"
                 >
                   {lang === 'en' ? 'Close' : 'Cerrar'}
                 </button>
@@ -1211,7 +1211,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     );
                     setClaimOrder(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Copy message' : 'Copiar mensaje'}</span>

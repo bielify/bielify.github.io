@@ -760,7 +760,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+            className="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-medium shadow-lg animate-fade-in no-print"
           >
             {toast}
           </div>
@@ -814,7 +814,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+            className="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-medium shadow-lg animate-fade-in no-print"
           >
             {toast}
           </div>
@@ -1231,7 +1231,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+          className="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-medium shadow-lg animate-fade-in no-print"
         >
           {toast}
         </div>

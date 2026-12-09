@@ -48,7 +48,7 @@ interface LandingPageProps {
 }
 
 const inputCls =
-  'mt-1 w-full h-10 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]';
+  'mt-1 w-full h-10 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-body text-[var(--ink)] placeholder:text-[var(--faint)]';
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   lang,
@@ -191,59 +191,59 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center text-left whitespace-nowrap shrink-0"
           >
-            <span className="font-plate text-[22px] font-bold tracking-[0.06em] text-[var(--ink)] leading-none">
+            <span className="font-plate text-h1 font-bold tracking-[0.06em] text-[var(--ink)] leading-none">
               BIELIFY
             </span>
           </button>
 
           {/* Center: 4 Navigation Links */}
           <nav
-            className="hidden md:flex items-center gap-7"
+            className="hidden md:flex items-center gap-8"
             aria-label={lang === 'en' ? 'Primary navigation' : 'Navegación principal'}
           >
             <button
               type="button"
               onClick={() => scrollToSection('about')}
-              className="text-[14px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
+              className="text-body font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
             >
               {navCopy.about}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('products')}
-              className="text-[14px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
+              className="text-body font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
             >
               {navCopy.products}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('pricing')}
-              className="text-[14px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
+              className="text-body font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
             >
               {navCopy.pricing}
             </button>
             <button
               type="button"
               onClick={() => onOpenPayment(currentPlan, billingCycle)}
-              className="text-[14px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
+              className="text-body font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0"
             >
               {navCopy.payment}
             </button>
           </nav>
 
           {/* Right: Sign In & Sign Up (Explicitly Required) */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => openAuth('signin')}
-              className="px-3.5 py-2 rounded-lg text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0"
+              className="px-4 py-2 rounded-lg text-meta font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0"
             >
               {navCopy.signIn}
             </button>
             <button
               type="button"
               onClick={() => openAuth('signup')}
-              className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap shrink-0"
+              className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap shrink-0"
             >
               {navCopy.signUp}
             </button>
@@ -264,21 +264,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => scrollToSection('about')}
-              className="w-full text-left px-3 py-2 rounded-lg text-[14px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
+              className="w-full text-left px-3 py-2 rounded-lg text-body font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
             >
               {navCopy.about}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('products')}
-              className="w-full text-left px-3 py-2 rounded-lg text-[14px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
+              className="w-full text-left px-3 py-2 rounded-lg text-body font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
             >
               {navCopy.products}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('pricing')}
-              className="w-full text-left px-3 py-2 rounded-lg text-[14px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
+              className="w-full text-left px-3 py-2 rounded-lg text-body font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
             >
               {navCopy.pricing}
             </button>
@@ -288,7 +288,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 setMobileNavOpen(false);
                 onOpenPayment(currentPlan, billingCycle);
               }}
-              className="w-full text-left px-3 py-2 rounded-lg text-[14px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
+              className="w-full text-left px-3 py-2 rounded-lg text-body font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
             >
               {navCopy.payment}
             </button>
@@ -298,16 +298,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       <main className="flex-1">
         {/* HERO SECTION */}
-        <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16 sm:pb-20">
+        <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-16 sm:pb-20">
           {/* Top quiet language + active session strip */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-10">
-            <div className="text-[12px] text-[var(--muted)]">
+            <div className="text-caption text-[var(--muted)]">
               {lang === 'en'
                 ? 'Workshop & bodyshop operations software · Spain & Europe'
                 : 'Software de gestión para talleres de mecánica y chapa · España y Europa'}
             </div>
 
-            <div className="flex items-center gap-4 text-[12px]">
+            <div className="flex items-center gap-4 text-caption">
               <button
                 type="button"
                 onClick={onEnterApp}
@@ -361,7 +361,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
-            <div className="text-[13px] font-medium text-[var(--muted)] sm:text-right max-w-xs">
+            <div className="text-meta font-medium text-[var(--muted)] sm:text-right max-w-xs">
               {lang === 'en'
                 ? 'Inspections · Parts orders · Bodywork sheets · Insurer PDFs · Analytics'
                 : 'Inspecciones · Pedidos · Chapa y pintura · Peritaciones PDF · Análisis'}
@@ -381,8 +381,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </h1>
             </div>
 
-            <div className="lg:col-span-5 space-y-5">
-              <p className="text-[15px] sm:text-[16px] text-[var(--ink-secondary)] leading-relaxed">
+            <div className="lg:col-span-5 space-y-6">
+              <p className="text-title sm:text-title text-[var(--ink-secondary)] leading-relaxed">
                 {lang === 'en'
                   ? 'From vehicle intake and insurance appraisal PDFs to supplier quote comparison, bodywork sheets, and margin analytics—everything your workshop counter needs in one calm workspace.'
                   : 'Desde la entrada del vehículo y las peritaciones PDF hasta la comparativa de recambistas, hojas de chapa y control de márgenes. Todo lo que gestionas en el mostrador en un solo espacio.'}
@@ -392,7 +392,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={onEnterApp}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-body font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>
                     {lang === 'en' ? 'Enter workshop' : 'Entrar al taller'}
@@ -403,7 +403,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => scrollToSection('pricing')}
-                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-body font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>
                     {lang === 'en' ? 'View pricing & plans' : 'Ver precios y planes'}
@@ -429,10 +429,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               />
             ) : (
               <div className="w-full aspect-[16/9] bg-[var(--surface-subtle)] flex flex-col items-center justify-center px-6 text-center">
-                <span className="font-plate text-[44px] font-bold tracking-[0.08em] text-[var(--ink)]">
+                <span className="font-plate text-hero font-bold tracking-[0.08em] text-[var(--ink)]">
                   BIELIFY
                 </span>
-                <span className="text-[13px] text-[var(--muted)] mt-2">
+                <span className="text-meta text-[var(--muted)] mt-2">
                   {lang === 'en'
                     ? 'Automotive workshop operations workspace'
                     : 'Gestión operativa de talleres mecánicos y de carrocería'}
@@ -442,7 +442,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </figure>
 
           {/* Quiet Unboxed Capability Strip */}
-          <div className="mt-6 pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px] text-[var(--muted)]">
+          <div className="mt-6 pt-4 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-meta text-[var(--muted)]">
             <span>
               {lang === 'en'
                 ? 'Built for European workshops (EUR · 21% VAT · 24h calendar)'
@@ -464,52 +464,52 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
               <div className="lg:col-span-7 space-y-2">
-                <div className="text-[12px] font-semibold tracking-[0.08em] uppercase text-[var(--accent)]">
+                <div className="text-caption font-semibold tracking-[0.08em] uppercase text-[var(--accent)]">
                   {lang === 'en' ? 'Products' : 'Productos'}
                 </div>
-                <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight balance">
+                <h2 className="text-stat sm:text-display font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight balance">
                   {lang === 'en'
                     ? 'Four workshop modules built around the vehicle plate.'
                     : 'Cuatro módulos diseñados alrededor de cada matrícula.'}
                 </h2>
               </div>
-              <p className="lg:col-span-5 text-[14px] text-[var(--muted)] leading-relaxed">
+              <p className="lg:col-span-5 text-body text-[var(--muted)] leading-relaxed">
                 {lang === 'en'
                   ? 'Every inspection, supplier quote, bodywork sheet, and expense stays connected to the car so nothing gets lost between the counter and the lift.'
                   : 'Cada inspección, presupuesto de proveedor, hoja de chapa y gasto queda enlazado al coche para que nada se pierda entre la oficina y el elevador.'}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {/* 01 — Wide Feature Card */}
-              <article className="lg:col-span-2 bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+              <article className="lg:col-span-2 bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-data text-[12px] font-semibold text-[var(--accent)]">
+                    <span className="font-data text-caption font-semibold text-[var(--accent)]">
                       01 · {lang === 'en' ? 'Inspections & Insurer PDFs' : 'Inspecciones y Peritaciones PDF'}
                     </span>
-                    <span className="text-[12px] text-[var(--muted)]">
+                    <span className="text-caption text-[var(--muted)]">
                       {lang === 'en' ? 'Core + PDF AI in Pro' : 'Base + PDF IA en Pro'}
                     </span>
                   </div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                  <h3 className="text-subhead font-semibold tracking-[-0.015em] text-[var(--ink)]">
                     {lang === 'en'
                       ? 'Stop typing parts by hand from insurance appraisals.'
                       : 'Deja de copiar piezas a mano desde las valoraciones del perito.'}
                   </h3>
-                  <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
+                  <p className="text-body text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
                     {lang === 'en'
                       ? 'Log vehicle inspections manually or drop an Audatex, GT Motive, or SilverDAT appraisal PDF. Bielify extracts vehicle details, claim number, OEM references, and adjuster guide prices into an editable checklist—then compares real quotes from your suppliers side by side.'
                       : 'Registra inspecciones manualmente o sube el PDF de valoración de Audatex, GT Motive o SilverDAT. Bielify extrae matrícula, siniestro, referencias OEM y precios orientativos del perito en una lista editable para compararlos luego con tus recambistas reales.'}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[var(--muted)]">
-                  <span className="inline-flex items-center gap-1.5">
+                <div className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center gap-x-6 gap-y-2 text-meta text-[var(--muted)]">
+                  <span className="inline-flex items-center gap-2">
                     <ClipboardCheck className="w-4 h-4 text-[var(--accent)]" />
                     {lang === 'en' ? 'Best net supplier auto-highlighted' : 'Mejor oferta neta resaltada'}
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-2">
                     <FileUp className="w-4 h-4 text-[var(--accent)]" />
                     {lang === 'en' ? 'Appraisal PDF import (Pro)' : 'Importación PDF de perito (Pro)'}
                   </span>
@@ -517,29 +517,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </article>
 
               {/* 02 — Compact Card */}
-              <article className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+              <article className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-data text-[12px] font-semibold text-[var(--accent)]">
+                    <span className="font-data text-caption font-semibold text-[var(--accent)]">
                       02 · {lang === 'en' ? 'Parts Orders' : 'Pedidos de recambios'}
                     </span>
-                    <span className="text-[12px] text-[var(--muted)]">
+                    <span className="text-caption text-[var(--muted)]">
                       {lang === 'en' ? 'Included in all plans' : 'En todos los planes'}
                     </span>
                   </div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                  <h3 className="text-subhead font-semibold tracking-[-0.015em] text-[var(--ink)]">
                     {lang === 'en'
                       ? 'Track every order from call to delivery.'
                       : 'Controla cada pedido desde la llamada hasta la entrega.'}
                   </h3>
-                  <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
+                  <p className="text-body text-[var(--ink-secondary)] leading-relaxed">
                     {lang === 'en'
                       ? 'Flag late parts automatically, mark deliveries in one click, and browse your complete purchase archive grouped by year and month.'
                       : 'Detecta retrasos automáticamente, marca piezas recibidas en un clic y consulta el archivo histórico agrupado por año y mes.'}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[var(--line-soft)] flex items-center gap-2 text-[13px] text-[var(--muted)]">
+                <div className="pt-4 border-t border-[var(--line-soft)] flex items-center gap-2 text-meta text-[var(--muted)]">
                   <Package className="w-4 h-4 text-[var(--accent)]" />
                   <span>
                     {lang === 'en'
@@ -550,29 +550,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </article>
 
               {/* 03 — Compact Card */}
-              <article className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+              <article className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-data text-[12px] font-semibold text-[var(--accent)]">
+                    <span className="font-data text-caption font-semibold text-[var(--accent)]">
                       03 · {lang === 'en' ? 'Bodywork & Calendar' : 'Chapa y Calendario'}
                     </span>
-                    <span className="text-[12px] text-[var(--muted)]">
+                    <span className="text-caption text-[var(--muted)]">
                       {lang === 'en' ? 'Included in all plans' : 'En todos los planes'}
                     </span>
                   </div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                  <h3 className="text-subhead font-semibold tracking-[-0.015em] text-[var(--ink)]">
                     {lang === 'en'
                       ? '18-zone car schematic & 24h bay schedule.'
                       : 'Esquema de 18 zonas y agenda diaria 24 h.'}
                   </h3>
-                  <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
+                  <p className="text-body text-[var(--ink-secondary)] leading-relaxed">
                     {lang === 'en'
                       ? 'Assign panels, paint notes, and technicians on printable bodywork work orders, paired with a European 08:00–20:00 workshop calendar.'
                       : 'Marca aletas, puertas, pintura y operarios en hojas de trabajo imprimibles, junto a un calendario europeo de 08:00 a 20:00.'}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[var(--line-soft)] flex items-center gap-2 text-[13px] text-[var(--muted)]">
+                <div className="pt-4 border-t border-[var(--line-soft)] flex items-center gap-2 text-meta text-[var(--muted)]">
                   <Wrench className="w-4 h-4 text-[var(--accent)]" />
                   <span>
                     {lang === 'en'
@@ -583,23 +583,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </article>
 
               {/* 04 — Wide Pro Analytics Card */}
-              <article className="lg:col-span-2 bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+              <article className="lg:col-span-2 bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-data text-[12px] font-semibold text-[var(--accent)]">
+                    <span className="font-data text-caption font-semibold text-[var(--accent)]">
                       04 · {lang === 'en' ? 'Workshop Analytics' : 'Análisis y Márgenes'}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--ink-secondary)]">
+                    <span className="inline-flex items-center gap-1 text-caption font-medium text-[var(--ink-secondary)]">
                       <Lock className="w-3.5 h-3.5 text-[var(--accent)]" />
                       {lang === 'en' ? 'Taller Pro (€35/mo)' : 'Exclusivo Taller Pro (35 €/mes)'}
                     </span>
                   </div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                  <h3 className="text-subhead font-semibold tracking-[-0.015em] text-[var(--ink)]">
                     {lang === 'en'
                       ? 'Know your real spend, supplier discounts, and technician output.'
                       : 'Controla tu gasto real en piezas, descuentos y carga por operario.'}
                   </h3>
-                  <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
+                  <p className="text-body text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
                     {lang === 'en'
                       ? 'Filter any date range to see total list price vs. net spend, effective discount per supplier, recurring part unit costs, and bodywork sheets completed per worker—with one-click CSV export.'
                       : 'Filtra cualquier rango de fechas para ver el PVP frente al coste neto real, el descuento efectivo por recambista, el coste medio de cada pieza y las hojas cerradas por trabajador, con exportación directa a CSV.'}
@@ -607,7 +607,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
 
                 <div className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-4">
-                  <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--muted)]">
+                  <span className="inline-flex items-center gap-2 text-meta text-[var(--muted)]">
                     <BarChart3 className="w-4 h-4 text-[var(--accent)]" />
                     {lang === 'en'
                       ? 'Parts spend · Supplier discounts · Bodywork by technician'
@@ -616,7 +616,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenPayment('pro', billingCycle)}
-                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--accent)] hover:underline whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-2 text-meta font-semibold text-[var(--accent)] hover:underline whitespace-nowrap shrink-0"
                   >
                     <span>
                       {lang === 'en' ? 'See Pro plan' : 'Ver plan Taller Pro'}
@@ -636,15 +636,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
             <div className="lg:col-span-5 space-y-4">
-              <div className="text-[12px] font-semibold tracking-[0.08em] uppercase text-[var(--accent)]">
+              <div className="text-caption font-semibold tracking-[0.08em] uppercase text-[var(--accent)]">
                 {lang === 'en' ? 'About Us' : 'Nosotros'}
               </div>
-              <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight balance">
+              <h2 className="text-stat sm:text-display font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight balance">
                 {lang === 'en'
                   ? 'Built from the workshop counter, not from a generic ERP.'
                   : 'Nacido en el mostrador de un taller, no en un ERP genérico.'}
               </h2>
-              <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
+              <p className="text-body text-[var(--ink-secondary)] leading-relaxed">
                 {lang === 'en'
                   ? 'Bielify started with a real workshop administrator tired of copying insurance appraisals by hand, chasing supplier quotes across paper notes, and losing track of which car waited for which part. Every screen is shaped around speed, clarity, and daily garage reality.'
                   : 'Bielify nació del día a día de un administrador de taller cansado de teclear peritaciones a mano, buscar presupuestos de recambistas entre papeles y perder de vista qué coche esperaba qué pieza. Cada pantalla prioriza velocidad, orden y claridad real.'}
@@ -652,33 +652,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             <div className="lg:col-span-7 divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
-                <div className="sm:col-span-4 text-[14px] font-semibold text-[var(--ink)]">
+              <div className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
+                <div className="sm:col-span-4 text-body font-semibold text-[var(--ink)]">
                   {lang === 'en' ? '01 · Speed at the desk' : '01 · Rapidez en oficina'}
                 </div>
-                <p className="sm:col-span-8 text-[14px] text-[var(--ink-secondary)] leading-relaxed">
+                <p className="sm:col-span-8 text-body text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
                     ? 'Search any vehicle by license plate, compare net supplier prices including 21% VAT, and turn an inspection into an order in a single click.'
                     : 'Busca cualquier coche por matrícula, compara precios netos de proveedor con IVA 21 % y convierte una inspección en pedido con un clic.'}
                 </p>
               </div>
 
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
-                <div className="sm:col-span-4 text-[14px] font-semibold text-[var(--ink)]">
+              <div className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
+                <div className="sm:col-span-4 text-body font-semibold text-[var(--ink)]">
                   {lang === 'en' ? '02 · Real supplier margins' : '02 · Precios reales de proveedor'}
                 </div>
-                <p className="sm:col-span-8 text-[14px] text-[var(--ink-secondary)] leading-relaxed">
+                <p className="sm:col-span-8 text-body text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
                     ? 'Insurance adjuster prices stay cleanly separated as reference figures while your actual supplier quotes and discounts drive every order and cost report.'
                     : 'Los importes orientativos del perito se guardan aparte como referencia, mientras tus llamadas reales a recambistas y sus descuentos marcan el coste real.'}
                 </p>
               </div>
 
-              <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
-                <div className="sm:col-span-4 text-[14px] font-semibold text-[var(--ink)]">
+              <div className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
+                <div className="sm:col-span-4 text-body font-semibold text-[var(--ink)]">
                   {lang === 'en' ? '03 · Pay only for what you use' : '03 · Crece al ritmo del taller'}
                 </div>
-                <p className="sm:col-span-8 text-[14px] text-[var(--ink-secondary)] leading-relaxed">
+                <p className="sm:col-span-8 text-body text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
                     ? 'Start with core workshop operations at €19/month, and switch to Pro whenever you need margin analytics and automated insurance PDF imports.'
                     : 'Empieza organizando inspecciones, pedidos y chapa desde 19 €/mes, y activa Taller Pro cuando necesites análisis financiero y peritaciones automáticas.'}
@@ -696,15 +696,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
               <div className="space-y-2 max-w-xl">
-                <div className="text-[12px] font-semibold tracking-[0.08em] uppercase text-[var(--accent)]">
+                <div className="text-caption font-semibold tracking-[0.08em] uppercase text-[var(--accent)]">
                   {lang === 'en' ? 'Pricing' : 'Precios'}
                 </div>
-                <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight balance">
+                <h2 className="text-stat sm:text-display font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight balance">
                   {lang === 'en'
                     ? 'Simple monthly plans. Switch live anytime.'
                     : 'Planes claros sin permanencia. Cambia en cualquier momento.'}
                 </h2>
-                <p className="text-[14px] text-[var(--muted)]">
+                <p className="text-body text-[var(--muted)]">
                   {lang === 'en'
                     ? 'Start with Starter for daily workshop control, or choose Pro for full analytics and AI insurance appraisal PDF import.'
                     : 'Empieza con Taller Base para el día a día o elige Taller Pro para acceder a Análisis completo e importación de peritaciones PDF.'}
@@ -721,7 +721,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   role="tab"
                   aria-selected={billingCycle === 'monthly'}
                   onClick={() => setBillingCycle('monthly')}
-                  className={`px-3.5 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap ${
+                  className={`px-4 py-1.5 rounded-md text-meta transition-colors whitespace-nowrap ${
                     billingCycle === 'monthly'
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -734,7 +734,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   role="tab"
                   aria-selected={billingCycle === 'annual'}
                   onClick={() => setBillingCycle('annual')}
-                  className={`px-3.5 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap ${
+                  className={`px-4 py-1.5 rounded-md text-meta transition-colors whitespace-nowrap ${
                     billingCycle === 'annual'
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -762,10 +762,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       isPro ? 'border-[var(--ink)]' : 'border-[var(--line)]'
                     }`}
                   >
-                    <div className="space-y-5">
+                    <div className="space-y-6">
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <div className="text-[12px] font-semibold text-[var(--accent)]">
+                          <div className="text-caption font-semibold text-[var(--accent)]">
                             {isPro
                               ? lang === 'en'
                                 ? 'Recommended · Full suite'
@@ -774,31 +774,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                               ? 'Essential operations'
                               : 'Operativa esencial'}
                           </div>
-                          <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] mt-1">
+                          <h3 className="text-h1 font-semibold tracking-[-0.02em] text-[var(--ink)] mt-1">
                             {lang === 'en' ? plan.nameEn : plan.nameEs}
                           </h3>
-                          <p className="text-[13px] text-[var(--muted)] mt-1">
+                          <p className="text-meta text-[var(--muted)] mt-1">
                             {lang === 'en' ? plan.audienceEn : plan.audienceEs}
                           </p>
                         </div>
 
                         {isCurrent && (
-                          <span className="text-[12px] font-semibold text-[var(--st-ok)] whitespace-nowrap shrink-0">
+                          <span className="text-caption font-semibold text-[var(--st-ok)] whitespace-nowrap shrink-0">
                             {lang === 'en' ? 'Active plan' : 'Plan activo'}
                           </span>
                         )}
                       </div>
 
-                      <div className="pb-5 border-b border-[var(--line)]">
+                      <div className="pb-6 border-b border-[var(--line)]">
                         <div className="flex items-baseline gap-2">
-                          <span className="font-data text-[36px] font-semibold tracking-[-0.03em] text-[var(--ink)] tabular">
+                          <span className="font-data text-display-lg font-semibold tracking-[-0.03em] text-[var(--ink)] tabular">
                             {formatEur(pricing.effectiveMonthly)}
                           </span>
-                          <span className="text-[13px] text-[var(--muted)]">
+                          <span className="text-meta text-[var(--muted)]">
                             {lang === 'en' ? '/ month excl. VAT' : '/ mes + IVA'}
                           </span>
                         </div>
-                        <div className="text-[12px] text-[var(--muted)] mt-1 font-data tabular">
+                        <div className="text-caption text-[var(--muted)] mt-1 font-data tabular">
                           {billingCycle === 'annual'
                             ? lang === 'en'
                               ? `Billed annually (${formatEur(pricing.subtotal)}/yr · save ${formatEur(pricing.annualSavings)})`
@@ -809,20 +809,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         </div>
                       </div>
 
-                      <ul className="space-y-2.5">
+                      <ul className="space-y-2">
                         {plan.features.map((feat) => (
                           <li
                             key={feat.labelEn}
-                            className={`flex items-start gap-2.5 text-[13.5px] ${
+                            className={`flex items-start gap-2 text-body ${
                               feat.included
                                 ? 'text-[var(--ink-secondary)]'
                                 : 'text-[var(--faint)]'
                             }`}
                           >
                             {feat.included ? (
-                              <Check className="w-4 h-4 text-[var(--st-ok)] shrink-0 mt-0.5" />
+                              <Check className="w-4 h-4 text-[var(--st-ok)] shrink-0 mt-1" />
                             ) : (
-                              <Lock className="w-3.5 h-3.5 text-[var(--faint)] shrink-0 mt-0.5" />
+                              <Lock className="w-3.5 h-3.5 text-[var(--faint)] shrink-0 mt-1" />
                             )}
                             <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
                           </li>
@@ -830,11 +830,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </ul>
                     </div>
 
-                    <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                       <button
                         type="button"
                         onClick={() => onOpenPayment(planId, billingCycle)}
-                        className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+                        className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-body font-semibold transition-colors whitespace-nowrap ${
                           isPro
                             ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
                             : 'border border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
@@ -859,7 +859,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <button
                         type="button"
                         onClick={() => openAuth('signup', planId)}
-                        className="px-4 py-2.5 rounded-lg text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap"
+                        className="px-4 py-2.5 rounded-lg text-meta font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap"
                       >
                         {lang === 'en' ? 'Sign up first' : 'Crear cuenta'}
                       </button>
@@ -871,13 +871,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             {/* Feature Comparison Matrix */}
             <div className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[15px] font-semibold text-[var(--ink)]">
+              <div className="px-6 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-title font-semibold text-[var(--ink)]">
                   {lang === 'en'
                     ? 'Plan feature comparison'
                     : 'Comparativa detallada de funciones'}
                 </h3>
-                <span className="text-[12px] text-[var(--muted)]">
+                <span className="text-caption text-[var(--muted)]">
                   {lang === 'en'
                     ? 'Switch plans live in the Payment Screen to test feature access'
                     : 'Cambia de plan en la Pantalla de pago para probar el acceso real'}
@@ -887,27 +887,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--line)] bg-[var(--surface-subtle)]/70 text-[12px] text-[var(--muted)]">
-                      <th className="py-3 px-5 font-semibold">
+                    <tr className="border-b border-[var(--line)] bg-[var(--surface-subtle)]/70 text-caption text-[var(--muted)]">
+                      <th className="py-3 px-6 font-semibold">
                         {lang === 'en' ? 'Capability' : 'Módulo / función'}
                       </th>
-                      <th className="py-3 px-5 font-semibold w-44">
+                      <th className="py-3 px-6 font-semibold w-44">
                         {lang === 'en' ? 'Starter (€19)' : 'Taller Base (19 €)'}
                       </th>
-                      <th className="py-3 px-5 font-semibold w-44 text-[var(--ink)]">
+                      <th className="py-3 px-6 font-semibold w-44 text-[var(--ink)]">
                         {lang === 'en' ? 'Pro (€35)' : 'Taller Pro (35 €)'}
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--line-soft)] text-[13.5px]">
+                  <tbody className="divide-y divide-[var(--line-soft)] text-body">
                     {PLAN_COMPARISON_ROWS.map((row) => (
                       <tr key={row.featureEn}>
-                        <td className="py-3 px-5 text-[var(--ink)]">
+                        <td className="py-3 px-6 text-[var(--ink)]">
                           {lang === 'en' ? row.featureEn : row.featureEs}
                         </td>
-                        <td className="py-3 px-5">
+                        <td className="py-3 px-6">
                           <span
-                            className={`inline-flex items-center gap-1.5 ${
+                            className={`inline-flex items-center gap-2 ${
                               row.starterIncluded
                                 ? 'text-[var(--ink-secondary)]'
                                 : 'text-[var(--faint)]'
@@ -921,8 +921,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                             <span>{lang === 'en' ? row.starterEn : row.starterEs}</span>
                           </span>
                         </td>
-                        <td className="py-3 px-5 font-medium text-[var(--ink)]">
-                          <span className="inline-flex items-center gap-1.5">
+                        <td className="py-3 px-6 font-medium text-[var(--ink)]">
+                          <span className="inline-flex items-center gap-2">
                             <Check className="w-3.5 h-3.5 text-[var(--st-ok)]" />
                             <span>{lang === 'en' ? row.proEn : row.proEs}</span>
                           </span>
@@ -941,15 +941,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <footer className="border-t border-[var(--line)] bg-[var(--surface)]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="font-plate text-[18px] font-bold tracking-[0.06em] text-[var(--ink)]">
+            <span className="font-plate text-heading font-bold tracking-[0.06em] text-[var(--ink)]">
               BIELIFY
             </span>
-            <span className="text-[12px] text-[var(--muted)]">
+            <span className="text-caption text-[var(--muted)]">
               © {new Date().getFullYear()} Bielify Workshop Systems
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-[13px] text-[var(--muted)]">
+          <div className="flex flex-wrap items-center gap-6 text-meta text-[var(--muted)]">
             <button
               type="button"
               onClick={() => scrollToSection('about')}
@@ -1006,7 +1006,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="relative z-10 w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden shadow-xl animate-fade-in">
             <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="font-plate text-[18px] font-bold tracking-[0.06em] text-[var(--ink)]">
+                <span className="font-plate text-heading font-bold tracking-[0.06em] text-[var(--ink)]">
                   BIELIFY
                 </span>
                 <span className="text-[var(--line)]" aria-hidden="true">
@@ -1014,7 +1014,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </span>
                 <h2
                   id="bielify-auth-title"
-                  className="text-[14px] font-semibold text-[var(--ink)]"
+                  className="text-body font-semibold text-[var(--ink)]"
                 >
                   {authModal === 'signin' ? navCopy.signIn : navCopy.signUp}
                 </h2>
@@ -1023,7 +1023,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 type="button"
                 onClick={() => setAuthModal(null)}
-                className="p-1.5 rounded-md text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)]"
+                className="p-2 rounded-md text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)]"
                 aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
               >
                 <X className="w-4 h-4" />
@@ -1039,7 +1039,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     setAuthModal('signin');
                     setAuthError(null);
                   }}
-                  className={`py-1.5 rounded-md text-[13px] transition-colors ${
+                  className={`py-1.5 rounded-md text-meta transition-colors ${
                     authModal === 'signin'
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -1053,7 +1053,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     setAuthModal('signup');
                     setAuthError(null);
                   }}
-                  className={`py-1.5 rounded-md text-[13px] transition-colors ${
+                  className={`py-1.5 rounded-md text-meta transition-colors ${
                     authModal === 'signup'
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -1064,9 +1064,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               {authModal === 'signup' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block">
-                    <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+                    <span className="text-caption font-medium text-[var(--ink-secondary)]">
                       {lang === 'en' ? 'Workshop name' : 'Nombre del taller'}
                     </span>
                     <input
@@ -1080,7 +1080,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+                    <span className="text-caption font-medium text-[var(--ink-secondary)]">
                       {lang === 'en' ? 'Your name' : 'Tu nombre'}
                     </span>
                     <input
@@ -1095,7 +1095,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               )}
 
               <label className="block">
-                <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+                <span className="text-caption font-medium text-[var(--ink-secondary)]">
                   {lang === 'en' ? 'Work email' : 'Correo electrónico'}
                 </span>
                 <input
@@ -1108,7 +1108,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </label>
 
               <label className="block">
-                <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+                <span className="text-caption font-medium text-[var(--ink-secondary)]">
                   {lang === 'en' ? 'Password' : 'Contraseña'}
                 </span>
                 <input
@@ -1121,11 +1121,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </label>
 
               {authModal === 'signup' && (
-                <div className="space-y-1.5">
-                  <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
+                <div className="space-y-2">
+                  <div className="text-caption font-medium text-[var(--ink-secondary)]">
                     {lang === 'en' ? 'Starting plan' : 'Plan inicial'}
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 gap-2">
                     {(['starter', 'pro'] as PlanId[]).map((pid) => {
                       const active = authPlan === pid;
                       return (
@@ -1139,10 +1139,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                               : 'border-[var(--line)] hover:border-[var(--field-border)]'
                           }`}
                         >
-                          <div className="text-[13px] font-semibold text-[var(--ink)]">
+                          <div className="text-meta font-semibold text-[var(--ink)]">
                             {getPlanLabel(pid, lang)}
                           </div>
-                          <div className="font-data text-[12px] text-[var(--muted)] tabular mt-0.5">
+                          <div className="font-data text-caption text-[var(--muted)] tabular mt-1">
                             {formatEur(PLANS[pid].monthlyEur)}
                             {lang === 'en' ? '/mo' : '/mes'}
                           </div>
@@ -1154,7 +1154,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               )}
 
               {authError && (
-                <p className="text-[13px] font-medium text-[var(--st-late)]">
+                <p className="text-meta font-medium text-[var(--st-late)]">
                   {authError}
                 </p>
               )}
@@ -1163,7 +1163,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="submit"
                   disabled={authSubmitting}
-                  className="w-full py-2.5 px-4 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13.5px] font-semibold hover:bg-[var(--brand-hover)] transition-colors disabled:opacity-60"
+                  className="w-full py-2.5 px-4 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-body font-semibold hover:bg-[var(--brand-hover)] transition-colors disabled:opacity-60"
                 >
                   {authSubmitting
                     ? lang === 'en'
@@ -1183,7 +1183,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     type="button"
                     disabled={authSubmitting}
                     onClick={(e) => handleAuthSubmit(e, true)}
-                    className="w-full py-2 px-4 rounded-lg border border-[var(--field-border)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-60"
+                    className="w-full py-2 px-4 rounded-lg border border-[var(--field-border)] text-meta font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-60"
                   >
                     {lang === 'en'
                       ? 'Continue to Payment Screen'
@@ -1192,7 +1192,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 )}
               </div>
 
-              <p className="text-[11.5px] text-[var(--faint)] text-center">
+              <p className="text-caption text-[var(--faint)] text-center">
                 {cloudEnabled
                   ? lang === 'en'
                     ? 'Synced with your workshop Supabase account across all devices.'

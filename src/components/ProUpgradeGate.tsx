@@ -58,7 +58,7 @@ export const ProUpgradeGate: React.FC<ProUpgradeGateProps> = ({
     <div className="max-w-2xl mx-auto py-6 sm:py-10 animate-fade-in">
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--muted)]">
+          <div className="inline-flex items-center gap-2 text-caption font-medium text-[var(--muted)]">
             <Lock className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>
               {lang === 'en'
@@ -66,16 +66,16 @@ export const ProUpgradeGate: React.FC<ProUpgradeGateProps> = ({
                 : 'Plan actual: Taller Base (19 €/mes) · Función Pro'}
             </span>
           </div>
-          <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight balance">
+          <h1 className="text-h1 sm:text-stat font-semibold tracking-[-0.02em] text-[var(--ink)] balance">
             {title}
           </h1>
-          <p className="text-[14px] text-[var(--muted)] leading-relaxed">
+          <p className="text-body text-[var(--muted)] leading-relaxed">
             {subtitle}
           </p>
         </div>
 
-        <div className="pt-4 border-t border-[var(--line)] space-y-2.5">
-          <div className="text-[13px] font-semibold text-[var(--ink)]">
+        <div className="pt-4 border-t border-[var(--line)] space-y-2">
+          <div className="text-meta font-semibold text-[var(--ink)]">
             {lang === 'en'
               ? 'Included when you switch to Pro'
               : 'Lo que desbloqueas al pasar a Taller Pro'}
@@ -84,36 +84,36 @@ export const ProUpgradeGate: React.FC<ProUpgradeGateProps> = ({
             {highlights.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-2.5 text-[13px] text-[var(--ink-secondary)]"
+                className="flex items-start gap-2 text-meta text-[var(--ink-secondary)]"
               >
-                <Check className="w-4 h-4 text-[var(--st-ok)] shrink-0 mt-0.5" />
+                <Check className="w-4 h-4 text-[var(--st-ok)] shrink-0 mt-1" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="pt-5 border-t border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="pt-6 border-t border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="font-data text-[22px] font-semibold text-[var(--ink)] tabular">
+            <div className="font-data text-h1 font-semibold text-[var(--ink)] tabular">
               {formatEur(pro.monthlyEur)}
-              <span className="text-[13px] font-normal text-[var(--muted)]">
+              <span className="text-meta font-normal text-[var(--muted)]">
                 {lang === 'en' ? ' / month excl. VAT' : ' / mes + IVA'}
               </span>
             </div>
-            <div className="text-[12px] text-[var(--muted)]">
+            <div className="text-caption text-[var(--muted)]">
               {lang === 'en'
                 ? 'Activates immediately in your workshop workspace.'
                 : 'Se activa al instante sin perder ninguno de tus datos.'}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {onDismiss && (
               <button
                 type="button"
                 onClick={onDismiss}
-                className="px-3.5 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)] whitespace-nowrap"
+                className="px-4 py-2 rounded-lg text-meta font-medium text-[var(--muted)] hover:text-[var(--ink)] whitespace-nowrap"
               >
                 {lang === 'en' ? 'Not now' : 'Ahora no'}
               </button>
@@ -121,7 +121,7 @@ export const ProUpgradeGate: React.FC<ProUpgradeGateProps> = ({
             <button
               type="button"
               onClick={onUpgrade}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap"
             >
               <span>
                 {lang === 'en' ? 'Upgrade to Pro' : 'Pasar a Taller Pro'}
