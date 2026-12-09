@@ -1,115 +1,117 @@
 import React from 'react';
 import {
-  ArrowCounterClockwise,
-  ArrowLeft as PhArrowLeft,
-  ArrowRight as PhArrowRight,
-  ArrowsClockwise,
-  Bank,
-  CalendarDots,
-  Car as PhCar,
-  CaretDown,
-  CaretLeft,
-  CaretRight,
-  ChartBar,
-  ChatCircle,
-  Check as PhCheck,
-  CheckCircle,
-  CircleNotch,
-  ClipboardText,
-  Clock as PhClock,
-  Cloud as PhCloud,
-  Copy as PhCopy,
-  CreditCard as PhCreditCard,
-  Database as PhDatabase,
-  DownloadSimple,
-  FileArrowUp,
-  FileText as PhFileText,
-  GearSix,
-  Globe as PhGlobe,
-  House,
-  List as PhList,
-  Lock as PhLock,
-  MagnifyingGlass,
-  Package as PhPackage,
-  Palette as PhPalette,
-  PencilSimple,
-  Phone as PhPhone,
-  Plus as PhPlus,
-  Printer as PhPrinter,
-  ShieldCheck as PhShieldCheck,
-  ShoppingCart as PhShoppingCart,
-  SignOut,
-  Tag as PhTag,
-  Trash,
-  UploadSimple,
-  Warning,
-  WarningCircle,
-  Wrench as PhWrench,
-  X as PhX,
-  type IconProps as PhIconProps,
-} from '@phosphor-icons/react';
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconArrowLeft,
+  IconArrowRight,
+  IconBuildingBank,
+  IconCalendarEvent,
+  IconCar,
+  IconChartBar,
+  IconCheck,
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+  IconCircleCheck,
+  IconClipboardCheck,
+  IconClock,
+  IconCloud,
+  IconCopy,
+  IconCreditCard,
+  IconDatabase,
+  IconDownload,
+  IconEdit,
+  IconFileText,
+  IconFileUpload,
+  IconList,
+  IconLoader2,
+  IconLock,
+  IconLogout,
+  IconMenu2,
+  IconMessage,
+  IconPackage,
+  IconPalette,
+  IconPhone,
+  IconPlus,
+  IconPrinter,
+  IconRefresh,
+  IconRotate,
+  IconSearch,
+  IconSettings,
+  IconShieldCheck,
+  IconShoppingCart,
+  IconSmartHome,
+  IconTag,
+  IconTool,
+  IconTrash,
+  IconUpload,
+  IconWorld,
+  IconX,
+  type IconProps as TablerIconProps,
+} from '@tabler/icons-react';
 
-export interface IconProps extends Omit<PhIconProps, 'weight'> {
+export interface IconProps extends Omit<TablerIconProps, 'stroke'> {
   strokeWidth?: number | string;
-  weight?: PhIconProps['weight'];
+  stroke?: number | string;
 }
 
+const DEFAULT_STROKE = 1.85;
+
 function wrap(
-  Comp: React.ComponentType<PhIconProps>,
-  displayName: string,
-  defaultWeight: PhIconProps['weight'] = 'duotone'
+  Comp: React.ComponentType<TablerIconProps>,
+  displayName: string
 ): React.FC<IconProps> {
-  const Wrapped: React.FC<IconProps> = ({ strokeWidth: _sw, weight = defaultWeight, ...rest }) => (
-    <Comp weight={weight} {...rest} />
+  const Wrapped: React.FC<IconProps> = ({ strokeWidth, stroke, ...rest }) => (
+    <Comp stroke={stroke ?? strokeWidth ?? DEFAULT_STROKE} {...rest} />
   );
   Wrapped.displayName = displayName;
   return Wrapped;
 }
 
-export const AlertCircle = wrap(WarningCircle, 'AlertCircle');
-export const AlertTriangle = wrap(Warning, 'AlertTriangle');
-export const ArrowLeft = wrap(PhArrowLeft, 'ArrowLeft');
-export const ArrowRight = wrap(PhArrowRight, 'ArrowRight');
-export const BarChart3 = wrap(ChartBar, 'BarChart3');
-export const CalendarDays = wrap(CalendarDots, 'CalendarDays');
-export const Car = wrap(PhCar, 'Car');
-export const Check = wrap(PhCheck, 'Check', 'bold');
-export const CheckCircle2 = wrap(CheckCircle, 'CheckCircle2');
-export const ChevronDown = wrap(CaretDown, 'ChevronDown', 'bold');
-export const ChevronLeft = wrap(CaretLeft, 'ChevronLeft', 'bold');
-export const ChevronRight = wrap(CaretRight, 'ChevronRight', 'bold');
-export const ClipboardCheck = wrap(ClipboardText, 'ClipboardCheck');
-export const Clock = wrap(PhClock, 'Clock');
-export const Cloud = wrap(PhCloud, 'Cloud');
-export const Copy = wrap(PhCopy, 'Copy');
-export const CreditCard = wrap(PhCreditCard, 'CreditCard');
-export const Database = wrap(PhDatabase, 'Database');
-export const Download = wrap(DownloadSimple, 'Download');
-export const Edit3 = wrap(PencilSimple, 'Edit3');
-export const FileText = wrap(PhFileText, 'FileText');
-export const FileUp = wrap(FileArrowUp, 'FileUp');
-export const Globe = wrap(PhGlobe, 'Globe');
-export const Landmark = wrap(Bank, 'Landmark');
-export const LayoutDashboard = wrap(House, 'LayoutDashboard');
-export const List = wrap(PhList, 'List');
-export const Loader2 = wrap(CircleNotch, 'Loader2', 'bold');
-export const Lock = wrap(PhLock, 'Lock');
-export const LogOut = wrap(SignOut, 'LogOut');
-export const Menu = wrap(PhList, 'Menu', 'bold');
-export const MessageSquare = wrap(ChatCircle, 'MessageSquare');
-export const Package = wrap(PhPackage, 'Package');
-export const Palette = wrap(PhPalette, 'Palette');
-export const Phone = wrap(PhPhone, 'Phone');
-export const Plus = wrap(PhPlus, 'Plus', 'bold');
-export const Printer = wrap(PhPrinter, 'Printer');
-export const RefreshCw = wrap(ArrowsClockwise, 'RefreshCw');
-export const RotateCcw = wrap(ArrowCounterClockwise, 'RotateCcw');
-export const Search = wrap(MagnifyingGlass, 'Search');
-export const Settings = wrap(GearSix, 'Settings');
-export const ShieldCheck = wrap(PhShieldCheck, 'ShieldCheck');
-export const ShoppingCart = wrap(PhShoppingCart, 'ShoppingCart');
-export const Tag = wrap(PhTag, 'Tag');
-export const Trash2 = wrap(Trash, 'Trash2');
-export const Upload = wrap(UploadSimple, 'Upload');
-export const Wrench = wrap(PhWrench, 'Wrench');
-export const X = wrap(PhX, 'X', 'bold');
+export const AlertCircle = wrap(IconAlertCircle, 'AlertCircle');
+export const AlertTriangle = wrap(IconAlertTriangle, 'AlertTriangle');
+export const ArrowLeft = wrap(IconArrowLeft, 'ArrowLeft');
+export const ArrowRight = wrap(IconArrowRight, 'ArrowRight');
+export const BarChart3 = wrap(IconChartBar, 'BarChart3');
+export const CalendarDays = wrap(IconCalendarEvent, 'CalendarDays');
+export const Car = wrap(IconCar, 'Car');
+export const Check = wrap(IconCheck, 'Check');
+export const CheckCircle2 = wrap(IconCircleCheck, 'CheckCircle2');
+export const ChevronDown = wrap(IconChevronDown, 'ChevronDown');
+export const ChevronLeft = wrap(IconChevronLeft, 'ChevronLeft');
+export const ChevronRight = wrap(IconChevronRight, 'ChevronRight');
+export const ClipboardCheck = wrap(IconClipboardCheck, 'ClipboardCheck');
+export const Clock = wrap(IconClock, 'Clock');
+export const Cloud = wrap(IconCloud, 'Cloud');
+export const Copy = wrap(IconCopy, 'Copy');
+export const CreditCard = wrap(IconCreditCard, 'CreditCard');
+export const Database = wrap(IconDatabase, 'Database');
+export const Download = wrap(IconDownload, 'Download');
+export const Edit3 = wrap(IconEdit, 'Edit3');
+export const FileText = wrap(IconFileText, 'FileText');
+export const FileUp = wrap(IconFileUpload, 'FileUp');
+export const Globe = wrap(IconWorld, 'Globe');
+export const Landmark = wrap(IconBuildingBank, 'Landmark');
+export const LayoutDashboard = wrap(IconSmartHome, 'LayoutDashboard');
+export const List = wrap(IconList, 'List');
+export const Loader2 = wrap(IconLoader2, 'Loader2');
+export const Lock = wrap(IconLock, 'Lock');
+export const LogOut = wrap(IconLogout, 'LogOut');
+export const Menu = wrap(IconMenu2, 'Menu');
+export const MessageSquare = wrap(IconMessage, 'MessageSquare');
+export const Package = wrap(IconPackage, 'Package');
+export const Palette = wrap(IconPalette, 'Palette');
+export const Phone = wrap(IconPhone, 'Phone');
+export const Plus = wrap(IconPlus, 'Plus');
+export const Printer = wrap(IconPrinter, 'Printer');
+export const RefreshCw = wrap(IconRefresh, 'RefreshCw');
+export const RotateCcw = wrap(IconRotate, 'RotateCcw');
+export const Search = wrap(IconSearch, 'Search');
+export const Settings = wrap(IconSettings, 'Settings');
+export const ShieldCheck = wrap(IconShieldCheck, 'ShieldCheck');
+export const ShoppingCart = wrap(IconShoppingCart, 'ShoppingCart');
+export const Tag = wrap(IconTag, 'Tag');
+export const Trash2 = wrap(IconTrash, 'Trash2');
+export const Upload = wrap(IconUpload, 'Upload');
+export const Wrench = wrap(IconTool, 'Wrench');
+export const X = wrap(IconX, 'X');
