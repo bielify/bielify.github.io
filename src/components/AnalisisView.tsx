@@ -557,7 +557,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               setSelectedYear(e.target.value);
               setSelectedMonth('');
             }}
-            className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] tabular"
+            className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
           >
             <option value="">{lang === 'en' ? 'All years' : 'Todos los años'}</option>
             {yearOptions.map((y) => (

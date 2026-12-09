@@ -793,7 +793,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         aria-label={lang === 'en' ? 'Order filters' : 'Filtros de pedidos'}
         className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-4 space-y-3"
       >
-        <div className="flex flex-col xl:flex-row xl:items-end gap-3">
+        <div className="flex flex-col 2xl:flex-row 2xl:items-end gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
             {/* Vehicle Selector */}
             <label className="flex flex-col gap-1 min-w-0">
@@ -859,7 +859,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     if (!existsInYear) setSelectedMonth('');
                   }
                 }}
-                className={`${selectCls} font-data tabular`}
+                className={selectCls}
               >
                 <option value="">
                   {lang === 'en' ? 'All years' : 'Todos los años'}
