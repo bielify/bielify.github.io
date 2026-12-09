@@ -493,6 +493,32 @@ export const WorkOrderSheet: React.FC<{
     });
   };
 
+  // Todo el coche: todas las piezas del dibujo (no los bajos) con «Pintar».
+  // Las ya marcadas conservan sus acciones (y se les añade pintar) y su orden.
+  const piezasCoche = BODY_PANELS.filter((b) => b.id !== 'bajos');
+  const todoMarcado = piezasCoche.every((b) => piezas.some((p) => p.id === b.id));
+  const marcarTodo = () => {
+    setPiezas((prev) => {
+      if (piezasCoche.every((b) => prev.some((p) => p.id === b.id))) {
+        return prev.filter((p) => p.id === 'bajos');
+      }
+      const conPintar = prev.map((p) =>
+        p.id === 'bajos' || p.acciones.includes('pintar')
+          ? p
+          : { ...p, acciones: [...p.acciones, 'pintar' as AccionCarroceria] }
+      );
+      const nuevas = piezasCoche
+        .filter((b) => !prev.some((p) => p.id === b.id))
+        .map((b) => ({
+          id: b.id,
+          nombre: lang === 'en' ? b.labelEn : b.labelEs,
+          acciones: ['pintar'] as AccionCarroceria[],
+          nota: '',
+        }));
+      return [...conPintar, ...nuevas];
+    });
+  };
+
   const toggleAction = (panelId: string, action: AccionCarroceria) => {
     setPiezas((prev) =>
       prev.map((p) => {
@@ -615,9 +641,24 @@ export const WorkOrderSheet: React.FC<{
             <span className="text-[13px] font-semibold text-[var(--ink)]">
               {lang === 'en' ? 'Body panels' : 'Piezas de carrocería'}
             </span>
-            <span className="font-data text-[12px] text-[var(--muted)] tabular">
-              {piezas.length} {lang === 'en' ? 'selected' : 'marcadas'}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-data text-[12px] text-[var(--muted)] tabular">
+                {piezas.length} {lang === 'en' ? 'selected' : 'marcadas'}
+              </span>
+              <button
+                type="button"
+                onClick={marcarTodo}
+                className="px-3 py-1 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap"
+              >
+                {todoMarcado
+                  ? lang === 'en'
+                    ? 'Clear all'
+                    : 'Desmarcar todo'
+                  : lang === 'en'
+                  ? 'Mark whole car'
+                  : 'Marcar todo el coche'}
+              </button>
+            </div>
           </div>
           <CarDiagram
             selectedIds={piezas.map((p) => p.id)}
