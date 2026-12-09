@@ -12,8 +12,6 @@
 //    PERITACIONES_POR_HORA  opcional (por defecto 30 por persona)
 // ============================================================
 
-import { GoogleGenAI, Type } from 'npm:@google/genai@3';
-
 // Deno es el motor de Supabase; se lee de globalThis para no chocar con sus tipos
 const D: any = (globalThis as any).Deno;
 const env = (k: string): string => (D?.env?.get(k) ?? '').trim();
@@ -136,60 +134,60 @@ Reglas estrictas de extracción:
 Responde exclusivamente con el JSON que cumple el esquema definido. No inventes datos que no estén en el documento.`;
 
 const RESPONSE_SCHEMA = {
-  type: Type.OBJECT,
+  type: 'OBJECT',
   properties: {
     vehiculo: {
-      type: Type.OBJECT,
+      type: 'OBJECT',
       properties: {
-        matricula: { type: Type.STRING },
-        marca: { type: Type.STRING },
-        bastidor: { type: Type.STRING },
-        fechaMatriculacion: { type: Type.STRING },
-        cliente: { type: Type.STRING },
+        matricula: { type: 'STRING' },
+        marca: { type: 'STRING' },
+        bastidor: { type: 'STRING' },
+        fechaMatriculacion: { type: 'STRING' },
+        cliente: { type: 'STRING' },
       },
       required: ['matricula', 'marca', 'bastidor', 'cliente'],
     },
     seguro: {
-      type: Type.OBJECT,
+      type: 'OBJECT',
       properties: {
-        compania: { type: Type.STRING },
-        numeroSiniestro: { type: Type.STRING },
-        perito: { type: Type.STRING },
-        fechaPeritacion: { type: Type.STRING },
-        plataforma: { type: Type.STRING },
-        totalValoracion: { type: Type.NUMBER },
+        compania: { type: 'STRING' },
+        numeroSiniestro: { type: 'STRING' },
+        perito: { type: 'STRING' },
+        fechaPeritacion: { type: 'STRING' },
+        plataforma: { type: 'STRING' },
+        totalValoracion: { type: 'NUMBER' },
       },
       required: ['compania'],
     },
     piezas: {
-      type: Type.ARRAY,
+      type: 'ARRAY',
       items: {
-        type: Type.OBJECT,
+        type: 'OBJECT',
         properties: {
-          nombre: { type: Type.STRING },
-          referencia: { type: Type.STRING },
-          precioPerito: { type: Type.NUMBER },
-          nota: { type: Type.STRING },
+          nombre: { type: 'STRING' },
+          referencia: { type: 'STRING' },
+          precioPerito: { type: 'NUMBER' },
+          nota: { type: 'STRING' },
         },
         required: ['nombre'],
       },
     },
     trabajosCarroceria: {
-      type: Type.ARRAY,
+      type: 'ARRAY',
       items: {
-        type: Type.OBJECT,
+        type: 'OBJECT',
         properties: {
-          panelId: { type: Type.STRING },
+          panelId: { type: 'STRING' },
           acciones: {
-            type: Type.ARRAY,
-            items: { type: Type.STRING },
+            type: 'ARRAY',
+            items: { type: 'STRING' },
           },
-          nota: { type: Type.STRING },
+          nota: { type: 'STRING' },
         },
         required: ['panelId', 'acciones'],
       },
     },
-    resumenNotas: { type: Type.STRING },
+    resumenNotas: { type: 'STRING' },
   },
   required: ['vehiculo', 'seguro', 'piezas', 'trabajosCarroceria'],
 };
@@ -291,36 +289,45 @@ function sanitizeParsedAppraisal(raw: any, fileName: string) {
   };
 }
 
-async function callGeminiWithRetry(ai: GoogleGenAI, mimeType: string, base64Data: string) {
-  const maxAttempts = 3;
-  let lastError: unknown;
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      return await ai.models.generateContent({
-        model: env('GEMINI_MODEL') || 'gemini-3.8-flash',
-        contents: {
-          parts: [
-            { inlineData: { mimeType, data: base64Data } },
-            {
-              text: 'Analiza esta valoración/peritación de seguro de automóvil y extrae todos los datos del vehículo, ficha de seguro, listado completo de piezas de recambio con referencia y precio del perito, y operaciones de chapa y pintura en el formato JSON solicitado.',
-            },
-          ],
-        },
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-          responseMimeType: 'application/json',
-          responseSchema: RESPONSE_SCHEMA,
-        },
-      });
-    } catch (err: any) {
-      lastError = err;
-      const status = err?.status || err?.statusCode || 0;
-      const reintentar = status === 429 || status === 500 || status === 503 || status === 504;
-      if (!reintentar || attempt === maxAttempts) throw err;
-      await new Promise((r) => setTimeout(r, 600 * attempt));
+// Llamada directa a la API de Gemini (sin librerías: arranca antes y no falla en Supabase)
+async function llamarGemini(apiKey: string, mimeType: string, base64Data: string): Promise<string> {
+  const modelo = env('GEMINI_MODEL') || 'gemini-3.8-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`;
+  const cuerpo = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          { inlineData: { mimeType, data: base64Data } },
+          {
+            text: 'Analiza esta valoración/peritación de seguro de automóvil y extrae todos los datos del vehículo, ficha de seguro, listado completo de piezas de recambio con referencia y precio del perito, y operaciones de chapa y pintura en el formato JSON solicitado.',
+          },
+        ],
+      },
+    ],
+    generationConfig: { responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
+  });
+
+  for (let intento = 1; ; intento++) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: cuerpo,
+    });
+    const datos: any = await res.json().catch(() => null);
+    if (res.ok) {
+      const partes = datos?.candidates?.[0]?.content?.parts ?? [];
+      return partes.map((p: any) => (typeof p?.text === 'string' ? p.text : '')).join('').trim();
     }
+    const reintentar = [429, 500, 503, 504].includes(res.status);
+    if (!reintentar || intento >= 3) {
+      throw Object.assign(new Error(String(datos?.error?.status || '') + ' ' + String(datos?.error?.message || '')), {
+        status: res.status,
+      });
+    }
+    await new Promise((r) => setTimeout(r, 600 * intento));
   }
-  throw lastError;
 }
 
 // ---------- Petición ----------
@@ -374,9 +381,7 @@ export async function manejar(req: Request): Promise<Response> {
     if (!apiKeyGemini) {
       return json(503, { error: 'Falta la clave de Gemini en Supabase (secreto GEMINI_API_KEY).' });
     }
-    const ai = new GoogleGenAI({ apiKey: apiKeyGemini });
-    const response = await callGeminiWithRetry(ai, mimeType, cleanBase64);
-    const text = (response.text ?? '').trim();
+    const text = await llamarGemini(apiKeyGemini, mimeType, cleanBase64);
     if (!text) {
       return json(502, {
         error: 'No se pudo extraer contenido estructurado del documento. Comprueba que el PDF sea legible.',
