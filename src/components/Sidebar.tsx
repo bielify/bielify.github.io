@@ -182,12 +182,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onSelect('inicio');
             onCloseMobile();
           }}
-          className="flex items-center gap-2 text-left whitespace-nowrap shrink-0"
+          className="flex items-center text-left whitespace-nowrap shrink-0"
         >
-          <span className="w-7 h-7 rounded-md bg-[var(--brand)] text-[var(--on-brand)] grid place-items-center shrink-0">
-            <Wrench className="w-4 h-4" strokeWidth={2.2} />
-          </span>
-          <span className="font-plate text-h1 font-bold tracking-wide text-[var(--ink)] leading-none">
+          <span className="font-plate text-h1 font-bold tracking-[0.06em] text-[var(--ink)] leading-none">
             BIELIFY
           </span>
         </button>
