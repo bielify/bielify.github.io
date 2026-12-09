@@ -24,6 +24,7 @@ import {
   withVat,
 } from '../data/seedData';
 import { DensityMode, Lang, Pedido, Proveedor } from '../types/bielify';
+import { LicensePlate } from './LicensePlate';
 
 interface PedidosViewProps {
   pedidos: Pedido[];
@@ -94,7 +95,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 }) => {
   const t = COPY[lang];
   const [filter, setFilter] = useState<OrderFilter>('pendientes');
-  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [viewMode, setViewMode] = useState<ViewMode>('vehicle');
 
   // Dedicated filter container state
   const [selectedPlate, setSelectedPlate] = useState<string>('');
@@ -427,7 +428,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           <button
             type="button"
             onClick={() => onMarkReceived(p.id)}
-            className="px-3 py-2 rounded-md bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-caption font-semibold inline-flex items-center gap-1 transition-colors"
+            className="px-3 py-2 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-caption font-semibold inline-flex items-center gap-1 transition-colors"
           >
             <Check className="w-3.5 h-3.5" />
             <span>{lang === 'en' ? 'Receive' : 'Recibir'}</span>
@@ -528,10 +529,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             return (
               <tr key={p.id} className="hover:bg-[var(--surface-hover)] transition-colors">
                 <td className={`${rowPy} pl-6 pr-3 align-middle whitespace-nowrap`}>
-                  <div className="font-plate text-title font-bold text-[var(--ink)]">
-                    {p.matricula}
-                  </div>
-                  <div className="text-caption text-[var(--muted)] truncate max-w-[160px]">
+                  <LicensePlate plate={p.matricula} size="sm" />
+                  <div className="text-caption text-[var(--muted)] mt-1 truncate max-w-[160px]">
                     {p.marca}
                   </div>
                 </td>
@@ -580,7 +579,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const renderGroupedByVehicle = (orders: Pedido[], scopeKey: string) => {
     const groups = groupOrdersByVehicle(orders);
     return (
-      <div className="divide-y divide-[var(--line-soft)]">
+      <div className="space-y-4">
         {groups.map((grp) => {
           const vKey = `${scopeKey}_${grp.matricula}`;
           const isExpanded =
@@ -589,11 +588,15 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             expandedVehicles.has(vKey);
 
           return (
-            <div key={vKey}>
+            <section
+              key={vKey}
+              className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden"
+            >
               <button
                 type="button"
                 onClick={() => toggleVehicle(vKey)}
-                className={`w-full ${
+                aria-expanded={isExpanded}
+                className={`w-full bg-[var(--surface)] ${
                   density === 'compact' ? 'py-3 px-6' : 'py-4 px-6'
                 } flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors`}
               >
@@ -607,9 +610,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-plate text-title font-bold text-[var(--ink)]">
-                        {grp.matricula}
-                      </span>
+                      <LicensePlate plate={grp.matricula} size="sm" />
                       <span className="text-body font-semibold text-[var(--ink)] truncate">
                         {grp.marca}
                       </span>
@@ -665,7 +666,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               </button>
 
               {isExpanded && (
-                <div className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] overflow-x-auto">
+                <div className="bg-[var(--surface)] border-t border-[var(--line-soft)] overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <tbody className="divide-y divide-[var(--line-soft)]">
                       {grp.orders.map((p) => {
@@ -718,7 +719,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   </table>
                 </div>
               )}
-            </div>
+            </section>
           );
         })}
       </div>
@@ -1079,7 +1080,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewOrder}
-                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold"
+                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.pedidos}</span>
@@ -1146,7 +1147,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 </button>
 
                 {open && (
-                  <div className="border-t border-[var(--line)]">
+                  <div
+                    className={`border-t border-[var(--line)] ${
+                      viewMode === 'vehicle' ? 'p-4 bg-[var(--surface)]' : ''
+                    }`}
+                  >
                     {viewMode === 'table'
                       ? renderFlatTable(bucket.orders)
                       : renderGroupedByVehicle(bucket.orders, bucket.key)}
@@ -1156,11 +1161,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             );
           })}
         </div>
+      ) : viewMode === 'vehicle' ? (
+        renderGroupedByVehicle(filtered, filter)
       ) : (
         <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-          {viewMode === 'table'
-            ? renderFlatTable(filtered)
-            : renderGroupedByVehicle(filtered, filter)}
+          {renderFlatTable(filtered)}
         </section>
       )}
 
@@ -1211,7 +1216,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     );
                     setClaimOrder(null);
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)]"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Copy message' : 'Copiar mensaje'}</span>

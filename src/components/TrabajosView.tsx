@@ -12,6 +12,7 @@ import {
 import { COPY, formatShortDate } from '../data/seedData';
 import { AccionCarroceria, HojaTrabajo, Lang } from '../types/bielify';
 import { CarDiagram } from './CarDiagram';
+import { LicensePlate } from './LicensePlate';
 
 interface TrabajosViewProps {
   hojas: HojaTrabajo[];
@@ -124,7 +125,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewHoja}
-                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold"
+                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.trabajos}</span>
@@ -140,9 +141,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               >
                 <div className="min-w-0 space-y-2 flex-1">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <span className="font-plate text-heading font-bold text-[var(--ink)]">
-                      {h.matricula}
-                    </span>
+                    <LicensePlate plate={h.matricula} size="sm" />
                     <span className="text-title font-semibold text-[var(--ink)]">
                       {h.marca}
                     </span>
@@ -256,9 +255,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
           >
             <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between no-print">
               <div className="flex items-center gap-2">
-                <span className="font-plate text-heading font-bold text-[var(--ink)]">
-                  {previewHoja.matricula}
-                </span>
+                <LicensePlate plate={previewHoja.matricula} size="sm" />
                 <span className="text-body text-[var(--muted)]">
                   · {lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
                 </span>
@@ -267,7 +264,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold"
+                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>
@@ -289,11 +286,9 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <div className="font-plate text-h1 font-bold text-[var(--ink)]">
                     BIELIFY · {lang === 'en' ? 'WORK ORDER' : 'HOJA DE TRABAJO'}
                   </div>
-                  <div className="text-body text-[var(--ink-secondary)] mt-1">
-                    {previewHoja.marca} ·{' '}
-                    <strong className="font-plate text-title text-[var(--ink)]">
-                      {previewHoja.matricula}
-                    </strong>
+                  <div className="flex items-center gap-2 text-body text-[var(--ink-secondary)] mt-2">
+                    <span>{previewHoja.marca}</span>
+                    <LicensePlate plate={previewHoja.matricula} size="sm" />
                   </div>
                 </div>
                 <div className="text-right text-meta text-[var(--muted)] space-y-1">

@@ -15,6 +15,7 @@ import {
   withVat,
 } from '../data/seedData';
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido } from '../types/bielify';
+import { LicensePlate } from './LicensePlate';
 
 interface AnalisisViewProps {
   pedidos: Pedido[];
@@ -985,9 +986,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                   className="py-2 flex flex-wrap items-center justify-between gap-2 text-caption"
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="font-plate text-meta font-bold text-[var(--ink)]">
-                                      {o.matricula}
-                                    </span>
+                                    <LicensePlate plate={o.matricula} size="xs" />
                                     <span className="text-[var(--ink)] font-medium truncate">
                                       {o.pieza}
                                     </span>
@@ -1279,9 +1278,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                   className="py-2 flex flex-wrap items-center justify-between gap-2 text-caption"
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="font-plate text-meta font-bold text-[var(--ink)]">
-                                      {s.matricula}
-                                    </span>
+                                    <LicensePlate plate={s.matricula} size="xs" />
                                     <span className="text-[var(--ink)] font-medium">
                                       {s.marca}
                                     </span>

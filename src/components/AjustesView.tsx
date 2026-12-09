@@ -210,7 +210,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             />
             <button
               type="submit"
-              className="h-9 px-4 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)]"
+              className="h-9 px-4 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)]"
             >
               {lang === 'en' ? 'Save' : 'Guardar'}
             </button>
@@ -335,7 +335,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={onCreateBackup}
-              className="inline-flex items-center gap-2 h-8 px-3 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-caption font-semibold hover:bg-[var(--brand-hover)]"
+              className="inline-flex items-center gap-2 h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-caption font-semibold hover:bg-[var(--brand-hover)]"
             >
               <Database className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Create backup' : 'Crear copia'}</span>

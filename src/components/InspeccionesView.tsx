@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { LicensePlate } from './LicensePlate';
 import {
   Check,
   CheckCircle2,
@@ -294,7 +295,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewInsp}
-                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.inspecciones}</span>
@@ -338,9 +339,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-plate text-title font-bold text-[var(--ink)]">
-                            {insp.matricula}
-                          </span>
+                          <LicensePlate plate={insp.matricula} size="sm" />
                           <span className="text-body font-semibold text-[var(--ink)] truncate">
                             {insp.marca}
                           </span>
@@ -669,7 +668,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 } ${chosenQuote.proveedor} (${formatEur(
                                                   chosenVat
                                                 )})`}
-                                                className="px-3 py-2 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-caption font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                                                className="px-3 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-caption font-semibold hover:bg-[var(--brand-hover)] transition-colors"
                                               >
                                                 {lang === 'en' ? 'Order' : 'Pedir'}
                                               </button>
@@ -749,7 +748,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                           <div className="flex items-center gap-2">
                                             <button
                                               type="submit"
-                                              className="h-8 px-3 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-caption font-semibold"
+                                              className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-caption font-semibold"
                                             >
                                               {lang === 'en' ? 'Save quote' : 'Guardar'}
                                             </button>
@@ -798,7 +797,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                             />
                             <button
                               type="submit"
-                              className="h-8 px-3 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-caption font-semibold"
+                              className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-caption font-semibold"
                             >
                               {lang === 'en' ? 'Add' : 'Añadir'}
                             </button>

@@ -651,7 +651,7 @@ export const PeritacionImportSheet: React.FC<{
                     : 'PDF, JPG, PNG o WebP · Máx. 15 MB · Audatex, GT Motive, SilverDAT o valoración de aseguradora'}
                 </p>
                 <div className="mt-6">
-                  <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold">
+                  <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold">
                     <FileUp className="w-4 h-4" />
                     <span>
                       {lang === 'en' ? 'Select PDF file' : 'Seleccionar archivo PDF'}
@@ -1380,7 +1380,7 @@ export const PeritacionImportSheet: React.FC<{
                 <button
                   type="submit"
                   disabled={!canConfirm}
-                  className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 transition-colors"
+                  className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 transition-colors"
                 >
                   {primaryButtonLabel()}
                 </button>

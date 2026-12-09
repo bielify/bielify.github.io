@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { LicensePlate } from './LicensePlate';
 import {
   AlertTriangle,
   ArrowRight,
@@ -545,9 +546,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                           <span className="text-body font-semibold text-[var(--ink)]">
                             {item.title}
                           </span>
-                          <span className="font-plate text-meta font-bold text-[var(--ink-secondary)]">
-                            {item.plate}
-                          </span>
+                          <LicensePlate plate={item.plate} size="xs" />
                         </div>
                         <div className="text-meta text-[var(--muted)] truncate mt-1">
                           {item.meta}
@@ -604,9 +603,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       >
                         <td className="py-3 pl-6 pr-3 align-middle">
                           <div className="flex items-center gap-2">
-                            <span className="font-plate text-title font-bold text-[var(--ink)] whitespace-nowrap">
-                              {v.matricula}
-                            </span>
+                            <LicensePlate plate={v.matricula} size="sm" />
                             <span className="text-body font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[240px]">
                               {v.marca}
                             </span>
@@ -708,9 +705,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-plate text-body font-bold text-[var(--ink)]">
-                          {c.matricula}
-                        </span>
+                        <LicensePlate plate={c.matricula} size="xs" />
                         <span className="text-meta text-[var(--ink-secondary)] truncate">
                           {c.marca}
                         </span>
@@ -755,9 +750,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <Wrench className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
-                        <span className="font-plate text-body font-bold text-[var(--ink)]">
-                          {h.matricula}
-                        </span>
+                        <LicensePlate plate={h.matricula} size="xs" />
                         <span className="text-meta text-[var(--ink-secondary)] truncate">
                           {h.marca}
                         </span>
@@ -794,11 +787,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     {ev.text}
                   </div>
                   <div className="mt-1 flex items-center justify-between gap-2 text-caption text-[var(--muted)]">
-                    <span className="truncate">
-                      <span className="font-plate font-bold text-[var(--ink-secondary)]">
-                        {ev.plate}
-                      </span>{' '}
-                      · {ev.who}
+                    <span className="inline-flex items-center gap-2 min-w-0 truncate">
+                      <LicensePlate plate={ev.plate} size="xs" />
+                      <span className="truncate">· {ev.who}</span>
                     </span>
                     <span className="shrink-0">{formatShortDate(ev.date, lang)}</span>
                   </div>

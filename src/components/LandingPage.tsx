@@ -243,7 +243,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => openAuth('signup')}
-              className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap shrink-0"
+              className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-meta font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap shrink-0"
             >
               {navCopy.signUp}
             </button>
@@ -392,7 +392,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={onEnterApp}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-body font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-body font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>
                     {lang === 'en' ? 'Enter workshop' : 'Entrar al taller'}
@@ -403,7 +403,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => scrollToSection('pricing')}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-body font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-body font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>
                     {lang === 'en' ? 'View pricing & plans' : 'Ver precios y planes'}
@@ -834,7 +834,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenPayment(planId, billingCycle)}
-                        className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-body font-semibold transition-colors whitespace-nowrap ${
+                        className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-body font-semibold transition-colors whitespace-nowrap ${
                           isPro
                             ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
                             : 'border border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
@@ -1163,7 +1163,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="submit"
                   disabled={authSubmitting}
-                  className="w-full py-2.5 px-4 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-body font-semibold hover:bg-[var(--brand-hover)] transition-colors disabled:opacity-60"
+                  className="w-full py-2.5 px-4 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-body font-semibold hover:bg-[var(--brand-hover)] transition-colors disabled:opacity-60"
                 >
                   {authSubmitting
                     ? lang === 'en'
