@@ -643,7 +643,10 @@ export const WorkOrderSheet: React.FC<{
             </span>
             <div className="flex items-center gap-3">
               <span className="font-data text-[12px] text-[var(--muted)] tabular">
-                {piezas.length} {lang === 'en' ? 'selected' : 'marcadas'}
+                {piezas.length}{' '}
+                {piezas.length === 1
+                  ? lang === 'en' ? 'panel' : 'pieza'
+                  : lang === 'en' ? 'panels' : 'piezas'}
               </span>
               <button
                 type="button"

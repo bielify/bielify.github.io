@@ -288,28 +288,32 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <div className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--faint)]">
                   Bielify · {lang === 'en' ? 'Work order' : 'Hoja de trabajo'}
                 </div>
-                <dl className="hoja-ficha grid grid-cols-6 border border-[var(--line)] rounded-lg overflow-hidden">
-                  <div className="col-span-6 sm:col-span-4">
+                <dl className="hoja-ficha grid grid-cols-2 sm:grid-cols-4 border border-[var(--line)] rounded-lg overflow-hidden">
+                  <div className="col-span-2 sm:col-span-3">
                     <dt>{lang === 'en' ? 'Vehicle' : 'Vehículo'}</dt>
                     <dd className="text-[18px] font-semibold">{previewHoja.marca || '—'}</dd>
                   </div>
-                  <div className="col-span-6 sm:col-span-2">
+                  <div className="col-span-2 sm:col-span-1">
                     <dt>{lang === 'en' ? 'Number plate' : 'Matrícula'}</dt>
                     <dd>
                       <Matricula valor={previewHoja.matricula} tamano="lg" />
                     </dd>
                   </div>
-                  <div className="col-span-6 sm:col-span-2">
+                  <div className="col-span-1">
                     <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
                     <dd>{previewHoja.trabajador || '—'}</dd>
                   </div>
-                  <div className="col-span-3 sm:col-span-2">
+                  <div className="col-span-1">
                     <dt>{lang === 'en' ? 'Received' : 'Fecha de recepción'}</dt>
                     <dd className="font-data">{fechaHoja(previewHoja.fechaRecepcion)}</dd>
                   </div>
-                  <div className="col-span-3 sm:col-span-2">
+                  <div className="col-span-1">
                     <dt>{lang === 'en' ? 'Delivery' : 'Fecha de entrega'}</dt>
                     <dd className="font-data">{fechaHoja(previewHoja.fechaEntrega)}</dd>
+                  </div>
+                  <div className="col-span-1">
+                    <dt>{lang === 'en' ? 'Total panels' : 'Total de piezas'}</dt>
+                    <dd className="font-data text-[18px]">{previewHoja.piezas.length}</dd>
                   </div>
                 </dl>
               </div>
@@ -347,6 +351,17 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot>
+                    <tr className="border-t-2 border-[var(--ink)] text-[13px]">
+                      <td colSpan={4} className="pt-2.5 font-semibold text-[var(--ink)]">
+                        {lang === 'en' ? 'Total: ' : 'Total: '}
+                        <span className="font-data">{previewHoja.piezas.length}</span>{' '}
+                        {previewHoja.piezas.length === 1
+                          ? lang === 'en' ? 'panel' : 'pieza'
+                          : lang === 'en' ? 'panels' : 'piezas'}
+                      </td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
 
