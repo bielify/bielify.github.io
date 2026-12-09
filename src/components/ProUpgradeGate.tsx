@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Check, Lock } from 'lucide-react';
+import { ArrowRight, Check, Lock } from './Icons';
 import { PLANS } from '../data/plans';
 import { formatEur } from '../data/seedData';
 import { Lang } from '../types/bielify';

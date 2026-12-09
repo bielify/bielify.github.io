@@ -6,7 +6,7 @@ import {
   Landmark,
   Lock,
   ShieldCheck,
-} from 'lucide-react';
+} from './Icons';
 import { getPlanPrice, PLANS } from '../data/plans';
 import { formatEur } from '../data/seedData';
 import {

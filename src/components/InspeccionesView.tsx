@@ -11,7 +11,7 @@ import {
   ShoppingCart,
   Tag,
   Trash2,
-} from 'lucide-react';
+} from './Icons';
 import {
   COPY,
   formatEur,

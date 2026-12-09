@@ -4,7 +4,7 @@ import {
   ChevronDown,
   ChevronRight,
   RotateCcw,
-} from 'lucide-react';
+} from './Icons';
 import {
   COPY,
   daysSince,

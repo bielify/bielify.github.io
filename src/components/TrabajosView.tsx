@@ -8,7 +8,7 @@ import {
   RotateCcw,
   Trash2,
   X,
-} from 'lucide-react';
+} from './Icons';
 import { COPY, formatShortDate } from '../data/seedData';
 import { AccionCarroceria, HojaTrabajo, Lang } from '../types/bielify';
 import { CarDiagram } from './CarDiagram';

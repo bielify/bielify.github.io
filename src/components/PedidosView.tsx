@@ -14,7 +14,7 @@ import {
   RotateCcw,
   Trash2,
   X,
-} from 'lucide-react';
+} from './Icons';
 import {
   COPY,
   daysSince,

@@ -8,7 +8,7 @@ import {
   ShoppingCart,
   Tag,
   Wrench,
-} from 'lucide-react';
+} from './Icons';
 import {
   COPY,
   daysSince,

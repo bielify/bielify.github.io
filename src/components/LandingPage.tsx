@@ -11,7 +11,7 @@ import {
   Package,
   Wrench,
   X,
-} from 'lucide-react';
+} from './Icons';
 import {
   ANNUAL_DISCOUNT_RATE,
   getPlanLabel,

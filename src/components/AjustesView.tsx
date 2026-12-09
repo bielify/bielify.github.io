@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Cloud, Database, LogOut, RefreshCw, RotateCcw } from 'lucide-react';
+import { Check, Cloud, Database, LogOut, RefreshCw, RotateCcw } from './Icons';
 import { COPY } from '../data/seedData';
 import { BackupSnapshot, DensityMode, Lang, ThemeId } from '../types/bielify';
 

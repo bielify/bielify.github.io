@@ -7,7 +7,7 @@ import {
   Phone,
   Plus,
   Trash2,
-} from 'lucide-react';
+} from './Icons';
 import { COPY, isoDaysAgo } from '../data/seedData';
 import { CitaCalendario, Lang } from '../types/bielify';
 import { LicensePlate } from './LicensePlate';

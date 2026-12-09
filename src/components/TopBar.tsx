@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, Download, Menu, Plus, Search, X } from 'lucide-react';
+import { Database, Download, Menu, Plus, Search, X } from './Icons';
 import { COPY } from '../data/seedData';
 import { Lang, NavSection } from '../types/bielify';
 

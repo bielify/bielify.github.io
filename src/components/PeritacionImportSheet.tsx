@@ -11,7 +11,7 @@ import {
   Upload,
   Wrench,
   X,
-} from 'lucide-react';
+} from './Icons';
 import {
   BODY_PANELS,
   formatEur,

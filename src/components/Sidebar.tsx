@@ -14,7 +14,7 @@ import {
   Settings,
   Wrench,
   X,
-} from 'lucide-react';
+} from './Icons';
 import { getPlanLabel, PLANS } from '../data/plans';
 import { COPY, formatEur } from '../data/seedData';
 import { Lang, NavSection, PlanId, ThemeId } from '../types/bielify';
@@ -71,25 +71,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'inicio',
       label: t.nav.inicio,
-      icon: <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={1.8} />,
+      icon: <LayoutDashboard className="w-[18px] h-[18px]" />,
     },
     {
       id: 'inspecciones',
       label: t.nav.inspecciones,
-      icon: <ClipboardCheck className="w-[18px] h-[18px]" strokeWidth={1.8} />,
+      icon: <ClipboardCheck className="w-[18px] h-[18px]" />,
       count: counts.inspecciones,
     },
     {
       id: 'pedidos',
       label: t.nav.pedidos,
-      icon: <Package className="w-[18px] h-[18px]" strokeWidth={1.8} />,
+      icon: <Package className="w-[18px] h-[18px]" />,
       count: counts.pedidosPendientes,
       alert: counts.pedidosRetraso > 0,
     },
     {
       id: 'trabajos',
       label: t.nav.trabajos,
-      icon: <Wrench className="w-[18px] h-[18px]" strokeWidth={1.8} />,
+      icon: <Wrench className="w-[18px] h-[18px]" />,
       count: counts.trabajosAbiertos,
     },
   ];
@@ -103,12 +103,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'calendario',
       label: t.nav.calendario,
-      icon: <CalendarDays className="w-[18px] h-[18px]" strokeWidth={1.8} />,
+      icon: <CalendarDays className="w-[18px] h-[18px]" />,
     },
     {
       id: 'analisis',
       label: t.nav.analisis,
-      icon: <BarChart3 className="w-[18px] h-[18px]" strokeWidth={1.8} />,
+      icon: <BarChart3 className="w-[18px] h-[18px]" />,
       locked: plan === 'starter',
     },
   ];
@@ -229,7 +229,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {renderNavItem({
               id: 'ajustes',
               label: t.nav.ajustes,
-              icon: <Settings className="w-[18px] h-[18px]" strokeWidth={1.8} />,
+              icon: <Settings className="w-[18px] h-[18px]" />,
             })}
           </div>
         </div>

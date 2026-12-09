@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ClipboardCheck, FileUp, Plus, Trash2, X } from 'lucide-react';
+import { ClipboardCheck, FileUp, Plus, Trash2, X } from './Icons';
 import {
   BODY_PANELS,
   formatEur,
