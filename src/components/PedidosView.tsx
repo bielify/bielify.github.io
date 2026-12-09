@@ -511,10 +511,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             <th className="py-2.5 px-3 font-medium">
               {lang === 'en' ? 'Status' : 'Estado'}
             </th>
-            <th className="py-2.5 px-3 font-medium text-right">
+            <th className="py-2.5 px-3 font-medium text-left">
               {lang === 'en' ? 'Net' : 'Neto'}
             </th>
-            <th className="py-2.5 px-3 font-medium text-right">
+            <th className="py-2.5 px-3 font-medium text-left">
               {lang === 'en' ? 'Incl. VAT' : 'Con IVA'}
             </th>
             <th className="py-2.5 pl-3 pr-5 font-medium text-right">
@@ -555,12 +555,12 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 <td className={`${rowPy} px-3 align-middle whitespace-nowrap`}>
                   {renderStatusCell(p)}
                 </td>
-                <td className={`${rowPy} px-3 align-middle text-right whitespace-nowrap`}>
+                <td className={`${rowPy} px-3 align-middle text-left whitespace-nowrap`}>
                   <span className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
                     {formatEur(net)}
                   </span>
                 </td>
-                <td className={`${rowPy} px-3 align-middle text-right whitespace-nowrap`}>
+                <td className={`${rowPy} px-3 align-middle text-left whitespace-nowrap`}>
                   <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                     {formatEur(vat)}
                   </span>
@@ -701,7 +701,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                             <td className="py-2.5 px-3 align-middle whitespace-nowrap">
                               {renderStatusCell(p)}
                             </td>
-                            <td className="py-2.5 px-3 align-middle text-right whitespace-nowrap">
+                            <td className="py-2.5 px-3 align-middle text-left whitespace-nowrap">
                               <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                                 {formatEur(vat)}
                               </div>
