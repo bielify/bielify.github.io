@@ -220,7 +220,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header + Segmented Filter */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
             {t.nav.inspecciones}
@@ -232,24 +232,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto max-w-full">
-          <button
-            type="button"
-            onClick={onOpenImportPdf}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
-          >
-            <FileUp className="w-4 h-4 text-[var(--accent)]" />
-            <span>
-              {lang === 'en' ? 'Import appraisal PDF' : 'Importar peritación PDF'}
-            </span>
-            {plan === 'starter' && (
-              <Lock
-                className="w-3.5 h-3.5 text-[var(--faint)] ml-0.5"
-                aria-label={lang === 'en' ? 'Pro feature' : 'Función Pro'}
-              />
-            )}
-          </button>
-
+        <div className="flex flex-wrap items-center gap-3 max-w-full lg:shrink-0">
           <div
             className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full"
             role="tablist"
@@ -277,6 +260,23 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenImportPdf}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+          >
+            <FileUp className="w-4 h-4 text-[var(--accent)]" />
+            <span>
+              {lang === 'en' ? 'Import appraisal PDF' : 'Importar peritación PDF'}
+            </span>
+            {plan === 'starter' && (
+              <Lock
+                className="w-3.5 h-3.5 text-[var(--faint)] ml-0.5"
+                aria-label={lang === 'en' ? 'Pro feature' : 'Función Pro'}
+              />
+            )}
+          </button>
         </div>
       </div>
 
