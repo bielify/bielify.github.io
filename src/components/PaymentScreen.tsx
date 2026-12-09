@@ -1,12 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ArrowLeft,
-  Check,
-  CreditCard,
-  Landmark,
-  Lock,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowLeft, Check, Clock, Lock } from 'lucide-react';
 import { getPlanPrice, PLANS } from '../data/plans';
 import { formatEur } from '../data/seedData';
 import {
@@ -25,16 +18,7 @@ interface PaymentScreenProps {
   account: WorkshopAccount;
   returnTarget: 'landing' | 'app';
   onBack: () => void;
-  onComplete: (payload: {
-    plan: PlanId;
-    cycle: BillingCycle;
-    workshopName: string;
-    email: string;
-  }) => void;
 }
-
-const inputCls =
-  'mt-1 w-full h-10 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]';
 
 export const PaymentScreen: React.FC<PaymentScreenProps> = ({
   lang,
@@ -45,55 +29,11 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
   account,
   returnTarget,
   onBack,
-  onComplete,
 }) => {
   const [selectedPlan, setSelectedPlan] = useState<PlanId>(initialPlan);
   const [cycle, setCycle] = useState<BillingCycle>(initialCycle);
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'sepa'>('card');
-
-  const [workshopName, setWorkshopName] = useState(
-    account.workshopName || (lang === 'en' ? 'Bielify Auto Workshop' : 'Talleres Bielify')
-  );
-  const [email, setEmail] = useState(account.email || 'admin@tallerbielify.es');
-  const [taxId, setTaxId] = useState('');
-  const [cardNumber, setCardNumber] = useState('4242 •••• •••• 4242');
-  const [cardExpiry, setCardExpiry] = useState('09 / 28');
-  const [cardCvc, setCardCvc] = useState('424');
-  const [iban, setIban] = useState('ES91 2100 0418 4502 0005 1332');
-  const [formError, setFormError] = useState<string | null>(null);
-
   const planDef = PLANS[selectedPlan];
   const pricing = getPlanPrice(selectedPlan, cycle);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError(null);
-
-    if (!workshopName.trim()) {
-      setFormError(
-        lang === 'en'
-          ? 'Please enter your workshop name.'
-          : 'Introduce el nombre de tu taller.'
-      );
-      return;
-    }
-
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setFormError(
-        lang === 'en'
-          ? 'Please enter a valid billing email address.'
-          : 'Introduce un correo de facturación válido.'
-      );
-      return;
-    }
-
-    onComplete({
-      plan: selectedPlan,
-      cycle,
-      workshopName: workshopName.trim(),
-      email: email.trim(),
-    });
-  };
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
@@ -159,17 +99,16 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
       <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
         <div className="mb-8">
           <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight">
-            {lang === 'en' ? 'Payment screen' : 'Pantalla de pago'}
+            {lang === 'en' ? 'Plans and prices' : 'Planes y precios'}
           </h1>
           <p className="text-[14px] text-[var(--muted)] mt-1.5 max-w-2xl">
             {lang === 'en'
-              ? 'Choose your Bielify workshop plan and billing cadence. Your selected features activate immediately inside the app.'
-              : 'Elige tu plan de Bielify y la frecuencia de facturación. Las funciones incluidas se activan al instante dentro del taller.'}
+              ? 'Compare what each Bielify plan includes. Online subscription isn’t available yet.'
+              : 'Compara lo que incluye cada plan de Bielify. La contratación online todavía no está disponible.'}
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
+        <div
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
         >
           {/* Left Column: Plan, Billing & Payment Details */}
@@ -178,7 +117,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? '01. Select your plan' : '01. Selecciona tu plan'}
+                  {lang === 'en' ? 'Plans' : 'Planes'}
                 </h2>
 
                 <div
@@ -272,137 +211,22 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
               </div>
             </section>
 
-            {/* Step 2: Workshop Billing Details */}
-            <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 space-y-4">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? '02. Workshop details' : '02. Datos del taller'}
-              </h2>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-                  {lang === 'en' ? 'Workshop name' : 'Nombre del taller'} *
-                  <input
-                    type="text"
-                    required
-                    value={workshopName}
-                    onChange={(e) => setWorkshopName(e.target.value)}
-                    placeholder="Talleres Bielify S.L."
-                    className={inputCls}
-                  />
-                </label>
-
-                <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-                  {lang === 'en' ? 'Billing email' : 'Correo de facturación'} *
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@tutaller.es"
-                    className={inputCls}
-                  />
-                </label>
-              </div>
-
-              <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
-                {lang === 'en' ? 'VAT / Tax ID (optional)' : 'CIF / NIF (opcional)'}
-                <input
-                  type="text"
-                  value={taxId}
-                  onChange={(e) => setTaxId(e.target.value)}
-                  placeholder="B12345678"
-                  className={`${inputCls} font-data uppercase max-w-xs`}
-                />
-              </label>
-            </section>
-
-            {/* Step 3: Payment Method (Interactive Preview) */}
-            <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Pago online: todavía no disponible */}
+            <section
+              role="note"
+              className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 space-y-3"
+            >
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? '03. Payment method' : '03. Método de pago'}
+                  {lang === 'en' ? 'Online payment: coming soon' : 'Pago online: muy pronto'}
                 </h2>
-                <span className="text-[12px] text-[var(--muted)]">
-                  {lang === 'en'
-                    ? 'Interactive preview · No real charge'
-                    : 'Vista previa interactiva · Sin cobro real'}
-                </span>
               </div>
-
-              <div className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)]">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('card')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] whitespace-nowrap transition-colors ${
-                    paymentMethod === 'card'
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  <CreditCard className="w-3.5 h-3.5" />
-                  <span>{lang === 'en' ? 'Card' : 'Tarjeta'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('sepa')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] whitespace-nowrap transition-colors ${
-                    paymentMethod === 'sepa'
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  <Landmark className="w-3.5 h-3.5" />
-                  <span>SEPA</span>
-                </button>
-              </div>
-
-              {paymentMethod === 'card' ? (
-                <div className="grid grid-cols-1 sm:grid-cols-6 gap-4">
-                  <label className="sm:col-span-6 text-[13px] font-medium text-[var(--ink-secondary)]">
-                    {lang === 'en' ? 'Card number' : 'Número de tarjeta'}
-                    <input
-                      type="text"
-                      value={cardNumber}
-                      onChange={(e) => setCardNumber(e.target.value)}
-                      className={`${inputCls} font-data`}
-                    />
-                  </label>
-                  <label className="sm:col-span-3 text-[13px] font-medium text-[var(--ink-secondary)]">
-                    {lang === 'en' ? 'Expiration' : 'Caducidad'}
-                    <input
-                      type="text"
-                      value={cardExpiry}
-                      onChange={(e) => setCardExpiry(e.target.value)}
-                      className={`${inputCls} font-data`}
-                    />
-                  </label>
-                  <label className="sm:col-span-3 text-[13px] font-medium text-[var(--ink-secondary)]">
-                    CVC
-                    <input
-                      type="text"
-                      value={cardCvc}
-                      onChange={(e) => setCardCvc(e.target.value)}
-                      className={`${inputCls} font-data`}
-                    />
-                  </label>
-                </div>
-              ) : (
-                <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
-                  IBAN (SEPA)
-                  <input
-                    type="text"
-                    value={iban}
-                    onChange={(e) => setIban(e.target.value)}
-                    className={`${inputCls} font-data uppercase`}
-                  />
-                </label>
-              )}
-
-              {formError && (
-                <p role="alert" className="text-[13px] font-medium text-[var(--st-late)]">
-                  {formError}
-                </p>
-              )}
+              <p className="text-[14px] text-[var(--muted)] leading-relaxed">
+                {lang === 'en'
+                  ? 'You can’t subscribe online yet. We’re finishing the connection with a secure payment provider. Until then, Bielify won’t ask you for card or bank details and won’t charge you anything.'
+                  : 'Todavía no se puede contratar online. Estamos terminando la conexión con un proveedor de pagos seguro. Hasta entonces, Bielify no te pedirá datos de tarjeta ni de banco y no te cobrará nada.'}
+              </p>
             </section>
           </div>
 
@@ -466,7 +290,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
 
               <div className="pt-2.5 border-t border-[var(--line-soft)] flex items-baseline justify-between gap-2">
                 <span className="text-[14px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? 'Total due today' : 'Total con IVA'}
+                  {lang === 'en' ? 'Total incl. VAT' : 'Total con IVA'}
                 </span>
                 <span className="font-data text-[20px] font-semibold text-[var(--ink)] tabular">
                   {formatEur(pricing.total)}
@@ -501,24 +325,20 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             </div>
 
             <button
-              type="submit"
+              type="button"
+              onClick={onBack}
               className="w-full py-2.5 px-4 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
             >
-              {lang === 'en'
-                ? `Activate ${planDef.nameEn} & enter workshop`
-                : `Activar ${planDef.nameEs} y entrar al taller`}
+              {returnTarget === 'app'
+                ? lang === 'en'
+                  ? 'Back to workshop'
+                  : 'Volver al taller'
+                : lang === 'en'
+                ? 'Back to home'
+                : 'Volver al inicio'}
             </button>
-
-            <div className="flex items-center gap-2 text-[11px] text-[var(--muted)]">
-              <ShieldCheck className="w-4 h-4 text-[var(--muted)] shrink-0" />
-              <span>
-                {lang === 'en'
-                  ? 'You can switch between Starter and Pro at any time to test locked and unlocked modules.'
-                  : 'Puedes cambiar entre Taller Base y Taller Pro en cualquier momento para probar los módulos.'}
-              </span>
-            </div>
           </aside>
-        </form>
+        </div>
       </main>
     </div>
   );

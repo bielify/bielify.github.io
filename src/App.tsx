@@ -266,7 +266,9 @@ export default function App() {
       if (remote.citas !== null) {
         setCitas(remote.citas);
       }
-      setBackups(remote.backups);
+      if (remote.backups !== null) {
+        setBackups(remote.backups);
+      }
       setCloudSynced(true);
       if (!silent) {
         showToast(
@@ -276,13 +278,15 @@ export default function App() {
         );
       }
     } catch {
-      if (!silent) {
-        showToast(
-          lang === 'en'
-            ? 'Could not reach Supabase database.'
-            : 'No se pudo conectar con la base de datos.'
-        );
-      }
+      // Sin datos completos no se marca como sincronizado: así no se puede
+      // hacer una copia ni restaurar sobre una pantalla vacía o desfasada.
+      setCloudSynced(false);
+      if (!canSyncCloud()) return; // sesión caducada: ya hay otro aviso
+      showToast(
+        lang === 'en'
+          ? 'Couldn’t load the workshop data. What you see may be out of date — check your connection and try again.'
+          : 'No se pudieron cargar los datos del taller. Lo que ves puede no estar al día: revisa la conexión y vuelve a intentarlo.'
+      );
     }
   };
 
@@ -406,14 +410,30 @@ export default function App() {
       hojasCount: hojas.length,
       payload: { pedidos, inspecciones, hojas, citas },
     };
-    setBackups((prev) => [snap, ...prev]);
     if (canSyncCloud()) {
-      runCloud(
-        createBackupCloud(etiqueta, { pedidos, inspecciones, hojas }).then(() =>
-          syncFromCloud(true)
+      if (!cloudSynced) {
+        showToast(
+          lang === 'en'
+            ? 'Backup not made: the workshop data hasn’t loaded. Sync first in Settings.'
+            : 'No se ha hecho la copia: los datos del taller no se han cargado. Sincroniza primero en Ajustes.'
+        );
+        return;
+      }
+      createBackupCloud(etiqueta, { pedidos, inspecciones, hojas })
+        .then(() => syncFromCloud(true))
+        .then(() =>
+          showToast(lang === 'en' ? 'Backup snapshot saved.' : 'Copia de seguridad guardada.')
         )
-      );
+        .catch(() =>
+          showToast(
+            lang === 'en'
+              ? 'The backup couldn’t be saved in Supabase. Try again.'
+              : 'No se pudo guardar la copia en Supabase. Inténtalo de nuevo.'
+          )
+        );
+      return;
     }
+    setBackups((prev) => [snap, ...prev]);
     showToast(lang === 'en' ? 'Backup snapshot saved.' : 'Copia de seguridad guardada.');
   };
 
@@ -784,31 +804,6 @@ export default function App() {
             setSurface(paymentContext.returnTarget);
             window.scrollTo({ top: 0, behavior: 'auto' });
           }}
-          onComplete={({ plan: nextPlan, cycle, workshopName, email }) => {
-            setPlan(nextPlan);
-            setBillingCycle(cycle);
-            setAccount({
-              signedIn: true,
-              workshopName,
-              email,
-            });
-            setSurface('app');
-            window.scrollTo({ top: 0, behavior: 'auto' });
-            if (nextPlan === 'pro' && paymentContext.pendingAction === 'analytics') {
-              setActive('analisis');
-            } else if (
-              nextPlan === 'pro' &&
-              paymentContext.pendingAction === 'pdf-import'
-            ) {
-              setActive('inspecciones');
-              setSheet({ type: 'import-pdf' });
-            }
-            showToast(
-              lang === 'en'
-                ? `${getPlanLabel(nextPlan, lang)} plan activated.`
-                : `Plan ${getPlanLabel(nextPlan, lang)} activado correctamente.`
-            );
-          }}
         />
         {toast && (
           <div
@@ -1046,22 +1041,59 @@ export default function App() {
                 const snap = backups.find((b) => b.id === id);
                 if (!snap) return;
                 const currentSnapshot = { pedidos, inspecciones, hojas };
+                if (canSyncCloud()) {
+                  if (!cloudSynced) {
+                    showToast(
+                      lang === 'en'
+                        ? 'Not restored: the workshop data hasn’t loaded. Sync first.'
+                        : 'No se ha restaurado: los datos del taller no se han cargado. Sincroniza primero.'
+                    );
+                    return;
+                  }
+                  const vacia =
+                    snap.payload.pedidos.length === 0 &&
+                    snap.payload.inspecciones.length === 0 &&
+                    snap.payload.hojas.length === 0;
+                  const hayDatos =
+                    pedidos.length > 0 || inspecciones.length > 0 || hojas.length > 0;
+                  if (vacia && hayDatos) {
+                    showToast(
+                      lang === 'en'
+                        ? 'This backup is empty. It hasn’t been restored, so your data stays as it is.'
+                        : 'Esta copia está vacía. No se ha restaurado para no dejar el taller sin datos.'
+                    );
+                    return;
+                  }
+                  showToast(lang === 'en' ? 'Restoring backup…' : 'Restaurando copia…');
+                  restoreBackupCloud(snap, currentSnapshot)
+                    .then(() => syncFromCloud(true))
+                    .then(() =>
+                      showToast(
+                        lang === 'en' ? 'Backup restored.' : 'Copia de seguridad restaurada.'
+                      )
+                    )
+                    .catch(() => {
+                      showToast(
+                        lang === 'en'
+                          ? 'The backup couldn’t be restored. If anything changed, you have the “before restoring” backup.'
+                          : 'No se pudo restaurar la copia. Si algo cambió, tienes la copia «antes de restaurar».'
+                      );
+                      void syncFromCloud(true);
+                    });
+                  return;
+                }
                 setPedidos(snap.payload.pedidos);
                 setInspecciones(snap.payload.inspecciones);
                 setHojas(snap.payload.hojas);
                 if (snap.payload.citas.length > 0) setCitas(snap.payload.citas);
-                if (canSyncCloud()) {
-                  runCloud(
-                    restoreBackupCloud(snap, currentSnapshot).then(() =>
-                      syncFromCloud(true)
-                    )
-                  );
-                }
                 showToast(
                   lang === 'en' ? 'Backup restored.' : 'Copia de seguridad restaurada.'
                 );
               }}
-              onResetDemo={() => {
+              onResetDemo={
+                canSyncCloud()
+                  ? undefined
+                  : () => {
                 setInspecciones(INITIAL_INSPECCIONES);
                 setPedidos(INITIAL_PEDIDOS);
                 setHojas(INITIAL_HOJAS);
@@ -1071,8 +1103,10 @@ export default function App() {
                     ? 'Sample workshop data restored.'
                     : 'Datos de demostración restaurados.'
                 );
-              }}
+                    }
+              }
               cloudSynced={cloudSynced}
+              sesionIniciada={canSyncCloud()}
               signedInEmail={account.email}
               onSyncNow={() => void syncFromCloud(false)}
               onSignOut={handleSignOut}

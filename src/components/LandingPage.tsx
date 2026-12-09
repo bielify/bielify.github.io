@@ -164,7 +164,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           about: 'About Us',
           products: 'Products',
           pricing: 'Pricing',
-          payment: 'Payment Screen',
+          payment: 'Subscribe',
           signIn: 'Sign In',
           signUp: 'Sign Up',
         }
@@ -172,7 +172,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           about: 'Nosotros',
           products: 'Productos',
           pricing: 'Precios',
-          payment: 'Pantalla de pago',
+          payment: 'Contratar',
           signIn: 'Iniciar sesión',
           signUp: 'Crear cuenta',
         };
@@ -844,8 +844,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         <span>
                           {isCurrent
                             ? lang === 'en'
-                              ? 'Manage in Payment Screen'
-                              : 'Gestionar en Pantalla de pago'
+                              ? 'See plan'
+                              : 'Ver plan'
                             : isPro
                             ? lang === 'en'
                               ? 'Choose Pro'
@@ -879,8 +879,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </h3>
                 <span className="text-[12px] text-[var(--muted)]">
                   {lang === 'en'
-                    ? 'Switch plans live in the Payment Screen to test feature access'
-                    : 'Cambia de plan en la Pantalla de pago para probar el acceso real'}
+                    ? 'Online subscription coming soon'
+                    : 'Contratación online muy pronto'}
                 </span>
               </div>
 
@@ -1178,18 +1178,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     : `Crear cuenta (${getPlanLabel(authPlan, lang)})`}
                 </button>
 
-                {authModal === 'signup' && (
-                  <button
-                    type="button"
-                    disabled={authSubmitting}
-                    onClick={(e) => handleAuthSubmit(e, true)}
-                    className="w-full py-2 px-4 rounded-lg border border-[var(--field-border)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-60"
-                  >
-                    {lang === 'en'
-                      ? 'Continue to Payment Screen'
-                      : 'Continuar a la Pantalla de pago'}
-                  </button>
-                )}
               </div>
 
               <p className="text-[11.5px] text-[var(--faint)] text-center">

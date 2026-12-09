@@ -205,6 +205,11 @@ export async function signOutSupabase(): Promise<void> {
   clearStoredSession();
 }
 
+/** Token de la sesión iniciada (o null). Lo usa el servidor de peritaciones para saber quién llama. */
+export function getAccessToken(): string | null {
+  return authSession?.access_token || null;
+}
+
 function authBearer(): string {
   return authSession?.access_token || SUPABASE_ANON_KEY;
 }
@@ -556,13 +561,21 @@ export function canSyncCloud(): boolean {
   return isSupabaseConfigured() && hasValidSession();
 }
 
+export class CargaIncompletaError extends Error {
+  constructor() {
+    super('No se pudieron cargar todos los datos del taller.');
+    this.name = 'CargaIncompletaError';
+  }
+}
+
 export async function loadAllWorkshopData(): Promise<{
   pedidos: Pedido[];
   inspecciones: Inspeccion[];
   hojas: HojaTrabajo[];
   proveedores: Proveedor[] | null;
   citas: CitaCalendario[] | null;
-  backups: BackupSnapshot[];
+  /** null = no se pudieron leer las copias; se conservan las que ya había en pantalla. */
+  backups: BackupSnapshot[] | null;
 }> {
   const [pedRes, insRes, hojRes, provRes, citRes, bakRes] = await Promise.all([
     sbFetch(`${SUPABASE_URL}/rest/v1/${T_PED}?select=*`).catch(() => null),
@@ -575,10 +588,14 @@ export async function loadAllWorkshopData(): Promise<{
     ).catch(() => null),
   ]);
 
-  const pedidos: Pedido[] =
-    pedRes && pedRes.ok ? (await pedRes.json()).map(rowToPedido) : [];
-  const inspecciones: Inspeccion[] =
-    insRes && insRes.ok ? (await insRes.json()).map(rowToInsp) : [];
+  // Si pedidos, inspecciones u hojas no llegan, NO se devuelve una lista
+  // vacía: parecería que el taller no tiene datos y una copia o una
+  // restauración hecha en ese estado podría borrar todo.
+  if (!pedRes || !pedRes.ok || !insRes || !insRes.ok) {
+    throw new CargaIncompletaError();
+  }
+  const pedidos: Pedido[] = (await pedRes.json()).map(rowToPedido);
+  const inspecciones: Inspeccion[] = (await insRes.json()).map(rowToInsp);
 
   let hojas: HojaTrabajo[] = [];
   if (hojRes && hojRes.ok) {
@@ -586,6 +603,8 @@ export async function loadAllWorkshopData(): Promise<{
     hojas = (await hojRes.json()).map(rowToHoja);
   } else if (hojRes && (hojRes.status === 404 || hojRes.status === 400)) {
     tablaHojas = false;
+  } else {
+    throw new CargaIncompletaError();
   }
 
   let proveedores: Proveedor[] | null = null;
@@ -609,7 +628,7 @@ export async function loadAllWorkshopData(): Promise<{
     tablaCitas = false;
   }
 
-  const backups: BackupSnapshot[] =
+  const backups: BackupSnapshot[] | null =
     bakRes && bakRes.ok
       ? (await bakRes.json()).map((b: any) => {
           const bPed = Array.isArray(b.pedidos) ? b.pedidos : [];
@@ -645,7 +664,7 @@ export async function loadAllWorkshopData(): Promise<{
             },
           };
         })
-      : [];
+      : null;
 
   return { pedidos, inspecciones, hojas, proveedores, citas, backups };
 }
@@ -737,11 +756,14 @@ export async function createBackupCloud(
   if (tablaHojas) {
     body.hojas = data.hojas.map(hojaToRow);
   }
-  await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}`, {
+  const guardada = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
+  if (!guardada.ok) {
+    throw new Error(`backup ${guardada.status} ${await guardada.text().catch(() => '')}`);
+  }
   // Prune old backups beyond 30
   try {
     const res = await sbFetch(
@@ -760,6 +782,26 @@ export async function createBackupCloud(
   }
 }
 
+async function borrarLasQueSobran(table: string, idsQueQuedan: string[]): Promise<void> {
+  const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${table}?select=id`);
+  if (!res.ok) throw new Error(`${table} ids ${res.status}`);
+  const quedan = new Set(idsQueQuedan.map(String));
+  const sobran: string[] = (await res.json())
+    .map((r: any) => String(r.id))
+    .filter((id: string) => !quedan.has(id));
+  for (let k = 0; k < sobran.length; k += 50) {
+    const lote = sobran
+      .slice(k, k + 50)
+      .map((id) => `"${id.replace(/"/g, '\\"')}"`)
+      .join(',');
+    const del = await sbFetch(
+      `${SUPABASE_URL}/rest/v1/${table}?id=in.(${encodeURIComponent(lote)})`,
+      { method: 'DELETE' }
+    );
+    if (!del.ok) throw new Error(`${table} delete ${del.status}`);
+  }
+}
+
 export async function restoreBackupCloud(
   snap: BackupSnapshot,
   currentData: {
@@ -769,13 +811,9 @@ export async function restoreBackupCloud(
   }
 ): Promise<void> {
   if (!canSyncCloud()) return;
+  // 1) Copia de lo que hay ahora. Si no se puede guardar, no se sigue.
   await createBackupCloud('antes de restaurar', currentData);
-  await sbFetch(`${SUPABASE_URL}/rest/v1/${T_PED}?id=not.is.null`, {
-    method: 'DELETE',
-  });
-  await sbFetch(`${SUPABASE_URL}/rest/v1/${T_INS}?id=not.is.null`, {
-    method: 'DELETE',
-  });
+  // 2) Se escriben (o actualizan) las filas de la copia...
   await withAvailableCols(() =>
     sbInsertMany(
       T_PED,
@@ -788,13 +826,18 @@ export async function restoreBackupCloud(
       snap.payload.inspecciones.map((i) => stripMissingCols(inspToRow(i)))
     )
   );
-  if (tablaHojas && Array.isArray(snap.payload.hojas)) {
-    await sbFetch(`${SUPABASE_URL}/rest/v1/${T_HOJ}?id=not.is.null`, {
-      method: 'DELETE',
-    });
+  const conHojas = tablaHojas && Array.isArray(snap.payload.hojas);
+  if (conHojas) {
     await sbInsertMany(
       T_HOJ,
       snap.payload.hojas.map((h) => stripMissingCols(hojaToRow(h)))
     );
+  }
+  // 3) ...y solo cuando todo eso ha ido bien se quitan las filas que no
+  // estaban en la copia. Si algo falla antes, no se ha borrado nada.
+  await borrarLasQueSobran(T_PED, snap.payload.pedidos.map((p) => p.id));
+  await borrarLasQueSobran(T_INS, snap.payload.inspecciones.map((i) => i.id));
+  if (conHojas) {
+    await borrarLasQueSobran(T_HOJ, snap.payload.hojas.map((h) => h.id));
   }
 }

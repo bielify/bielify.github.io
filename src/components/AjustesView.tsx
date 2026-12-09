@@ -15,8 +15,11 @@ interface AjustesViewProps {
   backups: BackupSnapshot[];
   onCreateBackup: () => void;
   onRestoreBackup: (id: string) => void;
-  onResetDemo: () => void;
+  /** Sin sesión (modo demo) solamente: con el taller real no se ofrece. */
+  onResetDemo?: () => void;
   cloudSynced?: boolean;
+  /** Hay sesión del taller aunque la última carga haya fallado. */
+  sesionIniciada?: boolean;
   signedInEmail?: string;
   onSyncNow?: () => void;
   onSignOut?: () => void;
@@ -66,6 +69,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   onRestoreBackup,
   onResetDemo,
   cloudSynced = false,
+  sesionIniciada = false,
   signedInEmail,
   onSyncNow,
   onSignOut,
@@ -259,7 +263,11 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <div className="text-[14px] font-medium text-[var(--ink)] flex items-center gap-2">
               <Cloud
                 className={`w-4 h-4 ${
-                  cloudSynced ? 'text-[var(--st-ok)]' : 'text-[var(--muted)]'
+                  cloudSynced
+                    ? 'text-[var(--st-ok)]'
+                    : sesionIniciada
+                    ? 'text-[var(--st-late)]'
+                    : 'text-[var(--muted)]'
                 }`}
               />
               <span>
@@ -267,6 +275,10 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                   ? lang === 'en'
                     ? 'Supabase cloud sync active'
                     : 'Sincronización Supabase activa'
+                  : sesionIniciada
+                  ? lang === 'en'
+                    ? 'Workshop data not loaded'
+                    : 'Datos del taller sin cargar'
                   : lang === 'en'
                   ? 'Local browser mode'
                   : 'Modo local del navegador'}
@@ -278,12 +290,16 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                   (lang === 'en'
                     ? 'Changes are shared in real time across workshop devices.'
                     : 'Los cambios se comparten en tiempo real entre dispositivos del taller.')
+                : sesionIniciada
+                ? lang === 'en'
+                  ? 'The last load from Supabase failed. Copies and restores are paused until it loads.'
+                  : 'La última carga desde Supabase falló. Las copias y restauraciones esperan hasta que carguen.'
                 : lang === 'en'
                 ? 'Sign in from the landing page to sync with your Supabase workshop database.'
                 : 'Inicia sesión desde la portada para sincronizar con la base de datos Supabase del taller.'}
             </div>
           </div>
-          {cloudSynced && (
+          {(cloudSynced || sesionIniciada) && (
             <div className="flex items-center gap-2">
               {onSyncNow && (
                 <button
@@ -324,14 +340,16 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onResetDemo}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Reset sample data' : 'Restaurar datos demo'}</span>
-            </button>
+            {onResetDemo && (
+              <button
+                type="button"
+                onClick={onResetDemo}
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Reset sample data' : 'Restaurar datos demo'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onCreateBackup}

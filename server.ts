@@ -30,6 +30,60 @@ const ALLOWED_MIME_TYPES = new Set([
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
 
+// ---------- Quién puede usar la lectura con IA ----------
+// Solo personas con sesión iniciada en el proyecto Supabase del taller.
+// Así nadie de fuera puede gastar la clave de Gemini.
+const SUPABASE_URL = (
+  process.env.SUPABASE_URL ||
+  process.env.VITE_SUPABASE_URL ||
+  'https://ukvxmhsvqgzalvqikvxv.supabase.co'
+).replace(/\/$/, '');
+const SUPABASE_ANON_KEY =
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVrdnhtaHN2cWd6YWx2cWlrdnh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMxMDI2MjMsImV4cCI6MjA5ODY3ODYyM30.TVsYfUqGvJCFeOM663qukHdAIx8JatldGJjddxmAJAQ';
+
+// Webs que pueden llamar a este servidor desde el navegador (separadas por comas).
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS || 'https://bielify.github.io')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean)
+);
+
+const LIMITE_POR_HORA = Number(process.env.PERITACIONES_POR_HORA) || 30;
+const usoPorUsuario = new Map<string, number[]>();
+const tokensValidos = new Map<string, { userId: string; hasta: number }>();
+
+async function usuarioDelToken(token: string): Promise<string | null> {
+  const enCache = tokensValidos.get(token);
+  if (enCache && enCache.hasta > Date.now()) return enCache.userId;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return null;
+    const user = (await res.json().catch(() => null)) as { id?: string } | null;
+    if (!user?.id) return null;
+    tokensValidos.set(token, { userId: user.id, hasta: Date.now() + 60_000 });
+    return user.id;
+  } catch {
+    return null;
+  }
+}
+
+function dentroDelLimite(userId: string): boolean {
+  const ahora = Date.now();
+  const recientes = (usoPorUsuario.get(userId) || []).filter((t) => ahora - t < 3_600_000);
+  if (recientes.length >= LIMITE_POR_HORA) {
+    usoPorUsuario.set(userId, recientes);
+    return false;
+  }
+  recientes.push(ahora);
+  usoPorUsuario.set(userId, recientes);
+  return true;
+}
+
 const VALID_PANEL_LABELS: Record<string, string> = {
   'paragolpes-del': 'Paragolpes delantero',
   capo: 'Capó',
@@ -309,6 +363,41 @@ async function callGeminiWithRetry(
 
 async function startServer() {
   const app = express();
+  // Permite llamadas desde la web publicada (p. ej. bielify.github.io) si el
+  // servidor está en otro dominio.
+  app.use('/api', (req: Request, res: Response, next) => {
+    const origin = req.headers.origin;
+    if (origin && ALLOWED_ORIGINS.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    }
+    if (req.method === 'OPTIONS') {
+      res.sendStatus(204);
+      return;
+    }
+    next();
+  });
+
+  // Comprueba la sesión ANTES de leer un cuerpo de hasta 22 MB.
+  app.post('/api/peritaciones/parse', async (req: Request, res: Response, next) => {
+    const auth = req.headers.authorization || '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    const userId = token ? await usuarioDelToken(token) : null;
+    if (!userId) {
+      res.status(401).json({ error: 'Inicia sesión en tu taller para leer peritaciones con IA.' });
+      return;
+    }
+    if (!dentroDelLimite(userId)) {
+      res.status(429).json({
+        error: 'Has llegado al límite de peritaciones por hora. Inténtalo de nuevo más tarde.',
+      });
+      return;
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '22mb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
@@ -388,10 +477,9 @@ async function startServer() {
         return;
       }
 
+      console.error('Error al analizar la peritación:', rawMessage);
       res.status(status >= 400 && status < 600 ? status : 500).json({
-        error:
-          rawMessage ||
-          'No se ha podido analizar la peritación en este momento. Inténtalo de nuevo.',
+        error: 'No se ha podido analizar la peritación en este momento. Inténtalo de nuevo.',
       });
     }
   });

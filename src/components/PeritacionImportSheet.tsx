@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -28,6 +28,24 @@ import {
   PeritacionExtraida,
   PiezaTrabajo,
 } from '../types/bielify';
+import { getAccessToken } from '../services/supabase';
+
+// Servidor que lee peritaciones con IA (server.ts). En GitHub Pages no hay
+// servidor: se puede indicar uno aparte con VITE_PERITACION_API_URL.
+const PERITACION_API = (import.meta.env.VITE_PERITACION_API_URL ?? '').replace(/\/$/, '');
+let iaDisponibleCache: boolean | null = null;
+
+async function comprobarIaDisponible(): Promise<boolean> {
+  if (iaDisponibleCache !== null) return iaDisponibleCache;
+  try {
+    const res = await fetch(`${PERITACION_API}/api/health`, { cache: 'no-store' });
+    const body = res.ok ? await res.json().catch(() => null) : null;
+    iaDisponibleCache = Boolean(body && body.ok === true);
+  } catch {
+    iaDisponibleCache = false;
+  }
+  return iaDisponibleCache;
+}
 
 export interface PeritacionImportConfirmPayload {
   mode: 'create' | 'merge';
@@ -129,6 +147,17 @@ export const PeritacionImportSheet: React.FC<{
   const [parsingFileName, setParsingFileName] = useState('');
   const [lastFile, setLastFile] = useState<File | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [iaDisponible, setIaDisponible] = useState<boolean | null>(iaDisponibleCache);
+
+  useEffect(() => {
+    let vivo = true;
+    void comprobarIaDisponible().then((ok) => {
+      if (vivo) setIaDisponible(ok);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
 
   // Editable review state
   const [sourceFileName, setSourceFileName] = useState('');
@@ -267,9 +296,20 @@ export const PeritacionImportSheet: React.FC<{
       const dataUrl = await readFileAsDataUrl(file);
       const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
 
-      const response = await fetch('/api/peritaciones/parse', {
+      const token = getAccessToken();
+      if (!token) {
+        throw new Error(
+          lang === 'en'
+            ? 'Sign in to your workshop to read appraisals with AI.'
+            : 'Inicia sesión en tu taller para leer peritaciones con IA.'
+        );
+      }
+      const response = await fetch(`${PERITACION_API}/api/peritaciones/parse`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           data: base64,
           mimeType: file.type,
@@ -278,12 +318,21 @@ export const PeritacionImportSheet: React.FC<{
         signal: controller.signal,
       });
 
-      const body = await response.json().catch(() => ({}));
-      if (response.status === 404) {
+      const body = await response.json().catch(() => null);
+      if (body === null || response.status === 404 || response.status === 405) {
+        iaDisponibleCache = false;
+        setIaDisponible(false);
         throw new Error(
           lang === 'en'
-            ? 'Live AI PDF analysis requires the Bielify API server (with GEMINI_API_KEY). Use "Load sample appraisal" below to test the complete workflow right now.'
-            : 'El análisis de PDF por IA requiere el servidor API de Bielify (con GEMINI_API_KEY). Puedes usar «Cargar ejemplo de peritación» abajo para probar todo el flujo ahora mismo.'
+            ? 'AI appraisal reading isn’t available in this version of Bielify yet.'
+            : 'La lectura de peritaciones con IA todavía no está disponible en esta versión de Bielify.'
+        );
+      }
+      if (response.status === 401) {
+        throw new Error(
+          lang === 'en'
+            ? 'Your session has expired. Sign in again to read appraisals with AI.'
+            : 'Tu sesión ha caducado. Vuelve a iniciar sesión para leer peritaciones con IA.'
         );
       }
       if (!response.ok || !body?.data) {
@@ -614,6 +663,25 @@ export const PeritacionImportSheet: React.FC<{
                   </button>
                 </div>
               </div>
+            ) : iaDisponible === false ? (
+              <div
+                role="note"
+                className="rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-8 text-center space-y-2"
+              >
+                <div className="w-11 h-11 rounded-lg bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-1.5">
+                  <FileText className="w-5 h-5 text-[var(--muted)]" />
+                </div>
+                <div className="text-[15px] font-semibold text-[var(--ink)]">
+                  {lang === 'en'
+                    ? 'AI appraisal reading: coming soon'
+                    : 'Lectura de peritaciones con IA: muy pronto'}
+                </div>
+                <p className="text-[13px] text-[var(--muted)] max-w-md mx-auto">
+                  {lang === 'en'
+                    ? 'This version of Bielify can’t read PDFs automatically yet. In the meantime, create the inspection and add the parts by hand.'
+                    : 'Esta versión de Bielify todavía no puede leer los PDF automáticamente. Mientras tanto, crea la inspección y añade las piezas a mano.'}
+                </p>
+              </div>
             ) : (
               <div
                 onDragOver={(e) => {
@@ -662,7 +730,7 @@ export const PeritacionImportSheet: React.FC<{
             )}
 
             {/* Real API / validation error display */}
-            {errorMsg && !parsing && (
+            {errorMsg && !parsing && iaDisponible !== false && (
               <div
                 role="alert"
                 className="rounded-lg border border-[var(--st-late)]/40 bg-[var(--st-late-bg)] p-4 flex items-start gap-3"
