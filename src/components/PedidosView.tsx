@@ -530,7 +530,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               <tr key={p.id} className="hover:bg-[var(--surface-hover)] transition-colors">
                 <td className={`${rowPy} pl-5 pr-3 align-middle whitespace-nowrap`}>
                   <Matricula valor={p.matricula} tamano="md" />
-                  <div className="text-[12px] text-[var(--muted)] truncate max-w-[160px]">
+                  <div className="mt-1.5 text-[12px] text-[var(--muted)] truncate max-w-[160px]">
                     {p.marca}
                   </div>
                 </td>
@@ -596,7 +596,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   density === 'compact' ? 'py-2.5 px-5' : 'py-3.5 px-5'
                 } flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors`}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-4 min-w-0">
                   <span className="text-[var(--muted)] shrink-0">
                     {isExpanded ? (
                       <ChevronDown className="w-4 h-4" />
@@ -604,9 +604,12 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       <ChevronRight className="w-4 h-4" />
                     )}
                   </span>
+                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
+                  <span className="shrink-0">
+                    <Matricula valor={grp.matricula} tamano="md" />
+                  </span>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <Matricula valor={grp.matricula} tamano="md" />
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
                         {grp.marca}
                       </span>
@@ -648,6 +651,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                         </>
                       )}
                     </div>
+                  </div>
                   </div>
                 </div>
 

@@ -329,7 +329,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                     }}
                     className={`${padRow} flex items-center justify-between gap-4 hover:bg-[var(--surface-hover)] cursor-pointer transition-colors`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-4 min-w-0">
                       <span className="text-[var(--muted)] shrink-0">
                         {isOpen ? (
                           <ChevronDown className="w-4 h-4" />
@@ -337,9 +337,13 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           <ChevronRight className="w-4 h-4" />
                         )}
                       </span>
+                      {/* Móvil: matrícula encima del texto; ordenador: al lado */}
+                      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
+                      <span className="shrink-0">
+                        <Matricula valor={insp.matricula} tamano="md" />
+                      </span>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <Matricula valor={insp.matricula} tamano="md" />
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
                             {insp.marca}
                           </span>
@@ -383,6 +387,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                             {insp.anotadoPor ? ` · ${insp.anotadoPor}` : ''}
                           </span>
                         </div>
+                      </div>
                       </div>
                     </div>
 
