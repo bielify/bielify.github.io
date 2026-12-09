@@ -1,23 +1,17 @@
 import React from 'react';
 import {
-  BarChart3,
-  CalendarDays,
-  ClipboardCheck,
   Cloud,
   CreditCard,
   Globe,
-  LayoutDashboard,
   Lock,
   LogOut,
-  Package,
   Palette,
-  Settings,
-  Wrench,
   X,
 } from 'lucide-react';
 import { getPlanLabel, PLANS } from '../data/plans';
 import { COPY, formatEur } from '../data/seedData';
 import { Lang, NavSection, PlanId, ThemeId } from '../types/bielify';
+import { IconoNav } from './IconosNav';
 
 interface SidebarProps {
   active: NavSection;
@@ -64,32 +58,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const opsItems: {
     id: NavSection;
     label: string;
-    icon: React.ReactNode;
     count?: number;
     alert?: boolean;
   }[] = [
     {
       id: 'inicio',
       label: t.nav.inicio,
-      icon: <LayoutDashboard className="w-[18px] h-[18px]" strokeWidth={1.8} />,
     },
     {
       id: 'inspecciones',
       label: t.nav.inspecciones,
-      icon: <ClipboardCheck className="w-[18px] h-[18px]" strokeWidth={1.8} />,
       count: counts.inspecciones,
     },
     {
       id: 'pedidos',
       label: t.nav.pedidos,
-      icon: <Package className="w-[18px] h-[18px]" strokeWidth={1.8} />,
       count: counts.pedidosPendientes,
       alert: counts.pedidosRetraso > 0,
     },
     {
       id: 'trabajos',
       label: t.nav.trabajos,
-      icon: <Wrench className="w-[18px] h-[18px]" strokeWidth={1.8} />,
       count: counts.trabajosAbiertos,
     },
   ];
@@ -97,32 +86,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const mgmtItems: {
     id: NavSection;
     label: string;
-    icon: React.ReactNode;
     locked?: boolean;
   }[] = [
     {
       id: 'calendario',
       label: t.nav.calendario,
-      icon: <CalendarDays className="w-[18px] h-[18px]" strokeWidth={1.8} />,
     },
     {
       id: 'analisis',
       label: t.nav.analisis,
-      icon: <BarChart3 className="w-[18px] h-[18px]" strokeWidth={1.8} />,
       locked: plan === 'starter',
     },
   ];
 
   const themeLabels: Record<ThemeId, string> = {
     stone: 'Warm Stone',
-    slate: 'Precision Slate',
     carbon: 'Garage Carbon',
   };
 
   const renderNavItem = (item: {
     id: NavSection;
     label: string;
-    icon: React.ReactNode;
     count?: number;
     alert?: boolean;
     locked?: boolean;
@@ -145,10 +129,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       >
         <span
           className={
-            isActive ? 'text-[var(--accent)]' : 'text-[var(--muted)]'
+            isActive ? 'text-[var(--ink)]' : 'text-[var(--muted)]'
           }
         >
-          {item.icon}
+          <IconoNav seccion={item.id} activo={isActive} />
         </span>
         <span className="truncate">{item.label}</span>
         {item.locked && (
@@ -184,9 +168,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }}
           className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0"
         >
-          <span className="w-7 h-7 rounded-md bg-[var(--brand)] text-[var(--on-brand)] grid place-items-center shrink-0">
-            <Wrench className="w-4 h-4" strokeWidth={2.2} />
-          </span>
           <span className="font-plate text-[22px] font-bold tracking-wide text-[var(--ink)] leading-none">
             BIELIFY
           </span>
@@ -229,7 +210,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {renderNavItem({
               id: 'ajustes',
               label: t.nav.ajustes,
-              icon: <Settings className="w-[18px] h-[18px]" strokeWidth={1.8} />,
             })}
           </div>
         </div>

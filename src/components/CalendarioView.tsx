@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { COPY, isoDaysAgo } from '../data/seedData';
 import { CitaCalendario, Lang } from '../types/bielify';
+import { Matricula } from './Matricula';
 
 interface CalendarioViewProps {
   citas: CitaCalendario[];
@@ -361,9 +362,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="font-plate text-[15px] font-bold text-[var(--ink)]">
-                          {c.matricula}
-                        </span>
+                        <Matricula valor={c.matricula} tamano="md" />
                         <span className="text-[13px] font-medium text-[var(--ink-secondary)] truncate">
                           {c.marca}
                         </span>

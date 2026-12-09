@@ -15,6 +15,7 @@ import {
   withVat,
 } from '../data/seedData';
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido } from '../types/bielify';
+import { Matricula } from './Matricula';
 
 interface AnalisisViewProps {
   pedidos: Pedido[];
@@ -985,9 +986,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                   className="py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="font-plate text-[13px] font-bold text-[var(--ink)]">
-                                      {o.matricula}
-                                    </span>
+                                    <Matricula valor={o.matricula} tamano="sm" />
                                     <span className="text-[var(--ink)] font-medium truncate">
                                       {o.pieza}
                                     </span>
@@ -1279,9 +1278,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                   className="py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
-                                    <span className="font-plate text-[13px] font-bold text-[var(--ink)]">
-                                      {s.matricula}
-                                    </span>
+                                    <Matricula valor={s.matricula} tamano="sm" />
                                     <span className="text-[var(--ink)] font-medium">
                                       {s.marca}
                                     </span>

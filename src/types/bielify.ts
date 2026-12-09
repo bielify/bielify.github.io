@@ -7,7 +7,7 @@ export type NavSection =
   | 'analisis'
   | 'ajustes';
 
-export type ThemeId = 'stone' | 'slate' | 'carbon';
+export type ThemeId = 'stone' | 'carbon';
 export type DensityMode = 'comfortable' | 'compact';
 export type Lang = 'es' | 'en';
 export type PlanId = 'starter' | 'pro';

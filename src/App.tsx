@@ -121,7 +121,8 @@ function loadState(): PersistedState {
         pedidos: loadedPedidos,
         hojas: parsed.hojas ?? INITIAL_HOJAS,
         citas: parsed.citas ?? INITIAL_CITAS,
-        theme: parsed.theme ?? 'stone',
+        // «Precision Slate» ya no existe: quien lo tuviera vuelve a Warm Stone.
+        theme: parsed.theme === 'carbon' ? 'carbon' : 'stone',
         density: parsed.density ?? 'comfortable',
         lang: parsed.lang ?? 'es',
         operatorName: parsed.operatorName ?? 'Javi',
@@ -374,15 +375,9 @@ export default function App() {
   }, [inspecciones, pedidos, hojas]);
 
   const cycleTheme = () => {
-    const order: ThemeId[] = ['stone', 'slate', 'carbon'];
-    const next = order[(order.indexOf(theme) + 1) % order.length];
+    const next: ThemeId = theme === 'stone' ? 'carbon' : 'stone';
     setTheme(next);
-    const label =
-      next === 'stone'
-        ? 'Warm Stone'
-        : next === 'slate'
-        ? 'Precision Slate'
-        : 'Garage Carbon';
+    const label = next === 'stone' ? 'Warm Stone' : 'Garage Carbon';
     showToast(lang === 'en' ? `Palette: ${label}` : `Paleta activa: ${label}`);
   };
 

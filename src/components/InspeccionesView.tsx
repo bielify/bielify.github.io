@@ -27,6 +27,7 @@ import {
   PlanId,
   Proveedor,
 } from '../types/bielify';
+import { Matricula } from './Matricula';
 
 interface InspeccionesViewProps {
   inspecciones: Inspeccion[];
@@ -338,9 +339,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2.5 flex-wrap">
-                          <span className="font-plate text-[16px] font-bold text-[var(--ink)]">
-                            {insp.matricula}
-                          </span>
+                          <Matricula valor={insp.matricula} tamano="md" />
                           <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
                             {insp.marca}
                           </span>

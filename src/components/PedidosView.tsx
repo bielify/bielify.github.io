@@ -24,6 +24,7 @@ import {
   withVat,
 } from '../data/seedData';
 import { DensityMode, Lang, Pedido, Proveedor } from '../types/bielify';
+import { Matricula } from './Matricula';
 
 interface PedidosViewProps {
   pedidos: Pedido[];
@@ -528,9 +529,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             return (
               <tr key={p.id} className="hover:bg-[var(--surface-hover)] transition-colors">
                 <td className={`${rowPy} pl-5 pr-3 align-middle whitespace-nowrap`}>
-                  <div className="font-plate text-[15px] font-bold text-[var(--ink)]">
-                    {p.matricula}
-                  </div>
+                  <Matricula valor={p.matricula} tamano="md" />
                   <div className="text-[12px] text-[var(--muted)] truncate max-w-[160px]">
                     {p.marca}
                   </div>
@@ -607,9 +606,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-plate text-[16px] font-bold text-[var(--ink)]">
-                        {grp.matricula}
-                      </span>
+                      <Matricula valor={grp.matricula} tamano="md" />
                       <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
                         {grp.marca}
                       </span>

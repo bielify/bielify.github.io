@@ -12,6 +12,7 @@ import {
 import { COPY, formatShortDate } from '../data/seedData';
 import { AccionCarroceria, HojaTrabajo, Lang } from '../types/bielify';
 import { CarDiagram } from './CarDiagram';
+import { Matricula } from './Matricula';
 
 interface TrabajosViewProps {
   hojas: HojaTrabajo[];
@@ -140,9 +141,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               >
                 <div className="min-w-0 space-y-2 flex-1">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <span className="font-plate text-[17px] font-bold text-[var(--ink)]">
-                      {h.matricula}
-                    </span>
+                    <Matricula valor={h.matricula} tamano="lg" />
                     <span className="text-[15px] font-semibold text-[var(--ink)]">
                       {h.marca}
                     </span>
@@ -256,9 +255,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
           >
             <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between no-print">
               <div className="flex items-center gap-2.5">
-                <span className="font-plate text-[18px] font-bold text-[var(--ink)]">
-                  {previewHoja.matricula}
-                </span>
+                <Matricula valor={previewHoja.matricula} tamano="lg" />
                 <span className="text-[14px] text-[var(--muted)]">
                   · {lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
                 </span>

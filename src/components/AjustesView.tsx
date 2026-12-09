@@ -40,13 +40,6 @@ const THEMES: {
     swatches: ['#F6F6F3', '#FFFFFF', '#141512', '#D98A1C'],
   },
   {
-    id: 'slate',
-    name: 'Precision Slate',
-    descEs: 'Estética SaaS técnica fría: gris pizarra claro y azul cobalto.',
-    descEn: 'Crisp technical SaaS palette: cool slate canvas and cobalt blue accent.',
-    swatches: ['#F8FAFC', '#FFFFFF', '#0F172A', '#2563EB'],
-  },
-  {
     id: 'carbon',
     name: 'Garage Carbon',
     descEs: 'Modo oscuro de alto contraste pensado para pantallas de taller.',
@@ -108,7 +101,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
           </p>
         </div>
 
-        <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
           {THEMES.map((item) => {
             const selected = theme === item.id;
             return (

@@ -2,9 +2,8 @@
 
 /* ==========================================================================
    BIELIFY DESIGN SYSTEM TOKENS
-   3 curated workshop themes:
+   2 workshop themes:
    - stone  (Default: Warm Workshop Neutral + Crisp Amber Accent)
-   - slate  (Cool Precision SaaS + Cobalt Technical Accent)
    - carbon (Garage Dark Mode + High-Contrast Warm Amber)
    ========================================================================== */
 
@@ -41,39 +40,6 @@
   --st-ok-bg: #eefbf3;
 
   --focus-ring: rgba(20, 21, 18, 0.22);
-}
-
-[data-theme="slate"] {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-subtle: #f1f5f9;
-  --surface-hover: #f8fafc;
-  --line: #e2e8f0;
-  --line-soft: #f1f5f9;
-  --field-border: #cbd5e1;
-
-  --ink: #0f172a;
-  --ink-secondary: #334155;
-  --muted: #64748b;
-  --faint: #94a3b8;
-
-  --brand: #0f172a;
-  --brand-hover: #1e293b;
-  --on-brand: #ffffff;
-  --accent: #2563eb;
-  --accent-soft: #eff6ff;
-  --accent-ink: #1d4ed8;
-
-  --st-late: #dc2626;
-  --st-late-bg: #fef2f2;
-  --st-warn: #b45309;
-  --st-warn-bg: #fffbeb;
-  --st-act: #1d4ed8;
-  --st-act-bg: #eff6ff;
-  --st-ok: #15803d;
-  --st-ok-bg: #f0fdf4;
-
-  --focus-ring: rgba(37, 99, 235, 0.25);
 }
 
 [data-theme="carbon"] {
@@ -209,4 +175,63 @@
   .no-print {
     display: none !important;
   }
+}
+
+/* Iconos propios del menú: línea; la sección abierta va rellena */
+.nav-ic .ic-f {
+  fill: transparent;
+}
+.nav-ic--activo .ic-f {
+  fill: currentColor;
+}
+.nav-ic--activo .ic-in {
+  stroke: var(--surface);
+}
+
+/* Placa de matrícula española (520 × 110 mm). Siempre blanca, también en modo oscuro. */
+.matricula {
+  --h: 24px;
+  display: inline-flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  height: var(--h);
+  vertical-align: middle;
+  background: #ffffff;
+  border: 1px solid #1c1d1a;
+  border-radius: calc(var(--h) * 0.16);
+  box-shadow: 0 1px 2px rgba(19, 20, 16, 0.12);
+  overflow: hidden;
+  line-height: 1;
+  user-select: all;
+}
+.matricula--sm { --h: 20px; }
+.matricula--md { --h: 24px; }
+.matricula--lg { --h: 30px; }
+.matricula__ue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(var(--h) * 0.46);
+  padding: calc(var(--h) * 0.1) 0 calc(var(--h) * 0.07);
+  background: #003399;
+  color: #ffffff;
+  font: 700 calc(var(--h) * 0.34) / 1 'Barlow', sans-serif;
+}
+.matricula__ue svg {
+  width: calc(var(--h) * 0.4);
+  height: calc(var(--h) * 0.4);
+}
+.matricula__num {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--h) * 0.32);
+  padding: 0 calc(var(--h) * 0.3) 0 calc(var(--h) * 0.26);
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--h) * 0.92);
+  letter-spacing: 0.03em;
+  color: #141512;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }

@@ -26,6 +26,7 @@ import {
   NavSection,
   Pedido,
 } from '../types/bielify';
+import { Matricula } from './Matricula';
 
 interface InicioViewProps {
   inspecciones: Inspeccion[];
@@ -545,9 +546,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                           <span className="text-[14px] font-semibold text-[var(--ink)]">
                             {item.title}
                           </span>
-                          <span className="font-plate text-[13px] font-bold text-[var(--ink-secondary)]">
-                            {item.plate}
-                          </span>
+                          <Matricula valor={item.plate} tamano="sm" />
                         </div>
                         <div className="text-[13px] text-[var(--muted)] truncate mt-0.5">
                           {item.meta}
@@ -604,9 +603,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       >
                         <td className="py-3 pl-5 pr-3 align-middle">
                           <div className="flex items-center gap-2.5">
-                            <span className="font-plate text-[15px] font-bold text-[var(--ink)] whitespace-nowrap">
-                              {v.matricula}
-                            </span>
+                            <Matricula valor={v.matricula} tamano="md" />
                             <span className="text-[14px] font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[240px]">
                               {v.marca}
                             </span>
@@ -708,9 +705,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-plate text-[14px] font-bold text-[var(--ink)]">
-                          {c.matricula}
-                        </span>
+                        <Matricula valor={c.matricula} tamano="sm" />
                         <span className="text-[13px] text-[var(--ink-secondary)] truncate">
                           {c.marca}
                         </span>
@@ -755,9 +750,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <Wrench className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
-                        <span className="font-plate text-[14px] font-bold text-[var(--ink)]">
-                          {h.matricula}
-                        </span>
+                        <Matricula valor={h.matricula} tamano="sm" />
                         <span className="text-[13px] text-[var(--ink-secondary)] truncate">
                           {h.marca}
                         </span>
