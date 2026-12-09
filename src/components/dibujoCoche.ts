@@ -128,6 +128,12 @@ export const DIB = (() => {
   const RD: Pt = [110, 128];
   const RT: Pt = [490, 128];
   const arcoRueda = (c: Pt) => arco(c[0], c[1], 48, 27, -207, 18);
+  // La puerta trasera termina en x = 452 y, como en un coche de verdad, su
+  // esquina de abajo va recortada siguiendo el paso de rueda.
+  const CORTE_PUERTA = 452;
+  const angCorte = -180 + (Math.acos((RT[0] - CORTE_PUERTA) / 48) * 180) / Math.PI; // ≈ -142°
+  const pasoTrasPuerta = arco(RT[0], RT[1], 48, angCorte, -207, 10); // del corte hasta el estribo
+  const pasoTrasAleta = arco(RT[0], RT[1], 48, 27, angCorte, 16); // de atrás hasta el corte
   const LADO: Record<string, Pt[]> = {
     'paragolpes-del': bz([44, 79], [22, 80], [6, 90], [3, 108], 8).concat([
       [2, 128],
@@ -140,18 +146,13 @@ export const DIB = (() => {
       [345, 150],
       [200, 150],
     ]),
-    'puerta-tras': perfil(345, 452).concat([
-      [452, 82],
-      [447, 150],
-      [345, 150],
-    ]),
-    'aleta-tras': perfil(452, 578).concat(
+    'puerta-tras': perfil(345, CORTE_PUERTA).concat(pasoTrasPuerta, [[345, 150]]),
+    'aleta-tras': perfil(CORTE_PUERTA, 578).concat(
       [
         [582, 92],
         [582, 150],
       ],
-      arcoRueda(RT),
-      [[452, 82]]
+      pasoTrasAleta
     ),
     'paragolpes-tras': bz([582, 92], [594, 93], [601, 100], [602, 114], 8).concat([
       [602, 144],
