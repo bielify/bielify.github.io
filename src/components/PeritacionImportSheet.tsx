@@ -253,7 +253,7 @@ export const PeritacionImportSheet: React.FC<{
       return {
         id: t.panelId,
         nombre: def ? (lang === 'en' ? def.labelEn : def.labelEs) : t.nombre,
-        acciones: t.acciones.length > 0 ? t.acciones : ['reparar', 'pintar'],
+        acciones: t.acciones.length > 0 ? t.acciones : ['pintar'],
         nota: t.nota || '',
       };
     });
@@ -450,7 +450,7 @@ export const PeritacionImportSheet: React.FC<{
       {
         id: def.id,
         nombre: lang === 'en' ? def.labelEn : def.labelEs,
-        acciones: ['reparar', 'pintar'],
+        acciones: ['pintar'],
         nota: '',
       },
     ]);

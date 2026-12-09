@@ -485,7 +485,8 @@ export const WorkOrderSheet: React.FC<{
         {
           id: panelId,
           nombre: def ? (lang === 'en' ? def.labelEn : def.labelEs) : panelId,
-          acciones: ['reparar', 'pintar'],
+          // Toda pieza marcada se pinta; reparar o sustituir se añaden si hace falta.
+          acciones: ['pintar'],
           nota: '',
         },
       ];
