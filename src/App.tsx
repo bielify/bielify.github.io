@@ -156,7 +156,10 @@ function loadState(): PersistedState {
 
 export default function App() {
   const initial = useMemo(() => loadState(), []);
-  const [surface, setSurface] = useState<AppSurface>('landing');
+  // La demo pública abre directamente en la app (sin portada)
+  const [surface, setSurface] = useState<AppSurface>(
+    import.meta.env.VITE_BIELIFY_DEMO === '1' ? 'app' : 'landing'
+  );
   const [active, setActive] = useState<NavSection>('inicio');
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedPlate, setFocusedPlate] = useState<string | undefined>(undefined);

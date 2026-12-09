@@ -27,13 +27,18 @@ const PREVIEW_LOCAL_ONLY =
   typeof (window as any).__BIELIFY_LOCAL_PREVIEW__ !== 'undefined' &&
   Boolean((window as any).__BIELIFY_LOCAL_PREVIEW__);
 
-export const SUPABASE_URL: string = PREVIEW_LOCAL_ONLY
-  ? ''
-  : (import.meta.env.VITE_SUPABASE_URL ?? DEFAULT_SUPABASE_URL);
+// Demo pública: se compila con VITE_BIELIFY_DEMO=1. La condición se resuelve al
+// compilar, así que la dirección y la clave del taller ni siquiera entran en el
+// archivo de la demo (comprobarlo siempre con grep antes de publicarla).
+export const SUPABASE_URL: string =
+  import.meta.env.VITE_BIELIFY_DEMO === '1' || PREVIEW_LOCAL_ONLY
+    ? ''
+    : (import.meta.env.VITE_SUPABASE_URL ?? DEFAULT_SUPABASE_URL);
 
-export const SUPABASE_ANON_KEY: string = PREVIEW_LOCAL_ONLY
-  ? ''
-  : (import.meta.env.VITE_SUPABASE_ANON_KEY ?? DEFAULT_SUPABASE_ANON_KEY);
+export const SUPABASE_ANON_KEY: string =
+  import.meta.env.VITE_BIELIFY_DEMO === '1' || PREVIEW_LOCAL_ONLY
+    ? ''
+    : (import.meta.env.VITE_SUPABASE_ANON_KEY ?? DEFAULT_SUPABASE_ANON_KEY);
 
 export const isSupabaseConfigured = (): boolean =>
   Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
