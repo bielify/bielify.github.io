@@ -583,7 +583,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               {/* Right: Layered Dark Telemetry + Overlapping Crisp White Order Preview */}
               <div className="lg:col-span-7 relative pt-4 lg:pt-0">
-                <div className="rounded-xl bg-[#14171c] text-[#d6dae0] p-6 font-data text-caption leading-relaxed shadow-sm border border-[#252a33]">
+                <div className="rounded-xl bg-[#14171c] text-[#d6dae0] p-6 pb-12 font-data text-caption leading-relaxed shadow-sm border border-[#252a33]">
                   <div className="flex items-center justify-between text-[#8b93a0] pb-3 mb-3 border-b border-[#252a33]">
                     <span>peritacion_import.parse</span>
                     <span className="text-[#4ade80]">● live</span>
