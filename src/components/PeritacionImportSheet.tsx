@@ -29,6 +29,7 @@ import {
   PiezaTrabajo,
 } from '../types/bielify';
 import { getAccessToken } from '../services/supabase';
+import { useSalidaSegura } from './salidaSegura';
 
 // Servidor que lee peritaciones con IA (server.ts). En GitHub Pages no hay
 // servidor: se puede indicar uno aparte con VITE_PERITACION_API_URL.
@@ -142,6 +143,8 @@ export const PeritacionImportSheet: React.FC<{
   const abortRef = useRef<AbortController | null>(null);
 
   const [step, setStep] = useState<'upload' | 'review'>('upload');
+  // Con un PDF ya leído, cerrar sin querer pregunta antes de perder la revisión
+  const salida = useSalidaSegura(onClose, step === 'review');
   const [dragging, setDragging] = useState(false);
   const [parsing, setParsing] = useState(false);
   const [parsingFileName, setParsingFileName] = useState('');
@@ -583,7 +586,7 @@ export const PeritacionImportSheet: React.FC<{
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/45 no-print">
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0" onClick={salida.pedirCierre} aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
@@ -612,13 +615,14 @@ export const PeritacionImportSheet: React.FC<{
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={salida.pedirCierre}
             className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
             aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
+        {salida.aviso}
 
         {/* STEP 1: UPLOAD */}
         {step === 'upload' && (

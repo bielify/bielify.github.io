@@ -105,6 +105,27 @@ export function clearStoredSession() {
   }
 }
 
+// Errores de acceso de Supabase en lenguaje claro y diciendo qué hacer
+function mensajeAcceso(data: any, porDefecto: string): string {
+  const codigo = String(data?.error_code || data?.code || '');
+  const texto = String(data?.msg || data?.error_description || data?.message || '').toLowerCase();
+  if (codigo === 'signup_disabled' || texto.includes('signups not allowed'))
+    return 'El alta de talleres nuevos está cerrada por ahora. Si ya tienes cuenta, usa «Iniciar sesión».';
+  if (codigo === 'invalid_credentials' || texto.includes('invalid login credentials'))
+    return 'Correo o contraseña incorrectos. Revisa los dos y vuelve a probar.';
+  if (codigo === 'email_not_confirmed' || texto.includes('email not confirmed'))
+    return 'Aún no has confirmado tu correo. Abre el enlace que te enviamos y vuelve a entrar.';
+  if (codigo === 'user_already_exists' || texto.includes('already registered'))
+    return 'Ya hay una cuenta con ese correo. Usa «Iniciar sesión».';
+  if (codigo === 'weak_password' || texto.includes('password should be'))
+    return 'La contraseña es demasiado corta: usa al menos 6 caracteres.';
+  if (codigo === 'email_address_invalid' || texto.includes('invalid format'))
+    return 'Ese correo no parece válido. Revísalo.';
+  if (codigo.includes('rate_limit') || texto.includes('rate limit'))
+    return 'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.';
+  return porDefecto;
+}
+
 export async function signInSupabase(
   email: string,
   password: string
@@ -121,10 +142,14 @@ export async function signInSupabase(
     body: JSON.stringify({ email, password }),
   });
   if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
     throw new Error(
-      res.status === 400
-        ? 'Correo o contraseña incorrectos.'
-        : 'No se pudo iniciar sesión. Revisa tu conexión.'
+      mensajeAcceso(
+        err,
+        res.status === 400
+          ? 'Correo o contraseña incorrectos. Revisa los dos y vuelve a probar.'
+          : 'No se pudo iniciar sesión. Revisa tu conexión y vuelve a probar.'
+      )
     );
   }
   const data = await res.json();
@@ -154,10 +179,7 @@ export async function signUpSupabase(
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(
-      data?.msg ||
-        data?.error_description ||
-        data?.message ||
-        'No se pudo crear la cuenta en Supabase.'
+      mensajeAcceso(data, 'No se pudo crear la cuenta. Revisa tu conexión y vuelve a probar.')
     );
   }
   if (data?.access_token) {

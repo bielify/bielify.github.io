@@ -203,15 +203,22 @@ export default function App() {
 
   const [toast, setToast] = useState<string | null>(null);
 
-  const showToast = (msg: string) => {
+  // Acción opcional del aviso (p. ej. «Deshacer» tras eliminar)
+  const [toastAccion, setToastAccion] = useState<{ label: string; fn: () => void } | null>(null);
+  const showToast = (msg: string, accion?: { label: string; fn: () => void }) => {
     setToast(msg);
+    setToastAccion(accion ?? null);
   };
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 2800);
+    // Con «Deshacer» el aviso dura más, para dar tiempo a pulsarlo
+    const timer = setTimeout(() => {
+      setToast(null);
+      setToastAccion(null);
+    }, toastAccion ? 7000 : 2800);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toast, toastAccion]);
 
   // Sync theme to document root (Warm Stone on public surfaces, user theme inside app) & persist state
   useEffect(() => {
@@ -381,11 +388,87 @@ export default function App() {
     showToast(lang === 'en' ? `Palette: ${label}` : `Paleta activa: ${label}`);
   };
 
-  const handleNavigate = (section: NavSection, plate?: string) => {
+  // Cada cambio de sección se apunta en el historial del navegador (sin cambiar
+  // la URL), así funcionan el botón «Atrás» de la barra y el atrás del móvil.
+  const [pasosAtras, setPasosAtras] = useState(0);
+  const irA = (section: NavSection, plate?: string) => {
     setActive(section);
     setFocusedPlate(plate);
-    if (plate) setSearchQuery(plate);
-    else setSearchQuery('');
+    setSearchQuery(plate || '');
+  };
+  const handleNavigate = (section: NavSection, plate?: string) => {
+    if (section === active && (plate || '') === (focusedPlate || '')) {
+      irA(section, plate);
+      return;
+    }
+    window.history.pushState(
+      { bielify: true, section, plate: plate || '', paso: pasosAtras + 1 },
+      '',
+      window.location.href
+    );
+    setPasosAtras((n) => n + 1);
+    irA(section, plate);
+  };
+  // Cambio de sección desde una acción (guardar un formulario…): se apunta
+  // en el historial sin tocar la búsqueda ni la matrícula enfocada.
+  const cambiarSeccion = (section: NavSection) => {
+    if (section === active) return;
+    window.history.pushState(
+      { bielify: true, section, plate: '', paso: pasosAtras + 1 },
+      '',
+      window.location.href
+    );
+    setPasosAtras((n) => n + 1);
+    setActive(section);
+  };
+  const goBack = () => {
+    if (pasosAtras > 0) window.history.back();
+    else irA('inicio');
+  };
+  useEffect(() => {
+    const alVolver = (e: PopStateEvent) => {
+      const st = e.state as { bielify?: boolean; section?: NavSection; plate?: string; paso?: number } | null;
+      if (st?.bielify && st.section) {
+        irA(st.section, st.plate || undefined);
+        setPasosAtras(st.paso ?? 0);
+      } else {
+        irA('inicio');
+        setPasosAtras(0);
+      }
+    };
+    window.addEventListener('popstate', alVolver);
+    return () => window.removeEventListener('popstate', alVolver);
+  }, []);
+
+  // Eliminar con «Deshacer»: se borra al momento y, si se deshace, se vuelve
+  // a guardar igual (mismo id, misma posición en la lista).
+  const eliminarConDeshacer = <T extends { id: string }>(
+    lista: T[],
+    id: string,
+    setLista: React.Dispatch<React.SetStateAction<T[]>>,
+    borrarNube: (id: string) => Promise<void>,
+    guardarNube: (item: T) => Promise<void>,
+    msg: string
+  ) => {
+    const posicion = lista.findIndex((x) => x.id === id);
+    if (posicion < 0) return;
+    const item = lista[posicion];
+    setLista((prev) => prev.filter((x) => x.id !== id));
+    const borrado = canSyncCloud() ? borrarNube(id) : Promise.resolve();
+    runCloud(borrado);
+    showToast(msg, {
+      label: lang === 'en' ? 'Undo' : 'Deshacer',
+      fn: () => {
+        setLista((prev) => {
+          if (prev.some((x) => x.id === id)) return prev;
+          const copia = [...prev];
+          copia.splice(Math.min(posicion, copia.length), 0, item);
+          return copia;
+        });
+        runCloud(borrado.catch(() => undefined).then(() => guardarNube(item)));
+        showToast(lang === 'en' ? 'Restored.' : 'Recuperado.');
+      },
+    });
   };
 
   const handleCreateBackup = () => {
@@ -631,7 +714,7 @@ export default function App() {
       runCloud(saveHojaCloud(payload.hojaTrabajo));
     }
 
-    setActive('inspecciones');
+    cambiarSeccion('inspecciones');
     setSearchQuery('');
     setFocusedPlate(payload.vehiculo.matricula);
 
@@ -845,6 +928,9 @@ export default function App() {
           onSearchChange={setSearchQuery}
           onPrimaryAction={handlePrimaryAction}
           onOpenMobile={() => setMobileMenuOpen(true)}
+          puedeVolver={active !== 'inicio' || pasosAtras > 0}
+          onBack={goBack}
+          onHome={() => handleNavigate('inicio')}
           lang={lang}
         />
 
@@ -875,11 +961,10 @@ export default function App() {
               onAddQuote={handleAddQuote}
               onOrderPart={handleOrderPart}
               onAddPartToInsp={handleAddPartToInsp}
-              onDeleteInsp={(id) => {
-                setInspecciones((prev) => prev.filter((i) => i.id !== id));
-                runCloud(deleteInspeccionCloud(id));
-                showToast(lang === 'en' ? 'Inspection removed.' : 'Inspección eliminada.');
-              }}
+              onDeleteInsp={(id) =>
+                eliminarConDeshacer(inspecciones, id, setInspecciones, deleteInspeccionCloud, saveInspeccionCloud,
+                  lang === 'en' ? 'Inspection removed.' : 'Inspección eliminada.')
+              }
               onOpenNewInsp={() => setSheet({ type: 'insp' })}
               onOpenImportPdf={handleRequestPdfImport}
             />
@@ -920,11 +1005,10 @@ export default function App() {
                   lang === 'en' ? 'Order reopened.' : 'Pedido devuelto a En camino.'
                 );
               }}
-              onDeleteOrder={(id) => {
-                setPedidos((prev) => prev.filter((p) => p.id !== id));
-                runCloud(deletePedidoCloud(id));
-                showToast(lang === 'en' ? 'Order deleted.' : 'Pedido eliminado.');
-              }}
+              onDeleteOrder={(id) =>
+                eliminarConDeshacer(pedidos, id, setPedidos, deletePedidoCloud, savePedidoCloud,
+                  lang === 'en' ? 'Order deleted.' : 'Pedido eliminado.')
+              }
               onOpenNewOrder={() => setSheet({ type: 'order' })}
               onToast={showToast}
             />
@@ -952,11 +1036,10 @@ export default function App() {
                   lang === 'en' ? 'Work order updated.' : 'Estado de la hoja actualizado.'
                 );
               }}
-              onDeleteHoja={(id) => {
-                setHojas((prev) => prev.filter((h) => h.id !== id));
-                runCloud(deleteHojaCloud(id));
-                showToast(lang === 'en' ? 'Work order removed.' : 'Hoja eliminada.');
-              }}
+              onDeleteHoja={(id) =>
+                eliminarConDeshacer(hojas, id, setHojas, deleteHojaCloud, saveHojaCloud,
+                  lang === 'en' ? 'Work order removed.' : 'Hoja eliminada.')
+              }
             />
           )}
 
@@ -980,11 +1063,10 @@ export default function App() {
                   },
                 })
               }
-              onDeleteCita={(id) => {
-                setCitas((prev) => prev.filter((c) => c.id !== id));
-                runCloud(deleteCitaCloud(id));
-                showToast(lang === 'en' ? 'Appointment removed.' : 'Cita eliminada.');
-              }}
+              onDeleteCita={(id) =>
+                eliminarConDeshacer(citas, id, setCitas, deleteCitaCloud, saveCitaCloud,
+                  lang === 'en' ? 'Appointment removed.' : 'Cita eliminada.')
+              }
             />
           )}
 
@@ -1124,7 +1206,7 @@ export default function App() {
           onSubmit={(insp) => {
             setInspecciones((prev) => [insp, ...prev]);
             runCloud(saveInspeccionCloud(insp));
-            setActive('inspecciones');
+            cambiarSeccion('inspecciones');
             setFocusedPlate(insp.matricula);
             showToast(
               lang === 'en'
@@ -1154,7 +1236,7 @@ export default function App() {
           onSubmit={(order) => {
             setPedidos((prev) => [order, ...prev]);
             runCloud(savePedidoCloud(order));
-            setActive('pedidos');
+            cambiarSeccion('pedidos');
             showToast(
               lang === 'en'
                 ? `Order logged for ${order.matricula}.`
@@ -1178,7 +1260,7 @@ export default function App() {
                 : [hoja, ...prev];
             });
             runCloud(saveHojaCloud(hoja));
-            setActive('trabajos');
+            cambiarSeccion('trabajos');
             showToast(
               lang === 'en'
                 ? `Work order saved for ${hoja.matricula}.`
@@ -1211,11 +1293,10 @@ export default function App() {
                 : `Cita programada (${cita.matricula} · ${cita.hora}).`
             );
           }}
-          onDelete={(id) => {
-            setCitas((prev) => prev.filter((c) => c.id !== id));
-            runCloud(deleteCitaCloud(id));
-            showToast(lang === 'en' ? 'Appointment removed.' : 'Cita eliminada.');
-          }}
+          onDelete={(id) =>
+            eliminarConDeshacer(citas, id, setCitas, deleteCitaCloud, saveCitaCloud,
+              lang === 'en' ? 'Appointment removed.' : 'Cita eliminada.')
+          }
           onCreateInspection={(cita) => {
             setSheet({
               type: 'insp',
@@ -1260,9 +1341,22 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+          className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex items-center justify-between gap-4 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
         >
-          {toast}
+          <span>{toast}</span>
+          {toastAccion && (
+            <button
+              type="button"
+              onClick={() => {
+                const fn = toastAccion.fn;
+                setToastAccion(null);
+                fn();
+              }}
+              className="shrink-0 -my-1 px-2.5 py-1 rounded-md font-semibold text-[var(--accent)] hover:bg-white/10 underline-offset-2 hover:underline"
+            >
+              {toastAccion.label}
+            </button>
+          )}
         </div>
       )}
     </div>

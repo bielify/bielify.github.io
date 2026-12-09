@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Edit3,
@@ -48,6 +48,15 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
   const t = COPY[lang];
   const [filter, setFilter] = useState<'abierta' | 'terminada'>('abierta');
   const [previewHoja, setPreviewHoja] = useState<HojaTrabajo | null>(null);
+  // Escape cierra la hoja abierta (solo se está viendo, no se pierde nada)
+  useEffect(() => {
+    if (!previewHoja) return;
+    const alPulsar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewHoja(null);
+    };
+    window.addEventListener('keydown', alPulsar);
+    return () => window.removeEventListener('keydown', alPulsar);
+  }, [previewHoja]);
   const q = searchQuery.trim().toLowerCase();
 
   const openCount = hojas.filter((h) => h.estado === 'abierta').length;

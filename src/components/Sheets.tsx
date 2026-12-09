@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ClipboardCheck, FileUp, Plus, Trash2, X } from 'lucide-react';
+import { useSalidaSegura } from './salidaSegura';
 import {
   BODY_PANELS,
   formatEur,
@@ -28,9 +29,11 @@ const SheetFrame: React.FC<{
   wide?: boolean;
   onClose: () => void;
   children: React.ReactNode;
-}> = ({ title, subtitle, wide, onClose, children }) => (
+}> = ({ title, subtitle, wide, onClose, children }) => {
+  const { pedirCierre, marcar, aviso } = useSalidaSegura(onClose);
+  return (
   <div className="fixed inset-0 z-50 flex justify-end bg-black/45 no-print">
-    <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+    <div className="fixed inset-0" onClick={pedirCierre} aria-hidden="true" />
     <div
       role="dialog"
       aria-modal="true"
@@ -47,17 +50,19 @@ const SheetFrame: React.FC<{
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={pedirCierre}
           className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
           aria-label="Cerrar"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+      {aviso}
+      <div className="flex-1 overflow-y-auto px-6 py-5" {...marcar}>{children}</div>
     </div>
   </div>
-);
+  );
+};
 
 const inputCls =
   'mt-1 w-full h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]';

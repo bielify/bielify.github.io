@@ -69,6 +69,8 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
 }) => {
   const t = COPY[lang];
   const [nameInput, setNameInput] = useState(operatorName);
+  // Confirmación en el sitio antes de restaurar (id de la copia o 'demo')
+  const [confirmar, setConfirmar] = useState<string | null>(null);
 
   const saveName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,8 +85,8 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
         </h1>
         <p className="text-[13px] text-[var(--muted)] mt-1">
           {lang === 'en'
-            ? 'Test visual palettes, table density, language, device operator, and snapshots.'
-            : 'Prueba paletas de color, densidad de tablas, idioma, operario del dispositivo y copias.'}
+            ? 'Appearance, language, who uses this device and backups.'
+            : 'Aspecto, idioma, quién usa este dispositivo y copias de seguridad.'}
         </p>
       </div>
 
@@ -92,12 +94,12 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--line)]">
           <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-            {lang === 'en' ? 'Visual direction & color palette' : 'Dirección visual y paleta de color'}
+            {lang === 'en' ? 'Colour theme' : 'Tema de color'}
           </h2>
           <p className="text-[12px] text-[var(--muted)] mt-0.5">
             {lang === 'en'
-              ? 'Compare color systems live across dashboards, containers, and tables.'
-              : 'Compara los sistemas de color en directo sobre el panel, contenedores y tablas.'}
+              ? 'Choose how the app looks: light or dark.'
+              : 'Elige cómo se ve la aplicación: clara u oscura.'}
           </p>
         </div>
 
@@ -221,8 +223,8 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             </div>
             <div className="text-[12px] text-[var(--muted)]">
               {lang === 'en'
-                ? 'Instant bilingual switch across all workspace views.'
-                : 'Cambio instantáneo bilingüe en todas las pantallas.'}
+                ? 'Changes the language on every screen.'
+                : 'Cambia el idioma en todas las pantallas.'}
             </div>
           </div>
           <div className="inline-flex p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)]">
@@ -328,15 +330,15 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             </h2>
             <p className="text-[12px] text-[var(--muted)]">
               {lang === 'en'
-                ? 'Create restore points anytime before major changes.'
-                : 'Crea puntos de restauración y vuelve a cualquiera de ellos en un clic.'}
+                ? 'Save a copy of your data before big changes, and go back to it if something goes wrong.'
+                : 'Guarda una copia de tus datos antes de cambios grandes y vuelve a ella si algo sale mal.'}
             </p>
           </div>
           <div className="flex items-center gap-2">
             {onResetDemo && (
               <button
                 type="button"
-                onClick={onResetDemo}
+                onClick={() => setConfirmar('demo')}
                 className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -354,6 +356,24 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
           </div>
         </div>
 
+        {confirmar === 'demo' && onResetDemo && (
+          <div className="px-5 py-3 border-b border-[var(--line)] bg-[var(--st-warn-bg)] flex flex-wrap items-center justify-between gap-3 text-[13px]">
+            <span className="text-[var(--ink)]">
+              {lang === 'en'
+                ? 'Replace everything with the sample data? Your current data will be lost.'
+                : '¿Cambiar todo por los datos de demostración? Se perderán los datos actuales.'}
+            </span>
+            <span className="flex gap-2">
+              <button type="button" onClick={() => setConfirmar(null)} className="px-3 py-1 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Cancel' : 'Cancelar'}
+              </button>
+              <button type="button" onClick={() => { setConfirmar(null); onResetDemo(); }} className="px-3 py-1 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold">
+                {lang === 'en' ? 'Yes, reset' : 'Sí, cambiar'}
+              </button>
+            </span>
+          </div>
+        )}
+
         {backups.length === 0 ? (
           <div className="px-5 py-6 text-[13px] text-[var(--muted)]">
             {lang === 'en'
@@ -370,17 +390,35 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 <div>
                   <div className="font-medium text-[var(--ink)]">{b.etiqueta}</div>
                   <div className="text-[12px] text-[var(--muted)] font-data">
-                    {b.createdAt} · {b.inspeccionesCount} insp · {b.pedidosCount} ped ·{' '}
-                    {b.hojasCount} hojas
+                    {b.createdAt} · {b.inspeccionesCount}{' '}
+                    {lang === 'en' ? 'inspections' : b.inspeccionesCount === 1 ? 'inspección' : 'inspecciones'} ·{' '}
+                    {b.pedidosCount} {lang === 'en' ? 'orders' : b.pedidosCount === 1 ? 'pedido' : 'pedidos'} ·{' '}
+                    {b.hojasCount} {lang === 'en' ? 'work orders' : b.hojasCount === 1 ? 'hoja' : 'hojas'}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onRestoreBackup(b.id)}
-                  className="px-3 py-1 rounded-md border border-[var(--field-border)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)]"
-                >
-                  {lang === 'en' ? 'Restore' : 'Restaurar'}
-                </button>
+                {confirmar === b.id ? (
+                  <span className="flex flex-wrap items-center justify-end gap-2">
+                    <span className="text-[12px] text-[var(--ink-secondary)]">
+                      {lang === 'en'
+                        ? 'Your current data will be replaced by this backup.'
+                        : 'Los datos actuales se cambiarán por los de esta copia.'}
+                    </span>
+                    <button type="button" onClick={() => setConfirmar(null)} className="px-3 py-1 rounded-md border border-[var(--field-border)] text-[12px] font-semibold text-[var(--ink)]">
+                      {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                    </button>
+                    <button type="button" onClick={() => { setConfirmar(null); onRestoreBackup(b.id); }} className="px-3 py-1 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold">
+                      {lang === 'en' ? 'Yes, restore' : 'Sí, restaurar'}
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmar(b.id)}
+                    className="shrink-0 px-3 py-1 rounded-md border border-[var(--field-border)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)]"
+                  >
+                    {lang === 'en' ? 'Restore' : 'Restaurar'}
+                  </button>
+                )}
               </div>
             ))}
           </div>
