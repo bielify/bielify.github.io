@@ -716,7 +716,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       </div>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13px] text-[var(--ink-secondary)] truncate leading-5">
+                      <div className="text-[13px] font-semibold text-[var(--ink)] truncate leading-5">
                         {c.marca}
                       </div>
                       <div className="text-[12px] text-[var(--muted)] line-clamp-2 mt-0.5">
@@ -762,7 +762,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       </span>
                       <Wrench className="w-3.5 h-3.5 mt-[3px] text-[var(--accent)] shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-[13px] text-[var(--ink-secondary)] truncate leading-5">
+                        <div className="text-[13px] font-semibold text-[var(--ink)] truncate leading-5">
                           {h.marca}
                         </div>
                         <div className="text-[12px] text-[var(--muted)] mt-0.5">
@@ -798,7 +798,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     <Matricula valor={ev.plate} tamano="sm" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[13px] text-[var(--ink)] leading-5">{ev.text}</div>
+                    <div className="text-[13px] font-medium text-[var(--ink)] leading-5">{ev.text}</div>
                     <div className="mt-0.5 text-[12px] text-[var(--muted)] truncate">
                       {ev.who} · {formatShortDate(ev.date, lang)}
                     </div>
