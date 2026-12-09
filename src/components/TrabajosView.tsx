@@ -30,6 +30,12 @@ const ACTION_SHORT: Record<AccionCarroceria, string> = {
   pintar: 'PINT',
 };
 
+// «2026-12-06» → «06/12/2026» (sin pasar por Date, para no cambiar de día por la zona horaria)
+const fechaHoja = (iso?: string) => {
+  const m = (iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso || '—';
+};
+
 export const TrabajosView: React.FC<TrabajosViewProps> = ({
   hojas,
   searchQuery,
@@ -254,12 +260,9 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
             className="w-full max-w-3xl bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden my-auto animate-fade-in"
           >
             <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between no-print">
-              <div className="flex items-center gap-2.5">
-                <Matricula valor={previewHoja.matricula} tamano="lg" />
-                <span className="text-[14px] text-[var(--muted)]">
-                  · {lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
-                </span>
-              </div>
+              <h3 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
+              </h3>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -280,31 +283,35 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
             </div>
 
             <div className="p-6 space-y-6 max-h-[78vh] overflow-y-auto">
-              {/* Sheet Header */}
-              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[var(--line)]">
-                <div>
-                  <div className="font-plate text-[22px] font-bold text-[var(--ink)]">
-                    BIELIFY · {lang === 'en' ? 'WORK ORDER' : 'HOJA DE TRABAJO'}
-                  </div>
-                  <div className="text-[14px] text-[var(--ink-secondary)] mt-1">
-                    {previewHoja.marca} ·{' '}
-                    <strong className="font-plate text-[16px] text-[var(--ink)]">
-                      {previewHoja.matricula}
-                    </strong>
-                  </div>
+              {/* Cabecera: lo importante de la hoja, con su nombre en cada dato */}
+              <div className="space-y-3">
+                <div className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--faint)]">
+                  Bielify · {lang === 'en' ? 'Work order' : 'Hoja de trabajo'}
                 </div>
-                <div className="text-right text-[13px] text-[var(--muted)] space-y-0.5">
-                  <div>
-                    {lang === 'en' ? 'Technician:' : 'Técnico:'}{' '}
-                    <strong className="text-[var(--ink)]">{previewHoja.trabajador}</strong>
+                <dl className="hoja-ficha grid grid-cols-6 border border-[var(--line)] rounded-lg overflow-hidden">
+                  <div className="col-span-6 sm:col-span-4">
+                    <dt>{lang === 'en' ? 'Vehicle' : 'Vehículo'}</dt>
+                    <dd className="text-[18px] font-semibold">{previewHoja.marca || '—'}</dd>
                   </div>
-                  <div>
-                    {lang === 'en' ? 'Reception:' : 'Recepción:'}{' '}
-                    <span className="font-data">{previewHoja.fechaRecepcion}</span> ·{' '}
-                    {lang === 'en' ? 'Delivery:' : 'Entrega:'}{' '}
-                    <span className="font-data">{previewHoja.fechaEntrega}</span>
+                  <div className="col-span-6 sm:col-span-2">
+                    <dt>{lang === 'en' ? 'Number plate' : 'Matrícula'}</dt>
+                    <dd>
+                      <Matricula valor={previewHoja.matricula} tamano="lg" />
+                    </dd>
                   </div>
-                </div>
+                  <div className="col-span-6 sm:col-span-2">
+                    <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
+                    <dd>{previewHoja.trabajador || '—'}</dd>
+                  </div>
+                  <div className="col-span-3 sm:col-span-2">
+                    <dt>{lang === 'en' ? 'Received' : 'Fecha de recepción'}</dt>
+                    <dd className="font-data">{fechaHoja(previewHoja.fechaRecepcion)}</dd>
+                  </div>
+                  <div className="col-span-3 sm:col-span-2">
+                    <dt>{lang === 'en' ? 'Delivery' : 'Fecha de entrega'}</dt>
+                    <dd className="font-data">{fechaHoja(previewHoja.fechaEntrega)}</dd>
+                  </div>
+                </dl>
               </div>
 
               {/* Marked Car Schematic */}
