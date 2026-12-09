@@ -544,7 +544,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       </span>
                       {/* Icono en su propia columna: título y detalle empiezan en la misma línea */}
                       <div className="flex items-start gap-3 min-w-0">
-                        <span className={`shrink-0 mt-0.5 ${toneColor[item.tone]}`}>
+                        <span className={`shrink-0 self-center ${toneColor[item.tone]}`}>
                           {renderToneIcon(item.tone)}
                         </span>
                         <div className="min-w-0">
@@ -707,7 +707,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     <span className="w-[96px] shrink-0 self-center">
                       <Matricula valor={c.matricula} tamano="sm" />
                     </span>
-                    <div className="shrink-0 w-11">
+                    <div className="shrink-0 w-11 self-center">
                       <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular leading-5">
                         {c.hora}
                       </div>
@@ -760,7 +760,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       <span className="w-[96px] shrink-0 self-center">
                         <Matricula valor={h.matricula} tamano="sm" />
                       </span>
-                      <Wrench className="w-3.5 h-3.5 mt-[3px] text-[var(--accent)] shrink-0" />
+                      <Wrench className="w-3.5 h-3.5 self-center text-[var(--accent)] shrink-0" />
                       <div className="min-w-0">
                         <div className="text-[13px] font-semibold text-[var(--ink)] truncate leading-5">
                           {h.marca}
