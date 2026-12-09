@@ -606,15 +606,20 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
                       >
                         <td className="py-3 pl-5 pr-3 align-middle">
-                          <div className="flex items-center gap-2.5">
-                            <Matricula valor={v.matricula} tamano="md" />
-                            <span className="text-[14px] font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[240px]">
-                              {v.marca}
+                          {/* Matrícula en su columna; modelo y cliente alineados */}
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-[116px] shrink-0">
+                              <Matricula valor={v.matricula} tamano="md" />
                             </span>
-                          </div>
-                          <div className="text-[12px] text-[var(--muted)] mt-0.5 truncate">
-                            {v.cliente}
-                            <span className="sm:hidden"> · {v.detail}</span>
+                            <div className="min-w-0">
+                              <div className="text-[14px] font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[240px]">
+                                {v.marca}
+                              </div>
+                              <div className="text-[12px] text-[var(--muted)] mt-0.5 truncate">
+                                {v.cliente}
+                                <span className="sm:hidden"> · {v.detail}</span>
+                              </div>
+                            </div>
                           </div>
                         </td>
 
@@ -699,8 +704,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     onClick={() => onEditCita(c)}
                     className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start gap-3"
                   >
-                    <div className="shrink-0 w-12 pt-0.5">
-                      <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+                    <span className="w-[96px] shrink-0">
+                      <Matricula valor={c.matricula} tamano="sm" />
+                    </span>
+                    <div className="shrink-0 w-11">
+                      <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular leading-5">
                         {c.hora}
                       </div>
                       <div className="text-[11px] text-[var(--faint)]">
@@ -708,13 +716,10 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       </div>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <Matricula valor={c.matricula} tamano="sm" />
-                        <span className="text-[13px] text-[var(--ink-secondary)] truncate">
-                          {c.marca}
-                        </span>
+                      <div className="text-[13px] text-[var(--ink-secondary)] truncate leading-5">
+                        {c.marca}
                       </div>
-                      <div className="text-[12px] text-[var(--muted)] truncate mt-0.5">
+                      <div className="text-[12px] text-[var(--muted)] line-clamp-2 mt-0.5">
                         {c.motivo}
                       </div>
                     </div>
@@ -751,18 +756,20 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     onClick={() => onNavigate('trabajos', h.matricula)}
                     className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start justify-between gap-3"
                   >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <Wrench className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span className="w-[96px] shrink-0">
                         <Matricula valor={h.matricula} tamano="sm" />
-                        <span className="text-[13px] text-[var(--ink-secondary)] truncate">
+                      </span>
+                      <Wrench className="w-3.5 h-3.5 mt-[3px] text-[var(--accent)] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-[13px] text-[var(--ink-secondary)] truncate leading-5">
                           {h.marca}
-                        </span>
-                      </div>
-                      <div className="text-[12px] text-[var(--muted)] mt-0.5">
-                        {h.trabajador} · {h.piezas.length}{' '}
-                        {lang === 'en' ? 'panels' : 'piezas'} ·{' '}
-                        {lang === 'en' ? 'Due' : 'Entrega'} {formatShortDate(h.fechaEntrega, lang)}
+                        </div>
+                        <div className="text-[12px] text-[var(--muted)] mt-0.5">
+                          {h.trabajador} · {h.piezas.length}{' '}
+                          {lang === 'en' ? 'panels' : 'piezas'} ·{' '}
+                          {lang === 'en' ? 'Due' : 'Entrega'} {formatShortDate(h.fechaEntrega, lang)}
+                        </div>
                       </div>
                     </div>
                   </button>
@@ -785,19 +792,16 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   key={ev.id}
                   type="button"
                   onClick={() => onNavigate(ev.target, ev.plate)}
-                  className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors"
+                  className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start gap-3"
                 >
-                  <div className="text-[13px] text-[var(--ink)] leading-snug">
-                    {ev.text}
-                  </div>
-                  <div className="mt-1 flex items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
-                    <span className="truncate">
-                      <span className="font-plate font-bold text-[var(--ink-secondary)]">
-                        {ev.plate}
-                      </span>{' '}
-                      · {ev.who}
-                    </span>
-                    <span className="shrink-0">{formatShortDate(ev.date, lang)}</span>
+                  <span className="w-[96px] shrink-0">
+                    <Matricula valor={ev.plate} tamano="sm" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] text-[var(--ink)] leading-5">{ev.text}</div>
+                    <div className="mt-0.5 text-[12px] text-[var(--muted)] truncate">
+                      {ev.who} · {formatShortDate(ev.date, lang)}
+                    </div>
                   </div>
                 </button>
               ))}
