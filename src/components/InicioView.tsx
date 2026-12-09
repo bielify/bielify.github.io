@@ -704,7 +704,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     onClick={() => onEditCita(c)}
                     className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start gap-3"
                   >
-                    <span className="w-[96px] shrink-0">
+                    <span className="w-[96px] shrink-0 self-center">
                       <Matricula valor={c.matricula} tamano="sm" />
                     </span>
                     <div className="shrink-0 w-11">
@@ -757,7 +757,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start justify-between gap-3"
                   >
                     <div className="flex items-start gap-3 min-w-0">
-                      <span className="w-[96px] shrink-0">
+                      <span className="w-[96px] shrink-0 self-center">
                         <Matricula valor={h.matricula} tamano="sm" />
                       </span>
                       <Wrench className="w-3.5 h-3.5 mt-[3px] text-[var(--accent)] shrink-0" />
@@ -794,7 +794,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   onClick={() => onNavigate(ev.target, ev.plate)}
                   className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start gap-3"
                 >
-                  <span className="w-[96px] shrink-0">
+                  <span className="w-[96px] shrink-0 self-center">
                     <Matricula valor={ev.plate} tamano="sm" />
                   </span>
                   <div className="min-w-0 flex-1">
