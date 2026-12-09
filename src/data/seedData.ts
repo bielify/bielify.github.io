@@ -686,7 +686,7 @@ export const COPY = {
       inicio: 'Inicio',
       inspecciones: 'Inspecciones',
       pedidos: 'Pedidos',
-      trabajos: 'Hojas de trabajo',
+      trabajos: 'Área de trabajo',
       calendario: 'Calendario',
       analisis: 'Análisis',
       ajustes: 'Ajustes',
