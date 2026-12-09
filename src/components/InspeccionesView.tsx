@@ -220,7 +220,8 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header + Segmented Filter */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      {/* Título y texto arriba; debajo, en una fila: pestañas a la izquierda e importar PDF a la derecha */}
+      <div className="flex flex-col gap-4">
         <div>
           <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
             {t.nav.inspecciones}
@@ -232,9 +233,9 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 max-w-full lg:shrink-0">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
-            className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full"
+            className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
             role="tablist"
           >
             {filterButtons.map((btn) => {

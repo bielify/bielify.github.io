@@ -729,7 +729,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header + Status Tabs + CSV Export */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {/* Título y texto arriba; debajo, en una fila: pestañas a la izquierda y CSV a la derecha */}
+      <div className="flex flex-col gap-4">
         <div>
           <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
             {t.nav.pedidos}
@@ -741,9 +742,9 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div
-            className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)]"
+            className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto min-w-0"
             role="tablist"
           >
             {filterButtons.map((btn) => {
