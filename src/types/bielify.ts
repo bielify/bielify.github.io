@@ -1,0 +1,168 @@
+export type NavSection =
+  | 'inicio'
+  | 'inspecciones'
+  | 'pedidos'
+  | 'trabajos'
+  | 'calendario'
+  | 'analisis'
+  | 'ajustes';
+
+export type ThemeId = 'stone' | 'slate' | 'carbon';
+export type DensityMode = 'comfortable' | 'compact';
+export type Lang = 'es' | 'en';
+export type PlanId = 'starter' | 'pro';
+export type BillingCycle = 'monthly' | 'annual';
+export type AppSurface = 'landing' | 'payment' | 'app';
+
+export interface WorkshopAccount {
+  workshopName: string;
+  email: string;
+  signedIn: boolean;
+}
+
+export type EstadoPedido = 'pedido' | 'recibido';
+
+export interface Pedido {
+  id: string;
+  matricula: string;
+  marca: string;
+  pieza: string;
+  referencia?: string;
+  proveedor: string;
+  precio: number;
+  descuento: number;
+  fechaPedido: string; // YYYY-MM-DD
+  estado: EstadoPedido;
+  fechaRecibido?: string;
+  inspId?: string;
+  piezaId?: string;
+  anotadoPor?: string;
+}
+
+export interface CotizacionProveedor {
+  id: string;
+  proveedor: string;
+  precio: number;
+  descuento: number;
+  plazo?: string;
+}
+
+export type EstadoPiezaInsp = 'pendiente' | 'en-pedido' | 'pedido';
+
+export interface DatosSeguro {
+  compania: string;
+  numeroSiniestro?: string;
+  perito?: string;
+  fechaPeritacion?: string; // YYYY-MM-DD
+  plataforma?: string; // Audatex, GT Motive, SilverDAT, etc.
+  archivoNombre?: string;
+  totalValoracion?: number;
+}
+
+export interface PiezaInspeccion {
+  id: string;
+  nombre: string;
+  referencia?: string;
+  estado: EstadoPiezaInsp;
+  precios: CotizacionProveedor[];
+  precioPerito?: number; // Referencia orientativa del perito (base sin IVA), nunca mezclada con proveedores
+  precioCliente?: number;
+  nota?: string;
+}
+
+export interface Inspeccion {
+  id: string;
+  matricula: string;
+  marca: string;
+  cliente: string;
+  bastidor: string;
+  fechaMatriculacion?: string;
+  creada: string; // YYYY-MM-DD
+  anotadoPor?: string;
+  seguro?: DatosSeguro;
+  piezas: PiezaInspeccion[];
+}
+
+export interface PeritacionPiezaExtraida {
+  nombre: string;
+  referencia?: string;
+  precioPerito?: number;
+  nota?: string;
+}
+
+export interface PeritacionTrabajoExtraido {
+  panelId: string;
+  nombre: string;
+  acciones: AccionCarroceria[];
+  nota?: string;
+}
+
+export interface PeritacionExtraida {
+  vehiculo: {
+    matricula: string;
+    marca: string;
+    bastidor: string;
+    fechaMatriculacion?: string;
+    cliente: string;
+  };
+  seguro: DatosSeguro;
+  piezas: PeritacionPiezaExtraida[];
+  trabajosCarroceria: PeritacionTrabajoExtraido[];
+  resumenNotas?: string;
+}
+
+export type AccionCarroceria = 'reparar' | 'sustituir' | 'pintar';
+
+export interface PiezaTrabajo {
+  id: string;
+  nombre: string;
+  acciones: AccionCarroceria[];
+  nota?: string;
+}
+
+export interface HojaTrabajo {
+  id: string;
+  matricula: string;
+  marca: string;
+  trabajador: string;
+  fechaRecepcion: string;
+  fechaEntrega: string;
+  piezas: PiezaTrabajo[];
+  notas?: string;
+  estado: 'abierta' | 'terminada';
+  fechaTerminada?: string;
+  anotadoPor?: string;
+}
+
+export interface CitaCalendario {
+  id: string;
+  fecha: string; // YYYY-MM-DD
+  hora: string; // HH:mm (24h European)
+  matricula: string;
+  marca: string;
+  cliente: string;
+  telefono?: string;
+  motivo: string;
+  notas?: string;
+  tipo: 'inspeccion' | 'entrega' | 'carroceria' | 'mantenimiento';
+}
+
+export interface Proveedor {
+  nombre: string;
+  telefono: string;
+}
+
+export interface BackupSnapshot {
+  id: string;
+  createdAt: string;
+  etiqueta: string;
+  pedidosCount: number;
+  inspeccionesCount: number;
+  hojasCount: number;
+  payload: {
+    pedidos: Pedido[];
+    inspecciones: Inspeccion[];
+    hojas: HojaTrabajo[];
+    citas: CitaCalendario[];
+  };
+}

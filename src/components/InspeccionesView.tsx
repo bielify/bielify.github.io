@@ -1,0 +1,845 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  FileUp,
+  Lock,
+  Plus,
+  ShoppingCart,
+  Tag,
+  Trash2,
+} from 'lucide-react';
+import {
+  COPY,
+  formatEur,
+  formatShortDate,
+  netPrice,
+  withVat,
+} from '../data/seedData';
+import {
+  CotizacionProveedor,
+  DensityMode,
+  Inspeccion,
+  Lang,
+  PiezaInspeccion,
+  PlanId,
+  Proveedor,
+} from '../types/bielify';
+
+interface InspeccionesViewProps {
+  inspecciones: Inspeccion[];
+  proveedores: Proveedor[];
+  searchQuery: string;
+  focusedPlate?: string;
+  density: DensityMode;
+  lang: Lang;
+  plan: PlanId;
+  onAddQuote: (inspId: string, piezaId: string, quote: Omit<CotizacionProveedor, 'id'>) => void;
+  onOrderPart: (insp: Inspeccion, pieza: PiezaInspeccion, quote: CotizacionProveedor) => void;
+  onAddPartToInsp: (inspId: string, nombre: string, referencia?: string) => void;
+  onDeleteInsp: (inspId: string) => void;
+  onOpenNewInsp: () => void;
+  onOpenImportPdf: () => void;
+}
+
+type InspFilter = 'activas' | 'sin-precio' | 'listas' | 'hechas';
+
+export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
+  inspecciones,
+  proveedores,
+  searchQuery,
+  focusedPlate,
+  density,
+  lang,
+  plan,
+  onAddQuote,
+  onOrderPart,
+  onAddPartToInsp,
+  onDeleteInsp,
+  onOpenNewInsp,
+  onOpenImportPdf,
+}) => {
+  const t = COPY[lang];
+  const [filter, setFilter] = useState<InspFilter>('activas');
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
+    const set = new Set<string>();
+    if (focusedPlate) {
+      const match = inspecciones.find(
+        (i) => i.matricula.toUpperCase() === focusedPlate.toUpperCase()
+      );
+      if (match) set.add(match.id);
+    } else if (inspecciones[0]) {
+      set.add(inspecciones[0].id);
+    }
+    return set;
+  });
+
+  useEffect(() => {
+    if (!focusedPlate) return;
+    const match = inspecciones.find(
+      (i) => i.matricula.toUpperCase() === focusedPlate.toUpperCase()
+    );
+    if (match) {
+      setExpandedIds((prev) => {
+        if (prev.has(match.id)) return prev;
+        const next = new Set(prev);
+        next.add(match.id);
+        return next;
+      });
+      if (
+        match.piezas.length > 0 &&
+        !match.piezas.every((p) => p.estado === 'pedido')
+      ) {
+        setFilter('activas');
+      }
+    }
+  }, [focusedPlate, inspecciones]);
+
+  // Inline quote composer state
+  const [quoteTarget, setQuoteTarget] = useState<{ inspId: string; piezaId: string } | null>(
+    null
+  );
+  const [selectedQuotesByPart, setSelectedQuotesByPart] = useState<Record<string, string>>(
+    {}
+  );
+  const [qProv, setQProv] = useState(proveedores[0]?.nombre || '');
+  const [qPrice, setQPrice] = useState('');
+  const [qDisc, setQDisc] = useState('15');
+  const [qLead, setQLead] = useState('24h');
+
+  // Inline add part state
+  const [addingPartFor, setAddingPartFor] = useState<string | null>(null);
+  const [newPartName, setNewPartName] = useState('');
+  const [newPartRef, setNewPartRef] = useState('');
+
+  const q = searchQuery.trim().toLowerCase();
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const isCompleted = (insp: Inspeccion) =>
+    insp.piezas.length > 0 && insp.piezas.every((p) => p.estado === 'pedido');
+
+  const counts = useMemo(() => {
+    let activas = 0;
+    let sinPrecio = 0;
+    let listas = 0;
+    let hechas = 0;
+    inspecciones.forEach((i) => {
+      if (isCompleted(i)) {
+        hechas++;
+      } else {
+        activas++;
+        if (i.piezas.some((p) => p.estado === 'pendiente' && p.precios.length === 0)) {
+          sinPrecio++;
+        }
+        if (i.piezas.some((p) => p.estado === 'pendiente' && p.precios.length > 0)) {
+          listas++;
+        }
+      }
+    });
+    return { activas, sinPrecio, listas, hechas };
+  }, [inspecciones]);
+
+  const filtered = useMemo(() => {
+    return inspecciones.filter((insp) => {
+      const done = isCompleted(insp);
+      if (filter === 'activas' && done) return false;
+      if (filter === 'hechas' && !done) return false;
+      if (
+        filter === 'sin-precio' &&
+        (done || !insp.piezas.some((p) => p.estado === 'pendiente' && p.precios.length === 0))
+      )
+        return false;
+      if (
+        filter === 'listas' &&
+        (done || !insp.piezas.some((p) => p.estado === 'pendiente' && p.precios.length > 0))
+      )
+        return false;
+
+      if (!q) return true;
+      return (
+        insp.matricula.toLowerCase().includes(q) ||
+        insp.marca.toLowerCase().includes(q) ||
+        insp.cliente.toLowerCase().includes(q) ||
+        insp.bastidor.toLowerCase().includes(q) ||
+        (insp.seguro?.compania || '').toLowerCase().includes(q) ||
+        (insp.seguro?.numeroSiniestro || '').toLowerCase().includes(q) ||
+        (insp.seguro?.perito || '').toLowerCase().includes(q) ||
+        insp.piezas.some(
+          (p) =>
+            p.nombre.toLowerCase().includes(q) ||
+            (p.referencia || '').toLowerCase().includes(q)
+        )
+      );
+    });
+  }, [inspecciones, filter, q]);
+
+  const submitQuote = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quoteTarget) return;
+    const price = parseFloat(qPrice);
+    if (!qProv.trim() || Number.isNaN(price) || price <= 0) return;
+    onAddQuote(quoteTarget.inspId, quoteTarget.piezaId, {
+      proveedor: qProv.trim(),
+      precio: price,
+      descuento: parseFloat(qDisc) || 0,
+      plazo: qLead.trim() || '24h',
+    });
+    setQuoteTarget(null);
+    setQPrice('');
+  };
+
+  const submitPart = (e: React.FormEvent, inspId: string) => {
+    e.preventDefault();
+    if (!newPartName.trim()) return;
+    onAddPartToInsp(inspId, newPartName.trim(), newPartRef.trim() || undefined);
+    setNewPartName('');
+    setNewPartRef('');
+    setAddingPartFor(null);
+  };
+
+  const padRow = density === 'compact' ? 'py-2.5 px-5' : 'py-3.5 px-5';
+
+  const filterButtons: { id: InspFilter; label: string; count: number }[] = [
+    { id: 'activas', label: lang === 'en' ? 'Active' : 'Activas', count: counts.activas },
+    { id: 'sin-precio', label: lang === 'en' ? 'Needs quote' : 'Sin precio', count: counts.sinPrecio },
+    { id: 'listas', label: lang === 'en' ? 'Ready to order' : 'Listas para pedir', count: counts.listas },
+    { id: 'hechas', label: lang === 'en' ? 'Completed' : 'Completadas', count: counts.hechas },
+  ];
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Header + Segmented Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
+            {t.nav.inspecciones}
+          </h1>
+          <p className="text-[13px] text-[var(--muted)] mt-1">
+            {lang === 'en'
+              ? 'Log detected parts, compare supplier quotes, and convert directly into parts orders.'
+              : 'Anota las piezas detectadas, compara precios de proveedor y pásalas a Pedidos en un clic.'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto max-w-full">
+          <button
+            type="button"
+            onClick={onOpenImportPdf}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+          >
+            <FileUp className="w-4 h-4 text-[var(--accent)]" />
+            <span>
+              {lang === 'en' ? 'Import appraisal PDF' : 'Importar peritación PDF'}
+            </span>
+            {plan === 'starter' && (
+              <Lock
+                className="w-3.5 h-3.5 text-[var(--faint)] ml-0.5"
+                aria-label={lang === 'en' ? 'Pro feature' : 'Función Pro'}
+              />
+            )}
+          </button>
+
+          <div
+            className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full"
+            role="tablist"
+          >
+            {filterButtons.map((btn) => {
+              const active = filter === btn.id;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilter(btn.id)}
+                  className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                  }`}
+                >
+                  <span>{btn.label}</span>
+                  <span className="font-data text-[11px] opacity-75 tabular">
+                    {btn.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Flat Inspections List */}
+      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+        {filtered.length === 0 ? (
+          <div className="px-6 py-12 text-center">
+            <p className="text-[14px] text-[var(--muted)]">
+              {q
+                ? t.emptySearch
+                : lang === 'en'
+                ? 'No inspections in this view.'
+                : 'No hay inspecciones en esta vista.'}
+            </p>
+            {!q && (
+              <button
+                type="button"
+                onClick={onOpenNewInsp}
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{t.cta.inspecciones}</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="divide-y divide-[var(--line)]">
+            {filtered.map((insp) => {
+              const isOpen = expandedIds.has(insp.id);
+              const orderedCount = insp.piezas.filter((p) => p.estado === 'pedido').length;
+              const missingQuoteCount = insp.piezas.filter(
+                (p) => p.estado === 'pendiente' && p.precios.length === 0
+              ).length;
+              const readyCount = insp.piezas.filter(
+                (p) => p.estado === 'pendiente' && p.precios.length > 0
+              ).length;
+
+              return (
+                <div key={insp.id}>
+                  {/* Vehicle Summary Row */}
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => toggleExpand(insp.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleExpand(insp.id);
+                      }
+                    }}
+                    className={`${padRow} flex items-center justify-between gap-4 hover:bg-[var(--surface-hover)] cursor-pointer transition-colors`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="text-[var(--muted)] shrink-0">
+                        {isOpen ? (
+                          <ChevronDown className="w-4 h-4" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <span className="font-plate text-[16px] font-bold text-[var(--ink)]">
+                            {insp.matricula}
+                          </span>
+                          <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
+                            {insp.marca}
+                          </span>
+                          <span className="text-[13px] text-[var(--muted)] truncate">
+                            · {insp.cliente}
+                          </span>
+                        </div>
+                        <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+                          {insp.seguro?.compania && (
+                            <>
+                              <span className="font-medium text-[var(--ink-secondary)]">
+                                {insp.seguro.compania}
+                                {insp.seguro.numeroSiniestro ? (
+                                  <span className="font-data text-[11px] text-[var(--muted)]">
+                                    {' '}
+                                    · {lang === 'en' ? 'Claim' : 'Sin.'}{' '}
+                                    {insp.seguro.numeroSiniestro}
+                                  </span>
+                                ) : null}
+                                {insp.seguro.perito ? (
+                                  <span className="text-[var(--muted)] font-normal">
+                                    {' '}
+                                    · {lang === 'en' ? 'Adjuster' : 'Perito'}:{' '}
+                                    {insp.seguro.perito}
+                                  </span>
+                                ) : null}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                            </>
+                          )}
+                          {insp.bastidor && (
+                            <>
+                              <span className="font-data text-[11px]">
+                                VIN {insp.bastidor}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                            </>
+                          )}
+                          <span>
+                            {formatShortDate(insp.creada, lang)}
+                            {insp.anotadoPor ? ` · ${insp.anotadoPor}` : ''}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-5 shrink-0">
+                      <div className="hidden md:flex items-center gap-3 text-[12px]">
+                        {missingQuoteCount > 0 && (
+                          <span className="inline-flex items-center gap-1 font-medium text-[var(--st-warn)]">
+                            <Tag className="w-3.5 h-3.5" />
+                            {missingQuoteCount} {lang === 'en' ? 'no quote' : 'sin precio'}
+                          </span>
+                        )}
+                        {readyCount > 0 && (
+                          <span className="inline-flex items-center gap-1 font-medium text-[var(--st-act)]">
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            {readyCount} {lang === 'en' ? 'ready' : 'por pedir'}
+                          </span>
+                        )}
+                        {missingQuoteCount === 0 && readyCount === 0 && (
+                          <span className="inline-flex items-center gap-1 font-medium text-[var(--st-ok)]">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            {lang === 'en' ? 'All ordered' : 'Todo pedido'}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
+                        {orderedCount}/{insp.piezas.length}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Expanded Parts Breakdown (Unified 3-column quote comparison) */}
+                  {isOpen && (
+                    <div className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] px-5 py-4 space-y-3">
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-[var(--line)] text-[12px] text-[var(--muted)]">
+                              <th className="py-2 pr-4 font-medium w-[28%]">
+                                {lang === 'en' ? 'Part & Reference' : 'Pieza y referencia'}
+                              </th>
+                              <th className="py-2 px-3 font-medium">
+                                {lang === 'en'
+                                  ? 'Supplier quotes (incl. VAT)'
+                                  : 'Precios de proveedor (con IVA)'}
+                              </th>
+                              <th className="py-2 pl-4 font-medium text-right whitespace-nowrap w-[190px]">
+                                {lang === 'en' ? 'Action' : 'Acción'}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[var(--line-soft)]">
+                            {insp.piezas.map((pz) => {
+                              const sortedQuotes = [...pz.precios].sort(
+                                (a, b) =>
+                                  netPrice(a.precio, a.descuento) -
+                                  netPrice(b.precio, b.descuento)
+                              );
+                              const best = sortedQuotes[0];
+                              const bestVat = best
+                                ? withVat(netPrice(best.precio, best.descuento))
+                                : 0;
+                              const chosenQuote =
+                                sortedQuotes.find(
+                                  (qt) => qt.id === selectedQuotesByPart[pz.id]
+                                ) || best;
+                              const chosenVat = chosenQuote
+                                ? withVat(
+                                    netPrice(chosenQuote.precio, chosenQuote.descuento)
+                                  )
+                                : 0;
+                              const isOrdered = pz.estado === 'pedido';
+                              const isQuoteOpen =
+                                quoteTarget?.inspId === insp.id &&
+                                quoteTarget?.piezaId === pz.id;
+
+                              return (
+                                <React.Fragment key={pz.id}>
+                                  <tr>
+                                    <td className="py-3.5 pr-4 align-top">
+                                      <div className="text-[14px] font-semibold text-[var(--ink)]">
+                                        {pz.nombre}
+                                      </div>
+                                      <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+                                        {pz.referencia && (
+                                          <span className="font-data text-[11px]">
+                                            Ref. {pz.referencia}
+                                          </span>
+                                        )}
+                                        {typeof pz.precioPerito === 'number' &&
+                                          pz.precioPerito > 0 && (
+                                            <span className="font-data text-[11px] text-[var(--ink-secondary)] tabular">
+                                              {pz.referencia ? '· ' : ''}
+                                              {lang === 'en' ? 'Adjuster' : 'Perito'}:{' '}
+                                              {formatEur(pz.precioPerito)} {t.base}
+                                            </span>
+                                          )}
+                                        {isOrdered && (
+                                          <span className="text-[var(--st-ok)] font-medium">
+                                            · {lang === 'en' ? 'In Parts Orders' : 'En Pedidos'}
+                                          </span>
+                                        )}
+                                      </div>
+                                      {pz.nota && (
+                                        <div className="text-[11px] text-[var(--muted)] mt-0.5">
+                                          {pz.nota}
+                                        </div>
+                                      )}
+                                    </td>
+
+                                    <td className="py-3.5 px-3 align-top">
+                                      {sortedQuotes.length === 0 ? (
+                                        <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--st-warn)] font-medium">
+                                          <Tag className="w-3.5 h-3.5" />
+                                          <span>
+                                            {lang === 'en'
+                                              ? 'No supplier quotes yet'
+                                              : 'Sin precios de proveedor todavía'}
+                                          </span>
+                                        </span>
+                                      ) : (
+                                        <div
+                                          role={isOrdered ? undefined : 'radiogroup'}
+                                          aria-label={pz.nombre}
+                                          className="space-y-1.5"
+                                        >
+                                          {sortedQuotes.map((qt, idx) => {
+                                            const qtNet = netPrice(qt.precio, qt.descuento);
+                                            const qtVat = withVat(qtNet);
+                                            const isBest = idx === 0;
+                                            const deltaVat = Math.max(0, qtVat - bestVat);
+                                            const isSelected =
+                                              !isOrdered && chosenQuote?.id === qt.id;
+
+                                            const rowClasses = `w-full flex items-center justify-between gap-4 px-3 py-2 rounded-lg border text-left transition-colors ${
+                                              isOrdered
+                                                ? isBest
+                                                  ? 'bg-[var(--surface)] border-[var(--line)]'
+                                                  : 'bg-transparent border-transparent opacity-75'
+                                                : isSelected
+                                                ? 'bg-[var(--surface)] border-[var(--accent)]'
+                                                : 'bg-[var(--surface)]/55 border-[var(--line-soft)] hover:border-[var(--field-border)] hover:bg-[var(--surface)]'
+                                            }`;
+
+                                            const rowBody = (
+                                              <>
+                                                <div className="flex items-start gap-2.5 min-w-0">
+                                                  {!isOrdered && (
+                                                    <span
+                                                      className={`mt-0.5 w-4 h-4 rounded-full border grid place-items-center shrink-0 transition-colors ${
+                                                        isSelected
+                                                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-brand)]'
+                                                          : 'border-[var(--field-border)] bg-[var(--surface)]'
+                                                      }`}
+                                                      aria-hidden="true"
+                                                    >
+                                                      {isSelected && (
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                                                      )}
+                                                    </span>
+                                                  )}
+                                                  <div className="min-w-0">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                      <span
+                                                        className={`text-[13px] truncate ${
+                                                          isBest || isSelected
+                                                            ? 'font-semibold text-[var(--ink)]'
+                                                            : 'font-medium text-[var(--ink-secondary)]'
+                                                        }`}
+                                                      >
+                                                        {qt.proveedor}
+                                                      </span>
+                                                      {qt.plazo && (
+                                                        <span className="text-[12px] text-[var(--muted)]">
+                                                          · {qt.plazo}
+                                                        </span>
+                                                      )}
+                                                    </div>
+
+                                                    <div className="mt-0.5 text-[12px] flex items-center gap-2 flex-wrap">
+                                                      {isBest ? (
+                                                        <span className="inline-flex items-center gap-1 font-semibold text-[var(--st-ok)]">
+                                                          <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                                          <span>
+                                                            {lang === 'en'
+                                                              ? 'Best price'
+                                                              : 'Mejor precio'}
+                                                          </span>
+                                                        </span>
+                                                      ) : (
+                                                        <span className="font-data text-[11px] text-[var(--muted)] tabular">
+                                                          +{formatEur(deltaVat)}{' '}
+                                                          {lang === 'en'
+                                                            ? 'vs best'
+                                                            : 'más que el mejor'}
+                                                        </span>
+                                                      )}
+                                                    </div>
+                                                  </div>
+                                                </div>
+
+                                                <div className="text-right shrink-0 whitespace-nowrap">
+                                                  <div
+                                                    className={`font-data text-[14px] tabular ${
+                                                      isBest || isSelected
+                                                        ? 'font-semibold text-[var(--ink)]'
+                                                        : 'font-medium text-[var(--ink-secondary)]'
+                                                    }`}
+                                                  >
+                                                    {formatEur(qtVat)}
+                                                  </div>
+                                                  <div className="font-data text-[11px] text-[var(--muted)] tabular">
+                                                    {formatEur(qtNet)} {t.base}
+                                                    {qt.descuento > 0
+                                                      ? ` · -${qt.descuento}%`
+                                                      : ''}
+                                                  </div>
+                                                </div>
+                                              </>
+                                            );
+
+                                            if (isOrdered) {
+                                              return (
+                                                <div key={qt.id} className={rowClasses}>
+                                                  {rowBody}
+                                                </div>
+                                              );
+                                            }
+
+                                            return (
+                                              <button
+                                                key={qt.id}
+                                                type="button"
+                                                role="radio"
+                                                aria-checked={isSelected}
+                                                onClick={() =>
+                                                  setSelectedQuotesByPart((prev) => ({
+                                                    ...prev,
+                                                    [pz.id]: qt.id,
+                                                  }))
+                                                }
+                                                className={rowClasses}
+                                              >
+                                                {rowBody}
+                                              </button>
+                                            );
+                                          })}
+                                        </div>
+                                      )}
+                                    </td>
+
+                                    <td className="py-3.5 pl-4 align-top text-right whitespace-nowrap">
+                                      {isOrdered ? (
+                                        <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--st-ok)]">
+                                          <CheckCircle2 className="w-4 h-4" />
+                                          <span>{lang === 'en' ? 'Ordered' : 'Pedido'}</span>
+                                        </span>
+                                      ) : (
+                                        <div className="flex flex-col items-end gap-2">
+                                          <div className="inline-flex items-center gap-2">
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setQuoteTarget(
+                                                  isQuoteOpen
+                                                    ? null
+                                                    : { inspId: insp.id, piezaId: pz.id }
+                                                );
+                                                setQPrice('');
+                                              }}
+                                              className="px-2.5 py-1.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors"
+                                            >
+                                              {lang === 'en' ? '+ Quote' : '+ Precio'}
+                                            </button>
+                                            {chosenQuote && (
+                                              <button
+                                                type="button"
+                                                onClick={() =>
+                                                  onOrderPart(insp, pz, chosenQuote)
+                                                }
+                                                title={`${
+                                                  lang === 'en' ? 'Order from' : 'Pedir a'
+                                                } ${chosenQuote.proveedor} (${formatEur(
+                                                  chosenVat
+                                                )})`}
+                                                className="px-3 py-1.5 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                                              >
+                                                {lang === 'en' ? 'Order' : 'Pedir'}
+                                              </button>
+                                            )}
+                                          </div>
+                                          {chosenQuote && (
+                                            <div className="text-[11px] text-[var(--muted)] max-w-[180px] truncate">
+                                              {chosenQuote.proveedor} ·{' '}
+                                              <span className="font-data text-[var(--ink-secondary)]">
+                                                {formatEur(chosenVat)}
+                                              </span>
+                                            </div>
+                                          )}
+                                        </div>
+                                      )}
+                                    </td>
+                                  </tr>
+
+                                  {/* Inline Supplier Quote Form */}
+                                  {isQuoteOpen && (
+                                    <tr>
+                                      <td colSpan={3} className="py-3">
+                                        <form
+                                          onSubmit={submitQuote}
+                                          className="flex flex-wrap items-end gap-3 p-3 rounded-lg bg-[var(--surface)] border border-[var(--line)]"
+                                        >
+                                          <label className="flex-1 min-w-[150px] text-[12px] text-[var(--muted)]">
+                                            {lang === 'en' ? 'Supplier' : 'Proveedor'}
+                                            <input
+                                              type="text"
+                                              value={qProv}
+                                              onChange={(e) => setQProv(e.target.value)}
+                                              list="prov-list-insp"
+                                              required
+                                              className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                                            />
+                                            <datalist id="prov-list-insp">
+                                              {proveedores.map((pr) => (
+                                                <option key={pr.nombre} value={pr.nombre} />
+                                              ))}
+                                            </datalist>
+                                          </label>
+                                          <label className="w-28 text-[12px] text-[var(--muted)]">
+                                            {lang === 'en' ? 'List price (€)' : 'PVP (€)'}
+                                            <input
+                                              type="number"
+                                              step="0.01"
+                                              min="0.01"
+                                              value={qPrice}
+                                              onChange={(e) => setQPrice(e.target.value)}
+                                              placeholder="120.00"
+                                              required
+                                              className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data"
+                                            />
+                                          </label>
+                                          <label className="w-20 text-[12px] text-[var(--muted)]">
+                                            Dto. %
+                                            <input
+                                              type="number"
+                                              min="0"
+                                              max="90"
+                                              value={qDisc}
+                                              onChange={(e) => setQDisc(e.target.value)}
+                                              className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data"
+                                            />
+                                          </label>
+                                          <label className="w-24 text-[12px] text-[var(--muted)]">
+                                            {lang === 'en' ? 'Lead time' : 'Plazo'}
+                                            <input
+                                              type="text"
+                                              value={qLead}
+                                              onChange={(e) => setQLead(e.target.value)}
+                                              placeholder="24h"
+                                              className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                                            />
+                                          </label>
+                                          <div className="flex items-center gap-2">
+                                            <button
+                                              type="submit"
+                                              className="h-8 px-3 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
+                                            >
+                                              {lang === 'en' ? 'Save quote' : 'Guardar'}
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => setQuoteTarget(null)}
+                                              className="h-8 px-2.5 rounded-md text-[12px] text-[var(--muted)] hover:text-[var(--ink)]"
+                                            >
+                                              {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                                            </button>
+                                          </div>
+                                        </form>
+                                      </td>
+                                    </tr>
+                                  )}
+                                </React.Fragment>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      {/* Inspection Row Footer: Add Part or Delete */}
+                      <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line-soft)]">
+                        {addingPartFor === insp.id ? (
+                          <form
+                            onSubmit={(e) => submitPart(e, insp.id)}
+                            className="flex flex-wrap items-center gap-2 flex-1"
+                          >
+                            <input
+                              type="text"
+                              value={newPartName}
+                              onChange={(e) => setNewPartName(e.target.value)}
+                              placeholder={
+                                lang === 'en' ? 'Part description…' : 'Nombre de la pieza…'
+                              }
+                              required
+                              className="h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] flex-1 min-w-[180px]"
+                            />
+                            <input
+                              type="text"
+                              value={newPartRef}
+                              onChange={(e) => setNewPartRef(e.target.value)}
+                              placeholder={lang === 'en' ? 'OEM Ref (optional)' : 'Ref. (opcional)'}
+                              className="h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data w-40"
+                            />
+                            <button
+                              type="submit"
+                              className="h-8 px-3 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
+                            >
+                              {lang === 'en' ? 'Add' : 'Añadir'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setAddingPartFor(null)}
+                              className="h-8 px-2 text-[12px] text-[var(--muted)] hover:text-[var(--ink)]"
+                            >
+                              {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                            </button>
+                          </form>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setAddingPartFor(insp.id)}
+                            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>
+                              {lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}
+                            </span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => onDeleteInsp(insp.id)}
+                          className="inline-flex items-center gap-1 text-[12px] text-[var(--muted)] hover:text-[var(--st-late)] transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{lang === 'en' ? 'Remove inspection' : 'Eliminar'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};

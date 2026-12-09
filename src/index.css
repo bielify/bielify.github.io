@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   BIELIFY DESIGN SYSTEM TOKENS
+   3 curated workshop themes:
+   - stone  (Default: Warm Workshop Neutral + Crisp Amber Accent)
+   - slate  (Cool Precision SaaS + Cobalt Technical Accent)
+   - carbon (Garage Dark Mode + High-Contrast Warm Amber)
+   ========================================================================== */
+
+:root,
+[data-theme="stone"] {
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --surface-subtle: #f1f1ec;
+  --surface-hover: #f7f7f2;
+  --line: #e4e4dd;
+  --line-soft: #efefea;
+  --field-border: #d5d5cc;
+
+  --ink: #141512;
+  --ink-secondary: #4a4c45;
+  --muted: #6c6e66;
+  --faint: #8f9188;
+
+  --brand: #141512;
+  --brand-hover: #282a24;
+  --on-brand: #ffffff;
+  --accent: #d98a1c;
+  --accent-soft: #fdf5e7;
+  --accent-ink: #8a5308;
+
+  /* Semantic status — paired strictly with explicit text/icon */
+  --st-late: #c8321b;
+  --st-late-bg: #fef1ee;
+  --st-warn: #a16207;
+  --st-warn-bg: #fef9e7;
+  --st-act: #1d4ed8;
+  --st-act-bg: #eff6ff;
+  --st-ok: #15803d;
+  --st-ok-bg: #eefbf3;
+
+  --focus-ring: rgba(20, 21, 18, 0.22);
+}
+
+[data-theme="slate"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --surface-hover: #f8fafc;
+  --line: #e2e8f0;
+  --line-soft: #f1f5f9;
+  --field-border: #cbd5e1;
+
+  --ink: #0f172a;
+  --ink-secondary: #334155;
+  --muted: #64748b;
+  --faint: #94a3b8;
+
+  --brand: #0f172a;
+  --brand-hover: #1e293b;
+  --on-brand: #ffffff;
+  --accent: #2563eb;
+  --accent-soft: #eff6ff;
+  --accent-ink: #1d4ed8;
+
+  --st-late: #dc2626;
+  --st-late-bg: #fef2f2;
+  --st-warn: #b45309;
+  --st-warn-bg: #fffbeb;
+  --st-act: #1d4ed8;
+  --st-act-bg: #eff6ff;
+  --st-ok: #15803d;
+  --st-ok-bg: #f0fdf4;
+
+  --focus-ring: rgba(37, 99, 235, 0.25);
+}
+
+[data-theme="carbon"] {
+  --bg: #0e1012;
+  --surface: #16191d;
+  --surface-subtle: #1e2228;
+  --surface-hover: #1c2026;
+  --line: #282d35;
+  --line-soft: #20242b;
+  --field-border: #363c46;
+
+  --ink: #f3f4f6;
+  --ink-secondary: #c5cad2;
+  --muted: #939aa6;
+  --faint: #6c7380;
+
+  --brand: #f0a840;
+  --brand-hover: #f5b85e;
+  --on-brand: #121417;
+  --accent: #f0a840;
+  --accent-soft: rgba(240, 168, 64, 0.14);
+  --accent-ink: #f6c474;
+
+  --st-late: #f87171;
+  --st-late-bg: rgba(248, 113, 113, 0.12);
+  --st-warn: #fbbf24;
+  --st-warn-bg: rgba(251, 191, 36, 0.12);
+  --st-act: #60a5fa;
+  --st-act-bg: rgba(96, 165, 250, 0.12);
+  --st-ok: #4ade80;
+  --st-ok-bg: rgba(74, 222, 128, 0.12);
+
+  --focus-ring: rgba(240, 168, 64, 0.35);
+}
+
+@layer base {
+  html {
+    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-theme="carbon"] body {
+    letter-spacing: 0.008em;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-plate {
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-data {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.balance {
+  text-wrap: balance;
+}
+
+/* Smooth panel & drawer entrances (compositor-only properties) */
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-panel-in {
+  animation: panelIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel-in,
+  .animate-fade-in {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

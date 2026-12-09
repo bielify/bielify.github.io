@@ -1,0 +1,993 @@
+import React, { useEffect, useState } from 'react';
+import { ClipboardCheck, FileUp, Plus, Trash2, X } from 'lucide-react';
+import {
+  BODY_PANELS,
+  formatEur,
+  getEuropeanTimeSlots,
+  isoDaysAgo,
+  isoDaysAhead,
+  netPrice,
+  withVat,
+} from '../data/seedData';
+import {
+  AccionCarroceria,
+  CitaCalendario,
+  HojaTrabajo,
+  Inspeccion,
+  Lang,
+  Pedido,
+  PiezaTrabajo,
+  Proveedor,
+} from '../types/bielify';
+import { CarDiagram } from './CarDiagram';
+
+/* ==================== SHARED SLIDE-OVER SHELL ==================== */
+const SheetFrame: React.FC<{
+  title: string;
+  subtitle?: string;
+  wide?: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}> = ({ title, subtitle, wide, onClose, children }) => (
+  <div className="fixed inset-0 z-50 flex justify-end bg-black/45 no-print">
+    <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+    <div
+      role="dialog"
+      aria-modal="true"
+      className={`relative z-10 w-full ${
+        wide ? 'max-w-2xl' : 'max-w-lg'
+      } h-full bg-[var(--surface)] border-l border-[var(--line)] flex flex-col animate-panel-in`}
+    >
+      <div className="px-6 py-4 border-b border-[var(--line)] flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <h2 className="text-[17px] font-semibold text-[var(--ink)]">{title}</h2>
+          {subtitle && (
+            <p className="text-[12px] text-[var(--muted)] mt-0.5">{subtitle}</p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+          aria-label="Cerrar"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+    </div>
+  </div>
+);
+
+const inputCls =
+  'mt-1 w-full h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]';
+
+/* ==================== 1. NUEVA INSPECCIÓN ==================== */
+export const NewInspectionSheet: React.FC<{
+  lang: Lang;
+  operatorName: string;
+  prefill?: { matricula?: string; marca?: string; cliente?: string };
+  onClose: () => void;
+  onSubmit: (insp: Inspeccion) => void;
+  onOpenImportPdf?: () => void;
+}> = ({ lang, operatorName, prefill, onClose, onSubmit, onOpenImportPdf }) => {
+  const [matricula, setMatricula] = useState(prefill?.matricula || '');
+  const [marca, setMarca] = useState(prefill?.marca || '');
+  const [cliente, setCliente] = useState(prefill?.cliente || '');
+  const [bastidor, setBastidor] = useState('');
+  const [partRows, setPartRows] = useState<{ nombre: string; referencia: string }[]>([
+    { nombre: '', referencia: '' },
+  ]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validParts = partRows.filter((r) => r.nombre.trim());
+    if (!matricula.trim() || validParts.length === 0) return;
+
+    onSubmit({
+      id: `insp_${Date.now()}`,
+      matricula: matricula.trim().toUpperCase(),
+      marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
+      cliente: cliente.trim() || '—',
+      bastidor: bastidor.trim().toUpperCase(),
+      creada: isoDaysAgo(0),
+      anotadoPor: operatorName || 'Taller',
+      piezas: validParts.map((p, idx) => ({
+        id: `pz_${Date.now()}_${idx}`,
+        nombre: p.nombre.trim(),
+        referencia: p.referencia.trim() || undefined,
+        estado: 'pendiente',
+        precios: [],
+      })),
+    });
+    onClose();
+  };
+
+  return (
+    <SheetFrame
+      title={lang === 'en' ? 'New inspection' : 'Nueva inspección'}
+      subtitle={
+        lang === 'en'
+          ? 'Log vehicle details and parts detected by the mechanic.'
+          : 'Anota el vehículo y las piezas detectadas en la revisión.'
+      }
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {onOpenImportPdf && (
+          <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold text-[var(--ink)]">
+                {lang === 'en'
+                  ? 'Have an insurance appraisal PDF?'
+                  : '¿Tienes la peritación del seguro en PDF?'}
+              </div>
+              <div className="text-[12px] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'Auto-fill vehicle, claim details, and parts list in seconds.'
+                  : 'Extrae automáticamente el vehículo, el seguro y todas las piezas.'}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenImportPdf}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+            >
+              <FileUp className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span>{lang === 'en' ? 'Import PDF' : 'Importar PDF'}</span>
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'License plate' : 'Matrícula'} *
+            <input
+              type="text"
+              required
+              value={matricula}
+              onChange={(e) => setMatricula(e.target.value)}
+              placeholder="1234 ABC"
+              className={`${inputCls} font-plate uppercase text-[15px]`}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
+            <input
+              type="text"
+              value={marca}
+              onChange={(e) => setMarca(e.target.value)}
+              placeholder="Seat León FR"
+              className={inputCls}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Client / Insurer' : 'Cliente / aseguradora'}
+            <input
+              type="text"
+              value={cliente}
+              onChange={(e) => setCliente(e.target.value)}
+              placeholder="Ej. Mapfre · Ana Gómez"
+              className={inputCls}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'VIN (optional)' : 'Bastidor / VIN (opcional)'}
+            <input
+              type="text"
+              maxLength={17}
+              value={bastidor}
+              onChange={(e) => setBastidor(e.target.value)}
+              placeholder="VSSZZZ..."
+              className={`${inputCls} font-data uppercase text-[13px]`}
+            />
+          </label>
+        </div>
+
+        <div className="pt-2 space-y-2.5">
+          <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Needed parts' : 'Piezas necesarias'} *
+          </div>
+          {partRows.map((row, idx) => (
+            <div key={idx} className="flex items-center gap-2">
+              <input
+                type="text"
+                required={idx === 0}
+                value={row.nombre}
+                onChange={(e) =>
+                  setPartRows((prev) =>
+                    prev.map((r, i) => (i === idx ? { ...r, nombre: e.target.value } : r))
+                  )
+                }
+                placeholder={lang === 'en' ? 'Part name…' : 'Nombre de la pieza…'}
+                className="flex-1 h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
+              />
+              <input
+                type="text"
+                value={row.referencia}
+                onChange={(e) =>
+                  setPartRows((prev) =>
+                    prev.map((r, i) =>
+                      i === idx ? { ...r, referencia: e.target.value } : r
+                    )
+                  )
+                }
+                placeholder="Ref."
+                className="w-32 h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)]"
+              />
+              {partRows.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPartRows((prev) => prev.filter((_, i) => i !== idx))
+                  }
+                  className="p-2 text-[var(--faint)] hover:text-[var(--st-late)]"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() =>
+              setPartRows((prev) => [...prev, { nombre: '', referencia: '' }])
+            }
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--accent-ink)] hover:underline"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>{lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}</span>
+          </button>
+        </div>
+
+        <div className="pt-4 border-t border-[var(--line)] flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+          >
+            {lang === 'en' ? 'Cancel' : 'Cancelar'}
+          </button>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+          >
+            {lang === 'en' ? 'Save inspection' : 'Guardar inspección'}
+          </button>
+        </div>
+      </form>
+    </SheetFrame>
+  );
+};
+
+/* ==================== 2. NUEVO PEDIDO ==================== */
+export const NewOrderSheet: React.FC<{
+  lang: Lang;
+  operatorName: string;
+  proveedores: Proveedor[];
+  onClose: () => void;
+  onSubmit: (pedido: Pedido) => void;
+}> = ({ lang, operatorName, proveedores, onClose, onSubmit }) => {
+  const [matricula, setMatricula] = useState('');
+  const [marca, setMarca] = useState('');
+  const [pieza, setPieza] = useState('');
+  const [referencia, setReferencia] = useState('');
+  const [proveedor, setProveedor] = useState(proveedores[0]?.nombre || '');
+  const [precio, setPrecio] = useState('');
+  const [descuento, setDescuento] = useState('15');
+  const [fechaPedido, setFechaPedido] = useState(isoDaysAgo(0));
+
+  const parsedPrice = parseFloat(precio) || 0;
+  const parsedDisc = parseFloat(descuento) || 0;
+  const net = netPrice(parsedPrice, parsedDisc);
+  const vat = withVat(net);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!matricula.trim() || !pieza.trim() || !proveedor.trim() || parsedPrice <= 0)
+      return;
+
+    onSubmit({
+      id: `ped_${Date.now()}`,
+      matricula: matricula.trim().toUpperCase(),
+      marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
+      pieza: pieza.trim(),
+      referencia: referencia.trim() || undefined,
+      proveedor: proveedor.trim(),
+      precio: parsedPrice,
+      descuento: parsedDisc,
+      fechaPedido,
+      estado: 'pedido',
+      anotadoPor: operatorName || 'Taller',
+    });
+    onClose();
+  };
+
+  return (
+    <SheetFrame
+      title={lang === 'en' ? 'New parts order' : 'Nuevo pedido de recambio'}
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'License plate' : 'Matrícula'} *
+            <input
+              type="text"
+              required
+              value={matricula}
+              onChange={(e) => setMatricula(e.target.value)}
+              placeholder="4821 MKL"
+              className={`${inputCls} font-plate uppercase text-[15px]`}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
+            <input
+              type="text"
+              value={marca}
+              onChange={(e) => setMarca(e.target.value)}
+              placeholder="Seat León"
+              className={inputCls}
+            />
+          </label>
+        </div>
+
+        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+          {lang === 'en' ? 'Part description' : 'Pieza'} *
+          <input
+            type="text"
+            required
+            value={pieza}
+            onChange={(e) => setPieza(e.target.value)}
+            placeholder="Ej. Amortiguador delantero izquierdo"
+            className={inputCls}
+          />
+        </label>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Supplier' : 'Proveedor'} *
+            <input
+              type="text"
+              required
+              list="sheet-provs"
+              value={proveedor}
+              onChange={(e) => setProveedor(e.target.value)}
+              className={inputCls}
+            />
+            <datalist id="sheet-provs">
+              {proveedores.map((pr) => (
+                <option key={pr.nombre} value={pr.nombre} />
+              ))}
+            </datalist>
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'OEM Reference' : 'Referencia (opcional)'}
+            <input
+              type="text"
+              value={referencia}
+              onChange={(e) => setReferencia(e.target.value)}
+              className={`${inputCls} font-data`}
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            PVP (€) *
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              required
+              value={precio}
+              onChange={(e) => setPrecio(e.target.value)}
+              placeholder="150.00"
+              className={`${inputCls} font-data`}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            Dto. (%)
+            <input
+              type="number"
+              min="0"
+              max="90"
+              value={descuento}
+              onChange={(e) => setDescuento(e.target.value)}
+              className={`${inputCls} font-data`}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Order date' : 'Fecha'}
+            <input
+              type="date"
+              value={fechaPedido}
+              onChange={(e) => setFechaPedido(e.target.value)}
+              className={`${inputCls} font-data text-[13px]`}
+            />
+          </label>
+        </div>
+
+        {/* Live Net & VAT Preview */}
+        <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between text-[13px]">
+          <span className="text-[var(--muted)]">
+            {lang === 'en' ? 'Net base:' : 'Base neta:'}{' '}
+            <strong className="font-data text-[var(--ink)]">{formatEur(net)}</strong>
+          </span>
+          <span className="text-[var(--muted)]">
+            {lang === 'en' ? 'Total (21% VAT):' : 'Total con IVA (21%):'}{' '}
+            <strong className="font-data text-[var(--ink)] text-[15px]">
+              {formatEur(vat)}
+            </strong>
+          </span>
+        </div>
+
+        <div className="pt-4 border-t border-[var(--line)] flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+          >
+            {lang === 'en' ? 'Cancel' : 'Cancelar'}
+          </button>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+          >
+            {lang === 'en' ? 'Save order' : 'Guardar pedido'}
+          </button>
+        </div>
+      </form>
+    </SheetFrame>
+  );
+};
+
+/* ==================== 3. NUEVO / EDITAR TRABAJO ==================== */
+export const WorkOrderSheet: React.FC<{
+  lang: Lang;
+  operatorName: string;
+  initialHoja?: HojaTrabajo | null;
+  onClose: () => void;
+  onSubmit: (hoja: HojaTrabajo) => void;
+}> = ({ lang, operatorName, initialHoja, onClose, onSubmit }) => {
+  const [matricula, setMatricula] = useState(initialHoja?.matricula || '');
+  const [marca, setMarca] = useState(initialHoja?.marca || '');
+  const [trabajador, setTrabajador] = useState(initialHoja?.trabajador || 'Miguel Ángel');
+  const [fechaRecepcion, setFechaRecepcion] = useState(
+    initialHoja?.fechaRecepcion || isoDaysAgo(0)
+  );
+  const [fechaEntrega, setFechaEntrega] = useState(
+    initialHoja?.fechaEntrega || isoDaysAhead(3)
+  );
+  const [notas, setNotas] = useState(initialHoja?.notas || '');
+  const [piezas, setPiezas] = useState<PiezaTrabajo[]>(initialHoja?.piezas || []);
+
+  useEffect(() => {
+    if (initialHoja) {
+      setMatricula(initialHoja.matricula);
+      setMarca(initialHoja.marca);
+      setTrabajador(initialHoja.trabajador);
+      setFechaRecepcion(initialHoja.fechaRecepcion);
+      setFechaEntrega(initialHoja.fechaEntrega);
+      setNotas(initialHoja.notas || '');
+      setPiezas(initialHoja.piezas);
+    }
+  }, [initialHoja]);
+
+  const togglePanel = (panelId: string) => {
+    setPiezas((prev) => {
+      const exists = prev.find((p) => p.id === panelId);
+      if (exists) return prev.filter((p) => p.id !== panelId);
+      const def = BODY_PANELS.find((b) => b.id === panelId);
+      return [
+        ...prev,
+        {
+          id: panelId,
+          nombre: def ? (lang === 'en' ? def.labelEn : def.labelEs) : panelId,
+          acciones: ['reparar', 'pintar'],
+          nota: '',
+        },
+      ];
+    });
+  };
+
+  const toggleAction = (panelId: string, action: AccionCarroceria) => {
+    setPiezas((prev) =>
+      prev.map((p) => {
+        if (p.id !== panelId) return p;
+        const has = p.acciones.includes(action);
+        const nextActions = has
+          ? p.acciones.filter((a) => a !== action)
+          : [...p.acciones, action];
+        return {
+          ...p,
+          acciones: nextActions.length ? nextActions : [action],
+        };
+      })
+    );
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!matricula.trim() || piezas.length === 0) return;
+
+    onSubmit({
+      id: initialHoja?.id || `hoj_${Date.now()}`,
+      matricula: matricula.trim().toUpperCase(),
+      marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
+      trabajador: trabajador.trim() || 'Taller',
+      fechaRecepcion,
+      fechaEntrega,
+      piezas,
+      notas: notas.trim() || undefined,
+      estado: initialHoja?.estado || 'abierta',
+      anotadoPor: initialHoja?.anotadoPor || operatorName || 'Taller',
+    });
+    onClose();
+  };
+
+  const actionDefs: { id: AccionCarroceria; es: string; en: string }[] = [
+    { id: 'reparar', es: 'Reparar', en: 'Repair' },
+    { id: 'sustituir', es: 'Sustituir', en: 'Replace' },
+    { id: 'pintar', es: 'Pintar', en: 'Paint' },
+  ];
+
+  return (
+    <SheetFrame
+      wide
+      title={
+        initialHoja
+          ? lang === 'en'
+            ? 'Edit work order'
+            : 'Editar hoja de trabajo'
+          : lang === 'en'
+          ? 'New work order'
+          : 'Nueva hoja de trabajo'
+      }
+      subtitle={
+        lang === 'en'
+          ? 'Click panels on the vehicle schematic and specify repair, replace, or paint.'
+          : 'Marca las piezas en el esquema del coche e indica qué hacer en cada una.'
+      }
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'License plate' : 'Matrícula'} *
+            <input
+              type="text"
+              required
+              value={matricula}
+              onChange={(e) => setMatricula(e.target.value)}
+              placeholder="6612 HVB"
+              className={`${inputCls} font-plate uppercase text-[15px]`}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
+            <input
+              type="text"
+              value={marca}
+              onChange={(e) => setMarca(e.target.value)}
+              placeholder="Cupra Formentor"
+              className={inputCls}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Technician' : 'Técnico'}
+            <input
+              type="text"
+              value={trabajador}
+              onChange={(e) => setTrabajador(e.target.value)}
+              placeholder="Miguel Ángel"
+              className={inputCls}
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Reception date' : 'Fecha de recepción'}
+            <input
+              type="date"
+              value={fechaRecepcion}
+              onChange={(e) => setFechaRecepcion(e.target.value)}
+              className={`${inputCls} font-data text-[13px]`}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Target delivery' : 'Fecha de entrega'}
+            <input
+              type="date"
+              value={fechaEntrega}
+              onChange={(e) => setFechaEntrega(e.target.value)}
+              className={`${inputCls} font-data text-[13px]`}
+            />
+          </label>
+        </div>
+
+        {/* Interactive Car Schematic */}
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[13px] font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Body panels' : 'Piezas de carrocería'}
+            </span>
+            <span className="font-data text-[12px] text-[var(--muted)] tabular">
+              {piezas.length} {lang === 'en' ? 'selected' : 'marcadas'}
+            </span>
+          </div>
+          <CarDiagram
+            selectedIds={piezas.map((p) => p.id)}
+            onToggle={togglePanel}
+            lang={lang}
+          />
+        </div>
+
+        {/* Per-Panel Operations */}
+        {piezas.length > 0 && (
+          <div className="space-y-2 border-t border-[var(--line)] pt-4">
+            <div className="text-[13px] font-semibold text-[var(--ink)]">
+              {lang === 'en'
+                ? 'Operations per selected panel'
+                : 'Qué hay que hacer en cada pieza'}
+            </div>
+            <div className="divide-y divide-[var(--line-soft)] border border-[var(--line)] rounded-lg overflow-hidden">
+              {piezas.map((pz, idx) => (
+                <div
+                  key={pz.id}
+                  className="p-3 bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-data text-[12px] font-semibold text-[var(--muted)]">
+                      {idx + 1}.
+                    </span>
+                    <span className="text-[13px] font-medium text-[var(--ink)] truncate">
+                      {pz.nombre}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {actionDefs.map((act) => {
+                      const active = pz.acciones.includes(act.id);
+                      return (
+                        <button
+                          key={act.id}
+                          type="button"
+                          onClick={() => toggleAction(pz.id, act.id)}
+                          className={`px-2.5 py-1 rounded text-[12px] font-semibold border transition-colors ${
+                            active
+                              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                              : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+                          }`}
+                        >
+                          {lang === 'en' ? act.en : act.es}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+          {lang === 'en' ? 'Paint code & technician notes' : 'Código de pintura e indicaciones'}
+          <textarea
+            rows={2}
+            value={notas}
+            onChange={(e) => setNotas(e.target.value)}
+            placeholder={
+              lang === 'en'
+                ? 'Paint code, blending notes, special checks…'
+                : 'Color, código de pintura, avisos para el técnico…'
+            }
+            className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
+          />
+        </label>
+
+        <div className="pt-4 border-t border-[var(--line)] flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+          >
+            {lang === 'en' ? 'Cancel' : 'Cancelar'}
+          </button>
+          <button
+            type="submit"
+            disabled={piezas.length === 0}
+            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40"
+          >
+            {lang === 'en' ? 'Save work order' : 'Guardar hoja de trabajo'}
+          </button>
+        </div>
+      </form>
+    </SheetFrame>
+  );
+};
+
+/* ==================== 4. NUEVA / EDITAR CITA ==================== */
+export const AppointmentSheet: React.FC<{
+  lang: Lang;
+  defaultDate?: string;
+  initialCita?: CitaCalendario | null;
+  onClose: () => void;
+  onSubmit: (cita: CitaCalendario) => void;
+  onDelete?: (id: string) => void;
+  onCreateInspection?: (cita: CitaCalendario) => void;
+}> = ({
+  lang,
+  defaultDate,
+  initialCita,
+  onClose,
+  onSubmit,
+  onDelete,
+  onCreateInspection,
+}) => {
+  const isEditing = !!initialCita;
+  const [fecha, setFecha] = useState(initialCita?.fecha || defaultDate || isoDaysAgo(0));
+  const [hora, setHora] = useState(initialCita?.hora || '09:00');
+  const [matricula, setMatricula] = useState(initialCita?.matricula || '');
+  const [marca, setMarca] = useState(initialCita?.marca || '');
+  const [cliente, setCliente] = useState(initialCita?.cliente || '');
+  const [telefono, setTelefono] = useState(initialCita?.telefono || '');
+  const [tipo, setTipo] = useState<CitaCalendario['tipo']>(
+    initialCita?.tipo || 'inspeccion'
+  );
+  const [motivo, setMotivo] = useState(initialCita?.motivo || '');
+  const [notas, setNotas] = useState(initialCita?.notas || '');
+
+  useEffect(() => {
+    if (initialCita) {
+      setFecha(initialCita.fecha);
+      setHora(initialCita.hora);
+      setMatricula(initialCita.matricula);
+      setMarca(initialCita.marca);
+      setCliente(initialCita.cliente);
+      setTelefono(initialCita.telefono || '');
+      setTipo(initialCita.tipo);
+      setMotivo(initialCita.motivo);
+      setNotas(initialCita.notas || '');
+    }
+  }, [initialCita]);
+
+  const timeSlots = getEuropeanTimeSlots(hora);
+
+  const buildCurrentCita = (): CitaCalendario => ({
+    id: initialCita?.id || `cita_${Date.now()}`,
+    fecha,
+    hora,
+    matricula: matricula.trim().toUpperCase(),
+    marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
+    cliente: cliente.trim() || '—',
+    telefono: telefono.trim() || undefined,
+    tipo,
+    motivo: motivo.trim(),
+    notas: notas.trim() || undefined,
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!matricula.trim() || !motivo.trim()) return;
+    onSubmit(buildCurrentCita());
+    onClose();
+  };
+
+  return (
+    <SheetFrame
+      title={
+        isEditing
+          ? lang === 'en'
+            ? 'Edit appointment'
+            : 'Editar cita'
+          : lang === 'en'
+          ? 'New appointment'
+          : 'Nueva cita de taller'
+      }
+      subtitle={
+        isEditing
+          ? lang === 'en'
+            ? 'Update time, date, requested repair, or client details.'
+            : 'Modifica la fecha, hora (24 h), reparación solicitada o datos del cliente.'
+          : lang === 'en'
+          ? 'Schedule in 24-hour European time (08:00–20:00).'
+          : 'Programa la cita en horario europeo de 24 horas (08:00–20:00).'
+      }
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {isEditing && onCreateInspection && (
+          <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Vehicle arrived?' : '¿Ya está el coche en el taller?'}
+              </div>
+              <div className="text-[12px] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'Start an inspection pre-filled with this vehicle.'
+                  : 'Abre una inspección con esta matrícula y cliente.'}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onCreateInspection(buildCurrentCita())}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+            >
+              <ClipboardCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-4">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Date' : 'Fecha'} *
+            <input
+              type="date"
+              required
+              value={fecha}
+              onChange={(e) => setFecha(e.target.value)}
+              className={`${inputCls} font-data text-[13px]`}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Time (24h)' : 'Hora (24 h)'} *
+            <select
+              required
+              value={hora}
+              onChange={(e) => setHora(e.target.value)}
+              className={`${inputCls} font-data text-[14px] tabular`}
+            >
+              {timeSlots.map((slot) => (
+                <option key={slot} value={slot}>
+                  {slot}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'License plate' : 'Matrícula'} *
+            <input
+              type="text"
+              required
+              value={matricula}
+              onChange={(e) => setMatricula(e.target.value)}
+              placeholder="1234 ABC"
+              className={`${inputCls} font-plate uppercase text-[15px]`}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
+            <input
+              type="text"
+              value={marca}
+              onChange={(e) => setMarca(e.target.value)}
+              placeholder="Peugeot 3008"
+              className={inputCls}
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Client' : 'Cliente'}
+            <input
+              type="text"
+              value={cliente}
+              onChange={(e) => setCliente(e.target.value)}
+              placeholder={lang === 'en' ? 'Client name' : 'Nombre del cliente'}
+              className={inputCls}
+            />
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Phone (optional)' : 'Teléfono (opcional)'}
+            <input
+              type="tel"
+              value={telefono}
+              onChange={(e) => setTelefono(e.target.value)}
+              placeholder="+34 600 000 000"
+              className={`${inputCls} font-data text-[13px]`}
+            />
+          </label>
+        </div>
+
+        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+          {lang === 'en' ? 'Category' : 'Tipo de cita'}
+          <select
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value as CitaCalendario['tipo'])}
+            className={inputCls}
+          >
+            <option value="inspeccion">
+              {lang === 'en' ? 'Inspection' : 'Inspección'}
+            </option>
+            <option value="carroceria">
+              {lang === 'en' ? 'Bodywork' : 'Chapa y pintura'}
+            </option>
+            <option value="mantenimiento">
+              {lang === 'en' ? 'Maintenance' : 'Mantenimiento'}
+            </option>
+            <option value="entrega">
+              {lang === 'en' ? 'Handover' : 'Entrega'}
+            </option>
+          </select>
+        </label>
+
+        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+          {lang === 'en' ? 'Service reason' : 'Motivo de la cita'} *
+          <input
+            type="text"
+            required
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+            placeholder={
+              lang === 'en'
+                ? 'e.g. Front brake inspection and estimate'
+                : 'Ej. Peritación golpe lateral y presupuesto'
+            }
+            className={inputCls}
+          />
+        </label>
+
+        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+          {lang === 'en' ? 'Extra notes (optional)' : 'Notas adicionales (opcional)'}
+          <textarea
+            rows={3}
+            value={notas}
+            onChange={(e) => setNotas(e.target.value)}
+            placeholder={
+              lang === 'en'
+                ? 'Client requests, insurer adjuster details, pickup deadline…'
+                : 'Avisos del cliente, cita con perito, hora límite de entrega…'
+            }
+            className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+          />
+        </label>
+
+        <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between gap-2">
+          <div>
+            {isEditing && onDelete && initialCita && (
+              <button
+                type="button"
+                onClick={() => {
+                  onDelete(initialCita.id);
+                  onClose();
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-medium text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Delete' : 'Eliminar'}</span>
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            >
+              {lang === 'en' ? 'Cancel' : 'Cancelar'}
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+            >
+              {isEditing
+                ? lang === 'en'
+                  ? 'Save changes'
+                  : 'Guardar cambios'
+                : lang === 'en'
+                ? 'Save appointment'
+                : 'Guardar cita'}
+            </button>
+          </div>
+        </div>
+      </form>
+    </SheetFrame>
+  );
+};

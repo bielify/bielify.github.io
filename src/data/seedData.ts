@@ -1,0 +1,762 @@
+import {
+  CitaCalendario,
+  HojaTrabajo,
+  Inspeccion,
+  Lang,
+  Pedido,
+  PeritacionExtraida,
+  Proveedor,
+} from '../types/bielify';
+
+export const IVA_RATE = 0.21;
+
+export function isoDaysAgo(daysAgo: number): string {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - daysAgo);
+  return d.toISOString().slice(0, 10);
+}
+
+export function isoDaysAhead(daysAhead: number): string {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + daysAhead);
+  return d.toISOString().slice(0, 10);
+}
+
+export function daysSince(iso?: string): number {
+  if (!iso) return 0;
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return 0;
+  const dt = new Date(y, m - 1, d);
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((now.getTime() - dt.getTime()) / 86400000));
+}
+
+export function netPrice(price: number, discount: number): number {
+  const p = Number(price) || 0;
+  const d = Math.min(100, Math.max(0, Number(discount) || 0));
+  return p * (1 - d / 100);
+}
+
+export function withVat(amount: number): number {
+  return amount * (1 + IVA_RATE);
+}
+
+export function formatEur(amount: number): string {
+  return new Intl.NumberFormat('es-ES', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+export function formatShortDate(iso?: string, lang: Lang = 'es'): string {
+  if (!iso) return '—';
+  const diff = daysSince(iso);
+  if (diff === 0) return lang === 'en' ? 'Today' : 'Hoy';
+  if (diff === 1) return lang === 'en' ? 'Yesterday' : 'Ayer';
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
+    day: '2-digit',
+    month: 'short',
+  });
+}
+
+export const EUROPEAN_TIME_SLOTS: string[] = (() => {
+  const slots: string[] = [];
+  for (let h = 8; h <= 20; h++) {
+    for (let m = 0; m < 60; m += 15) {
+      if (h === 20 && m > 0) break;
+      slots.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    }
+  }
+  return slots;
+})();
+
+export function getEuropeanTimeSlots(current?: string): string[] {
+  if (!current || EUROPEAN_TIME_SLOTS.includes(current)) {
+    return EUROPEAN_TIME_SLOTS;
+  }
+  return [...EUROPEAN_TIME_SLOTS, current].sort();
+}
+
+export const BODY_PANELS: { id: string; labelEs: string; labelEn: string }[] = [
+  { id: 'paragolpes-del', labelEs: 'Paragolpes delantero', labelEn: 'Front bumper' },
+  { id: 'capo', labelEs: 'Capó', labelEn: 'Hood / Bonnet' },
+  { id: 'techo', labelEs: 'Techo', labelEn: 'Roof' },
+  { id: 'porton', labelEs: 'Portón / maletero', labelEn: 'Tailgate / Trunk' },
+  { id: 'paragolpes-tras', labelEs: 'Paragolpes trasero', labelEn: 'Rear bumper' },
+  { id: 'aleta-del-izq', labelEs: 'Aleta del. izquierda', labelEn: 'Front left fender' },
+  { id: 'puerta-del-izq', labelEs: 'Puerta del. izquierda', labelEn: 'Front left door' },
+  { id: 'puerta-tras-izq', labelEs: 'Puerta tras. izquierda', labelEn: 'Rear left door' },
+  { id: 'aleta-tras-izq', labelEs: 'Aleta tras. izquierda', labelEn: 'Rear left quarter' },
+  { id: 'estribo-izq', labelEs: 'Estribo izquierdo', labelEn: 'Left sill' },
+  { id: 'aleta-del-der', labelEs: 'Aleta del. derecha', labelEn: 'Front right fender' },
+  { id: 'puerta-del-der', labelEs: 'Puerta del. derecha', labelEn: 'Front right door' },
+  { id: 'puerta-tras-der', labelEs: 'Puerta tras. derecha', labelEn: 'Rear right door' },
+  { id: 'aleta-tras-der', labelEs: 'Aleta tras. derecha', labelEn: 'Rear right quarter' },
+  { id: 'estribo-der', labelEs: 'Estribo derecho', labelEn: 'Right sill' },
+  { id: 'retrovisor-izq', labelEs: 'Retrovisor izquierdo', labelEn: 'Left mirror' },
+  { id: 'retrovisor-der', labelEs: 'Retrovisor derecho', labelEn: 'Right mirror' },
+  { id: 'bajos', labelEs: 'Bajos', labelEn: 'Underbody' },
+];
+
+export const INITIAL_PROVEEDORES: Proveedor[] = [
+  { nombre: 'Recambios Levante', telefono: '+34 612 340 891' },
+  { nombre: 'AutoParts Iberia', telefono: '+34 644 218 502' },
+  { nombre: 'Grupo AD Centro', telefono: '+34 699 410 330' },
+  { nombre: 'Recambios Oficial VAG', telefono: '+34 622 874 115' },
+];
+
+export const INITIAL_INSPECCIONES: Inspeccion[] = [
+  {
+    id: 'insp_1',
+    matricula: '4821 MKL',
+    marca: 'Seat León FR 1.5 TSI',
+    cliente: 'Carlos Mendoza',
+    bastidor: 'VSSZZZKLZPR048219',
+    fechaMatriculacion: '14/05/23',
+    creada: isoDaysAgo(2),
+    anotadoPor: 'Javi',
+    piezas: [
+      {
+        id: 'pz_101',
+        nombre: 'Faro delantero derecho Full LED',
+        referencia: '5FA941008B',
+        estado: 'pedido',
+        precios: [
+          { id: 'q1', proveedor: 'Recambios Oficial VAG', precio: 485, descuento: 18, plazo: '24h' },
+          { id: 'q2', proveedor: 'Recambios Levante', precio: 420, descuento: 15, plazo: '48h' },
+        ],
+        precioCliente: 560,
+      },
+      {
+        id: 'pz_102',
+        nombre: 'Rejilla paragolpes inferior',
+        referencia: '5FA853667A',
+        estado: 'pendiente',
+        precios: [
+          { id: 'q3', proveedor: 'Recambios Levante', precio: 96, descuento: 20, plazo: '24h' },
+        ],
+        precioCliente: 135,
+      },
+      {
+        id: 'pz_103',
+        nombre: 'Sensor aparcamiento delantero (x2)',
+        referencia: '5WA919275B',
+        estado: 'pendiente',
+        precios: [],
+      },
+    ],
+  },
+  {
+    id: 'insp_2',
+    matricula: '7390 JTR',
+    marca: 'Volkswagen Golf 8 2.0 TDI',
+    cliente: 'Mapfre · Laura Sanz',
+    bastidor: 'WVWZZZCDZNW173902',
+    fechaMatriculacion: '22/09/21',
+    creada: isoDaysAgo(1),
+    anotadoPor: 'Elena',
+    seguro: {
+      compania: 'Mapfre',
+      numeroSiniestro: '2026/410982',
+      perito: 'A. Morales',
+      fechaPeritacion: isoDaysAgo(1),
+      plataforma: 'Audatex',
+    },
+    piezas: [
+      {
+        id: 'pz_201',
+        nombre: 'Kit embrague + volante bimasa',
+        referencia: 'LUK-600038800',
+        estado: 'pendiente',
+        precioPerito: 580,
+        precios: [
+          { id: 'q4', proveedor: 'Grupo AD Centro', precio: 640, descuento: 28, plazo: 'Mismo día' },
+          { id: 'q5', proveedor: 'AutoParts Iberia', precio: 615, descuento: 22, plazo: '24h' },
+        ],
+        precioCliente: 710,
+      },
+      {
+        id: 'pz_202',
+        nombre: 'Retén cigüeñal trasero',
+        referencia: '04L103171',
+        estado: 'pendiente',
+        precioPerito: 46,
+        precios: [
+          { id: 'q6', proveedor: 'Grupo AD Centro', precio: 54, descuento: 25, plazo: 'Mismo día' },
+        ],
+        precioCliente: 78,
+      },
+    ],
+  },
+  {
+    id: 'insp_3',
+    matricula: '2156 KLP',
+    marca: 'Peugeot 3008 Allure',
+    cliente: 'David Ortega',
+    bastidor: 'VF3MCYHZJKS215684',
+    fechaMatriculacion: '03/11/19',
+    creada: isoDaysAgo(0),
+    anotadoPor: 'Javi',
+    piezas: [
+      {
+        id: 'pz_301',
+        nombre: 'Discos de freno delanteros (juego)',
+        referencia: 'BRM-09C89411',
+        estado: 'pendiente',
+        precios: [],
+      },
+      {
+        id: 'pz_302',
+        nombre: 'Pastillas freno delanteras',
+        referencia: 'BRM-P61134',
+        estado: 'pendiente',
+        precios: [],
+      },
+    ],
+  },
+  {
+    id: 'insp_4',
+    matricula: '6612 HVB',
+    marca: 'Cupra Formentor VZ',
+    cliente: 'Mutua Madrileña · A. Ruiz',
+    bastidor: 'VSSZZZKMZPR066127',
+    fechaMatriculacion: '18/02/24',
+    creada: isoDaysAgo(5),
+    anotadoPor: 'Elena',
+    seguro: {
+      compania: 'Mutua Madrileña',
+      numeroSiniestro: 'MM-26-77310',
+      perito: 'Gabinete Pericial Levante',
+      fechaPeritacion: isoDaysAgo(5),
+      plataforma: 'GT Motive',
+    },
+    piezas: [
+      {
+        id: 'pz_401',
+        nombre: 'Aleta delantera izquierda',
+        referencia: '5FF821105',
+        estado: 'pedido',
+        precioPerito: 254,
+        precios: [
+          { id: 'q7', proveedor: 'Recambios Oficial VAG', precio: 268, descuento: 15, plazo: '48h' },
+        ],
+        precioCliente: 340,
+      },
+    ],
+  },
+];
+
+export const SAMPLE_PERITACION: PeritacionExtraida = {
+  vehiculo: {
+    matricula: '1945 MNP',
+    marca: 'Hyundai Tucson 1.6 TGDI N-Line',
+    bastidor: 'TMAJC81BGNJ194582',
+    fechaMatriculacion: '11/04/2023',
+    cliente: 'Roberto Gil Fernández',
+  },
+  seguro: {
+    compania: 'AXA Seguros',
+    numeroSiniestro: 'AXA-2026-904518',
+    perito: 'Carlos Navarro (Peritaciones Mediterráneo)',
+    fechaPeritacion: isoDaysAgo(0),
+    plataforma: 'Audatex',
+    archivoNombre: 'Valoracion_Audatex_1945MNP_AXA.pdf',
+    totalValoracion: 2486.4,
+  },
+  piezas: [
+    {
+      nombre: 'Paragolpes delantero imprimado (con sensores)',
+      referencia: '86511N7510',
+      precioPerito: 412.5,
+    },
+    {
+      nombre: 'Faro delantero derecho Full LED',
+      referencia: '92102N7110',
+      precioPerito: 645.0,
+    },
+    {
+      nombre: 'Aleta delantera derecha',
+      referencia: '66321N7000',
+      precioPerito: 218.8,
+    },
+    {
+      nombre: 'Guía soporte paragolpes delantero derecho',
+      referencia: '86514N7000',
+      precioPerito: 34.2,
+    },
+    {
+      nombre: 'Paso de rueda delantero derecho',
+      referencia: '86812N7000',
+      precioPerito: 62.4,
+    },
+    {
+      nombre: 'Sensor radar aparcamiento delantero derecho',
+      referencia: '99310N7000',
+      precioPerito: 118.0,
+      nota: 'Comprobar cableado al desmontar',
+    },
+  ],
+  trabajosCarroceria: [
+    {
+      panelId: 'paragolpes-del',
+      nombre: 'Paragolpes delantero',
+      acciones: ['sustituir', 'pintar'],
+      nota: 'Sustituir y pintar en color carrocería',
+    },
+    {
+      panelId: 'aleta-del-der',
+      nombre: 'Aleta del. derecha',
+      acciones: ['sustituir', 'pintar'],
+    },
+    {
+      panelId: 'puerta-del-der',
+      nombre: 'Puerta del. derecha',
+      acciones: ['pintar'],
+      nota: 'Difuminado de color por proximidad',
+    },
+    {
+      panelId: 'capo',
+      nombre: 'Capó',
+      acciones: ['reparar', 'pintar'],
+      nota: 'Pequeña deformación esquina derecha (1,5 h chapa)',
+    },
+  ],
+  resumenNotas:
+    'Color Gris Amazon (A5G) bicapa. Incluida calibración cámara/sensor frontal tras montaje del paragolpes. Difuminar puerta delantera derecha.',
+};
+
+export const HISTORICAL_PEDIDOS: Pedido[] = [
+  {
+    id: 'ped_h1',
+    matricula: '5502 KBG',
+    marca: 'Renault Megane Zen',
+    pieza: 'Bomba de agua auxiliar + refrigerante',
+    referencia: '210105296R',
+    proveedor: 'Grupo AD Centro',
+    precio: 112,
+    descuento: 25,
+    fechaPedido: isoDaysAgo(11),
+    estado: 'recibido',
+    fechaRecibido: isoDaysAgo(8),
+    anotadoPor: 'Elena',
+  },
+  {
+    id: 'ped_h2',
+    matricula: '1490 JKL',
+    marca: 'Ford Focus ST-Line',
+    pieza: 'Amortiguadores delanteros (pareja)',
+    referencia: 'SACHS-318204',
+    proveedor: 'AutoParts Iberia',
+    precio: 248,
+    descuento: 24,
+    fechaPedido: isoDaysAgo(36),
+    estado: 'recibido',
+    fechaRecibido: isoDaysAgo(33),
+    anotadoPor: 'Javi',
+  },
+  {
+    id: 'ped_h3',
+    matricula: '1490 JKL',
+    marca: 'Ford Focus ST-Line',
+    pieza: 'Copelas amortiguador delanteras (x2)',
+    referencia: 'SKF-VKDA35424',
+    proveedor: 'AutoParts Iberia',
+    precio: 74,
+    descuento: 20,
+    fechaPedido: isoDaysAgo(36),
+    estado: 'recibido',
+    fechaRecibido: isoDaysAgo(33),
+    anotadoPor: 'Javi',
+  },
+  {
+    id: 'ped_h4',
+    matricula: '3912 LPT',
+    marca: 'Hyundai i30 N-Line',
+    pieza: 'Piloto trasero izquierdo LED',
+    referencia: '92401G4100',
+    proveedor: 'Recambios Levante',
+    precio: 289,
+    descuento: 14,
+    fechaPedido: isoDaysAgo(68),
+    estado: 'recibido',
+    fechaRecibido: isoDaysAgo(65),
+    anotadoPor: 'Elena',
+  },
+  {
+    id: 'ped_h5',
+    matricula: '8024 HTR',
+    marca: 'Audi Q3 35 TDI',
+    pieza: 'Kit embrague completo',
+    referencia: 'LUK-624355000',
+    proveedor: 'Recambios Oficial VAG',
+    precio: 590,
+    descuento: 20,
+    fechaPedido: '2025-11-12',
+    estado: 'recibido',
+    fechaRecibido: '2025-11-15',
+    anotadoPor: 'Javi',
+  },
+  {
+    id: 'ped_h6',
+    matricula: '8024 HTR',
+    marca: 'Audi Q3 35 TDI',
+    pieza: 'Collarín hidráulico embrague',
+    referencia: 'LUK-510017710',
+    proveedor: 'Recambios Oficial VAG',
+    precio: 118,
+    descuento: 18,
+    fechaPedido: '2025-11-12',
+    estado: 'recibido',
+    fechaRecibido: '2025-11-15',
+    anotadoPor: 'Javi',
+  },
+  {
+    id: 'ped_h7',
+    matricula: '6190 GKM',
+    marca: 'Mercedes Clase A 200d',
+    pieza: 'Radiador intercooler',
+    referencia: 'NISSENS-96412',
+    proveedor: 'Grupo AD Centro',
+    precio: 335,
+    descuento: 26,
+    fechaPedido: '2025-09-18',
+    estado: 'recibido',
+    fechaRecibido: '2025-09-21',
+    anotadoPor: 'Elena',
+  },
+];
+
+export const INITIAL_PEDIDOS: Pedido[] = [
+  {
+    id: 'ped_1',
+    matricula: '9043 LMN',
+    marca: 'BMW Serie 3 320d',
+    pieza: 'Bomba de agua eléctrica',
+    referencia: '11518516204',
+    proveedor: 'AutoParts Iberia',
+    precio: 342,
+    descuento: 22,
+    fechaPedido: isoDaysAgo(7),
+    estado: 'pedido',
+    anotadoPor: 'Elena',
+  },
+  {
+    id: 'ped_2',
+    matricula: '9043 LMN',
+    marca: 'BMW Serie 3 320d',
+    pieza: 'Termostato principal + junta',
+    referencia: '11538507639',
+    proveedor: 'AutoParts Iberia',
+    precio: 89,
+    descuento: 18,
+    fechaPedido: isoDaysAgo(7),
+    estado: 'pedido',
+    anotadoPor: 'Elena',
+  },
+  {
+    id: 'ped_3',
+    matricula: '4821 MKL',
+    marca: 'Seat León FR 1.5 TSI',
+    pieza: 'Faro delantero derecho Full LED',
+    referencia: '5FA941008B',
+    proveedor: 'Recambios Levante',
+    precio: 420,
+    descuento: 15,
+    fechaPedido: isoDaysAgo(2),
+    estado: 'pedido',
+    inspId: 'insp_1',
+    piezaId: 'pz_101',
+    anotadoPor: 'Javi',
+  },
+  {
+    id: 'ped_4',
+    matricula: '6612 HVB',
+    marca: 'Cupra Formentor VZ',
+    pieza: 'Aleta delantera izquierda',
+    referencia: '5FF821105',
+    proveedor: 'Recambios Oficial VAG',
+    precio: 268,
+    descuento: 15,
+    fechaPedido: isoDaysAgo(5),
+    estado: 'pedido',
+    inspId: 'insp_4',
+    piezaId: 'pz_401',
+    anotadoPor: 'Elena',
+  },
+  {
+    id: 'ped_5',
+    matricula: '3318 LDK',
+    marca: 'Audi A3 Sportback',
+    pieza: 'Compresor aire acondicionado',
+    referencia: '5Q0816803H',
+    proveedor: 'Grupo AD Centro',
+    precio: 410,
+    descuento: 25,
+    fechaPedido: isoDaysAgo(4),
+    estado: 'recibido',
+    fechaRecibido: isoDaysAgo(1),
+    anotadoPor: 'Javi',
+  },
+  {
+    id: 'ped_6',
+    matricula: '5502 KBG',
+    marca: 'Renault Megane Zen',
+    pieza: 'Kit distribución + bomba agua',
+    referencia: 'INA-530062930',
+    proveedor: 'Grupo AD Centro',
+    precio: 198,
+    descuento: 30,
+    fechaPedido: isoDaysAgo(10),
+    estado: 'recibido',
+    fechaRecibido: isoDaysAgo(8),
+    anotadoPor: 'Elena',
+  },
+  {
+    id: 'ped_7',
+    matricula: '8124 JMX',
+    marca: 'Toyota Corolla Hybrid',
+    pieza: 'Paragolpes trasero imprimado',
+    referencia: '5215902C40',
+    proveedor: 'Recambios Levante',
+    precio: 315,
+    descuento: 12,
+    fechaPedido: isoDaysAgo(14),
+    estado: 'recibido',
+    fechaRecibido: isoDaysAgo(11),
+    anotadoPor: 'Javi',
+  },
+  ...HISTORICAL_PEDIDOS,
+];
+
+export const INITIAL_HOJAS: HojaTrabajo[] = [
+  {
+    id: 'hoj_1',
+    matricula: '6612 HVB',
+    marca: 'Cupra Formentor VZ',
+    trabajador: 'Miguel Ángel',
+    fechaRecepcion: isoDaysAgo(3),
+    fechaEntrega: isoDaysAhead(2),
+    estado: 'abierta',
+    anotadoPor: 'Elena',
+    notas: 'Código pintura Gris Magnetic S7S7. Difuminar puerta delantera izquierda.',
+    piezas: [
+      {
+        id: 'aleta-del-izq',
+        nombre: 'Aleta del. izquierda',
+        acciones: ['sustituir', 'pintar'],
+        nota: 'Esperando pieza VAG',
+      },
+      {
+        id: 'paragolpes-del',
+        nombre: 'Paragolpes delantero',
+        acciones: ['reparar', 'pintar'],
+        nota: 'Roce esquina izq.',
+      },
+      {
+        id: 'puerta-del-izq',
+        nombre: 'Puerta del. izquierda',
+        acciones: ['pintar'],
+        nota: 'Difuminado color',
+      },
+    ],
+  },
+  {
+    id: 'hoj_2',
+    matricula: '4821 MKL',
+    marca: 'Seat León FR 1.5 TSI',
+    trabajador: 'Raúl',
+    fechaRecepcion: isoDaysAgo(2),
+    fechaEntrega: isoDaysAhead(3),
+    estado: 'abierta',
+    anotadoPor: 'Javi',
+    notas: 'Comprobar descuadre en capó tras montar faro derecho.',
+    piezas: [
+      {
+        id: 'paragolpes-del',
+        nombre: 'Paragolpes delantero',
+        acciones: ['reparar', 'pintar'],
+      },
+      {
+        id: 'capo',
+        nombre: 'Capó',
+        acciones: ['reparar', 'pintar'],
+        nota: 'Pequeño bollo borde der.',
+      },
+    ],
+  },
+  {
+    id: 'hoj_3',
+    matricula: '8124 JMX',
+    marca: 'Toyota Corolla Hybrid',
+    trabajador: 'Miguel Ángel',
+    fechaRecepcion: isoDaysAgo(12),
+    fechaEntrega: isoDaysAgo(7),
+    estado: 'terminada',
+    fechaTerminada: isoDaysAgo(7),
+    anotadoPor: 'Elena',
+    notas: 'Blanco Perlado 070 tricapa.',
+    piezas: [
+      {
+        id: 'paragolpes-tras',
+        nombre: 'Paragolpes trasero',
+        acciones: ['sustituir', 'pintar'],
+      },
+      {
+        id: 'porton',
+        nombre: 'Portón / maletero',
+        acciones: ['reparar', 'pintar'],
+      },
+    ],
+  },
+];
+
+export const INITIAL_CITAS: CitaCalendario[] = [
+  {
+    id: 'cita_1',
+    fecha: isoDaysAgo(0),
+    hora: '09:30',
+    matricula: '2156 KLP',
+    marca: 'Peugeot 3008 Allure',
+    cliente: 'David Ortega',
+    telefono: '+34 654 128 903',
+    motivo: 'Inspección frenos delanteros y presupuesto',
+    notas: 'El cliente comenta vibración al frenar en autovía. Avisar antes de pedir discos.',
+    tipo: 'inspeccion',
+  },
+  {
+    id: 'cita_2',
+    fecha: isoDaysAgo(0),
+    hora: '12:00',
+    matricula: '3318 LDK',
+    marca: 'Audi A3 Sportback',
+    cliente: 'Sofía Navas',
+    telefono: '+34 611 490 227',
+    motivo: 'Entrega tras montaje compresor A/C',
+    notas: 'Factura lista en recepción. Confirmar carga de gas.',
+    tipo: 'entrega',
+  },
+  {
+    id: 'cita_3',
+    fecha: isoDaysAhead(1),
+    hora: '10:00',
+    matricula: '1945 MNP',
+    marca: 'Hyundai Tucson',
+    cliente: 'AXA · Roberto Gil',
+    telefono: '+34 678 302 145',
+    motivo: 'Peritación golpe lateral derecho',
+    notas: 'Viene perito de AXA a las 10:30. Trae parte amistoso.',
+    tipo: 'carroceria',
+  },
+  {
+    id: 'cita_4',
+    fecha: isoDaysAhead(2),
+    hora: '16:30',
+    matricula: '6612 HVB',
+    marca: 'Cupra Formentor VZ',
+    cliente: 'Mutua Madrileña · A. Ruiz',
+    telefono: '+34 639 815 440',
+    motivo: 'Entrega prevista de chapa y pintura',
+    notas: 'Revisar difuminado puerta delantera izquierda bajo luz natural.',
+    tipo: 'entrega',
+  },
+  {
+    id: 'cita_5',
+    fecha: isoDaysAhead(4),
+    hora: '09:00',
+    matricula: '7740 KRT',
+    marca: 'Kia Sportage',
+    cliente: 'Patricia Blanco',
+    telefono: '+34 692 741 008',
+    motivo: 'Revisión 60.000 km + filtros',
+    notas: 'Necesita coche listo antes de las 18:00.',
+    tipo: 'mantenimiento',
+  },
+];
+
+export const COPY = {
+  es: {
+    nav: {
+      inicio: 'Inicio',
+      inspecciones: 'Inspecciones',
+      pedidos: 'Pedidos',
+      trabajos: 'Hojas de trabajo',
+      calendario: 'Calendario',
+      analisis: 'Análisis',
+      ajustes: 'Ajustes',
+    },
+    groups: {
+      taller: 'Operaciones',
+      gestion: 'Gestión',
+      sistema: 'Sistema',
+    },
+    searchPlaceholder: 'Buscar matrícula, modelo, cliente o pieza…',
+    cta: {
+      inicio: 'Nueva inspección',
+      inspecciones: 'Nueva inspección',
+      pedidos: 'Nuevo pedido',
+      trabajos: 'Nuevo trabajo',
+      calendario: 'Nueva cita',
+      analisis: 'Exportar resumen',
+      ajustes: 'Crear copia',
+    },
+    greeting: 'Resumen del taller',
+    attention: 'Requiere atención hoy',
+    carsInShop: 'Coches en el taller',
+    recentActivity: 'Actividad reciente',
+    emptySearch: 'Sin resultados para tu búsqueda.',
+    withVat: 'con IVA',
+    base: 'base',
+    daysWaiting: 'días esperando',
+    overdue: 'Con retraso',
+    noQuote: 'Sin precio',
+    readyToOrder: 'Listo para pedir',
+    inTransit: 'En camino',
+    readyToFit: 'Listo para montar',
+  },
+  en: {
+    nav: {
+      inicio: 'Overview',
+      inspecciones: 'Inspections',
+      pedidos: 'Parts Orders',
+      trabajos: 'Work Orders',
+      calendario: 'Calendar',
+      analisis: 'Analytics',
+      ajustes: 'Settings',
+    },
+    groups: {
+      taller: 'Operations',
+      gestion: 'Management',
+      sistema: 'System',
+    },
+    searchPlaceholder: 'Search plate, model, client, or part…',
+    cta: {
+      inicio: 'New inspection',
+      inspecciones: 'New inspection',
+      pedidos: 'New order',
+      trabajos: 'New work order',
+      calendario: 'New appointment',
+      analisis: 'Export summary',
+      ajustes: 'Create backup',
+    },
+    greeting: 'Workshop overview',
+    attention: 'Needs attention today',
+    carsInShop: 'Vehicles in workshop',
+    recentActivity: 'Recent activity',
+    emptySearch: 'No results matching your search.',
+    withVat: 'incl. VAT',
+    base: 'excl. VAT',
+    daysWaiting: 'days waiting',
+    overdue: 'Overdue',
+    noQuote: 'Needs quote',
+    readyToOrder: 'Ready to order',
+    inTransit: 'In transit',
+    readyToFit: 'Ready to fit',
+  },
+} as const;

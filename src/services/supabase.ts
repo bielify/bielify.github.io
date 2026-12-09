@@ -1,0 +1,800 @@
+import {
+  AccionCarroceria,
+  BackupSnapshot,
+  CitaCalendario,
+  CotizacionProveedor,
+  DatosSeguro,
+  HojaTrabajo,
+  Inspeccion,
+  Pedido,
+  PiezaInspeccion,
+  PiezaTrabajo,
+  Proveedor,
+} from '../types/bielify';
+
+// ============================================================
+//  Bielify — Supabase Auth & Cloud Persistence Service
+//  100% compatible with the existing bielify.github.io database
+//  (pedido_items, inspeccion_items, hojas_trabajo, proveedores,
+//   backups, and optional citas table).
+// ============================================================
+
+const DEFAULT_SUPABASE_URL = 'https://ukvxmhsvqgzalvqikvxv.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVrdnhtaHN2cWd6YWx2cWlrdnh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMxMDI2MjMsImV4cCI6MjA5ODY3ODYyM30.TVsYfUqGvJCFeOM663qukHdAIx8JatldGJjddxmAJAQ';
+
+const PREVIEW_LOCAL_ONLY =
+  typeof (window as any).__BIELIFY_LOCAL_PREVIEW__ !== 'undefined' &&
+  Boolean((window as any).__BIELIFY_LOCAL_PREVIEW__);
+
+export const SUPABASE_URL: string = PREVIEW_LOCAL_ONLY
+  ? ''
+  : (import.meta.env.VITE_SUPABASE_URL ?? DEFAULT_SUPABASE_URL);
+
+export const SUPABASE_ANON_KEY: string = PREVIEW_LOCAL_ONLY
+  ? ''
+  : (import.meta.env.VITE_SUPABASE_ANON_KEY ?? DEFAULT_SUPABASE_ANON_KEY);
+
+export const isSupabaseConfigured = (): boolean =>
+  Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+const AUTH_KEY = 'carservice-session';
+const T_PED = 'pedido_items';
+const T_INS = 'inspeccion_items';
+const T_HOJ = 'hojas_trabajo';
+const T_BAK = 'backups';
+const T_PROV = 'proveedores';
+const T_CIT = 'citas';
+
+export interface SupabaseSession {
+  access_token: string;
+  refresh_token?: string;
+  expires_at: number;
+  email?: string;
+}
+
+let authSession: SupabaseSession | null = null;
+let onSessionExpiredCallback: (() => void) | null = null;
+
+export function setOnSessionExpired(cb: (() => void) | null) {
+  onSessionExpiredCallback = cb;
+}
+
+export function loadStoredSession(): SupabaseSession | null {
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    authSession = raw ? (JSON.parse(raw) as SupabaseSession) : null;
+  } catch {
+    authSession = null;
+  }
+  return authSession;
+}
+
+export function getStoredSession(): SupabaseSession | null {
+  return authSession;
+}
+
+export function hasValidSession(): boolean {
+  return Boolean(authSession && authSession.access_token);
+}
+
+function storeSession(j: any, emailFallback?: string): SupabaseSession {
+  const expiresAt = j.expires_at
+    ? j.expires_at * 1000
+    : Date.now() + (j.expires_in || 3600) * 1000;
+  authSession = {
+    access_token: j.access_token,
+    refresh_token: j.refresh_token,
+    expires_at: expiresAt,
+    email: j.user?.email || emailFallback || authSession?.email,
+  };
+  try {
+    localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return authSession;
+}
+
+export function clearStoredSession() {
+  authSession = null;
+  try {
+    localStorage.removeItem(AUTH_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+export async function signInSupabase(
+  email: string,
+  password: string
+): Promise<SupabaseSession> {
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase no está configurado en este entorno.');
+  }
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) {
+    throw new Error(
+      res.status === 400
+        ? 'Correo o contraseña incorrectos.'
+        : 'No se pudo iniciar sesión. Revisa tu conexión.'
+    );
+  }
+  const data = await res.json();
+  return storeSession(data, email);
+}
+
+export async function signUpSupabase(
+  email: string,
+  password: string,
+  metadata?: { workshopName?: string; operatorName?: string }
+): Promise<{ session: SupabaseSession | null; needsConfirmation: boolean }> {
+  if (!isSupabaseConfigured()) {
+    throw new Error('Supabase no está configurado en este entorno.');
+  }
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      email,
+      password,
+      data: metadata,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      data?.msg ||
+        data?.error_description ||
+        data?.message ||
+        'No se pudo crear la cuenta en Supabase.'
+    );
+  }
+  if (data?.access_token) {
+    return { session: storeSession(data, email), needsConfirmation: false };
+  }
+  return { session: null, needsConfirmation: true };
+}
+
+export async function refreshSupabaseSession(): Promise<boolean> {
+  if (!isSupabaseConfigured() || !authSession?.refresh_token) return false;
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ refresh_token: authSession.refresh_token }),
+      }
+    );
+    if (!res.ok) return false;
+    storeSession(await res.json());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function signOutSupabase(): Promise<void> {
+  if (isSupabaseConfigured() && authSession?.access_token) {
+    try {
+      await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${authSession.access_token}`,
+        },
+      });
+    } catch {
+      // Ignore network errors on logout
+    }
+  }
+  clearStoredSession();
+}
+
+function authBearer(): string {
+  return authSession?.access_token || SUPABASE_ANON_KEY;
+}
+
+async function sbFetch(url: string, options: RequestInit = {}): Promise<Response> {
+  const doFetch = () =>
+    fetch(url, {
+      ...options,
+      headers: {
+        ...(options.headers || {}),
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${authBearer()}`,
+      },
+    });
+
+  let res = await doFetch();
+  if (res.status === 401 && authSession) {
+    const refreshed = await refreshSupabaseSession();
+    if (refreshed) res = await doFetch();
+    if (res.status === 401) {
+      clearStoredSession();
+      onSessionExpiredCallback?.();
+      throw new Error('Sesión caducada');
+    }
+  }
+  return res;
+}
+
+// Optional columns added over time — strip gracefully if DB hasn't run newer migrations yet
+const OPTIONAL_COLS = [
+  'cliente',
+  'anotado_por',
+  'insp_id',
+  'pieza_id',
+  'referencia',
+  'seguro',
+];
+const missingCols = new Set<string>();
+
+function stripMissingCols<T extends Record<string, any>>(row: T): Record<string, any> {
+  if (missingCols.size === 0) return row;
+  const out: Record<string, any> = {};
+  for (const k of Object.keys(row)) {
+    if (!missingCols.has(k)) out[k] = row[k];
+  }
+  return out;
+}
+
+function detectMissingCol(err: unknown): string | null {
+  const msg = String((err as any)?.message || err || '');
+  return (
+    OPTIONAL_COLS.find(
+      (c) => !missingCols.has(c) && new RegExp(`\\b${c}\\b`).test(msg)
+    ) || null
+  );
+}
+
+async function withAvailableCols<T>(action: () => Promise<T>): Promise<T> {
+  try {
+    return await action();
+  } catch (e) {
+    const col = detectMissingCol(e);
+    if (!col) throw e;
+    missingCols.add(col);
+    return withAvailableCols(action);
+  }
+}
+
+async function sbUpsertRow(
+  table: string,
+  rowObj: Record<string, any>,
+  conflictCol = 'id'
+): Promise<void> {
+  const res = await sbFetch(
+    `${SUPABASE_URL}/rest/v1/${table}?on_conflict=${conflictCol}`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates',
+      },
+      body: JSON.stringify(rowObj),
+    }
+  );
+  if (!res.ok) {
+    throw new Error(`${table} upsert ${res.status} ${await res.text().catch(() => '')}`);
+  }
+}
+
+async function sbInsertMany(
+  table: string,
+  rowObjs: Record<string, any>[]
+): Promise<void> {
+  if (!rowObjs.length) return;
+  const res = await sbFetch(`${SUPABASE_URL}/rest/v1/${table}?on_conflict=id`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates',
+    },
+    body: JSON.stringify(rowObjs),
+  });
+  if (!res.ok) {
+    throw new Error(
+      `${table} insert-many ${res.status} ${await res.text().catch(() => '')}`
+    );
+  }
+}
+
+async function sbDeleteRow(table: string, id: string): Promise<void> {
+  const res = await sbFetch(
+    `${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`,
+    { method: 'DELETE' }
+  );
+  if (!res.ok) throw new Error(`${table} delete ${res.status}`);
+}
+
+// ============================================================
+//  Row Mappers (camelCase <-> snake_case)
+// ============================================================
+
+function pedidoToRow(p: Pedido): Record<string, any> {
+  return {
+    id: p.id,
+    matricula: p.matricula,
+    marca: p.marca || null,
+    pieza: p.pieza,
+    referencia: p.referencia || null,
+    proveedor: p.proveedor,
+    precio: Number.isFinite(p.precio) ? p.precio : null,
+    descuento: Number.isFinite(p.descuento) ? p.descuento : 0,
+    fecha_pedido: p.fechaPedido || null,
+    estado: p.estado || 'pedido',
+    fecha_recibido: p.fechaRecibido || null,
+    insp_id: p.inspId || null,
+    pieza_id: p.piezaId || null,
+    anotado_por: p.anotadoPor || null,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function rowToPedido(r: any): Pedido {
+  return {
+    id: String(r.id),
+    matricula: r.matricula || '',
+    marca: r.marca || '',
+    pieza: r.pieza || '',
+    referencia: r.referencia || undefined,
+    proveedor: r.proveedor || '',
+    precio: r.precio != null ? Number(r.precio) : 0,
+    descuento: r.descuento != null ? Number(r.descuento) : 0,
+    fechaPedido: r.fecha_pedido || new Date().toISOString().slice(0, 10),
+    estado: r.estado === 'recibido' ? 'recibido' : 'pedido',
+    fechaRecibido: r.fecha_recibido || undefined,
+    inspId: r.insp_id || undefined,
+    piezaId: r.pieza_id || undefined,
+    anotadoPor: r.anotado_por || undefined,
+  };
+}
+
+function normalizePiezaInsp(raw: any, idx: number): PiezaInspeccion {
+  const rawQuotes = Array.isArray(raw?.precios) ? raw.precios : [];
+  const precios: CotizacionProveedor[] = rawQuotes
+    .filter((q: any) => q && (q.proveedor || q.precio != null))
+    .map((q: any, qIdx: number) => ({
+      id: String(q.id || `q_${idx}_${qIdx}`),
+      proveedor: String(q.proveedor || ''),
+      precio: Number(q.precio) || 0,
+      descuento: Number(q.descuento) || 0,
+      plazo: q.plazo ? String(q.plazo) : undefined,
+    }));
+
+  const estado =
+    raw?.estado === 'pedido' || raw?.estado === 'en-pedido'
+      ? raw.estado
+      : 'pendiente';
+
+  return {
+    id: String(raw?.id || `pz_${Date.now()}_${idx}`),
+    nombre: String(raw?.nombre || raw?.pieza || ''),
+    referencia: raw?.referencia ? String(raw.referencia) : undefined,
+    estado,
+    precios,
+    precioPerito:
+      raw?.precioPerito != null && Number(raw.precioPerito) > 0
+        ? Number(raw.precioPerito)
+        : undefined,
+    precioCliente:
+      raw?.precioCliente != null && Number(raw.precioCliente) > 0
+        ? Number(raw.precioCliente)
+        : undefined,
+    nota: raw?.nota ? String(raw.nota) : undefined,
+  };
+}
+
+function inspToRow(insp: Inspeccion): Record<string, any> {
+  return {
+    id: insp.id,
+    matricula: insp.matricula,
+    marca: insp.marca || null,
+    cliente: insp.cliente || null,
+    anotado_por: insp.anotadoPor || null,
+    bastidor: insp.bastidor || null,
+    fecha_matriculacion: insp.fechaMatriculacion || null,
+    creada: insp.creada || null,
+    seguro: insp.seguro || null,
+    piezas: insp.piezas || [],
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function rowToInsp(r: any): Inspeccion {
+  let rawPiezas: any[] = [];
+  try {
+    rawPiezas = Array.isArray(r.piezas)
+      ? r.piezas
+      : r.piezas
+      ? JSON.parse(r.piezas)
+      : [];
+  } catch {
+    rawPiezas = [];
+  }
+
+  let seguro: DatosSeguro | undefined;
+  try {
+    const rawSeg =
+      typeof r.seguro === 'string' ? JSON.parse(r.seguro) : r.seguro;
+    if (rawSeg && typeof rawSeg === 'object' && rawSeg.compania) {
+      seguro = rawSeg as DatosSeguro;
+    }
+  } catch {
+    seguro = undefined;
+  }
+
+  return {
+    id: String(r.id),
+    matricula: r.matricula || '',
+    marca: r.marca || '',
+    cliente: r.cliente || '—',
+    anotadoPor: r.anotado_por || undefined,
+    bastidor: r.bastidor || '',
+    fechaMatriculacion: r.fecha_matriculacion || undefined,
+    creada: r.creada || new Date().toISOString().slice(0, 10),
+    seguro,
+    piezas: rawPiezas.map((p, idx) => normalizePiezaInsp(p, idx)),
+  };
+}
+
+function hojaToRow(h: HojaTrabajo): Record<string, any> {
+  return {
+    id: h.id,
+    matricula: h.matricula,
+    marca: h.marca || null,
+    trabajador: h.trabajador || null,
+    fecha_recepcion: h.fechaRecepcion || null,
+    fecha_entrega: h.fechaEntrega || null,
+    piezas: h.piezas || [],
+    notas: h.notas || null,
+    estado: h.estado || 'abierta',
+    fecha_terminada: h.fechaTerminada || null,
+    anotado_por: h.anotadoPor || null,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function rowToHoja(r: any): HojaTrabajo {
+  let rawPiezas: any[] = [];
+  try {
+    rawPiezas = Array.isArray(r.piezas)
+      ? r.piezas
+      : r.piezas
+      ? JSON.parse(r.piezas)
+      : [];
+  } catch {
+    rawPiezas = [];
+  }
+
+  const piezas: PiezaTrabajo[] = rawPiezas.map((p: any, idx: number) => ({
+    id: String(p?.id || `panel_${idx}`),
+    nombre: String(p?.nombre || p?.id || ''),
+    acciones: (Array.isArray(p?.acciones) ? p.acciones : []).filter(
+      (a: string) => a === 'reparar' || a === 'sustituir' || a === 'pintar'
+    ) as AccionCarroceria[],
+    nota: p?.nota ? String(p.nota) : undefined,
+  }));
+
+  return {
+    id: String(r.id),
+    matricula: r.matricula || '',
+    marca: r.marca || '',
+    trabajador: r.trabajador || '',
+    fechaRecepcion: r.fecha_recepcion || '',
+    fechaEntrega: r.fecha_entrega || '',
+    piezas,
+    notas: r.notas || undefined,
+    estado: r.estado === 'terminada' ? 'terminada' : 'abierta',
+    fechaTerminada: r.fecha_terminada || undefined,
+    anotadoPor: r.anotado_por || undefined,
+  };
+}
+
+function citaToRow(c: CitaCalendario): Record<string, any> {
+  return {
+    id: c.id,
+    fecha: c.fecha,
+    hora: c.hora,
+    matricula: c.matricula,
+    marca: c.marca || null,
+    cliente: c.cliente || null,
+    telefono: c.telefono || null,
+    motivo: c.motivo || null,
+    notas: c.notas || null,
+    tipo: c.tipo || 'inspeccion',
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function rowToCita(r: any): CitaCalendario {
+  const tipo =
+    r.tipo === 'entrega' ||
+    r.tipo === 'carroceria' ||
+    r.tipo === 'mantenimiento'
+      ? r.tipo
+      : 'inspeccion';
+  return {
+    id: String(r.id),
+    fecha: r.fecha || new Date().toISOString().slice(0, 10),
+    hora: r.hora || '09:00',
+    matricula: r.matricula || '',
+    marca: r.marca || '',
+    cliente: r.cliente || '—',
+    telefono: r.telefono || undefined,
+    motivo: r.motivo || '',
+    notas: r.notas || undefined,
+    tipo,
+  };
+}
+
+// Table availability flags (graceful degradation if optional migrations aren't run yet)
+let tablaHojas = true;
+let tablaProveedores = true;
+let tablaCitas = true;
+
+// ============================================================
+//  Public CRUD Operations (only active when authenticated)
+// ============================================================
+
+export function canSyncCloud(): boolean {
+  return isSupabaseConfigured() && hasValidSession();
+}
+
+export async function loadAllWorkshopData(): Promise<{
+  pedidos: Pedido[];
+  inspecciones: Inspeccion[];
+  hojas: HojaTrabajo[];
+  proveedores: Proveedor[] | null;
+  citas: CitaCalendario[] | null;
+  backups: BackupSnapshot[];
+}> {
+  const [pedRes, insRes, hojRes, provRes, citRes, bakRes] = await Promise.all([
+    sbFetch(`${SUPABASE_URL}/rest/v1/${T_PED}?select=*`).catch(() => null),
+    sbFetch(`${SUPABASE_URL}/rest/v1/${T_INS}?select=*`).catch(() => null),
+    sbFetch(`${SUPABASE_URL}/rest/v1/${T_HOJ}?select=*`).catch(() => null),
+    sbFetch(`${SUPABASE_URL}/rest/v1/${T_PROV}?select=*`).catch(() => null),
+    sbFetch(`${SUPABASE_URL}/rest/v1/${T_CIT}?select=*`).catch(() => null),
+    sbFetch(
+      `${SUPABASE_URL}/rest/v1/${T_BAK}?select=*&order=created_at.desc&limit=30`
+    ).catch(() => null),
+  ]);
+
+  const pedidos: Pedido[] =
+    pedRes && pedRes.ok ? (await pedRes.json()).map(rowToPedido) : [];
+  const inspecciones: Inspeccion[] =
+    insRes && insRes.ok ? (await insRes.json()).map(rowToInsp) : [];
+
+  let hojas: HojaTrabajo[] = [];
+  if (hojRes && hojRes.ok) {
+    tablaHojas = true;
+    hojas = (await hojRes.json()).map(rowToHoja);
+  } else if (hojRes && (hojRes.status === 404 || hojRes.status === 400)) {
+    tablaHojas = false;
+  }
+
+  let proveedores: Proveedor[] | null = null;
+  if (provRes && provRes.ok) {
+    tablaProveedores = true;
+    proveedores = (await provRes.json())
+      .filter((r: any) => r?.nombre)
+      .map((r: any) => ({
+        nombre: String(r.nombre),
+        telefono: String(r.telefono || ''),
+      }));
+  } else if (provRes && (provRes.status === 404 || provRes.status === 400)) {
+    tablaProveedores = false;
+  }
+
+  let citas: CitaCalendario[] | null = null;
+  if (citRes && citRes.ok) {
+    tablaCitas = true;
+    citas = (await citRes.json()).map(rowToCita);
+  } else if (citRes && (citRes.status === 404 || citRes.status === 400)) {
+    tablaCitas = false;
+  }
+
+  const backups: BackupSnapshot[] =
+    bakRes && bakRes.ok
+      ? (await bakRes.json()).map((b: any) => {
+          const bPed = Array.isArray(b.pedidos) ? b.pedidos : [];
+          const bIns = Array.isArray(b.inspecciones) ? b.inspecciones : [];
+          const bHoj = Array.isArray(b.hojas)
+            ? b.hojas.map((h: any) =>
+                h.fecha_recepcion !== undefined ? rowToHoja(h) : h
+              )
+            : [];
+          return {
+            id: String(b.id),
+            createdAt: b.created_at
+              ? new Date(b.created_at).toLocaleString('es-ES', {
+                  day: '2-digit',
+                  month: 'short',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })
+              : '',
+            etiqueta: b.etiqueta || 'Copia automática',
+            pedidosCount: bPed.length,
+            inspeccionesCount: bIns.length,
+            hojasCount: bHoj.length,
+            payload: {
+              pedidos: bPed.map((p: any) =>
+                p.fecha_pedido !== undefined ? rowToPedido(p) : p
+              ),
+              inspecciones: bIns.map((i: any) =>
+                i.fecha_matriculacion !== undefined ? rowToInsp(i) : i
+              ),
+              hojas: bHoj,
+              citas: Array.isArray(b.citas) ? b.citas : [],
+            },
+          };
+        })
+      : [];
+
+  return { pedidos, inspecciones, hojas, proveedores, citas, backups };
+}
+
+export async function savePedidoCloud(p: Pedido): Promise<void> {
+  if (!canSyncCloud()) return;
+  await withAvailableCols(() =>
+    sbUpsertRow(T_PED, stripMissingCols(pedidoToRow(p)))
+  );
+}
+
+export async function deletePedidoCloud(id: string): Promise<void> {
+  if (!canSyncCloud()) return;
+  await sbDeleteRow(T_PED, id);
+}
+
+export async function saveInspeccionCloud(insp: Inspeccion): Promise<void> {
+  if (!canSyncCloud()) return;
+  await withAvailableCols(() =>
+    sbUpsertRow(T_INS, stripMissingCols(inspToRow(insp)))
+  );
+}
+
+export async function deleteInspeccionCloud(id: string): Promise<void> {
+  if (!canSyncCloud()) return;
+  await sbDeleteRow(T_INS, id);
+}
+
+export async function saveHojaCloud(h: HojaTrabajo): Promise<void> {
+  if (!canSyncCloud() || !tablaHojas) return;
+  await withAvailableCols(() =>
+    sbUpsertRow(T_HOJ, stripMissingCols(hojaToRow(h)))
+  );
+}
+
+export async function deleteHojaCloud(id: string): Promise<void> {
+  if (!canSyncCloud() || !tablaHojas) return;
+  await sbDeleteRow(T_HOJ, id);
+}
+
+export async function saveCitaCloud(c: CitaCalendario): Promise<void> {
+  if (!canSyncCloud() || !tablaCitas) return;
+  try {
+    await sbUpsertRow(T_CIT, citaToRow(c));
+  } catch {
+    tablaCitas = false;
+  }
+}
+
+export async function deleteCitaCloud(id: string): Promise<void> {
+  if (!canSyncCloud() || !tablaCitas) return;
+  try {
+    await sbDeleteRow(T_CIT, id);
+  } catch {
+    tablaCitas = false;
+  }
+}
+
+export async function saveProveedorCloud(
+  nombre: string,
+  telefono: string
+): Promise<void> {
+  if (!canSyncCloud() || !tablaProveedores) return;
+  try {
+    await sbUpsertRow(
+      T_PROV,
+      { nombre, telefono, updated_at: new Date().toISOString() },
+      'nombre'
+    );
+  } catch {
+    tablaProveedores = false;
+  }
+}
+
+export async function createBackupCloud(
+  etiqueta: string,
+  data: {
+    pedidos: Pedido[];
+    inspecciones: Inspeccion[];
+    hojas: HojaTrabajo[];
+  }
+): Promise<void> {
+  if (!canSyncCloud()) return;
+  const body: Record<string, any> = {
+    etiqueta: etiqueta || 'manual',
+    pedidos: data.pedidos,
+    inspecciones: data.inspecciones,
+  };
+  if (tablaHojas) {
+    body.hojas = data.hojas.map(hojaToRow);
+  }
+  await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  // Prune old backups beyond 30
+  try {
+    const res = await sbFetch(
+      `${SUPABASE_URL}/rest/v1/${T_BAK}?select=id&order=created_at.desc&offset=30`
+    );
+    if (res.ok) {
+      const old = await res.json();
+      for (const b of old) {
+        await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}?id=eq.${b.id}`, {
+          method: 'DELETE',
+        });
+      }
+    }
+  } catch {
+    // Best-effort pruning
+  }
+}
+
+export async function restoreBackupCloud(
+  snap: BackupSnapshot,
+  currentData: {
+    pedidos: Pedido[];
+    inspecciones: Inspeccion[];
+    hojas: HojaTrabajo[];
+  }
+): Promise<void> {
+  if (!canSyncCloud()) return;
+  await createBackupCloud('antes de restaurar', currentData);
+  await sbFetch(`${SUPABASE_URL}/rest/v1/${T_PED}?id=not.is.null`, {
+    method: 'DELETE',
+  });
+  await sbFetch(`${SUPABASE_URL}/rest/v1/${T_INS}?id=not.is.null`, {
+    method: 'DELETE',
+  });
+  await withAvailableCols(() =>
+    sbInsertMany(
+      T_PED,
+      snap.payload.pedidos.map((p) => stripMissingCols(pedidoToRow(p)))
+    )
+  );
+  await withAvailableCols(() =>
+    sbInsertMany(
+      T_INS,
+      snap.payload.inspecciones.map((i) => stripMissingCols(inspToRow(i)))
+    )
+  );
+  if (tablaHojas && Array.isArray(snap.payload.hojas)) {
+    await sbFetch(`${SUPABASE_URL}/rest/v1/${T_HOJ}?id=not.is.null`, {
+      method: 'DELETE',
+    });
+    await sbInsertMany(
+      T_HOJ,
+      snap.payload.hojas.map((h) => stripMissingCols(hojaToRow(h)))
+    );
+  }
+}
