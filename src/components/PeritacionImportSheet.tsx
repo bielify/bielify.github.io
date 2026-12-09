@@ -28,18 +28,31 @@ import {
   PeritacionExtraida,
   PiezaTrabajo,
 } from '../types/bielify';
-import { getAccessToken } from '../services/supabase';
+import { getAccessToken, SUPABASE_ANON_KEY, SUPABASE_URL } from '../services/supabase';
 import { useSalidaSegura } from './salidaSegura';
 
-// Servidor que lee peritaciones con IA (server.ts). En GitHub Pages no hay
-// servidor: se puede indicar uno aparte con VITE_PERITACION_API_URL.
-const PERITACION_API = (import.meta.env.VITE_PERITACION_API_URL ?? '').replace(/\/$/, '');
+// Lectura de peritaciones con IA: la Edge Function «leer-peritacion» del
+// proyecto Supabase del taller (supabase/functions/leer-peritacion).
+// VITE_PERITACION_API_URL permite usar en su lugar el servidor antiguo (server.ts).
+const SERVIDOR_PROPIO = (import.meta.env.VITE_PERITACION_API_URL ?? '').replace(/\/$/, '');
+const URL_LEER = SERVIDOR_PROPIO
+  ? `${SERVIDOR_PROPIO}/api/peritaciones/parse`
+  : SUPABASE_URL
+  ? `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/leer-peritacion`
+  : '';
+const URL_ESTADO = SERVIDOR_PROPIO ? `${SERVIDOR_PROPIO}/api/health` : URL_LEER;
+// Supabase pide su clave pública en cada llamada a una función
+const cabecerasSupabase = (token?: string | null): Record<string, string> =>
+  SERVIDOR_PROPIO
+    ? token ? { Authorization: `Bearer ${token}` } : {}
+    : { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token || SUPABASE_ANON_KEY}` };
 let iaDisponibleCache: boolean | null = null;
 
 async function comprobarIaDisponible(): Promise<boolean> {
   if (iaDisponibleCache !== null) return iaDisponibleCache;
+  if (!URL_ESTADO) return (iaDisponibleCache = false);
   try {
-    const res = await fetch(`${PERITACION_API}/api/health`, { cache: 'no-store' });
+    const res = await fetch(URL_ESTADO, { cache: 'no-store', headers: cabecerasSupabase() });
     const body = res.ok ? await res.json().catch(() => null) : null;
     iaDisponibleCache = Boolean(body && body.ok === true);
   } catch {
@@ -307,11 +320,11 @@ export const PeritacionImportSheet: React.FC<{
             : 'Inicia sesión en tu taller para leer peritaciones con IA.'
         );
       }
-      const response = await fetch(`${PERITACION_API}/api/peritaciones/parse`, {
+      const response = await fetch(URL_LEER, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          ...cabecerasSupabase(token),
         },
         body: JSON.stringify({
           data: base64,
