@@ -16,6 +16,7 @@ import {
 } from '../data/seedData';
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido } from '../types/bielify';
 import { Matricula } from './Matricula';
+import { PiezasPorMes } from './PiezasPorMes';
 
 interface AnalisisViewProps {
   pedidos: Pedido[];
@@ -1168,6 +1169,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             {lang === 'en' ? 'workers' : 'técnicos'}
           </span>
         </div>
+
+        <PiezasPorMes
+          hojas={hojas}
+          lang={lang}
+          selectedYear={selectedYear}
+          selectedMonth={selectedMonth}
+        />
 
         {metrics.workers.length === 0 ? (
           <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
