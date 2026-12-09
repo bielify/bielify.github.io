@@ -537,18 +537,21 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     onClick={() => onNavigate(item.target, item.plate)}
                     className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors group`}
                   >
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <span className={`mt-0.5 ${toneColor[item.tone]}`}>
-                        {renderToneIcon(item.tone)}
+                    {/* Matrícula primero (columna fija para que los textos queden alineados) y luego el texto */}
+                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
+                      <span className="sm:w-[104px] shrink-0">
+                        <Matricula valor={item.plate} tamano="sm" />
                       </span>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <span className="text-[14px] font-semibold text-[var(--ink)]">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className={`shrink-0 ${toneColor[item.tone]}`}>
+                            {renderToneIcon(item.tone)}
+                          </span>
+                          <span className="text-[14px] font-semibold text-[var(--ink)] sm:truncate">
                             {item.title}
                           </span>
-                          <Matricula valor={item.plate} tamano="sm" />
                         </div>
-                        <div className="text-[13px] text-[var(--muted)] truncate mt-0.5">
+                        <div className="text-[13px] text-[var(--muted)] sm:truncate mt-0.5">
                           {item.meta}
                         </div>
                       </div>
