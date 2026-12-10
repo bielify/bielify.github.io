@@ -45,6 +45,41 @@ const leerVista = (): Vista => {
   }
 };
 
+// Fuentes (Barlow) incrustadas en el PDF. La herramienta de captura no puede leer
+// la hoja de Google Fonts por sí sola, así que se la damos ya preparada (solo el
+// juego «latin», que incluye á, é, ñ…). Se guarda para las siguientes descargas.
+let fuentesCache: Promise<string> | null = null;
+const aDataUrl = (blob: Blob) =>
+  new Promise<string>((ok, mal) => {
+    const lector = new FileReader();
+    lector.onload = () => ok(String(lector.result));
+    lector.onerror = () => mal(lector.error);
+    lector.readAsDataURL(blob);
+  });
+const cssFuentes = (): Promise<string> => {
+  if (fuentesCache) return fuentesCache;
+  fuentesCache = (async () => {
+    const enlace = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"][href*="fonts.googleapis"]');
+    if (!enlace) return '';
+    const css = await fetch(enlace.href).then((r) => r.text());
+    const bloques = css.split('/*').filter((b) => /^\s*latin\s*\*\//.test(b));
+    const partes = await Promise.all(
+      bloques.map(async (b) => {
+        const cara = b.slice(b.indexOf('@font-face'));
+        const url = cara.match(/url\(([^)]+)\)/)?.[1];
+        if (!url) return '';
+        const datos = await fetch(url).then((r) => r.blob()).then(aDataUrl);
+        return cara.replace(url, datos);
+      })
+    );
+    return partes.join('\n');
+  })().catch(() => {
+    fuentesCache = null; // se reintenta en la siguiente descarga
+    return '';
+  });
+  return fuentesCache;
+};
+
 // ---------- Contenido de la hoja (igual en pantalla, documento, impresión y PDF) ----------
 const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }> = ({
   hoja,
@@ -226,7 +261,12 @@ export const HojaTrabajoModal: React.FC<{
       // Se cargan solo al pulsar el botón, para no hacer más pesada la app
       const [{ toCanvas }, { jsPDF }] = await Promise.all([import('html-to-image'), import('jspdf')]);
       await document.fonts.ready;
-      const lienzo = await toCanvas(nodo, { pixelRatio: 3, backgroundColor: '#ffffff' });
+      const fontEmbedCSS = await cssFuentes();
+      const lienzo = await toCanvas(nodo, {
+        pixelRatio: 3,
+        backgroundColor: '#ffffff',
+        ...(fontEmbedCSS ? { fontEmbedCSS } : {}),
+      });
       const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
       const anchoMm = 210;
       const altoPaginaMm = 297;
