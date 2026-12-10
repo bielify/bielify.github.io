@@ -50,14 +50,14 @@ export function useSalidaSegura(onClose: () => void, hayCambios = false) {
           type="button"
           autoFocus
           onClick={() => setPreguntando(false)}
-          className="px-3 py-1 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
+          className="px-3 py-1 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
         >
           {en ? 'Keep editing' : 'Seguir editando'}
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="px-3 py-1 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)]"
+          className="px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)]"
         >
           {en ? 'Leave without saving' : 'Salir sin guardar'}
         </button>

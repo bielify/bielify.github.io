@@ -121,7 +121,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                 </h2>
 
                 <div
-                  className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)]"
+                  className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
                   role="tablist"
                 >
                   <button
@@ -129,7 +129,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                     role="tab"
                     aria-selected={cycle === 'monthly'}
                     onClick={() => setCycle('monthly')}
-                    className={`px-3 py-1 rounded-md text-[12px] whitespace-nowrap transition-colors ${
+                    className={`px-3 py-1 rounded-full text-[12px] whitespace-nowrap transition-colors ${
                       cycle === 'monthly'
                         ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                         : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -142,7 +142,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                     role="tab"
                     aria-selected={cycle === 'annual'}
                     onClick={() => setCycle('annual')}
-                    className={`px-3 py-1 rounded-md text-[12px] whitespace-nowrap transition-colors ${
+                    className={`px-3 py-1 rounded-full text-[12px] whitespace-nowrap transition-colors ${
                       cycle === 'annual'
                         ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                         : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -327,7 +327,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className="w-full py-2.5 px-4 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+              className="w-full py-2.5 px-4 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
             >
               {returnTarget === 'app'
                 ? lang === 'en'

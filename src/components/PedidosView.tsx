@@ -61,6 +61,36 @@ interface MonthBucket {
   totalVat: number;
 }
 
+// Encabezado de cada día: «Hoy», «Ayer» o «Jueves, 3 de diciembre» (con año si no es el actual)
+function etiquetaDia(iso: string, lang: Lang): string {
+  const diff = daysSince(iso);
+  if (diff === 0) return lang === 'en' ? 'Today' : 'Hoy';
+  if (diff === 1) return lang === 'en' ? 'Yesterday' : 'Ayer';
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return iso;
+  const texto = new Date(y, m - 1, d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    ...(y !== new Date().getFullYear() ? { year: 'numeric' as const } : {}),
+  });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+// Agrupa por día (el más reciente primero) sin cambiar el orden dentro de cada día
+function agruparPorDia<T>(items: T[], fecha: (x: T) => string): { dia: string; items: T[] }[] {
+  const mapa = new Map<string, T[]>();
+  for (const x of items) {
+    const k = (fecha(x) || '').slice(0, 10);
+    const lista = mapa.get(k);
+    if (lista) lista.push(x);
+    else mapa.set(k, [x]);
+  }
+  return [...mapa.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([dia, lista]) => ({ dia, items: lista }));
+}
+
 function refDateOf(p: Pedido): string {
   return p.estado === 'recibido' && p.fechaRecibido ? p.fechaRecibido : p.fechaPedido;
 }
@@ -417,7 +447,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           <button
             type="button"
             onClick={() => setClaimOrder(p)}
-            className="px-2.5 py-1.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors"
+            className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors"
             title={lang === 'en' ? 'Follow up with supplier' : 'Reclamar al proveedor'}
           >
             <MessageSquare className="w-3.5 h-3.5" />
@@ -428,7 +458,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           <button
             type="button"
             onClick={() => onMarkReceived(p.id)}
-            className="px-2.5 py-1.5 rounded-md bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors"
+            className="px-2.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors"
           >
             <Check className="w-3.5 h-3.5" />
             <span>{lang === 'en' ? 'Receive' : 'Recibir'}</span>
@@ -438,7 +468,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         <button
           type="button"
           onClick={() => onReopenOrder(p.id)}
-          className="px-2.5 py-1.5 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+          className="px-2.5 py-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
         >
           {lang === 'en' ? 'Reopen' : 'Reabrir'}
         </button>
@@ -446,7 +476,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       <button
         type="button"
         onClick={() => onDeleteOrder(p.id)}
-        className="p-1.5 rounded-md text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
+        className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
         aria-label={lang === 'en' ? 'Delete order' : 'Eliminar pedido'}
       >
         <Trash2 className="w-3.5 h-3.5" />
@@ -497,6 +527,22 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     );
   };
 
+  // «Jueves, 3 de diciembre · 2 coches · 3 piezas»
+  const renderCabeceraDia = (dia: string, pedidosDia: Pedido[]) => {
+    const coches = new Set(pedidosDia.map((p) => p.matricula.toUpperCase())).size;
+    const n = pedidosDia.length;
+    return (
+      <span className="flex items-baseline gap-2 flex-wrap">
+        <span className="text-[13px] font-semibold text-[var(--ink)]">{etiquetaDia(dia, lang)}</span>
+        <span className="text-[12px] text-[var(--muted)]">
+          {coches} {lang === 'en' ? (coches === 1 ? 'vehicle' : 'vehicles') : coches === 1 ? 'coche' : 'coches'}
+          {' · '}
+          {n} {lang === 'en' ? (n === 1 ? 'part' : 'parts') : n === 1 ? 'pieza' : 'piezas'}
+        </span>
+      </span>
+    );
+  };
+
   const renderFlatTable = (orders: Pedido[]) => (
     <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
@@ -522,8 +568,14 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--line-soft)]">
-          {orders.map((p) => {
+        {agruparPorDia(orders, refDateOf).map(({ dia, items }) => (
+        <tbody key={dia} className="divide-y divide-[var(--line-soft)] border-t border-[var(--line-soft)]">
+          <tr className="bg-[var(--surface-subtle)]">
+            <th colSpan={6} scope="rowgroup" className="py-2 pl-5 pr-5 text-left font-normal">
+              {renderCabeceraDia(dia, items)}
+            </th>
+          </tr>
+          {items.map((p) => {
             const net = netPrice(p.precio, p.descuento);
             const vat = withVat(net);
             return (
@@ -572,15 +624,22 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             );
           })}
         </tbody>
+        ))}
       </table>
     </div>
   );
 
   const renderGroupedByVehicle = (orders: Pedido[], scopeKey: string) => {
     const groups = groupOrdersByVehicle(orders);
+    const ultimaFecha = (g: VehicleGroup) =>
+      g.orders.reduce((max, p) => (refDateOf(p) > max ? refDateOf(p) : max), '');
     return (
       <div className="divide-y divide-[var(--line-soft)]">
-        {groups.map((grp) => {
+        {agruparPorDia(groups, ultimaFecha).flatMap(({ dia, items: gruposDia }) => [
+          <div key={`dia_${scopeKey}_${dia}`} className="px-5 py-2 bg-[var(--surface-subtle)]">
+            {renderCabeceraDia(dia, gruposDia.flatMap((g) => g.orders.filter((p) => refDateOf(p).slice(0, 10) === dia)))}
+          </div>,
+          ...gruposDia.map((grp) => {
           const vKey = `${scopeKey}_${grp.matricula}`;
           const isExpanded =
             selectedPlate === grp.matricula ||
@@ -721,7 +780,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               )}
             </div>
           );
-        })}
+        }),
+        ])}
       </div>
     );
   };
@@ -729,7 +789,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header + Status Tabs + CSV Export */}
-      {/* Título y texto arriba; debajo, en una fila: pestañas a la izquierda y CSV a la derecha */}
+      {/* Título y texto arriba; debajo, en una fila: pestañas y CSV a la izquierda, «Nuevo pedido» a la derecha */}
       <div className="flex flex-col gap-4">
         <div>
           <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
@@ -742,9 +802,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 max-w-full">
           <div
-            className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto min-w-0"
+            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto min-w-0"
             role="tablist"
           >
             {filterButtons.map((btn) => {
@@ -756,7 +817,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(btn.id)}
-                  className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                     active
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -780,10 +841,20 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             <span>CSV</span>
+          </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenNewOrder}
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{lang === 'en' ? 'New order' : 'Nuevo pedido'}</span>
           </button>
         </div>
       </div>
@@ -899,12 +970,12 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             <span className="text-[12px] font-medium text-[var(--muted)]">
               {lang === 'en' ? 'View' : 'Vista'}
             </span>
-            <div className="inline-flex items-center p-0.5 h-9 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] self-start">
+            <div className="inline-flex items-center p-0.5 h-9 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] self-start">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
                 aria-pressed={viewMode === 'table'}
-                className={`h-full px-3 rounded-md text-[13px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                className={`h-full px-3 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                   viewMode === 'table'
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -917,7 +988,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 type="button"
                 onClick={() => setViewMode('vehicle')}
                 aria-pressed={viewMode === 'vehicle'}
-                className={`h-full px-3 rounded-md text-[13px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+                className={`h-full px-3 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
                   viewMode === 'vehicle'
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -1071,7 +1142,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Reset filters' : 'Quitar filtros'}</span>
@@ -1081,7 +1152,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewOrder}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.pedidos}</span>
@@ -1181,7 +1252,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               <button
                 type="button"
                 onClick={() => setClaimOrder(null)}
-                className="p-1 rounded text-[var(--muted)] hover:text-[var(--ink)]"
+                className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--ink)]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1198,7 +1269,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setClaimOrder(null)}
-                  className="px-3.5 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+                  className="px-3.5 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
                 >
                   {lang === 'en' ? 'Close' : 'Cerrar'}
                 </button>
@@ -1213,7 +1284,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     );
                     setClaimOrder(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Copy message' : 'Copiar mensaje'}</span>

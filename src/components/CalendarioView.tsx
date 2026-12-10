@@ -178,7 +178,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
               <button
                 type="button"
                 onClick={() => shiftMonth(-1)}
-                className="p-1.5 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
+                className="p-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
                 aria-label={lang === 'en' ? 'Previous month' : 'Mes anterior'}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -190,14 +190,14 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   setCursor(new Date(now.getFullYear(), now.getMonth(), 1));
                   setSelectedDate(todayIso);
                 }}
-                className="px-3 py-1 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink-secondary)]"
+                className="px-3 py-1 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink-secondary)]"
               >
                 {lang === 'en' ? 'Today' : 'Hoy'}
               </button>
               <button
                 type="button"
                 onClick={() => shiftMonth(1)}
-                className="p-1.5 rounded-md border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
+                className="p-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
                 aria-label={lang === 'en' ? 'Next month' : 'Mes siguiente'}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -310,7 +310,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenNewCita(selectedDate)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
@@ -388,7 +388,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onEditCita(c)}
-                        className="p-1.5 rounded text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+                        className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
                         aria-label={lang === 'en' ? 'Edit appointment' : 'Editar cita'}
                         title={lang === 'en' ? 'Edit appointment' : 'Editar cita'}
                       >
@@ -397,7 +397,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeleteCita(c.id)}
-                        className="p-1.5 rounded text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)]"
+                        className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)]"
                         aria-label={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
                         title={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
                       >

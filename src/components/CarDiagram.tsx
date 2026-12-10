@@ -77,7 +77,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
           aria-label={
             lang === 'en' ? 'Vehicle body panels diagram' : 'Dibujo de la carrocería del vehículo'
           }
-          fontFamily="Barlow, system-ui, sans-serif"
+          fontFamily="Barlow Condensed, Barlow, system-ui, sans-serif"
         >
           {ZONAS_DIBUJO.map((id) => {
             const z = DIB.zonas[id];
@@ -165,7 +165,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
             type="button"
             onClick={() => onToggle?.('bajos')}
             aria-pressed={underbodySelected}
-            className={`px-3 py-1 rounded-md border text-[12px] font-semibold transition-colors ${
+            className={`px-3 py-1 rounded-full border text-[12px] font-semibold transition-colors ${
               underbodySelected
                 ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)]'
                 : 'border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'

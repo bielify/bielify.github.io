@@ -588,7 +588,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 setSelectedYear('');
                 setSelectedMonth('');
               }}
-              className="inline-flex items-center gap-1 h-9 px-3 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--accent-ink)]"
+              className="inline-flex items-center gap-1 h-9 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--accent-ink)]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Reset' : 'Todo'}</span>
@@ -1030,7 +1030,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             </p>
           </div>
 
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto">
+          <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto">
             {(
               [
                 { id: 'spend', es: 'Mayor gasto', en: 'Top spend' },
@@ -1042,7 +1042,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 key={btn.id}
                 type="button"
                 onClick={() => setPartSort(btn.id)}
-                className={`px-2.5 py-1 rounded-md text-[12px] transition-colors whitespace-nowrap ${
+                className={`px-2.5 py-1 rounded-full text-[12px] transition-colors whitespace-nowrap ${
                   partSort === btn.id
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)]'

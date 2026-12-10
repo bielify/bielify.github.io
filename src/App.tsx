@@ -942,7 +942,7 @@ export default function App() {
             <button
               type="button"
               onClick={goBack}
-              className="no-print -mt-2 sm:-mt-4 mb-2 -ml-2 flex w-fit items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-lg text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors"
+              className="no-print -mt-2 sm:-mt-4 mb-2 -ml-2 flex w-fit items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
               {lang === 'en' ? 'Back' : 'Atrás'}
@@ -1365,7 +1365,7 @@ export default function App() {
                 setToastAccion(null);
                 fn();
               }}
-              className="shrink-0 -my-1 px-2.5 py-1 rounded-md font-semibold text-[var(--accent)] hover:bg-white/10 underline-offset-2 hover:underline"
+              className="shrink-0 -my-1 px-2.5 py-1 rounded-full font-semibold text-[var(--accent)] hover:bg-white/10 underline-offset-2 hover:underline"
             >
               {toastAccion.label}
             </button>

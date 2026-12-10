@@ -120,7 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onSelect(item.id);
           onCloseMobile();
         }}
-        className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] transition-colors whitespace-nowrap ${
+        className={`w-full flex items-center gap-3 px-3 py-2 rounded-full text-[14px] transition-colors whitespace-nowrap ${
           isActive
             ? 'bg-[var(--surface-subtle)] text-[var(--ink)] font-semibold'
             : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] font-medium'
@@ -176,7 +176,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={onCloseMobile}
-          className="lg:hidden p-1.5 rounded-md text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+          className="lg:hidden p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
           aria-label={lang === 'en' ? 'Close menu' : 'Cerrar menú'}
         >
           <X className="w-5 h-5" />
@@ -223,7 +223,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onOpenPayment(plan === 'starter' ? 'pro' : plan);
             onCloseMobile();
           }}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors"
+          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors"
         >
           <span className="flex items-center gap-2.5 min-w-0">
             <CreditCard className="w-4 h-4 text-[var(--accent)] shrink-0" />
@@ -251,7 +251,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onOpenLanding();
             onCloseMobile();
           }}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors"
+          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors"
         >
           <span className="flex items-center gap-2.5 min-w-0">
             <Globe className="w-4 h-4 text-[var(--muted)] shrink-0" />
@@ -264,7 +264,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={onCycleTheme}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors"
+          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors"
           title={
             lang === 'en'
               ? 'Switch visual palette'
@@ -317,7 +317,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onSignOut();
               onCloseMobile();
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-[12.5px] text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
+            className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[12.5px] text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>{lang === 'en' ? 'Sign out' : 'Cerrar sesión'}</span>

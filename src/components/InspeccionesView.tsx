@@ -235,7 +235,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div
-            className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
+            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
             role="tablist"
           >
             {filterButtons.map((btn) => {
@@ -247,7 +247,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(btn.id)}
-                  className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                     active
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -265,7 +265,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
           <button
             type="button"
             onClick={onOpenImportPdf}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
           >
             <FileUp className="w-4 h-4 text-[var(--accent)]" />
             <span>
@@ -296,7 +296,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewInsp}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.inspecciones}</span>
@@ -659,7 +659,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 );
                                                 setQPrice('');
                                               }}
-                                              className="px-2.5 py-1.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors"
+                                              className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors"
                                             >
                                               {lang === 'en' ? '+ Quote' : '+ Precio'}
                                             </button>
@@ -674,7 +674,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 } ${chosenQuote.proveedor} (${formatEur(
                                                   chosenVat
                                                 )})`}
-                                                className="px-3 py-1.5 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                                                className="px-3 py-1.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
                                               >
                                                 {lang === 'en' ? 'Order' : 'Pedir'}
                                               </button>
@@ -754,14 +754,14 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                           <div className="flex items-center gap-2">
                                             <button
                                               type="submit"
-                                              className="h-8 px-3 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
+                                              className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
                                             >
                                               {lang === 'en' ? 'Save quote' : 'Guardar'}
                                             </button>
                                             <button
                                               type="button"
                                               onClick={() => setQuoteTarget(null)}
-                                              className="h-8 px-2.5 rounded-md text-[12px] text-[var(--muted)] hover:text-[var(--ink)]"
+                                              className="h-8 px-2.5 rounded-full text-[12px] text-[var(--muted)] hover:text-[var(--ink)]"
                                             >
                                               {lang === 'en' ? 'Cancel' : 'Cancelar'}
                                             </button>
@@ -803,7 +803,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                             />
                             <button
                               type="submit"
-                              className="h-8 px-3 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
+                              className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
                             >
                               {lang === 'en' ? 'Add' : 'Añadir'}
                             </button>

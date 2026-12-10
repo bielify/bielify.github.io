@@ -51,7 +51,7 @@ const SheetFrame: React.FC<{
         <button
           type="button"
           onClick={pedirCierre}
-          className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+          className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
           aria-label="Cerrar"
         >
           <X className="w-5 h-5" />
@@ -136,7 +136,7 @@ export const NewInspectionSheet: React.FC<{
             <button
               type="button"
               onClick={onOpenImportPdf}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
             >
               <FileUp className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>{lang === 'en' ? 'Import PDF' : 'Importar PDF'}</span>
@@ -249,13 +249,13 @@ export const NewInspectionSheet: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
           >
             {lang === 'en' ? 'Cancel' : 'Cancelar'}
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
           >
             {lang === 'en' ? 'Save inspection' : 'Guardar inspección'}
           </button>
@@ -432,13 +432,13 @@ export const NewOrderSheet: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
           >
             {lang === 'en' ? 'Cancel' : 'Cancelar'}
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
           >
             {lang === 'en' ? 'Save order' : 'Guardar pedido'}
           </button>
@@ -656,7 +656,7 @@ export const WorkOrderSheet: React.FC<{
               <button
                 type="button"
                 onClick={marcarTodo}
-                className="px-3 py-1 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap"
+                className="px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap"
               >
                 {todoMarcado
                   ? lang === 'en'
@@ -705,7 +705,7 @@ export const WorkOrderSheet: React.FC<{
                           key={act.id}
                           type="button"
                           onClick={() => toggleAction(pz.id, act.id)}
-                          className={`px-2.5 py-1 rounded text-[12px] font-semibold border transition-colors ${
+                          className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
                             active
                               ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                               : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
@@ -741,14 +741,14 @@ export const WorkOrderSheet: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
           >
             {lang === 'en' ? 'Cancel' : 'Cancelar'}
           </button>
           <button
             type="submit"
             disabled={piezas.length === 0}
-            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40"
+            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40"
           >
             {lang === 'en' ? 'Save work order' : 'Guardar hoja de trabajo'}
           </button>
@@ -863,7 +863,7 @@ export const AppointmentSheet: React.FC<{
             <button
               type="button"
               onClick={() => onCreateInspection(buildCurrentCita())}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
             >
               <ClipboardCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
@@ -1008,7 +1008,7 @@ export const AppointmentSheet: React.FC<{
                   onDelete(initialCita.id);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-medium text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-[13px] font-medium text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>{lang === 'en' ? 'Delete' : 'Eliminar'}</span>
@@ -1019,13 +1019,13 @@ export const AppointmentSheet: React.FC<{
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+              className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
             >
               {lang === 'en' ? 'Cancel' : 'Cancelar'}
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+              className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
             >
               {isEditing
                 ? lang === 'en'

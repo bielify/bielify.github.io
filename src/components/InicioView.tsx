@@ -538,8 +538,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors group`}
                   >
                     {/* Matrícula primero (columna fija para que los textos queden alineados) y luego el texto */}
-                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
-                      <span className="sm:w-[104px] shrink-0">
+                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
+                      <span className="sm:w-[96px] shrink-0">
                         <Matricula valor={item.plate} tamano="sm" />
                       </span>
                       {/* Icono en su propia columna: título y detalle empiezan en la misma línea */}

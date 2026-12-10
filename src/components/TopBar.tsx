@@ -38,7 +38,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={onOpenMobile}
-            className="lg:hidden p-2 -ml-2 rounded-lg text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
+            className="lg:hidden p-2 -ml-2 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
             aria-label={lang === 'en' ? 'Open menu' : 'Abrir menú'}
           >
             <Menu className="w-5 h-5" />
@@ -76,7 +76,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="absolute right-2 p-1 rounded text-[var(--muted)] hover:text-[var(--ink)]"
+                className="absolute right-2 p-1 rounded-full text-[var(--muted)] hover:text-[var(--ink)]"
                 aria-label={lang === 'en' ? 'Clear search' : 'Limpiar búsqueda'}
               >
                 <X className="w-3.5 h-3.5" />
@@ -85,17 +85,19 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
         </div>
 
-        {/* Zone 3: Single Primary Action */}
+        {/* Zone 3: Single Primary Action (en Pedidos va en la propia página, junto a las pestañas) */}
+        {active !== 'pedidos' && (
         <div className="shrink-0">
           <button
             type="button"
             onClick={onPrimaryAction}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
           >
             {renderCtaIcon()}
             <span>{t.cta[active]}</span>
           </button>
         </div>
+        )}
       </div>
     </header>
   );

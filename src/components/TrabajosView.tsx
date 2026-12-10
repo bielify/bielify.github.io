@@ -91,7 +91,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         </div>
 
         <div
-          className="inline-flex items-center p-1 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto"
+          className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto"
           role="tablist"
         >
           <button
@@ -99,7 +99,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
             role="tab"
             aria-selected={filter === 'abierta'}
             onClick={() => setFilter('abierta')}
-            className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
               filter === 'abierta'
                 ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                 : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -113,7 +113,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
             role="tab"
             aria-selected={filter === 'terminada'}
             onClick={() => setFilter('terminada')}
-            className={`px-3 py-1.5 rounded-md text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
               filter === 'terminada'
                 ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                 : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -140,7 +140,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewHoja}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.trabajos}</span>
@@ -211,7 +211,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setPreviewHoja(h)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>{lang === 'en' ? 'View sheet' : 'Ver hoja'}</span>
@@ -219,7 +219,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onEditHoja(h)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
@@ -227,7 +227,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleComplete(h.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold transition-colors ${
                       h.estado === 'abierta'
                         ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
                         : 'border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
@@ -248,7 +248,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeleteHoja(h.id)}
-                    className="p-1.5 rounded-lg text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
+                    className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
                     aria-label={lang === 'en' ? 'Delete work order' : 'Eliminar hoja'}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -276,7 +276,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>
@@ -284,7 +284,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPreviewHoja(null)}
-                  className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)]"
+                  className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)]"
                 >
                   <X className="w-4 h-4" />
                 </button>

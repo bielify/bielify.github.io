@@ -107,7 +107,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
               type="button"
               onClick={() => setTecnico(n)}
               aria-pressed={tecnico === n}
-              className={`px-2.5 py-1 rounded-md text-[12px] font-semibold border transition-colors ${
+              className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
                 tecnico === n
                   ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)]'
                   : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'

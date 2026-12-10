@@ -78,8 +78,9 @@
 }
 
 @layer base {
+  /* Texto: Barlow Condensed · Títulos: Barlow */
   html {
-    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+    font-family: 'Barlow Condensed', 'Barlow', system-ui, -apple-system, sans-serif;
     background-color: var(--bg);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -106,6 +107,15 @@
     font-family: inherit;
   }
 
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+  }
+
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
@@ -123,7 +133,8 @@
 }
 
 .font-data {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  /* Importes, referencias y VIN: la misma letra que el texto, con cifras alineadas */
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
