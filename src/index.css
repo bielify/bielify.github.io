@@ -274,6 +274,16 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+/* Letras centradas en altura: se recorta la caja del texto a la altura de las
+   mayúsculas, así el hueco de arriba y el de abajo son iguales en todas las placas. */
+.matricula__num > span {
+  text-box: trim-both cap alphabetic;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  .matricula__num > span {
+    transform: translateY(-0.05em);
+  }
+}
 
 /* Dibujo del coche (hojas de trabajo): contorno de cada pieza; al pasar el
    cursor cambia de tono y la pieza marcada va rellena con su número. */
