@@ -762,6 +762,7 @@ export const WorkOrderSheet: React.FC<{
 export const AppointmentSheet: React.FC<{
   lang: Lang;
   defaultDate?: string;
+  defaultHora?: string;
   initialCita?: CitaCalendario | null;
   onClose: () => void;
   onSubmit: (cita: CitaCalendario) => void;
@@ -770,6 +771,7 @@ export const AppointmentSheet: React.FC<{
 }> = ({
   lang,
   defaultDate,
+  defaultHora,
   initialCita,
   onClose,
   onSubmit,
@@ -778,7 +780,7 @@ export const AppointmentSheet: React.FC<{
 }) => {
   const isEditing = !!initialCita;
   const [fecha, setFecha] = useState(initialCita?.fecha || defaultDate || isoDaysAgo(0));
-  const [hora, setHora] = useState(initialCita?.hora || '09:00');
+  const [hora, setHora] = useState(initialCita?.hora || defaultHora || '09:00');
   const [matricula, setMatricula] = useState(initialCita?.matricula || '');
   const [marca, setMarca] = useState(initialCita?.marca || '');
   const [cliente, setCliente] = useState(initialCita?.cliente || '');

@@ -17,11 +17,13 @@ interface CalendarioViewProps {
   searchQuery: string;
   focusDate?: string;
   lang: Lang;
-  onOpenNewCita: (defaultDate?: string) => void;
+  onOpenNewCita: (defaultDate?: string, defaultHora?: string) => void;
   onEditCita: (cita: CitaCalendario) => void;
   onCreateInspectionFromCita: (cita: CitaCalendario) => void;
   onDeleteCita: (id: string) => void;
 }
+
+type Vista = 'mes' | 'semana' | 'dia';
 
 const TIPO_LABEL: Record<CitaCalendario['tipo'], { es: string; en: string }> = {
   inspeccion: { es: 'Inspección', en: 'Inspection' },
@@ -29,6 +31,132 @@ const TIPO_LABEL: Record<CitaCalendario['tipo'], { es: string; en: string }> = {
   carroceria: { es: 'Chapa y pintura', en: 'Bodywork' },
   mantenimiento: { es: 'Mantenimiento', en: 'Maintenance' },
 };
+
+const VISTAS: { id: Vista; es: string; en: string }[] = [
+  { id: 'mes', es: 'Mes', en: 'Month' },
+  { id: 'semana', es: 'Semana', en: 'Week' },
+  { id: 'dia', es: 'Día', en: 'Day' },
+];
+
+const CLAVE_VISTA = 'bielify_calendario_vista';
+
+// ---------- Fechas (siempre en hora local, formato YYYY-MM-DD) ----------
+const toIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fromIso = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y || 1970, (m || 1) - 1, d || 1);
+};
+const addDays = (iso: string, n: number) => {
+  const d = fromIso(iso);
+  d.setDate(d.getDate() + n);
+  return toIso(d);
+};
+const lunesDe = (iso: string) => addDays(iso, -((fromIso(iso).getDay() + 6) % 7));
+const capitalizar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const leerVista = (): Vista => {
+  try {
+    const v = localStorage.getItem(CLAVE_VISTA);
+    return v === 'semana' || v === 'dia' ? v : 'mes';
+  } catch {
+    return 'mes';
+  }
+};
+
+// ---------- Tarjeta de cita (panel del día y vista Día) ----------
+const TarjetaCita: React.FC<{
+  c: CitaCalendario;
+  lang: Lang;
+  className: string;
+  onEdit: (c: CitaCalendario) => void;
+  onDelete: (id: string) => void;
+  onCreateInspection: (c: CitaCalendario) => void;
+}> = ({ c, lang, className, onEdit, onDelete, onCreateInspection }) => (
+  <div
+    onClick={() => onEdit(c)}
+    role="button"
+    tabIndex={0}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onEdit(c);
+      }
+    }}
+    className={`@container transition-colors cursor-pointer space-y-2 ${className}`}
+  >
+    {/* Fila 1: hora · tipo — acciones a la derecha */}
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">{c.hora}</span>
+        <span className="text-[var(--faint)]" aria-hidden="true">
+          ·
+        </span>
+        <span className="text-[12px] font-medium text-[var(--accent-ink)]">
+          {TIPO_LABEL[c.tipo][lang]}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1 ml-auto shrink-0" onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          onClick={() => onCreateInspection(c)}
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+        >
+          <ClipboardCheck className="w-3.5 h-3.5" />
+          <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete(c.id)}
+          className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)]"
+          aria-label={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
+          title={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+
+    {/* Fila 2: matrícula y coche · cliente · teléfono. En tarjeta ancha, una línea;
+        en estrecha, cliente y teléfono bajan a su propia línea (sin separador suelto). */}
+    <div className="flex flex-col gap-1 @md:flex-row @md:items-center @md:gap-2 text-[13px]">
+      <div className="flex items-center gap-3 min-w-0">
+        <span className="shrink-0">
+          <Matricula valor={c.matricula} tamano="md" />
+        </span>
+        <span className="font-medium text-[var(--ink-secondary)] truncate" title={c.marca}>
+          {c.marca}
+        </span>
+      </div>
+      {(c.cliente || c.telefono) && (
+        <div className="flex items-center gap-2 shrink-0 text-[var(--muted)]">
+          <span className="hidden @md:inline text-[var(--faint)]" aria-hidden="true">
+            ·
+          </span>
+          {c.cliente && <span className="whitespace-nowrap">{c.cliente}</span>}
+          {c.cliente && c.telefono && (
+            <span className="text-[var(--faint)]" aria-hidden="true">
+              ·
+            </span>
+          )}
+          {c.telefono && (
+            <span className="inline-flex items-center gap-1 font-data text-[12px] whitespace-nowrap">
+              <Phone className="w-3 h-3 text-[var(--faint)]" />
+              {c.telefono}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+
+    {/* Fila 3: motivo y nota */}
+    <div className="text-[13px] text-[var(--ink)] leading-snug">{c.motivo}</div>
+    {c.notas && (
+      <div className="text-[12px] text-[var(--muted)] italic leading-snug">“{c.notas}”</div>
+    )}
+  </div>
+);
 
 export const CalendarioView: React.FC<CalendarioViewProps> = ({
   citas,
@@ -41,21 +169,35 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
   onDeleteCita,
 }) => {
   const t = COPY[lang];
+  const locale = lang === 'en' ? 'en-GB' : 'es-ES';
   const todayIso = isoDaysAgo(0);
+  const [vista, setVistaState] = useState<Vista>(leerVista);
   const [selectedDate, setSelectedDate] = useState<string>(focusDate || todayIso);
   const [cursor, setCursor] = useState<Date>(() => {
-    const base = focusDate || todayIso;
-    const [y, m] = base.split('-').map(Number);
-    return y && m ? new Date(y, m - 1, 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const d = fromIso(focusDate || todayIso);
+    return new Date(d.getFullYear(), d.getMonth(), 1);
   });
 
-  useEffect(() => {
-    if (!focusDate) return;
-    setSelectedDate(focusDate);
-    const [y, m] = focusDate.split('-').map(Number);
-    if (y && m) {
-      setCursor(new Date(y, m - 1, 1));
+  const irAFecha = (iso: string) => {
+    setSelectedDate(iso);
+    const d = fromIso(iso);
+    setCursor(new Date(d.getFullYear(), d.getMonth(), 1));
+  };
+
+  const setVista = (v: Vista) => {
+    setVistaState(v);
+    // Al volver a «Mes», enseñar el mes del día que se estaba mirando
+    const d = fromIso(selectedDate);
+    setCursor(new Date(d.getFullYear(), d.getMonth(), 1));
+    try {
+      localStorage.setItem(CLAVE_VISTA, v);
+    } catch {
+      /* sin almacenamiento: la vista no se recuerda */
     }
+  };
+
+  useEffect(() => {
+    if (focusDate) irAFecha(focusDate);
   }, [focusDate]);
 
   const q = searchQuery.trim().toLowerCase();
@@ -84,67 +226,74 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
     return map;
   }, [filteredCitas]);
 
+  // ---------- Mes: cuadrícula de 6 semanas ----------
   const calendarDays = useMemo(() => {
     const year = cursor.getFullYear();
     const month = cursor.getMonth();
-    const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const cells: { iso: string; day: number; currentMonth: boolean }[] = [];
-
-    const prevMonthDays = new Date(year, month, 0).getDate();
-    for (let i = firstWeekday - 1; i >= 0; i--) {
-      const d = prevMonthDays - i;
-      const dt = new Date(year, month - 1, d);
-      cells.push({
-        iso: `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
-          dt.getDate()
-        ).padStart(2, '0')}`,
-        day: d,
-        currentMonth: false,
-      });
-    }
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      cells.push({
-        iso: `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
-        day: d,
-        currentMonth: true,
-      });
-    }
-
-    while (cells.length < 42) {
-      const d = cells.length - firstWeekday - daysInMonth + 1;
-      const dt = new Date(year, month + 1, d);
-      cells.push({
-        iso: `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(
-          dt.getDate()
-        ).padStart(2, '0')}`,
-        day: d,
-        currentMonth: false,
-      });
-    }
-
-    return cells;
+    const inicio = lunesDe(toIso(new Date(year, month, 1)));
+    return Array.from({ length: 42 }, (_, i) => {
+      const iso = addDays(inicio, i);
+      const d = fromIso(iso);
+      return { iso, day: d.getDate(), currentMonth: d.getMonth() === month };
+    });
   }, [cursor]);
 
-  const monthLabel = useMemo(() => {
-    const s = cursor.toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
-      month: 'long',
-      year: 'numeric',
-    });
-    return s.charAt(0).toUpperCase() + s.slice(1);
-  }, [cursor, lang]);
+  // ---------- Semana: lunes a domingo del día seleccionado ----------
+  const weekDays = useMemo(() => {
+    const lunes = lunesDe(selectedDate);
+    return Array.from({ length: 7 }, (_, i) => addDays(lunes, i));
+  }, [selectedDate]);
 
-  const selectedDayLabel = useMemo(() => {
-    const [y, m, d] = selectedDate.split('-').map(Number);
-    if (!y || !m || !d) return selectedDate;
-    const s = new Date(y, m - 1, d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
-    return s.charAt(0).toUpperCase() + s.slice(1);
-  }, [selectedDate, lang]);
+  const periodoLabel = useMemo(() => {
+    if (vista === 'mes') {
+      return capitalizar(cursor.toLocaleDateString(locale, { month: 'long', year: 'numeric' }));
+    }
+    if (vista === 'dia') {
+      return capitalizar(
+        fromIso(selectedDate).toLocaleDateString(locale, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        })
+      );
+    }
+    const a = fromIso(weekDays[0]);
+    const b = fromIso(weekDays[6]);
+    if (a.getMonth() === b.getMonth()) {
+      const mes = b.toLocaleDateString(locale, { month: 'long' });
+      return lang === 'en'
+        ? `${a.getDate()}–${b.getDate()} ${mes} ${b.getFullYear()}`
+        : `${a.getDate()}–${b.getDate()} de ${mes} de ${b.getFullYear()}`;
+    }
+    const corto = (d: Date) => d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+    return `${corto(a)} – ${corto(b)} ${b.getFullYear()}`;
+  }, [vista, cursor, selectedDate, weekDays, locale, lang]);
+
+  // Versión corta del periodo para pantallas estrechas (móvil)
+  const periodoCorto = useMemo(() => {
+    const corto = (d: Date) => d.toLocaleDateString(locale, { day: 'numeric', month: 'short' }).replace('.', '');
+    if (vista === 'mes') return periodoLabel;
+    if (vista === 'dia') {
+      const d = fromIso(selectedDate);
+      return capitalizar(`${d.toLocaleDateString(locale, { weekday: 'short' }).replace('.', '')}, ${corto(d)}`);
+    }
+    const a = fromIso(weekDays[0]);
+    const b = fromIso(weekDays[6]);
+    return a.getMonth() === b.getMonth() ? `${a.getDate()}–${corto(b)}` : `${corto(a)} – ${corto(b)}`;
+  }, [vista, periodoLabel, selectedDate, weekDays, locale]);
+
+  const selectedDayLabel = useMemo(
+    () =>
+      capitalizar(
+        fromIso(selectedDate).toLocaleDateString(locale, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })
+      ),
+    [selectedDate, locale]
+  );
 
   const dayCitas = citasByDate.get(selectedDate) || [];
   const weekdays =
@@ -152,13 +301,47 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
       ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
       : ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
-  const shiftMonth = (delta: number) => {
-    setCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));
+  const mover = (delta: number) => {
+    if (vista === 'mes') {
+      setCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));
+    } else {
+      irAFecha(addDays(selectedDate, delta * (vista === 'semana' ? 7 : 1)));
+    }
+  };
+
+  const etiquetaMover = (delta: number) => {
+    const en = lang === 'en';
+    if (vista === 'mes') return delta < 0 ? (en ? 'Previous month' : 'Mes anterior') : en ? 'Next month' : 'Mes siguiente';
+    if (vista === 'semana') return delta < 0 ? (en ? 'Previous week' : 'Semana anterior') : en ? 'Next week' : 'Semana siguiente';
+    return delta < 0 ? (en ? 'Previous day' : 'Día anterior') : en ? 'Next day' : 'Día siguiente';
+  };
+
+  // ---------- Día: franjas de una hora (8:00–19:00, o más si hay citas fuera) ----------
+  const horasDia = useMemo(() => {
+    const horas = dayCitas.map((c) => parseInt(c.hora, 10)).filter((h) => !Number.isNaN(h));
+    const desde = Math.min(8, ...horas);
+    const hasta = Math.max(19, ...horas);
+    return Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
+  }, [dayCitas]);
+  const horaActual = new Date().getHours();
+
+  const pestanaClase = (activa: boolean) =>
+    `px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap ${
+      activa
+        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+    }`;
+
+  const tarjetaProps = {
+    lang,
+    onEdit: onEditCita,
+    onDelete: onDeleteCita,
+    onCreateInspection: onCreateInspectionFromCita,
   };
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Cabecera común: título; debajo «Nueva cita» a la derecha */}
+      {/* Cabecera común: título; debajo, vistas a la izquierda y «Nueva cita» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.calendario}
         descripcion={
@@ -166,274 +349,342 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
             ? 'Schedule vehicle drop-offs in 24-hour time. Click any appointment to edit, reschedule, or start an inspection.'
             : 'Organiza recepciones en horario europeo (24 h). Pulsa cualquier cita para editarla, cambiar la hora o abrir una inspección.'
         }
+        herramientas={
+          <div
+            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+            role="tablist"
+            aria-label={lang === 'en' ? 'Calendar view' : 'Vista del calendario'}
+          >
+            {VISTAS.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={vista === v.id}
+                onClick={() => setVista(v.id)}
+                className={pestanaClase(vista === v.id)}
+              >
+                {v[lang]}
+              </button>
+            ))}
+          </div>
+        }
         accion={{ etiqueta: t.cta.calendario, onClick: () => onOpenNewCita(selectedDate) }}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Month Grid (8 cols) */}
-        <section className="lg:col-span-8 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+        <section
+          className={`${
+            vista === 'mes' ? 'lg:col-span-8' : 'lg:col-span-12'
+          } bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden`}
+        >
+          {/* Cabecera del calendario: periodo y navegación (mes, semana o día según la vista) */}
           <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
-            <h2 className="text-[16px] font-semibold text-[var(--ink)]">{monthLabel}</h2>
-            <div className="flex items-center gap-1.5">
+            <h2 className="text-[16px] font-semibold text-[var(--ink)] min-w-0 truncate" title={periodoLabel}>
+              <span className="sm:hidden">{periodoCorto}</span>
+              <span className="hidden sm:inline">{periodoLabel}</span>
+            </h2>
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => shiftMonth(-1)}
+                onClick={() => mover(-1)}
                 className="p-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
-                aria-label={lang === 'en' ? 'Previous month' : 'Mes anterior'}
+                aria-label={etiquetaMover(-1)}
+                title={etiquetaMover(-1)}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  const now = new Date();
-                  setCursor(new Date(now.getFullYear(), now.getMonth(), 1));
-                  setSelectedDate(todayIso);
-                }}
+                onClick={() => irAFecha(todayIso)}
                 className="px-3 py-1 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink-secondary)]"
               >
                 {lang === 'en' ? 'Today' : 'Hoy'}
               </button>
               <button
                 type="button"
-                onClick={() => shiftMonth(1)}
+                onClick={() => mover(1)}
                 className="p-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
-                aria-label={lang === 'en' ? 'Next month' : 'Mes siguiente'}
+                aria-label={etiquetaMover(1)}
+                title={etiquetaMover(1)}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 border-b border-[var(--line-soft)]">
-            {weekdays.map((wd) => (
-              <div
-                key={wd}
-                className="py-2.5 text-center text-[12px] font-medium text-[var(--muted)]"
-              >
-                {wd}
+          {/* ===================== MES ===================== */}
+          {vista === 'mes' && (
+            <>
+              <div className="grid grid-cols-7 border-b border-[var(--line-soft)]">
+                {weekdays.map((wd) => (
+                  <div key={wd} className="py-2.5 text-center text-[12px] font-medium text-[var(--muted)]">
+                    {wd}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <div className="grid grid-cols-7 divide-x divide-y divide-[var(--line-soft)]">
-            {calendarDays.map((cell) => {
-              const items = citasByDate.get(cell.iso) || [];
-              const isSelected = cell.iso === selectedDate;
-              const isToday = cell.iso === todayIso;
-              return (
-                <div
-                  key={cell.iso}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => setSelectedDate(cell.iso)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedDate(cell.iso);
-                    }
-                  }}
-                  className={`min-h-[88px] p-2 text-left flex flex-col justify-between transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-[var(--accent-soft)]'
-                      : 'hover:bg-[var(--surface-hover)]'
-                  } ${!cell.currentMonth ? 'opacity-45' : ''}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`font-data text-[12px] w-6 h-6 rounded-md grid place-items-center tabular ${
-                        isToday
-                          ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
-                          : isSelected
-                          ? 'text-[var(--accent-ink)] font-bold'
-                          : 'text-[var(--ink-secondary)]'
-                      }`}
-                    >
-                      {cell.day}
-                    </span>
-                    {items.length > 0 && (
-                      <span className="font-data text-[11px] font-semibold text-[var(--accent-ink)] tabular">
-                        {items.length}
-                      </span>
-                    )}
-                  </div>
-
-                  {items.length > 0 && (
-                    <div className="mt-1 space-y-0.5 overflow-hidden">
-                      {items.slice(0, 2).map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedDate(cell.iso);
-                            onEditCita(c);
-                          }}
-                          title={`${c.hora} · ${c.matricula} · ${c.motivo}`}
-                          className="w-full text-left px-1 py-0.5 -mx-1 rounded hover:bg-[var(--surface)] text-[11px] text-[var(--ink)] truncate leading-tight transition-colors block"
-                        >
-                          <span className="font-data text-[var(--muted)]">{c.hora}</span>{' '}
-                          <span className="font-plate font-bold">{c.matricula}</span>
-                        </button>
-                      ))}
-                      {items.length > 2 && (
-                        <div className="text-[10px] text-[var(--muted)]">
-                          +{items.length - 2} {lang === 'en' ? 'more' : 'más'}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Selected Day Agenda (4 cols) */}
-        <aside className="lg:col-span-4 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
-                {selectedDayLabel}
-              </h2>
-              <p className="text-[12px] text-[var(--muted)]">
-                {dayCitas.length}{' '}
-                {lang === 'en'
-                  ? dayCitas.length === 1
-                    ? 'appointment'
-                    : 'appointments'
-                  : dayCitas.length === 1
-                  ? 'cita programada'
-                  : 'citas programadas'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onOpenNewCita(selectedDate)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
-            </button>
-          </div>
-
-          {dayCitas.length === 0 ? (
-            <div className="px-5 py-10 text-center">
-              <p className="text-[13px] text-[var(--muted)]">
-                {lang === 'en'
-                  ? 'No appointments on this day.'
-                  : 'Sin citas para este día.'}
-              </p>
-              <button
-                type="button"
-                onClick={() => onOpenNewCita(selectedDate)}
-                className="mt-3 text-[13px] font-semibold text-[var(--accent-ink)] hover:underline"
-              >
-                + {lang === 'en' ? 'Schedule vehicle' : 'Programar vehículo'}
-              </button>
-            </div>
-          ) : (
-            <div className="divide-y divide-[var(--line-soft)]">
-              {dayCitas.map((c) => (
-                <div
-                  key={c.id}
-                  onClick={() => onEditCita(c)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onEditCita(c);
-                    }
-                  }}
-                  className="@container px-5 py-4 hover:bg-[var(--surface-hover)] transition-colors cursor-pointer space-y-2"
-                >
-                  {/* Fila 1: hora · tipo  —  acciones a la derecha */}
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
-                        {c.hora}
-                      </span>
-                      <span className="text-[var(--faint)]" aria-hidden="true">
-                        ·
-                      </span>
-                      <span className="text-[12px] font-medium text-[var(--accent-ink)]">
-                        {TIPO_LABEL[c.tipo][lang]}
-                      </span>
-                    </div>
-
+              <div className="grid grid-cols-7 divide-x divide-y divide-[var(--line-soft)]">
+                {calendarDays.map((cell) => {
+                  const items = citasByDate.get(cell.iso) || [];
+                  const isSelected = cell.iso === selectedDate;
+                  const isToday = cell.iso === todayIso;
+                  return (
                     <div
-                      className="flex items-center gap-1 ml-auto shrink-0"
-                      onClick={(e) => e.stopPropagation()}
+                      key={cell.iso}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setSelectedDate(cell.iso)}
+                      onDoubleClick={() => {
+                        setSelectedDate(cell.iso);
+                        setVista('dia');
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedDate(cell.iso);
+                        }
+                      }}
+                      className={`min-h-[88px] p-2 text-left flex flex-col justify-between transition-colors cursor-pointer ${
+                        isSelected ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-hover)]'
+                      } ${!cell.currentMonth ? 'opacity-45' : ''}`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => onCreateInspectionFromCita(c)}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
-                      >
-                        <ClipboardCheck className="w-3.5 h-3.5" />
-                        <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteCita(c.id)}
-                        className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)]"
-                        aria-label={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
-                        title={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Fila 2: matrícula y coche · cliente · teléfono.
-                      En panel ancho va todo en una línea; en estrecho, cliente y
-                      teléfono bajan a su propia línea (sin separador suelto). */}
-                  <div className="flex flex-col gap-1 @md:flex-row @md:items-center @md:gap-2 text-[13px]">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="shrink-0">
-                        <Matricula valor={c.matricula} tamano="md" />
-                      </span>
-                      <span className="font-medium text-[var(--ink-secondary)] truncate" title={c.marca}>
-                        {c.marca}
-                      </span>
-                    </div>
-                    {(c.cliente || c.telefono) && (
-                      <div className="flex items-center gap-2 shrink-0 text-[var(--muted)]">
-                        <span className="hidden @md:inline text-[var(--faint)]" aria-hidden="true">
-                          ·
+                      <div className="flex items-center justify-between">
+                        <span
+                          className={`font-data text-[12px] w-6 h-6 rounded-md grid place-items-center tabular ${
+                            isToday
+                              ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                              : isSelected
+                              ? 'text-[var(--accent-ink)] font-bold'
+                              : 'text-[var(--ink-secondary)]'
+                          }`}
+                        >
+                          {cell.day}
                         </span>
-                        {c.cliente && <span className="whitespace-nowrap">{c.cliente}</span>}
-                        {c.cliente && c.telefono && (
-                          <span className="text-[var(--faint)]" aria-hidden="true">
-                            ·
-                          </span>
-                        )}
-                        {c.telefono && (
-                          <span className="inline-flex items-center gap-1 font-data text-[12px] whitespace-nowrap">
-                            <Phone className="w-3 h-3 text-[var(--faint)]" />
-                            {c.telefono}
+                        {items.length > 0 && (
+                          <span className="font-data text-[11px] font-semibold text-[var(--accent-ink)] tabular">
+                            {items.length}
                           </span>
                         )}
                       </div>
-                    )}
-                  </div>
 
-                  {/* Fila 3: motivo y nota */}
-                  <div className="text-[13px] text-[var(--ink)] leading-snug">
-                    {c.motivo}
-                  </div>
-
-                  {c.notas && (
-                    <div className="text-[12px] text-[var(--muted)] italic leading-snug">
-                      “{c.notas}”
+                      {items.length > 0 && (
+                        <div className="mt-1 space-y-0.5 overflow-hidden">
+                          {items.slice(0, 2).map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedDate(cell.iso);
+                                onEditCita(c);
+                              }}
+                              title={`${c.hora} · ${c.matricula} · ${c.motivo}`}
+                              className="w-full text-left px-1 py-0.5 -mx-1 rounded hover:bg-[var(--surface)] text-[11px] text-[var(--ink)] truncate leading-tight transition-colors block"
+                            >
+                              <span className="font-data text-[var(--muted)]">{c.hora}</span>{' '}
+                              <span className="font-plate font-bold">{c.matricula}</span>
+                            </button>
+                          ))}
+                          {items.length > 2 && (
+                            <div className="text-[10px] text-[var(--muted)]">
+                              +{items.length - 2} {lang === 'en' ? 'more' : 'más'}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
+                  );
+                })}
+              </div>
+            </>
+          )}
+
+          {/* ===================== SEMANA ===================== */}
+          {vista === 'semana' && (
+            <div className="grid grid-cols-1 md:grid-cols-7 divide-y md:divide-y-0 md:divide-x divide-[var(--line-soft)]">
+              {weekDays.map((iso, i) => {
+                const items = citasByDate.get(iso) || [];
+                const isSelected = iso === selectedDate;
+                const isToday = iso === todayIso;
+                return (
+                  <div key={iso} className={`flex flex-col md:min-h-[460px] ${isSelected ? 'bg-[var(--accent-soft)]' : ''}`}>
+                    {/* Cabecera del día: un clic lo abre en la vista Día */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDate(iso);
+                        setVista('dia');
+                      }}
+                      title={lang === 'en' ? 'Open day' : 'Ver el día'}
+                      className={`flex md:flex-col items-center md:items-stretch gap-2 md:gap-1 px-3 py-2.5 text-left md:text-center md:border-b border-[var(--line-soft)] hover:bg-[var(--surface-hover)] transition-colors ${items.length > 0 ? 'border-b' : ''}`}
+                    >
+                      <span className="text-[12px] font-medium text-[var(--muted)]">{weekdays[i]}</span>
+                      <span className="md:mx-auto">
+                        <span
+                          className={`font-data text-[13px] w-7 h-7 rounded-md grid place-items-center tabular ${
+                            isToday
+                              ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                              : isSelected
+                              ? 'text-[var(--accent-ink)] font-bold'
+                              : 'text-[var(--ink)] font-semibold'
+                          }`}
+                        >
+                          {fromIso(iso).getDate()}
+                        </span>
+                      </span>
+                      {items.length > 0 && (
+                        <span className="ml-auto md:hidden font-data text-[11px] font-semibold text-[var(--accent-ink)] tabular">
+                          {items.length}
+                        </span>
+                      )}
+                    </button>
+
+                    <div className={`p-2 space-y-1.5 flex-1 ${items.length === 0 ? 'hidden md:block' : ''}`}>
+                      {items.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedDate(iso);
+                            onEditCita(c);
+                          }}
+                          title={`${c.hora} · ${c.matricula} · ${c.marca} · ${c.motivo}`}
+                          className="w-full text-left rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--field-border)] hover:shadow-xs px-2.5 py-2 transition-all space-y-1"
+                        >
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-data text-[12px] font-semibold text-[var(--ink)] tabular">{c.hora}</span>
+                            <span className="text-[11px] font-medium text-[var(--accent-ink)] truncate">
+                              {TIPO_LABEL[c.tipo][lang]}
+                            </span>
+                          </div>
+                          <div className="font-plate font-bold text-[14px] text-[var(--ink)] leading-none tracking-wide">
+                            {c.matricula}
+                          </div>
+                          <div className="text-[11px] text-[var(--muted)] truncate">{c.marca}</div>
+                        </button>
+                      ))}
+                      {items.length === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenNewCita(iso)}
+                          className="w-full h-full min-h-[36px] rounded-lg text-[12px] text-transparent hover:text-[var(--muted)] hover:bg-[var(--surface-hover)] focus-visible:text-[var(--muted)] transition-colors"
+                        >
+                          + {lang === 'en' ? 'Add' : 'Añadir'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
-        </aside>
+
+          {/* ===================== DÍA ===================== */}
+          {vista === 'dia' && (
+            <div className="divide-y divide-[var(--line-soft)]">
+              {horasDia.map((h) => {
+                const hh = `${String(h).padStart(2, '0')}:00`;
+                const items = dayCitas.filter((c) => parseInt(c.hora, 10) === h);
+                const esAhora = selectedDate === todayIso && h === horaActual;
+                const etiquetaHora = (
+                  <span
+                    className={`w-12 shrink-0 font-data text-[12px] tabular ${
+                      esAhora ? 'text-[var(--accent-ink)] font-semibold' : 'text-[var(--muted)]'
+                    }`}
+                  >
+                    {hh}
+                  </span>
+                );
+                if (items.length === 0) {
+                  return (
+                    <button
+                      key={h}
+                      type="button"
+                      onClick={() => onOpenNewCita(selectedDate, hh)}
+                      className="group w-full flex items-center gap-3 sm:gap-4 px-3 sm:px-5 min-h-[48px] text-left hover:bg-[var(--surface-hover)] transition-colors"
+                    >
+                      {etiquetaHora}
+                      <span className="text-[12px] text-transparent group-hover:text-[var(--muted)] group-focus-visible:text-[var(--muted)] transition-colors">
+                        + {lang === 'en' ? `Add appointment at ${hh}` : `Añadir cita a las ${hh}`}
+                      </span>
+                    </button>
+                  );
+                }
+                return (
+                  <div key={h} className="flex flex-col sm:flex-row gap-1 sm:gap-4 px-3 sm:px-5 py-2">
+                    <div className="pt-2 sm:pt-3">{etiquetaHora}</div>
+                    <div className="flex-1 min-w-0 space-y-2">
+                      {items.map((c) => (
+                        <TarjetaCita
+                          key={c.id}
+                          c={c}
+                          {...tarjetaProps}
+                          className="rounded-xl border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] px-3 sm:px-4 py-3"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Agenda del día seleccionado: solo en «Mes» (en Semana y Día el calendario ya enseña las citas) */}
+        {vista === 'mes' && (
+          <aside className="lg:col-span-4 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">{selectedDayLabel}</h2>
+                <p className="text-[12px] text-[var(--muted)]">
+                  {dayCitas.length}{' '}
+                  {lang === 'en'
+                    ? dayCitas.length === 1
+                      ? 'appointment'
+                      : 'appointments'
+                    : dayCitas.length === 1
+                    ? 'cita programada'
+                    : 'citas programadas'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenNewCita(selectedDate)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
+              </button>
+            </div>
+
+            {dayCitas.length === 0 ? (
+              <div className="px-5 py-10 text-center">
+                <p className="text-[13px] text-[var(--muted)]">
+                  {lang === 'en' ? 'No appointments on this day.' : 'Sin citas para este día.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onOpenNewCita(selectedDate)}
+                  className="mt-3 text-[13px] font-semibold text-[var(--accent-ink)] hover:underline"
+                >
+                  + {lang === 'en' ? 'Schedule vehicle' : 'Programar vehículo'}
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-[var(--line-soft)]">
+                {dayCitas.map((c) => (
+                  <TarjetaCita
+                    key={c.id}
+                    c={c}
+                    {...tarjetaProps}
+                    className="px-5 py-4 hover:bg-[var(--surface-hover)]"
+                  />
+                ))}
+              </div>
+            )}
+          </aside>
+        )}
       </div>
     </div>
   );

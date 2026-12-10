@@ -202,7 +202,7 @@ export default function App() {
     | { type: 'import-pdf' }
     | { type: 'order' }
     | { type: 'hoja'; editing?: HojaTrabajo | null }
-    | { type: 'cita'; defaultDate?: string; editing?: CitaCalendario | null }
+    | { type: 'cita'; defaultDate?: string; defaultHora?: string; editing?: CitaCalendario | null }
   >(null);
 
   const [toast, setToast] = useState<string | null>(null);
@@ -1054,8 +1054,8 @@ export default function App() {
               searchQuery={searchQuery}
               focusDate={calendarFocusDate}
               lang={lang}
-              onOpenNewCita={(defaultDate) =>
-                setSheet({ type: 'cita', defaultDate, editing: null })
+              onOpenNewCita={(defaultDate, defaultHora) =>
+                setSheet({ type: 'cita', defaultDate, defaultHora, editing: null })
               }
               onEditCita={(cita) => setSheet({ type: 'cita', editing: cita })}
               onCreateInspectionFromCita={(cita) =>
@@ -1280,6 +1280,7 @@ export default function App() {
         <AppointmentSheet
           lang={lang}
           defaultDate={sheet.defaultDate}
+          defaultHora={sheet.defaultHora}
           initialCita={sheet.editing}
           onClose={() => setSheet(null)}
           onSubmit={(cita) => {
