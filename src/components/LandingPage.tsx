@@ -385,7 +385,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   key={i}
                   className="absolute left-1/2 top-1/2"
                   style={{
-                    transform: `rotate(${tile.angle}deg) translateY(-305px) translate(-50%, -50%)`,
+                    transform: `translate(-50%, -50%) rotate(${tile.angle}deg) translateY(-285px)`,
                   }}
                 >
                   <div
@@ -497,7 +497,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   key={i}
                   className="absolute left-1/2 top-1/2"
                   style={{
-                    transform: `rotate(${card.angle}deg) translateY(-435px) translate(-50%, -50%)`,
+                    transform: `translate(-50%, -50%) rotate(${card.angle}deg) translateY(-410px)`,
                   }}
                 >
                   <div
@@ -534,13 +534,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               >
                 {lang === 'en' ? (
                   <>
-                    The part that moves
+                    The part that moves{' '}
                     <br />
                     your <span className="text-[#f2d5b0]">workshop</span>.
                   </>
                 ) : (
                   <>
-                    La pieza que mueve
+                    La pieza que mueve{' '}
                     <br />
                     todo tu <span className="text-[#f2d5b0]">taller</span>.
                   </>
