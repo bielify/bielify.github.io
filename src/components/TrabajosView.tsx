@@ -303,49 +303,57 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               </div>
 
               <div className="hoja-contenido px-6 py-5 space-y-4 max-h-[78vh] overflow-y-auto">
-                {/* Cabecera compacta: todos los datos en una fila */}
-                <div>
-                  <div className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--faint)] mb-1.5">
-                    Bielify · {lang === 'en' ? 'Work order' : 'Hoja de trabajo'}
-                  </div>
-                  <dl className="hoja-ficha grid grid-cols-2 sm:grid-cols-7 border border-[var(--line)] rounded-lg overflow-hidden">
-                    <div className="col-span-2">
-                      <dt>{lang === 'en' ? 'Vehicle' : 'Vehículo'}</dt>
-                      <dd className="truncate">{previewHoja.marca || '—'}</dd>
-                    </div>
-                    <div>
-                      <dt>{lang === 'en' ? 'Plate' : 'Matrícula'}</dt>
-                      <dd className="font-plate text-[16px] font-bold whitespace-nowrap">
-                        {formatoMatricula(previewHoja.matricula)}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
-                      <dd className="truncate">{previewHoja.trabajador || '—'}</dd>
-                    </div>
-                    <div>
-                      <dt>{lang === 'en' ? 'Received' : 'Recepción'}</dt>
-                      <dd className="font-data">{fechaHoja(previewHoja.fechaRecepcion)}</dd>
-                    </div>
-                    <div>
-                      <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
-                      <dd className="font-data">{fechaHoja(previewHoja.fechaEntrega)}</dd>
-                    </div>
-                    <div>
-                      <dt>{lang === 'en' ? 'Panels' : 'Piezas'}</dt>
-                      <dd className="font-data">{previewHoja.piezas.length}</dd>
-                    </div>
-                  </dl>
+                <div className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--faint)]">
+                  Bielify · {lang === 'en' ? 'Work order' : 'Hoja de trabajo'}
                 </div>
 
-                {/* Dibujo con las piezas marcadas: más pequeño y siempre en horizontal */}
-                <CarDiagram
-                  selectedIds={previewHoja.piezas.map((p) => p.id)}
-                  readOnly
-                  horizontal
-                  anchoMax="max-w-[300px]"
-                  lang={lang}
-                />
+                {/* Arriba en dos columnas: a la izquierda los datos y las indicaciones,
+                    a la derecha el dibujo con las piezas marcadas */}
+                <div className="hoja-arriba grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start !mt-1.5">
+                  <div className="space-y-3 min-w-0">
+                    <dl className="hoja-ficha grid grid-cols-2 border border-[var(--line)] rounded-lg overflow-hidden">
+                      <div className="col-span-2">
+                        <dt>{lang === 'en' ? 'Vehicle' : 'Vehículo'}</dt>
+                        <dd className="truncate">{previewHoja.marca || '—'}</dd>
+                      </div>
+                      <div>
+                        <dt>{lang === 'en' ? 'Plate' : 'Matrícula'}</dt>
+                        <dd className="font-plate text-[16px] font-bold whitespace-nowrap">
+                          {formatoMatricula(previewHoja.matricula)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
+                        <dd className="truncate">{previewHoja.trabajador || '—'}</dd>
+                      </div>
+                      <div>
+                        <dt>{lang === 'en' ? 'Received' : 'Recepción'}</dt>
+                        <dd className="font-data">{fechaHoja(previewHoja.fechaRecepcion)}</dd>
+                      </div>
+                      <div>
+                        <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
+                        <dd className="font-data">{fechaHoja(previewHoja.fechaEntrega)}</dd>
+                      </div>
+                    </dl>
+
+                    {previewHoja.notas && (
+                      <div className="text-[13px] leading-snug text-[var(--ink-secondary)]">
+                        <div className="text-[10px] font-semibold tracking-[0.06em] uppercase text-[var(--muted)] mb-0.5">
+                          {lang === 'en' ? 'Notes' : 'Indicaciones'}
+                        </div>
+                        {previewHoja.notas}
+                      </div>
+                    )}
+                  </div>
+
+                  <CarDiagram
+                    selectedIds={previewHoja.piezas.map((p) => p.id)}
+                    readOnly
+                    horizontal
+                    anchoMax="max-w-[300px]"
+                    lang={lang}
+                  />
+                </div>
 
                 {/* Operaciones por pieza, numeradas como en el dibujo */}
                 <div>
@@ -384,14 +392,6 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   </table>
                 </div>
 
-                {previewHoja.notas && (
-                  <div className="pt-2 border-t border-[var(--line)] text-[13px] text-[var(--ink-secondary)]">
-                    <strong className="text-[var(--ink)]">
-                      {lang === 'en' ? 'Notes: ' : 'Indicaciones: '}
-                    </strong>
-                    {previewHoja.notas}
-                  </div>
-                )}
               </div>
             </div>
           </div>,
