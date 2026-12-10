@@ -327,7 +327,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className="w-full py-2.5 px-4 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+              className="w-full py-2.5 px-4 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
             >
               {returnTarget === 'app'
                 ? lang === 'en'

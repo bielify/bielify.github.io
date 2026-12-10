@@ -140,7 +140,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewHoja}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.trabajos}</span>
@@ -276,7 +276,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>

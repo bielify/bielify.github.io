@@ -255,7 +255,7 @@ export const NewInspectionSheet: React.FC<{
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
           >
             {lang === 'en' ? 'Save inspection' : 'Guardar inspección'}
           </button>
@@ -438,7 +438,7 @@ export const NewOrderSheet: React.FC<{
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
           >
             {lang === 'en' ? 'Save order' : 'Guardar pedido'}
           </button>
@@ -748,7 +748,7 @@ export const WorkOrderSheet: React.FC<{
           <button
             type="submit"
             disabled={piezas.length === 0}
-            className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40"
+            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40"
           >
             {lang === 'en' ? 'Save work order' : 'Guardar hoja de trabajo'}
           </button>
@@ -1025,7 +1025,7 @@ export const AppointmentSheet: React.FC<{
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+              className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
             >
               {isEditing
                 ? lang === 'en'
