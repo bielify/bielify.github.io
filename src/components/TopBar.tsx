@@ -90,7 +90,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           <button
             type="button"
             onClick={onPrimaryAction}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
           >
             {renderCtaIcon()}
             <span>{t.cta[active]}</span>

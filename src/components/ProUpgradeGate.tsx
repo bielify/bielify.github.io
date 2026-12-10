@@ -121,7 +121,7 @@ export const ProUpgradeGate: React.FC<ProUpgradeGateProps> = ({
             <button
               type="button"
               onClick={onUpgrade}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap"
             >
               <span>
                 {lang === 'en' ? 'Upgrade to Pro' : 'Pasar a Taller Pro'}

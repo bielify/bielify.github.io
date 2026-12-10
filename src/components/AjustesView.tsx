@@ -209,7 +209,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             />
             <button
               type="submit"
-              className="h-9 px-3.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+              className="h-9 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
             >
               {lang === 'en' ? 'Save' : 'Guardar'}
             </button>
@@ -348,7 +348,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={onCreateBackup}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)]"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)]"
             >
               <Database className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Create backup' : 'Crear copia'}</span>
@@ -367,7 +367,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
               <button type="button" onClick={() => setConfirmar(null)} className="px-3 py-1 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Cancel' : 'Cancelar'}
               </button>
-              <button type="button" onClick={() => { setConfirmar(null); onResetDemo(); }} className="px-3 py-1 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold">
+              <button type="button" onClick={() => { setConfirmar(null); onResetDemo(); }} className="px-3 py-1 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold">
                 {lang === 'en' ? 'Yes, reset' : 'Sí, cambiar'}
               </button>
             </span>
@@ -406,7 +406,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                     <button type="button" onClick={() => setConfirmar(null)} className="px-3 py-1 rounded-md border border-[var(--field-border)] text-[12px] font-semibold text-[var(--ink)]">
                       {lang === 'en' ? 'Cancel' : 'Cancelar'}
                     </button>
-                    <button type="button" onClick={() => { setConfirmar(null); onRestoreBackup(b.id); }} className="px-3 py-1 rounded-md bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold">
+                    <button type="button" onClick={() => { setConfirmar(null); onRestoreBackup(b.id); }} className="px-3 py-1 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold">
                       {lang === 'en' ? 'Yes, restore' : 'Sí, restaurar'}
                     </button>
                   </span>
