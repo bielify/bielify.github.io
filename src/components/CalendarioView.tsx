@@ -4,7 +4,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
-  Edit3,
   Phone,
   Plus,
   Trash2,
@@ -347,53 +346,33 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                       onEditCita(c);
                     }
                   }}
-                  className="px-5 py-3.5 hover:bg-[var(--surface-hover)] transition-colors cursor-pointer space-y-2"
+                  className="@container px-5 py-4 hover:bg-[var(--surface-hover)] transition-colors cursor-pointer space-y-2"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
-                          {c.hora}
-                        </span>
-                        <span className="text-[var(--faint)]" aria-hidden="true">
-                          ·
-                        </span>
-                        <span className="text-[12px] font-medium text-[var(--accent-ink)]">
-                          {TIPO_LABEL[c.tipo][lang]}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Matricula valor={c.matricula} tamano="md" />
-                        <span className="text-[13px] font-medium text-[var(--ink-secondary)] truncate">
-                          {c.marca}
-                        </span>
-                      </div>
-                      <div className="text-[12px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
-                        <span>{c.cliente}</span>
-                        {c.telefono && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1 font-data text-[11px] text-[var(--ink-secondary)]">
-                              <Phone className="w-3 h-3 text-[var(--faint)]" />
-                              {c.telefono}
-                            </span>
-                          </>
-                        )}
-                      </div>
+                  {/* Fila 1: hora · tipo  —  acciones a la derecha */}
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+                        {c.hora}
+                      </span>
+                      <span className="text-[var(--faint)]" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="text-[12px] font-medium text-[var(--accent-ink)]">
+                        {TIPO_LABEL[c.tipo][lang]}
+                      </span>
                     </div>
 
                     <div
-                      className="flex items-center gap-0.5 shrink-0"
+                      className="flex items-center gap-1 ml-auto shrink-0"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
-                        onClick={() => onEditCita(c)}
-                        className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
-                        aria-label={lang === 'en' ? 'Edit appointment' : 'Editar cita'}
-                        title={lang === 'en' ? 'Edit appointment' : 'Editar cita'}
+                        onClick={() => onCreateInspectionFromCita(c)}
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
+                        <ClipboardCheck className="w-3.5 h-3.5" />
+                        <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
                       </button>
                       <button
                         type="button"
@@ -407,6 +386,40 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                     </div>
                   </div>
 
+                  {/* Fila 2: matrícula y coche · cliente · teléfono.
+                      En panel ancho va todo en una línea; en estrecho, cliente y
+                      teléfono bajan a su propia línea (sin separador suelto). */}
+                  <div className="flex flex-col gap-1 @md:flex-row @md:items-center @md:gap-2 text-[13px]">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="shrink-0">
+                        <Matricula valor={c.matricula} tamano="md" />
+                      </span>
+                      <span className="font-medium text-[var(--ink-secondary)] truncate" title={c.marca}>
+                        {c.marca}
+                      </span>
+                    </div>
+                    {(c.cliente || c.telefono) && (
+                      <div className="flex items-center gap-2 shrink-0 text-[var(--muted)]">
+                        <span className="hidden @md:inline text-[var(--faint)]" aria-hidden="true">
+                          ·
+                        </span>
+                        {c.cliente && <span className="whitespace-nowrap">{c.cliente}</span>}
+                        {c.cliente && c.telefono && (
+                          <span className="text-[var(--faint)]" aria-hidden="true">
+                            ·
+                          </span>
+                        )}
+                        {c.telefono && (
+                          <span className="inline-flex items-center gap-1 font-data text-[12px] whitespace-nowrap">
+                            <Phone className="w-3 h-3 text-[var(--faint)]" />
+                            {c.telefono}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Fila 3: motivo y nota */}
                   <div className="text-[13px] text-[var(--ink)] leading-snug">
                     {c.motivo}
                   </div>
@@ -416,22 +429,6 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                       “{c.notas}”
                     </div>
                   )}
-
-                  <div
-                    className="pt-1 flex items-center justify-between gap-2"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onCreateInspectionFromCita(c)}
-                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--accent-ink)] hover:underline"
-                    >
-                      <ClipboardCheck className="w-3.5 h-3.5" />
-                      <span>
-                        {lang === 'en' ? 'Create inspection' : 'Crear inspección'}
-                      </span>
-                    </button>
-                  </div>
                 </div>
               ))}
             </div>
