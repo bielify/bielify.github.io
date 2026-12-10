@@ -116,14 +116,24 @@
   }
 }
 
+@theme {
+  --font-sans: 'Barlow', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Barlow', system-ui, -apple-system, sans-serif;
+}
+
 .font-plate {
   font-family: 'Barlow Condensed', 'Barlow', sans-serif;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
 
+.font-display {
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
 .font-data {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: 'Barlow', system-ui, -apple-system, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -166,9 +176,38 @@
   animation: fadeIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Orbital hero motion — workshop cards revolving smoothly around Bielify */
+@keyframes bielifyOrbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes bielifyOrbitReverse {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: bielifyOrbit 72s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: bielifyOrbitReverse 96s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-panel-in,
-  .animate-fade-in {
+  .animate-fade-in,
+  .animate-orbit-slow,
+  .animate-orbit-reverse {
     animation: none;
   }
 }

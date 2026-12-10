@@ -28,7 +28,6 @@ import {
   PLANS,
 } from '../data/plans';
 import { formatEur } from '../data/seedData';
-import heroAutomotiveImg from '../assets/hero_bielify_automotive.jpg';
 import {
   BillingCycle,
   Lang,
@@ -70,7 +69,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   // Auth modal state
   const [authModal, setAuthModal] = useState<'signin' | 'signup' | null>(null);
@@ -358,53 +356,208 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </div>
 
-          {/* HERO — Editorial Two-Tone Headline + Sweeping Automotive Illustration */}
-          <div className="relative rounded-2xl overflow-hidden border border-[var(--line)] bg-[#f8f8f5] min-h-[480px] sm:min-h-[540px] flex flex-col justify-between">
-            {/* Full-bleed Automotive Motion Illustration */}
-            {!heroImgFailed && (
-              <img
-                src={heroAutomotiveImg}
-                alt={
-                  lang === 'en'
-                    ? 'Aerodynamic automotive geometric motion illustration'
-                    : 'Ilustración geométrica automotriz en movimiento'
-                }
-                onError={() => setHeroImgFailed(true)}
-                className="absolute inset-0 w-full h-full object-cover object-right-bottom pointer-events-none select-none"
-              />
-            )}
-            {/* Subtle top-left readability scrim so copy always stays razor sharp */}
+          {/* HERO — Dark Orbital Workshop Stage ("Everything moves around Bielify") */}
+          <div className="relative rounded-2xl overflow-hidden border border-[#22262e] bg-[#0c0e11] text-white min-h-[560px] sm:min-h-[640px] flex flex-col justify-between">
+            {/* Subtle concentric orbital ring guides */}
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] sm:w-[680px] sm:h-[680px] rounded-full border border-white/[0.04]"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[820px] sm:w-[980px] sm:h-[980px] rounded-full border border-white/[0.04]"
+              aria-hidden="true"
+            />
+
+            {/* INNER DEPTH RING — Subtle ambient workshop tiles revolving counter-clockwise */}
+            <div
+              className="pointer-events-none select-none absolute left-1/2 top-1/2 w-[620px] h-[620px] sm:w-[700px] sm:h-[700px] animate-orbit-reverse opacity-40"
+              aria-hidden="true"
+            >
+              {[
+                { angle: 18, label: 'IVA 21 %', sub: 'Base + Total', bg: 'bg-[#171b22] border-[#29303c]' },
+                { angle: 78, label: '3 tarifas', sub: 'Comparador', bg: 'bg-[#1b221e] border-[#2a3b31]' },
+                { angle: 138, label: 'GT Motive', sub: 'PDF Import', bg: 'bg-[#171b26] border-[#283148]' },
+                { angle: 198, label: 'Supabase', sub: 'Cloud Sync', bg: 'bg-[#1b1a16] border-[#383226]' },
+                { angle: 258, label: 'A4 Taller', sub: 'Imprimible', bg: 'bg-[#181b20] border-[#2b303a]' },
+                { angle: 318, label: 'CSV', sub: 'Exportación', bg: 'bg-[#1d191c] border-[#362c34]' },
+              ].map((tile, i) => (
+                <div
+                  key={i}
+                  className="absolute left-1/2 top-1/2"
+                  style={{
+                    transform: `rotate(${tile.angle}deg) translateY(-305px) translate(-50%, -50%)`,
+                  }}
+                >
+                  <div
+                    className={`w-[104px] h-[72px] rounded-xl border ${tile.bg} px-3 py-2.5 flex flex-col justify-between shadow-lg`}
+                  >
+                    <span className="font-plate text-[13px] font-bold tracking-[0.04em] text-white/90 leading-none">
+                      {tile.label}
+                    </span>
+                    <span className="text-[11px] text-white/50 leading-none">{tile.sub}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* OUTER ORBITAL RING — 8 tactile workshop pieces revolving smoothly around Bielify */}
+            <div
+              className="pointer-events-none select-none absolute left-1/2 top-1/2 w-[900px] h-[900px] sm:w-[1040px] sm:h-[1040px] animate-orbit-slow"
+              aria-hidden="true"
+            >
+              {[
+                {
+                  angle: 0,
+                  cls: 'bg-white text-[#141512] border-white/80',
+                  content: (
+                    <>
+                      <Matricula valor="4821 MKL" tamano="sm" />
+                      <div className="text-[11px] font-semibold text-[#4a4c45] truncate">Seat León FR</div>
+                    </>
+                  ),
+                },
+                {
+                  angle: 45,
+                  cls: 'bg-gradient-to-br from-[#193529] to-[#0f221b] text-white border-[#2e5d49]/60',
+                  content: (
+                    <>
+                      <div className="font-plate text-[14px] font-bold tracking-[0.04em] text-[#6ee7b7]">AUDATEX PDF</div>
+                      <div className="text-[11px] text-white/70">14 {lang === 'en' ? 'parts · AI' : 'piezas · IA'}</div>
+                    </>
+                  ),
+                },
+                {
+                  angle: 90,
+                  cls: 'bg-gradient-to-br from-[#f6e8d2] to-[#e9d2b0] text-[#141512] border-[#f6e8d2]',
+                  content: (
+                    <>
+                      <div className="font-plate text-[18px] font-bold leading-none">-15 %</div>
+                      <div className="text-[11px] font-semibold text-[#5b472a]">357,00 € {lang === 'en' ? 'net' : 'base'}</div>
+                    </>
+                  ),
+                },
+                {
+                  angle: 135,
+                  cls: 'bg-[#171b22] text-white border-[#2e3542]',
+                  content: (
+                    <>
+                      <div className="inline-flex items-center gap-1.5 text-[11px] text-[#f0a840] font-semibold">
+                        <Package className="w-3.5 h-3.5" />
+                        <span>{lang === 'en' ? 'In transit' : 'En camino'}</span>
+                      </div>
+                      <div className="text-[12px] font-semibold text-white/95 truncate">Faro Full LED</div>
+                    </>
+                  ),
+                },
+                {
+                  angle: 180,
+                  cls: 'bg-white text-[#141512] border-white/80',
+                  content: (
+                    <>
+                      <Matricula valor="6612 HVB" tamano="sm" />
+                      <div className="text-[11px] font-semibold text-[#4a4c45] truncate">Cupra Formentor</div>
+                    </>
+                  ),
+                },
+                {
+                  angle: 225,
+                  cls: 'bg-gradient-to-br from-[#1a253b] to-[#111827] text-white border-[#324770]/60',
+                  content: (
+                    <>
+                      <div className="font-plate text-[16px] font-bold tracking-[0.04em] text-[#93c5fd]">09:30</div>
+                      <div className="text-[11px] text-white/70">{lang === 'en' ? 'Bay delivery' : 'Entrega hoy'}</div>
+                    </>
+                  ),
+                },
+                {
+                  angle: 270,
+                  cls: 'bg-gradient-to-br from-[#23262d] to-[#15181e] text-white border-[#3a404d]',
+                  content: (
+                    <>
+                      <div className="font-plate text-[16px] font-bold text-[#4ade80]">+763,28 €</div>
+                      <div className="text-[11px] text-white/65">{lang === 'en' ? '20% savings' : '20 % ahorro'}</div>
+                    </>
+                  ),
+                },
+                {
+                  angle: 315,
+                  cls: 'bg-gradient-to-br from-[#e7e8ec] to-[#cfd3dc] text-[#141512] border-white/60',
+                  content: (
+                    <>
+                      <div className="inline-flex items-center gap-1 font-plate text-[14px] font-bold">
+                        <Wrench className="w-3.5 h-3.5" />
+                        <span>18 {lang === 'en' ? 'ZONES' : 'ZONAS'}</span>
+                      </div>
+                      <div className="text-[11px] font-medium text-[#4b505c]">{lang === 'en' ? 'Bodywork' : 'Chapa y pintura'}</div>
+                    </>
+                  ),
+                },
+              ].map((card, i) => (
+                <div
+                  key={i}
+                  className="absolute left-1/2 top-1/2"
+                  style={{
+                    transform: `rotate(${card.angle}deg) translateY(-435px) translate(-50%, -50%)`,
+                  }}
+                >
+                  <div
+                    className={`w-[132px] h-[88px] rounded-2xl border p-3.5 flex flex-col justify-between shadow-2xl ${card.cls}`}
+                  >
+                    {card.content}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Center radial vignette so centered copy always pops with 100% contrast */}
+            <div
+              className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(125deg, rgba(248,248,245,0.96) 0%, rgba(248,248,245,0.88) 42%, rgba(248,248,245,0.18) 68%, rgba(248,248,245,0) 100%)',
+                  'radial-gradient(circle at 50% 48%, rgba(12,14,17,0.96) 0%, rgba(12,14,17,0.88) 32%, rgba(12,14,17,0.35) 60%, rgba(12,14,17,0.12) 100%)',
               }}
               aria-hidden="true"
             />
 
-            <div className="relative z-10 p-6 sm:p-10 lg:p-12 max-w-2xl space-y-6">
+            {/* CENTER FOCAL STACK */}
+            <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-6 py-16 sm:py-20">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] mb-6">
+                <span className="w-2 h-2 rounded-full bg-[#f0a840]" aria-hidden="true" />
+                <span className="font-plate text-[13px] font-bold tracking-[0.1em] text-white/90">
+                  BIELIFY
+                </span>
+              </div>
+
               <h1
-                className="font-semibold tracking-[-0.03em] leading-[1.08] balance text-[#141512]"
-                style={{ fontSize: 'clamp(2.1rem, 4.2vw, 3.35rem)' }}
+                className="font-display font-bold tracking-[-0.015em] leading-[0.98] text-white max-w-3xl balance"
+                style={{ fontSize: 'clamp(2.75rem, 6.2vw, 4.75rem)' }}
               >
-                <span>
-                  {lang === 'en'
-                    ? 'Operations for modern workshops. '
-                    : 'Gestión moderna para talleres exigentes. '}
-                </span>
-                <span className="font-normal text-[#5c5f58]">
-                  {lang === 'en'
-                    ? 'Run inspections, parts orders, bodywork, and margins from one place.'
-                    : 'Controla inspecciones, recambios, chapa y márgenes desde una sola plataforma.'}
-                </span>
+                {lang === 'en' ? (
+                  <>
+                    The part that moves
+                    <br />
+                    your <span className="text-[#f2d5b0]">workshop</span>.
+                  </>
+                ) : (
+                  <>
+                    La pieza que mueve
+                    <br />
+                    todo tu <span className="text-[#f2d5b0]">taller</span>.
+                  </>
+                )}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <p className="mt-5 text-[15px] sm:text-[17px] text-[#9ca3af] max-w-xl leading-relaxed">
+                {lang === 'en'
+                  ? 'Inspections, supplier quotes, parts orders, bodywork, and margins—all connected and revolving around every vehicle plate.'
+                  : 'Inspecciones, tarifas de recambistas, pedidos, chapa y márgenes — todo tu taller conectado y girando alrededor de cada matrícula.'}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={onEnterApp}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#141512] text-white text-[14px] font-semibold hover:bg-[#282a24] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#f2d5b0] text-[#111316] text-[14px] font-semibold hover:bg-[#f8e4c8] transition-colors whitespace-nowrap shrink-0 shadow-lg"
                 >
                   <span>
                     {lang === 'en' ? 'Enter workshop' : 'Entrar al taller'}
@@ -415,7 +568,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => scrollToSection('pricing')}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#d5d5cc] bg-white/90 text-[14px] font-semibold text-[#141512] hover:bg-white transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/15 bg-white/[0.07] text-white text-[14px] font-semibold hover:bg-white/[0.12] transition-colors whitespace-nowrap shrink-0 backdrop-blur-xs"
                 >
                   <span>
                     {lang === 'en' ? 'View pricing & plans' : 'Ver precios y planes'}
@@ -424,12 +577,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
-            {/* Bottom Integration / Standards Strip inside Hero */}
-            <div className="relative z-10 mt-auto border-t border-[#e4e4dd]/80 bg-white/85 backdrop-blur-xs px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-4 text-[12px] font-medium text-[#4a4c45]">
-              <span className="font-data uppercase tracking-[0.06em] text-[#6c6e66]">
+            {/* Bottom Standards Bar inside Orbital Hero */}
+            <div className="relative z-10 border-t border-white/10 bg-[#0c0e11]/85 backdrop-blur-xs px-6 sm:px-10 py-4 flex flex-wrap items-center justify-between gap-4 text-[12px] font-medium text-[#9ca3af]">
+              <span className="uppercase tracking-[0.08em] text-[#7c8492]">
                 {lang === 'en' ? 'Built for European workshops' : 'Compatible con el taller europeo'}
               </span>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-plate text-[14px] font-bold tracking-[0.04em] text-[#141512]">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-plate text-[14px] font-bold tracking-[0.06em] text-white/85">
                 <span>AUDATEX</span>
                 <span>GT MOTIVE</span>
                 <span>SILVERDAT</span>
