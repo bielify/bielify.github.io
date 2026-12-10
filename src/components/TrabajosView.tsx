@@ -1,19 +1,16 @@
-import { createPortal } from 'react-dom';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
 import {
   CheckCircle2,
   Edit3,
   FileText,
   Plus,
-  Printer,
   RotateCcw,
   Trash2,
-  X,
 } from 'lucide-react';
 import { COPY, formatShortDate } from '../data/seedData';
 import { AccionCarroceria, HojaTrabajo, Lang } from '../types/bielify';
-import { CarDiagram } from './CarDiagram';
+import { HojaTrabajoModal } from './HojaTrabajoModal';
 import { Matricula } from './Matricula';
 
 interface TrabajosViewProps {
@@ -32,19 +29,6 @@ const ACTION_SHORT: Record<AccionCarroceria, string> = {
   pintar: 'PINT',
 };
 
-// «2026-12-06» → «06/12/2026» (sin pasar por Date, para no cambiar de día por la zona horaria)
-// «1234ABC» → «1234 ABC» (en la hoja impresa la matrícula va como texto, sin placa)
-const formatoMatricula = (valor: string) => {
-  const limpio = valor.trim().toUpperCase();
-  const m = limpio.match(/^(\d{4})[\s-]*([A-Z]{3})$/);
-  return m ? `${m[1]} ${m[2]}` : limpio;
-};
-
-const fechaHoja = (iso?: string) => {
-  const m = (iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso || '—';
-};
-
 export const TrabajosView: React.FC<TrabajosViewProps> = ({
   hojas,
   searchQuery,
@@ -57,15 +41,6 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
   const t = COPY[lang];
   const [filter, setFilter] = useState<'abierta' | 'terminada'>('abierta');
   const [previewHoja, setPreviewHoja] = useState<HojaTrabajo | null>(null);
-  // Escape cierra la hoja abierta (solo se está viendo, no se pierde nada)
-  useEffect(() => {
-    if (!previewHoja) return;
-    const alPulsar = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPreviewHoja(null);
-    };
-    window.addEventListener('keydown', alPulsar);
-    return () => window.removeEventListener('keydown', alPulsar);
-  }, [previewHoja]);
   const q = searchQuery.trim().toLowerCase();
 
   const openCount = hojas.filter((h) => h.estado === 'abierta').length;
@@ -267,136 +242,10 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         )}
       </section>
 
-      {/* Hoja de trabajo imprimible. Va directa en <body> (portal) para que al imprimir
-          salga solo la hoja, en una página A4 (ver «Hoja imprimible» en index.css). */}
-      {previewHoja &&
-        createPortal(
-          <div className="hoja-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto">
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
-              className="hoja-papel w-full max-w-3xl tarjeta overflow-hidden my-auto animate-fade-in"
-            >
-              <div className="px-6 py-3 border-b border-[var(--line)] flex items-center justify-between no-print">
-                <h3 className="text-[15px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
-                </h3>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewHoja(null)}
-                    className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)]"
-                    aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="hoja-contenido px-6 py-5 space-y-4 max-h-[78vh] overflow-y-auto">
-                <div className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--faint)]">
-                  Bielify · {lang === 'en' ? 'Work order' : 'Hoja de trabajo'}
-                </div>
-
-                {/* Arriba en dos columnas: a la izquierda los datos y las indicaciones,
-                    a la derecha el dibujo con las piezas marcadas */}
-                <div className="hoja-arriba grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start !mt-1.5">
-                  <div className="space-y-3 min-w-0">
-                    <dl className="hoja-ficha grid grid-cols-2 border border-[var(--line)] rounded-lg overflow-hidden">
-                      <div className="col-span-2">
-                        <dt>{lang === 'en' ? 'Vehicle' : 'Vehículo'}</dt>
-                        <dd className="truncate">{previewHoja.marca || '—'}</dd>
-                      </div>
-                      <div>
-                        <dt>{lang === 'en' ? 'Plate' : 'Matrícula'}</dt>
-                        <dd className="font-plate text-[16px] font-bold whitespace-nowrap">
-                          {formatoMatricula(previewHoja.matricula)}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
-                        <dd className="truncate">{previewHoja.trabajador || '—'}</dd>
-                      </div>
-                      <div>
-                        <dt>{lang === 'en' ? 'Received' : 'Recepción'}</dt>
-                        <dd className="font-data">{fechaHoja(previewHoja.fechaRecepcion)}</dd>
-                      </div>
-                      <div>
-                        <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
-                        <dd className="font-data">{fechaHoja(previewHoja.fechaEntrega)}</dd>
-                      </div>
-                    </dl>
-
-                    {previewHoja.notas && (
-                      <div className="text-[13px] leading-snug text-[var(--ink-secondary)]">
-                        <div className="text-[10px] font-semibold tracking-[0.06em] uppercase text-[var(--muted)] mb-0.5">
-                          {lang === 'en' ? 'Notes' : 'Indicaciones'}
-                        </div>
-                        {previewHoja.notas}
-                      </div>
-                    )}
-                  </div>
-
-                  <CarDiagram
-                    selectedIds={previewHoja.piezas.map((p) => p.id)}
-                    readOnly
-                    horizontal
-                    anchoMax="max-w-[300px]"
-                    lang={lang}
-                  />
-                </div>
-
-                {/* Operaciones por pieza, numeradas como en el dibujo */}
-                <div>
-                  <h4 className="text-[13px] font-semibold text-[var(--ink)] mb-1">
-                    {lang === 'en' ? 'Operations per panel' : 'Operaciones por pieza'}
-                  </h4>
-                  <table className="hoja-tabla w-full text-left border-collapse border-t border-[var(--line)]">
-                    <tbody className="divide-y divide-[var(--line-soft)] text-[13px]">
-                      {previewHoja.piezas.map((pz, i) => (
-                        <tr key={pz.id}>
-                          <td className="py-1 pr-3 w-7 font-data font-semibold text-[var(--muted)]">
-                            {i + 1}.
-                          </td>
-                          <td className="py-1 pr-3 font-medium text-[var(--ink)]">{pz.nombre}</td>
-                          <td className="py-1 px-3 font-data text-[12px] font-semibold text-[var(--accent-ink)] whitespace-nowrap">
-                            {pz.acciones.map((a) => ACTION_SHORT[a]).join(' · ')}
-                          </td>
-                          <td className="py-1 pl-3 text-[var(--muted)]">{pz.nota || '—'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr className="border-t-2 border-[var(--ink)] text-[13px]">
-                        <td colSpan={4} className="pt-1.5 font-semibold text-[var(--ink)]">
-                          Total: <span className="font-data">{previewHoja.piezas.length}</span>{' '}
-                          {previewHoja.piezas.length === 1
-                            ? lang === 'en'
-                              ? 'panel'
-                              : 'pieza'
-                            : lang === 'en'
-                            ? 'panels'
-                            : 'piezas'}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      {/* Hoja de trabajo: vista, documento A4, impresión y PDF */}
+      {previewHoja && (
+        <HojaTrabajoModal hoja={previewHoja} lang={lang} onClose={() => setPreviewHoja(null)} />
+      )}
     </div>
   );
 };

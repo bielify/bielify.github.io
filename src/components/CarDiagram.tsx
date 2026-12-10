@@ -12,7 +12,25 @@ interface CarDiagramProps {
   horizontal?: boolean;
   /** Ancho máximo del dibujo (clase de Tailwind). */
   anchoMax?: string;
+  /** Papel (hoja A4 / PDF): el dibujo lleva sus propios estilos dentro, en claro,
+   *  para que salga igual al convertirlo en imagen o PDF. */
+  papel?: boolean;
 }
+
+// Estilos del dibujo en papel (colores fijos en claro), metidos dentro del propio SVG
+const ESTILO_PAPEL = `
+.car-papel path, .car-papel circle { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.car-papel .z-fill { fill: #ffffff; stroke: #141512; stroke-width: 1.2px; }
+.car-papel .z-deco { fill: none; stroke: #5c5e57; stroke-width: 0.8px; }
+.car-papel .zsel .z-fill { fill: #141512; stroke: #ffffff; }
+.car-papel .zsel .z-deco { stroke: rgba(255, 255, 255, 0.5); }
+.car-papel .d-linea { fill: none; stroke: #141512; stroke-width: 1.1px; }
+.car-papel .d-suave { fill: none; stroke: #8f9188; stroke-width: 0.8px; }
+.car-papel .d-rueda { fill: #ffffff; stroke: #141512; stroke-width: 1.1px; }
+.car-papel .d-rotulo { fill: #8f9188; font-weight: 600; letter-spacing: 0.08em; }
+.car-papel .d-num { fill: #d98a1c; stroke: #ffffff; stroke-width: 1.5px; }
+.car-papel .d-num-t { fill: #141512; font-weight: 700; text-anchor: middle; }
+`;
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -29,6 +47,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
   lang = 'es',
   horizontal = false,
   anchoMax,
+  papel = false,
 }) => {
   const cajaRef = useRef<HTMLDivElement>(null);
   const [vertical, setVertical] = useState(false);
@@ -76,7 +95,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
       >
         <svg
           viewBox={`-4 -4 ${VW + 8} ${VH + 8}`}
-          className={`car-dibujo block w-full h-auto mx-auto select-none ${
+          className={`car-dibujo ${papel ? 'car-papel ' : ''}block w-full h-auto mx-auto select-none ${
             anchoMax ?? (vertical ? 'max-w-[360px]' : 'max-w-[720px]')
           }`}
           role="group"
@@ -85,6 +104,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
           }
           fontFamily="Barlow, system-ui, sans-serif"
         >
+          {papel && <style>{ESTILO_PAPEL}</style>}
           {ZONAS_DIBUJO.map((id) => {
             const z = DIB.zonas[id];
             const on = selectedIds.includes(id);

@@ -216,13 +216,48 @@
   }
 }
 
-/* ---------- Hoja imprimible (hoja de trabajo) ----------
-   Con la hoja abierta, al imprimir sale solo ella, en claro y en una página A4. */
+/* ---------- Hoja de trabajo en A4 ----------
+   La página A4 es siempre blanca y en claro (también con el tema oscuro).
+   De ella salen la vista documento, la impresión y el PDF. */
+.hoja-a4 {
+  background: #ffffff;
+  color: #141512;
+  --surface: #ffffff;
+  --surface-subtle: #f1f1ec;
+  --line: #d5d5cc;
+  --line-soft: #e4e4dd;
+  --field-border: #d5d5cc;
+  --ink: #141512;
+  --ink-secondary: #4a4c45;
+  --muted: #5c5e57;
+  --faint: #8f9188;
+  --accent: #d98a1c;
+  --accent-soft: #fdf5e7;
+  --accent-ink: #8a5308;
+}
+/* Filas juntas en papel: caben las 19 piezas en una página */
+.hoja-a4 .hoja-tabla tbody,
+.hoja-a4 .hoja-tabla tfoot {
+  font-size: 12px;
+}
+.hoja-a4 .hoja-tabla td {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+/* Copia fuera de la vista para imprimir y crear el PDF */
+.hoja-a4-fuente {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  pointer-events: none;
+}
+
 @media print {
   @page {
     size: A4;
     margin: 10mm 12mm;
   }
+  /* Con la hoja abierta, al imprimir sale solo la página A4 */
   body:has(> .hoja-modal) > *:not(.hoja-modal) {
     display: none !important;
   }
@@ -232,50 +267,25 @@
     padding: 0 !important;
     background: none !important;
     overflow: visible !important;
-    /* Siempre en claro, aunque la app esté en tema oscuro */
-    --surface: #ffffff;
-    --line: #d5d5cc;
-    --line-soft: #e4e4dd;
-    --field-border: #d5d5cc;
-    --ink: #141512;
-    --ink-secondary: #4a4c45;
-    --muted: #5c5e57;
-    --faint: #8f9188;
-    --accent: #d98a1c;
-    --accent-ink: #8a5308;
   }
-  .hoja-papel {
-    max-width: none !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    animation: none !important;
-    background: #ffffff !important;
+  .hoja-modal > *:not(.hoja-a4-fuente) {
+    display: none !important;
   }
-  .hoja-contenido {
-    max-height: none !important;
-    overflow: visible !important;
+  .hoja-a4-fuente {
+    position: static !important;
+  }
+  .hoja-a4-fuente .hoja-a4 {
+    width: auto !important;
+    min-height: 0 !important;
     padding: 0 !important;
   }
-  .hoja-papel,
-  .hoja-papel * {
+  .hoja-a4,
+  .hoja-a4 * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
   .hoja-tabla tr {
     break-inside: avoid;
-  }
-  /* Filas más juntas en papel: caben las 19 piezas en una página */
-  .hoja-tabla tbody,
-  .hoja-tabla tfoot {
-    font-size: 12px;
-  }
-  .hoja-tabla td {
-    padding-top: 3px;
-    padding-bottom: 3px;
-  }
-  .hoja-contenido > * + * {
-    margin-top: 12px !important;
   }
 }
 
