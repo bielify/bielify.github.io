@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
+import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
   AlertTriangle,
   ArrowRight,
@@ -418,92 +419,46 @@ export const InicioView: React.FC<InicioViewProps> = ({
         accion={{ etiqueta: t.cta.inicio, onClick: onNewInspection }}
       />
 
-      {/* Unified 4-Column KPI Strip (single flat container, vertical dividers) */}
-      <section
-        aria-label={lang === 'en' ? 'Workshop summary' : 'Resumen numérico'}
-        className="bg-[var(--surface)] border border-[var(--line)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]"
-      >
-        <button
-          type="button"
+      {/* Resumen en tarjetas de cifra */}
+      <RejillaDatos etiqueta={lang === 'en' ? 'Workshop summary' : 'Resumen numérico'}>
+        <TarjetaDato
+          etiqueta={t.carsInShop}
+          valor={vehicles.length}
+          nota={`${inspecciones.length} ${lang === 'en' ? 'active inspections' : 'inspecciones registradas'}`}
           onClick={() => onNavigate('inspecciones')}
-          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-tl-xl lg:rounded-l-xl"
-        >
-          <div className="text-[13px] text-[var(--muted)] font-medium">
-            {t.carsInShop}
-          </div>
-          <div className="mt-2 font-data text-[26px] font-semibold text-[var(--ink)] leading-none tabular">
-            {vehicles.length}
-          </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
-            {inspecciones.length}{' '}
-            {lang === 'en' ? 'active inspections' : 'inspecciones registradas'}
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('pedidos')}
-          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-tr-xl lg:rounded-none"
-        >
-          <div className="text-[13px] text-[var(--muted)] font-medium">
-            {t.attention}
-          </div>
-          <div
-            className={`mt-2 font-data text-[26px] font-semibold leading-none tabular ${
-              overdueCount > 0 ? 'text-[var(--st-late)]' : 'text-[var(--ink)]'
-            }`}
-          >
-            {attentionItems.length}
-          </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
-            {overdueCount > 0
+        />
+        <TarjetaDato
+          etiqueta={t.attention}
+          valor={attentionItems.length}
+          tono={overdueCount > 0 ? 'retraso' : 'normal'}
+          nota={
+            overdueCount > 0
               ? lang === 'en'
                 ? `${overdueCount} overdue > 5 days`
                 : `${overdueCount} con retraso (+5 días)`
               : lang === 'en'
               ? 'No overdue parts'
-              : 'Sin piezas con retraso'}
-          </div>
-        </button>
-
-        <button
-          type="button"
+              : 'Sin piezas con retraso'
+          }
           onClick={() => onNavigate('pedidos')}
-          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-bl-xl lg:rounded-none"
-        >
-          <div className="text-[13px] text-[var(--muted)] font-medium">
-            {lang === 'en' ? 'Parts in transit' : 'Pedidos en camino'}
-          </div>
-          <div className="mt-2 flex items-baseline gap-2.5 flex-wrap">
-            <span className="font-data text-[26px] font-semibold text-[var(--ink)] leading-none tabular">
-              {pendingOrders.length}
-            </span>
-            <span className="font-data text-[13px] text-[var(--muted)] tabular">
-              {formatEur(pendingTotalVat)}
-            </span>
-          </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
-            {lang === 'en' ? 'Estimated total incl. 21% VAT' : 'Importe total con IVA (21%)'}
-          </div>
-        </button>
-
-        <button
-          type="button"
+        />
+        <TarjetaDato
+          etiqueta={lang === 'en' ? 'Parts in transit' : 'Pedidos en camino'}
+          importe={pendingTotalVat}
+          nota={
+            lang === 'en'
+              ? `${pendingOrders.length} ${pendingOrders.length === 1 ? 'part' : 'parts'} · incl. VAT`
+              : `${pendingOrders.length} ${pendingOrders.length === 1 ? 'pieza' : 'piezas'} · con IVA`
+          }
+          onClick={() => onNavigate('pedidos')}
+        />
+        <TarjetaDato
+          etiqueta={lang === 'en' ? 'Open work orders' : 'Hojas abiertas'}
+          valor={openHojas.length}
+          nota={`${totalOpenPanels} ${lang === 'en' ? 'body panels assigned' : 'piezas de carrocería asignadas'}`}
           onClick={() => onNavigate('trabajos')}
-          className="p-5 text-left hover:bg-[var(--surface-hover)] transition-colors rounded-br-xl lg:rounded-r-xl"
-        >
-          <div className="text-[13px] text-[var(--muted)] font-medium">
-            {lang === 'en' ? 'Open work orders' : 'Hojas de trabajo abiertas'}
-          </div>
-          <div className="mt-2 font-data text-[26px] font-semibold text-[var(--ink)] leading-none tabular">
-            {openHojas.length}
-          </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
-            {totalOpenPanels}{' '}
-            {lang === 'en' ? 'body panels assigned' : 'piezas de carrocería asignadas'}
-          </div>
-        </button>
-      </section>
+        />
+      </RejillaDatos>
 
       {/* Main 2-Column Asymmetric Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

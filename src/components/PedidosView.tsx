@@ -26,6 +26,7 @@ import {
 import { DensityMode, Lang, Pedido, Proveedor } from '../types/bielify';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
+import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 
 interface PedidosViewProps {
   pedidos: Pedido[];
@@ -1062,53 +1063,38 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         )}
       </section>
 
-      {/* Compact Horizontal Summary Strip (reflects active view/filter totals) */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-[var(--muted)]">
-            {lang === 'en' ? 'Orders shown' : 'Pedidos mostrados'}
-          </div>
-          <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink)] tabular">
-            {summaryStats.orderCount}
-          </div>
-        </div>
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-[var(--muted)]">
-            {filter === 'recibidos'
-              ? lang === 'en'
-                ? 'Vehicles in period'
-                : 'Vehículos en el periodo'
-              : lang === 'en'
-              ? 'Overdue (+5 days)'
-              : 'Con retraso (+5 días)'}
-          </div>
-          <div
-            className={`mt-1 font-data text-[20px] font-semibold tabular ${
-              filter !== 'recibidos' && summaryStats.lateCount > 0
-                ? 'text-[var(--st-late)]'
-                : 'text-[var(--ink)]'
-            }`}
-          >
-            {filter === 'recibidos' ? summaryStats.vehicleCount : summaryStats.lateCount}
-          </div>
-        </div>
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-[var(--muted)]">
-            {lang === 'en' ? 'Net total (excl. VAT)' : 'Total neto (base)'}
-          </div>
-          <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink)] tabular">
-            {formatEur(summaryStats.baseTotal)}
-          </div>
-        </div>
-        <div className="px-5 py-4">
-          <div className="text-[12px] text-[var(--muted)]">
-            {lang === 'en' ? 'Total (21% VAT)' : 'Total con IVA (21%)'}
-          </div>
-          <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink)] tabular">
-            {formatEur(summaryStats.vatTotal)}
-          </div>
-        </div>
-      </section>
+      {/* Resumen de la vista actual en tarjetas de cifra (refleja filtros y pestaña) */}
+      <RejillaDatos etiqueta={lang === 'en' ? 'Orders summary' : 'Resumen de pedidos'}>
+        <TarjetaDato
+          etiqueta={lang === 'en' ? 'Orders' : 'Pedidos'}
+          valor={summaryStats.orderCount}
+          nota={lang === 'en' ? 'shown in this view' : 'en esta vista'}
+        />
+        {filter === 'recibidos' ? (
+          <TarjetaDato
+            etiqueta={lang === 'en' ? 'Vehicles' : 'Vehículos'}
+            valor={summaryStats.vehicleCount}
+            nota={lang === 'en' ? 'in the period' : 'en el periodo'}
+          />
+        ) : (
+          <TarjetaDato
+            etiqueta={lang === 'en' ? 'Overdue' : 'Retrasos'}
+            valor={summaryStats.lateCount}
+            tono={summaryStats.lateCount > 0 ? 'retraso' : 'normal'}
+            nota={lang === 'en' ? 'waiting more than 5 days' : 'más de 5 días esperando'}
+          />
+        )}
+        <TarjetaDato
+          etiqueta={lang === 'en' ? 'Net total' : 'Total neto'}
+          importe={summaryStats.baseTotal}
+          nota={lang === 'en' ? 'base, excl. VAT' : 'base, sin IVA'}
+        />
+        <TarjetaDato
+          etiqueta={lang === 'en' ? 'Total incl. VAT' : 'Total con IVA'}
+          importe={summaryStats.vatTotal}
+          nota={lang === 'en' ? '21% VAT included' : 'IVA 21% incluido'}
+        />
+      </RejillaDatos>
 
       {/* Main Orders Content: Collapsible Month Archive (Recibidos / Todos) OR Direct List */}
       {filtered.length === 0 ? (

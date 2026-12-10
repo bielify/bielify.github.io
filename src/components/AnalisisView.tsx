@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
+import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
   AlertTriangle,
   ChevronDown,
@@ -602,64 +603,35 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         }
       />
 
-      {/* Unified 4-Column Top KPI Strip */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
-        <div className="p-5">
-          <div className="text-[13px] text-[var(--muted)] font-medium">
-            {lang === 'en' ? 'Total parts spend (incl. VAT)' : 'Gasto total en piezas (con IVA)'}
-          </div>
-          <div className="mt-2 font-data text-[24px] font-semibold text-[var(--ink)] tabular leading-none">
-            {formatEur(metrics.totalWithVat)}
-          </div>
-          <div className="mt-2 font-data text-[12px] text-[var(--faint)] tabular">
-            {formatEur(metrics.netTotal)} {t.base} · {formatEur(metrics.vatAmount)} IVA
-          </div>
-        </div>
-
-        <div className="p-5">
-          <div className="text-[13px] text-[var(--muted)] font-medium">
-            {lang === 'en' ? 'Supplier discount saved' : 'Ahorro por descuentos'}
-          </div>
-          <div className="mt-2 font-data text-[24px] font-semibold text-[var(--st-ok)] tabular leading-none">
-            {formatEur(metrics.discountSavedBase)}
-          </div>
-          <div className="mt-2 font-data text-[12px] text-[var(--faint)] tabular">
-            {metrics.effectiveDiscountPct.toFixed(1)}%{' '}
-            {lang === 'en' ? 'effective' : 'efectivo'} · {metrics.minDiscount}%–
-            {metrics.maxDiscount}%
-          </div>
-        </div>
-
-        <div className="p-5">
-          <div className="text-[13px] text-[var(--muted)] font-medium">
-            {lang === 'en' ? 'Avg. order value (incl. VAT)' : 'Ticket medio por pieza'}
-          </div>
-          <div className="mt-2 font-data text-[24px] font-semibold text-[var(--ink)] tabular leading-none">
-            {formatEur(metrics.avgOrderVat)}
-          </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
-            {scopedPedidos.length}{' '}
-            {lang === 'en' ? 'orders' : 'pedidos'} · {metrics.parts.length}{' '}
-            {lang === 'en' ? 'distinct parts' : 'piezas distintas'}
-          </div>
-        </div>
-
-        <div className="p-5">
-          <div className="text-[13px] text-[var(--muted)] font-medium">
-            {lang === 'en' ? 'Bodywork volume' : 'Volumen de carrocería'}
-          </div>
-          <div className="mt-2 font-data text-[24px] font-semibold text-[var(--ink)] tabular leading-none">
-            {metrics.totalBodyPanels}{' '}
-            <span className="text-[14px] font-normal text-[var(--muted)]">
-              {lang === 'en' ? 'panels' : 'piezas'}
-            </span>
-          </div>
-          <div className="mt-2 text-[12px] text-[var(--faint)]">
-            {scopedHojas.length} {lang === 'en' ? 'work orders' : 'hojas'} ·{' '}
-            {metrics.workers.length} {lang === 'en' ? 'workers' : 'técnicos'}
-          </div>
-        </div>
-      </section>
+      {/* Cifras principales del periodo en tarjetas de cifra */}
+      <RejillaDatos etiqueta={lang === 'en' ? 'Key figures' : 'Cifras principales'}>
+        <TarjetaDato
+          etiqueta={lang === 'en' ? 'Parts spend' : 'Gasto en piezas'}
+          importe={metrics.totalWithVat}
+          nota={`${formatEur(metrics.netTotal)} ${t.base} · ${formatEur(metrics.vatAmount)} IVA`}
+        />
+        <TarjetaDato
+          etiqueta={lang === 'en' ? 'Discount saved' : 'Ahorro'}
+          importe={metrics.discountSavedBase}
+          tono="ok"
+          nota={`${metrics.effectiveDiscountPct.toFixed(1)}% ${lang === 'en' ? 'effective' : 'efectivo'} · ${metrics.minDiscount}%–${metrics.maxDiscount}%`}
+        />
+        <TarjetaDato
+          etiqueta={lang === 'en' ? 'Avg. per part' : 'Ticket medio'}
+          importe={metrics.avgOrderVat}
+          nota={`${scopedPedidos.length} ${lang === 'en' ? 'orders' : 'pedidos'} · ${metrics.parts.length} ${
+            lang === 'en' ? 'distinct parts' : 'piezas distintas'
+          }`}
+        />
+        <TarjetaDato
+          etiqueta={lang === 'en' ? 'Bodywork' : 'Carrocería'}
+          valor={metrics.totalBodyPanels}
+          unidad={lang === 'en' ? 'panels' : 'piezas'}
+          nota={`${scopedHojas.length} ${lang === 'en' ? 'work orders' : 'hojas'} · ${metrics.workers.length} ${
+            lang === 'en' ? 'workers' : 'técnicos'
+          }`}
+        />
+      </RejillaDatos>
 
       {/* SECTION 1 & 2: Detailed Total Parts Spent + Monthly Spend & Discount Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
