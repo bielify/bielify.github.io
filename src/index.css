@@ -78,9 +78,9 @@
 }
 
 @layer base {
-  /* Texto: Barlow Condensed · Títulos: Barlow */
+  /* Toda la app en Barlow (la Condensed solo en la placa de matrícula) */
   html {
-    font-family: 'Barlow Condensed', 'Barlow', system-ui, -apple-system, sans-serif;
+    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
     background-color: var(--bg);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -134,7 +134,7 @@
 
 .font-data {
   /* Importes, referencias y VIN: la misma letra que el texto, con cifras alineadas */
-  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  font-family: 'Barlow', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 

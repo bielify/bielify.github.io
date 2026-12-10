@@ -77,7 +77,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
           aria-label={
             lang === 'en' ? 'Vehicle body panels diagram' : 'Dibujo de la carrocería del vehículo'
           }
-          fontFamily="Barlow Condensed, Barlow, system-ui, sans-serif"
+          fontFamily="Barlow, system-ui, sans-serif"
         >
           {ZONAS_DIBUJO.map((id) => {
             const z = DIB.zonas[id];
