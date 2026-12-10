@@ -465,7 +465,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         {/* Left Primary Column (8 cols) */}
         <div className="lg:col-span-8 space-y-6 min-w-0">
           {/* Action Queue: Needs Attention */}
-          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+          <section className="tarjeta overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 {t.attention}
@@ -520,7 +520,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           </section>
 
           {/* Vehicles in Workshop Pipeline Table */}
-          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+          <section className="tarjeta overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 {t.carsInShop}
@@ -633,7 +633,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         {/* Right Secondary Column (4 cols) */}
         <aside className="lg:col-span-4 space-y-6 min-w-0">
           {/* Upcoming Schedule */}
-          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+          <section className="tarjeta overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Upcoming schedule' : 'Próximas citas'}
@@ -685,7 +685,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           </section>
 
           {/* Active Bodywork Summary */}
-          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+          <section className="tarjeta overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Active bodywork' : 'Chapa y pintura'}
@@ -734,7 +734,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           </section>
 
           {/* Recent Activity Feed */}
-          <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+          <section className="tarjeta overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 {t.recentActivity}

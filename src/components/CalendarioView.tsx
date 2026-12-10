@@ -376,7 +376,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
         <section
           className={`${
             vista === 'mes' ? 'lg:col-span-8' : 'lg:col-span-12'
-          } bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden`}
+          } tarjeta overflow-hidden`}
         >
           {/* Cabecera del calendario: periodo y navegación (mes, semana o día según la vista) */}
           <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
@@ -633,7 +633,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
         {/* Agenda del día seleccionado: solo en «Mes» (en Semana y Día el calendario ya enseña las citas) */}
         {vista === 'mes' && (
-          <aside className="lg:col-span-4 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+          <aside className="lg:col-span-4 tarjeta overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">{selectedDayLabel}</h2>

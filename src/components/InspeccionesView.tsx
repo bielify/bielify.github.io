@@ -276,7 +276,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
       />
 
       {/* Main Flat Inspections List */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+      <section className="tarjeta overflow-hidden">
         {filtered.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-[14px] text-[var(--muted)]">

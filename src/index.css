@@ -14,6 +14,8 @@
   --surface-subtle: #f1f1ec;
   --surface-hover: #f7f7f2;
   --line: #e4e4dd;
+  --sombra-tarjeta: 0 2px 14px rgba(19, 20, 16, 0.06);
+  --sombra-tarjeta-hover: 0 4px 20px rgba(19, 20, 16, 0.1);
   --line-soft: #efefea;
   --field-border: #d5d5cc;
 
@@ -49,6 +51,9 @@
   --surface-subtle: #1e2228;
   --surface-hover: #1c2026;
   --line: #282d35;
+  /* En oscuro la sombra no se ve: un filo fino separa la tarjeta del fondo */
+  --sombra-tarjeta: 0 0 0 1px var(--line);
+  --sombra-tarjeta-hover: 0 0 0 1px var(--field-border, var(--line));
   --line-soft: #20242b;
   --field-border: #363c46;
 
@@ -140,6 +145,27 @@
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* Tarjeta de la app: blanca, esquinas de 24 px y sombra suave, sin borde.
+   En la capa «components» para que las utilidades de Tailwind puedan matizarla. */
+@layer components {
+  .tarjeta {
+    background: var(--surface);
+    border-radius: 24px;
+    box-shadow: var(--sombra-tarjeta);
+  }
+  .tarjeta-pulsable {
+    transition: box-shadow 0.15s ease;
+  }
+  .tarjeta-pulsable:hover {
+    box-shadow: var(--sombra-tarjeta-hover);
+  }
+  @media (max-width: 639px) {
+    .tarjeta {
+      border-radius: 16px;
+    }
+  }
 }
 
 .balance {

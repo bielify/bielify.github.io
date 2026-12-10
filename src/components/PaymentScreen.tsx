@@ -114,7 +114,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
           {/* Left Column: Plan, Billing & Payment Details */}
           <div className="lg:col-span-7 space-y-6">
             {/* Step 1: Select Plan */}
-            <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 space-y-4">
+            <section className="tarjeta p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                   {lang === 'en' ? 'Plans' : 'Planes'}
@@ -214,7 +214,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             {/* Pago online: todavía no disponible */}
             <section
               role="note"
-              className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 space-y-3"
+              className="tarjeta p-6 space-y-3"
             >
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[var(--accent)] shrink-0" />
@@ -231,7 +231,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
           </div>
 
           {/* Right Column: Order Summary & Feature Access */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-24 bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 space-y-5">
+          <aside className="lg:col-span-5 lg:sticky lg:top-24 tarjeta p-6 space-y-5">
             <div>
               <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en' ? 'Order summary' : 'Resumen de suscripción'}

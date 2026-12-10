@@ -56,7 +56,7 @@ export const ProUpgradeGate: React.FC<ProUpgradeGateProps> = ({
 
   return (
     <div className="max-w-2xl mx-auto py-6 sm:py-10 animate-fade-in">
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-8 space-y-6">
+      <section className="tarjeta p-6 sm:p-8 space-y-6">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--muted)]">
             <Lock className="w-3.5 h-3.5 text-[var(--accent)]" />

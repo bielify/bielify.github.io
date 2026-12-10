@@ -845,7 +845,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       {/* Dedicated Filter Container: Vehicle, Supplier, Year, Month + View Toggle */}
       <section
         aria-label={lang === 'en' ? 'Order filters' : 'Filtros de pedidos'}
-        className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-4 space-y-3"
+        className="tarjeta p-4 space-y-3"
       >
         <div className="flex flex-col 2xl:flex-row 2xl:items-end gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
@@ -1098,7 +1098,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
       {/* Main Orders Content: Collapsible Month Archive (Recibidos / Todos) OR Direct List */}
       {filtered.length === 0 ? (
-        <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl px-6 py-12 text-center">
+        <section className="tarjeta px-6 py-12 text-center">
           <p className="text-[14px] text-[var(--muted)]">
             {hasActiveFilters || q
               ? t.emptySearch
@@ -1135,7 +1135,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             return (
               <section
                 key={bucket.key}
-                className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden"
+                className="tarjeta overflow-hidden"
               >
                 <button
                   type="button"
@@ -1198,7 +1198,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           })}
         </div>
       ) : (
-        <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+        <section className="tarjeta overflow-hidden">
           {viewMode === 'table'
             ? renderFlatTable(filtered)
             : renderGroupedByVehicle(filtered, filter)}
@@ -1211,7 +1211,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           <div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden animate-fade-in"
+            className="w-full max-w-md tarjeta overflow-hidden animate-fade-in"
           >
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between">
               <h3 className="text-[16px] font-semibold text-[var(--ink)]">

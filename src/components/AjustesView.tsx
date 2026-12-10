@@ -91,7 +91,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
       />
 
       {/* Appearance & Palette Explorer */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+      <section className="tarjeta overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--line)]">
           <h2 className="text-[15px] font-semibold text-[var(--ink)]">
             {lang === 'en' ? 'Colour theme' : 'Tema de color'}
@@ -187,7 +187,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
       </section>
 
       {/* Device Preferences */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl divide-y divide-[var(--line-soft)]">
+      <section className="tarjeta divide-y divide-[var(--line-soft)]">
         <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="text-[14px] font-medium text-[var(--ink)]">
@@ -322,7 +322,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
       </section>
 
       {/* Backups & Demo Reset */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+      <section className="tarjeta overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-[15px] font-semibold text-[var(--ink)]">

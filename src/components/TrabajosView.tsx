@@ -125,7 +125,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
       />
 
       {/* Work Orders List */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+      <section className="tarjeta overflow-hidden">
         {filtered.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-[14px] text-[var(--muted)]">
@@ -265,7 +265,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
           <div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-3xl bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden my-auto animate-fade-in"
+            className="w-full max-w-3xl tarjeta overflow-hidden my-auto animate-fade-in"
           >
             <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between no-print">
               <h3 className="text-[15px] font-semibold text-[var(--ink)]">

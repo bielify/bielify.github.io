@@ -636,7 +636,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       {/* SECTION 1 & 2: Detailed Total Parts Spent + Monthly Spend & Discount Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Detailed Parts Spend Accounting Breakdown (5 cols) */}
-        <section className="lg:col-span-5 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+        <section className="lg:col-span-5 tarjeta overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--line)]">
             <h2 className="text-[15px] font-semibold text-[var(--ink)]">
               {lang === 'en'
@@ -727,7 +727,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         </section>
 
         {/* Monthly Parts Spend Trend Table (7 cols) */}
-        <section className="lg:col-span-7 bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+        <section className="lg:col-span-7 tarjeta overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
             <div>
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
@@ -810,7 +810,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       </div>
 
       {/* SECTION 3: Detailed Statistics for Each Supplier (Expandable) */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+      <section className="tarjeta overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
           <div>
             <h2 className="text-[15px] font-semibold text-[var(--ink)]">
@@ -994,7 +994,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       </section>
 
       {/* SECTION 4: Statistics for Each Car Part */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+      <section className="tarjeta overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-[15px] font-semibold text-[var(--ink)]">
@@ -1129,7 +1129,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       </section>
 
       {/* SECTION 5: Bodywork by Workers (Detailed + Expandable) */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+      <section className="tarjeta overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
           <div>
             <h2 className="text-[15px] font-semibold text-[var(--ink)]">
