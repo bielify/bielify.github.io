@@ -184,6 +184,64 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
     });
   }, [inspecciones, filter, q]);
 
+  const [dayOverrides, setDayOverrides] = useState<Record<string, boolean>>({});
+
+  const formatDayHeader = (isoDay: string): string => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDay)) {
+      return lang === 'en' ? 'Undated' : 'Sin fecha';
+    }
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+      now.getDate()
+    ).padStart(2, '0')}`;
+    const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const yestIso = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(
+      yest.getDate()
+    ).padStart(2, '0')}`;
+
+    const [y, m, d] = isoDay.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const sameYear = y === now.getFullYear();
+    const formatted = dt.toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      ...(sameYear ? {} : { year: 'numeric' }),
+    });
+    const cap = formatted.charAt(0).toUpperCase() + formatted.slice(1);
+    if (isoDay === todayIso) return `${lang === 'en' ? 'Today' : 'Hoy'} · ${cap}`;
+    if (isoDay === yestIso) return `${lang === 'en' ? 'Yesterday' : 'Ayer'} · ${cap}`;
+    return cap;
+  };
+
+  const dayBuckets = useMemo(() => {
+    const map = new Map<string, Inspeccion[]>();
+    filtered.forEach((insp) => {
+      const dayKey = (insp.creada || '').slice(0, 10) || 'sin-fecha';
+      const arr = map.get(dayKey) || [];
+      arr.push(insp);
+      map.set(dayKey, arr);
+    });
+    return [...map.entries()]
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([dayKey, items]) => ({
+        dayKey,
+        label: formatDayHeader(dayKey),
+        items,
+      }));
+  }, [filtered, lang]);
+
+  const isDayExpanded = (dayKey: string, idx: number) => {
+    if (q) return true;
+    if (dayKey in dayOverrides) return dayOverrides[dayKey];
+    return idx < 3;
+  };
+
+  const toggleDay = (dayKey: string, idx: number) => {
+    const current = isDayExpanded(dayKey, idx);
+    setDayOverrides((prev) => ({ ...prev, [dayKey]: !current }));
+  };
+
   const submitQuote = (e: React.FormEvent) => {
     e.preventDefault();
     if (!quoteTarget) return;
@@ -262,28 +320,39 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenImportPdf}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
-          >
-            <FileUp className="w-4 h-4 text-[var(--accent)]" />
-            <span>
-              {lang === 'en' ? 'Import appraisal PDF' : 'Importar peritación PDF'}
-            </span>
-            {plan === 'starter' && (
-              <Lock
-                className="w-3.5 h-3.5 text-[var(--faint)] ml-0.5"
-                aria-label={lang === 'en' ? 'Pro feature' : 'Función Pro'}
-              />
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOpenImportPdf}
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+            >
+              <FileUp className="w-4 h-4 text-[var(--accent)]" />
+              <span>
+                {lang === 'en' ? 'Import appraisal PDF' : 'Importar peritación PDF'}
+              </span>
+              {plan === 'starter' && (
+                <Lock
+                  className="w-3.5 h-3.5 text-[var(--faint)] ml-0.5"
+                  aria-label={lang === 'en' ? 'Pro feature' : 'Función Pro'}
+                />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenNewInsp}
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold whitespace-nowrap shrink-0 transition-colors shadow-xs"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{t.cta.inspecciones}</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Main Flat Inspections List */}
-      <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
-        {filtered.length === 0 ? (
+      {/* Inspections Grouped by Day */}
+      {filtered.length === 0 ? (
+        <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
           <div className="px-6 py-12 text-center">
             <p className="text-[14px] text-[var(--muted)]">
               {q
@@ -303,46 +372,87 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
               </button>
             )}
           </div>
-        ) : (
-          <div className="divide-y divide-[var(--line)]">
-            {filtered.map((insp) => {
-              const isOpen = expandedIds.has(insp.id);
-              const orderedCount = insp.piezas.filter((p) => p.estado === 'pedido').length;
-              const missingQuoteCount = insp.piezas.filter(
-                (p) => p.estado === 'pendiente' && p.precios.length === 0
-              ).length;
-              const readyCount = insp.piezas.filter(
-                (p) => p.estado === 'pendiente' && p.precios.length > 0
-              ).length;
+        </section>
+      ) : (
+        <div className="space-y-4">
+          {dayBuckets.map((bucket, dayIdx) => {
+            const dayOpen = isDayExpanded(bucket.dayKey, dayIdx);
+            return (
+              <section
+                key={bucket.dayKey}
+                className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden"
+              >
+                {/* Collapsible Day Header */}
+                <button
+                  type="button"
+                  onClick={() => toggleDay(bucket.dayKey, dayIdx)}
+                  aria-expanded={dayOpen}
+                  className="w-full px-5 py-3.5 bg-[var(--surface)] hover:bg-[var(--surface-hover)] flex items-center justify-between gap-4 text-left transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-[var(--muted)] shrink-0">
+                      {dayOpen ? (
+                        <ChevronDown className="w-4 h-4" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4" />
+                      )}
+                    </span>
+                    <h2 className="text-[14px] font-semibold text-[var(--ink)] truncate">
+                      {bucket.label}
+                    </h2>
+                  </div>
+                  <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
+                    {bucket.items.length}{' '}
+                    {lang === 'en'
+                      ? bucket.items.length === 1
+                        ? 'car'
+                        : 'cars'
+                      : bucket.items.length === 1
+                      ? 'coche'
+                      : 'coches'}
+                  </span>
+                </button>
 
-              return (
-                <div key={insp.id}>
-                  {/* Vehicle Summary Row */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => toggleExpand(insp.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        toggleExpand(insp.id);
-                      }
-                    }}
-                    className={`${padRow} flex items-center justify-between gap-4 hover:bg-[var(--surface-hover)] cursor-pointer transition-colors`}
-                  >
-                    <div className="flex items-center gap-4 min-w-0">
-                      <span className="text-[var(--muted)] shrink-0">
-                        {isOpen ? (
-                          <ChevronDown className="w-4 h-4" />
-                        ) : (
-                          <ChevronRight className="w-4 h-4" />
-                        )}
-                      </span>
-                      {/* Móvil: matrícula encima del texto; ordenador: al lado */}
-                      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
-                      <span className="shrink-0">
-                        <Matricula valor={insp.matricula} tamano="md" />
-                      </span>
+                {dayOpen && (
+                  <div className="border-t border-[var(--line)] divide-y divide-[var(--line)]">
+                    {bucket.items.map((insp) => {
+                      const isOpen = expandedIds.has(insp.id);
+                      const orderedCount = insp.piezas.filter((p) => p.estado === 'pedido').length;
+                      const missingQuoteCount = insp.piezas.filter(
+                        (p) => p.estado === 'pendiente' && p.precios.length === 0
+                      ).length;
+                      const readyCount = insp.piezas.filter(
+                        (p) => p.estado === 'pendiente' && p.precios.length > 0
+                      ).length;
+
+                      return (
+                        <div key={insp.id}>
+                          {/* Vehicle Summary Row */}
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => toggleExpand(insp.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                toggleExpand(insp.id);
+                              }
+                            }}
+                            className={`${padRow} flex items-center justify-between gap-4 hover:bg-[var(--surface-hover)] cursor-pointer transition-colors`}
+                          >
+                            <div className="flex items-center gap-4 min-w-0">
+                              <span className="text-[var(--muted)] shrink-0">
+                                {isOpen ? (
+                                  <ChevronDown className="w-4 h-4" />
+                                ) : (
+                                  <ChevronRight className="w-4 h-4" />
+                                )}
+                              </span>
+                              {/* Móvil: matrícula encima del texto; ordenador: al lado */}
+                              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
+                              <span className="shrink-0">
+                                <Matricula valor={insp.matricula} tamano="lg" />
+                              </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
@@ -842,9 +952,13 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                 </div>
               );
             })}
-          </div>
-        )}
-      </section>
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
