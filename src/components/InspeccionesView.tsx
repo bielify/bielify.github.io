@@ -416,7 +416,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                   {/* Expanded Parts Breakdown (Unified 3-column quote comparison) */}
                   {isOpen && (
-                    <div className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] px-5 py-4 space-y-3">
+                    <div className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-4 space-y-3">
                       <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                           <thead>

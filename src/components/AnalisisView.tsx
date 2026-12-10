@@ -983,7 +983,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         <tr>
                           <td
                             colSpan={6}
-                            className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] px-5 py-3"
+                            className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-3"
                           >
                             <div className="divide-y divide-[var(--line-soft)]">
                               {sup.orders.map((o) => (
@@ -1282,7 +1282,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         <tr>
                           <td
                             colSpan={6}
-                            className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] px-5 py-3"
+                            className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-3"
                           >
                             <div className="divide-y divide-[var(--line-soft)]">
                               {w.sheets.map((s) => (

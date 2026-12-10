@@ -726,7 +726,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               </button>
 
               {isExpanded && (
-                <div className="bg-[var(--bg)]/60 border-t border-[var(--line-soft)] overflow-x-auto">
+                <div className="bg-[var(--surface)] border-t border-[var(--line-soft)] overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <tbody className="divide-y divide-[var(--line-soft)]">
                       {grp.orders.map((p) => {
