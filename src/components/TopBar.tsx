@@ -1,5 +1,5 @@
 import React from 'react';
-import { Database, Download, Menu, Plus, Search, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { COPY } from '../data/seedData';
 import { Lang, NavSection } from '../types/bielify';
 
@@ -7,7 +7,6 @@ interface TopBarProps {
   active: NavSection;
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  onPrimaryAction: () => void;
   onOpenMobile: () => void;
   onHome: () => void;
   lang: Lang;
@@ -17,18 +16,11 @@ export const TopBar: React.FC<TopBarProps> = ({
   active,
   searchQuery,
   onSearchChange,
-  onPrimaryAction,
   onOpenMobile,
   onHome,
   lang,
 }) => {
   const t = COPY[lang];
-
-  const renderCtaIcon = () => {
-    if (active === 'analisis') return <Download className="w-4 h-4 shrink-0" strokeWidth={2.2} />;
-    if (active === 'ajustes') return <Database className="w-4 h-4 shrink-0" strokeWidth={2.2} />;
-    return <Plus className="w-4 h-4 shrink-0" strokeWidth={2.2} />;
-  };
 
   return (
     <header className="sticky top-0 z-30 h-16 bg-[var(--surface)] border-b border-[var(--line)] no-print">
@@ -85,19 +77,6 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
         </div>
 
-        {/* Zone 3: Single Primary Action (en Pedidos va en la propia página, junto a las pestañas) */}
-        {active !== 'pedidos' && (
-        <div className="shrink-0">
-          <button
-            type="button"
-            onClick={onPrimaryAction}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
-          >
-            {renderCtaIcon()}
-            <span>{t.cta[active]}</span>
-          </button>
-        </div>
-        )}
       </div>
     </header>
   );

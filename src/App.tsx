@@ -543,31 +543,23 @@ export default function App() {
     setSheet({ type: 'import-pdf' });
   };
 
-  const handlePrimaryAction = () => {
-    if (active === 'inicio' || active === 'inspecciones') setSheet({ type: 'insp' });
-    else if (active === 'pedidos') setSheet({ type: 'order' });
-    else if (active === 'trabajos') setSheet({ type: 'hoja', editing: null });
-    else if (active === 'calendario') setSheet({ type: 'cita' });
-    else if (active === 'ajustes') handleCreateBackup();
-    else if (active === 'analisis') {
-      if (plan === 'starter') {
-        openPaymentScreen('pro', billingCycle, 'app', 'analytics');
-        return;
-      }
-      const csv = buildAnalyticsCsv(pedidos, hojas, lang);
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `bielify-analisis-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast(
-        lang === 'en'
-          ? 'Analytics summary CSV downloaded.'
-          : 'Resumen de análisis descargado (CSV).'
-      );
+  // Análisis → CSV del resumen (en el plan Starter abre la pantalla de planes)
+  const exportarAnalisis = () => {
+    if (plan === 'starter') {
+      openPaymentScreen('pro', billingCycle, 'app', 'analytics');
+      return;
     }
+    const csv = buildAnalyticsCsv(pedidos, hojas, lang);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bielify-analisis-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(
+      lang === 'en' ? 'Analytics summary CSV downloaded.' : 'Resumen de análisis descargado (CSV).'
+    );
   };
 
   // Inspection mutations
@@ -930,7 +922,6 @@ export default function App() {
           active={active}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onPrimaryAction={handlePrimaryAction}
           onOpenMobile={() => setMobileMenuOpen(true)}
           onHome={() => handleNavigate('inicio')}
           lang={lang}
@@ -950,6 +941,7 @@ export default function App() {
           )}
           {active === 'inicio' && (
             <InicioView
+              onNewInspection={() => setSheet({ type: 'insp' })}
               inspecciones={inspecciones}
               pedidos={pedidos}
               hojas={hojas}
@@ -1094,6 +1086,7 @@ export default function App() {
               />
             ) : (
               <AnalisisView
+                onExport={exportarAnalisis}
                 pedidos={pedidos}
                 inspecciones={inspecciones}
                 hojas={hojas}

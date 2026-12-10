@@ -701,7 +701,7 @@ export const COPY = {
       inicio: 'Nueva inspección',
       inspecciones: 'Nueva inspección',
       pedidos: 'Nuevo pedido',
-      trabajos: 'Nuevo trabajo',
+      trabajos: 'Nueva hoja',
       calendario: 'Nueva cita',
       analisis: 'Exportar resumen',
       ajustes: 'Crear copia',

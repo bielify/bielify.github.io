@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { CabeceraPagina } from './CabeceraPagina';
 import {
   ChevronLeft,
   ChevronRight,
@@ -158,16 +159,16 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-          {t.nav.calendario}
-        </h1>
-        <p className="text-[13px] text-[var(--muted)] mt-1">
-          {lang === 'en'
+      {/* Cabecera común: título; debajo «Nueva cita» a la derecha */}
+      <CabeceraPagina
+        titulo={t.nav.calendario}
+        descripcion={
+          lang === 'en'
             ? 'Schedule vehicle drop-offs in 24-hour time. Click any appointment to edit, reschedule, or start an inspection.'
-            : 'Organiza recepciones en horario europeo (24 h). Pulsa cualquier cita para editarla, cambiar la hora o abrir una inspección.'}
-        </p>
-      </div>
+            : 'Organiza recepciones en horario europeo (24 h). Pulsa cualquier cita para editarla, cambiar la hora o abrir una inspección.'
+        }
+        accion={{ etiqueta: t.cta.calendario, onClick: () => onOpenNewCita(selectedDate) }}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Month Grid (8 cols) */}

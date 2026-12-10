@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 import {
   AlertTriangle,
   ChevronDown,
   ChevronRight,
   RotateCcw,
+  Download,
 } from 'lucide-react';
 import {
   COPY,
@@ -25,6 +27,7 @@ interface AnalisisViewProps {
   searchQuery: string;
   density: DensityMode;
   lang: Lang;
+  onExport: () => void;
 }
 
 type PartSort = 'spend' | 'count' | 'discount';
@@ -154,6 +157,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
   searchQuery,
   density,
   lang,
+  onExport,
 }) => {
   const t = COPY[lang];
   const [selectedYear, setSelectedYear] = useState<string>('');
@@ -536,66 +540,67 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header + Period Selector */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-            {t.nav.analisis}
-          </h1>
-          <p className="text-[13px] text-[var(--muted)] mt-1">
-            {lang === 'en'
-              ? 'Detailed parts spend, supplier discounts, per-supplier & per-part stats, and bodywork by worker.'
-              : 'Desglose de gasto en piezas, descuentos, estadísticas por proveedor y recambio, y carrocería por técnico.'}
-          </p>
-        </div>
+      {/* Cabecera común: título; debajo periodo + CSV a la izquierda (aquí no hay nada que crear) */}
+      <CabeceraPagina
+        titulo={t.nav.analisis}
+        descripcion={
+          lang === 'en'
+            ? 'Detailed parts spend, supplier discounts, per-supplier & per-part stats, and bodywork by worker.'
+            : 'Desglose de gasto en piezas, descuentos, estadísticas por proveedor y recambio, y carrocería por técnico.'
+        }
+        herramientas={
+          <>
+        <select
+          aria-label={lang === 'en' ? 'Filter by year' : 'Filtrar por año'}
+          value={selectedYear}
+          onChange={(e) => {
+            setSelectedYear(e.target.value);
+            setSelectedMonth('');
+          }}
+          className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+        >
+          <option value="">{lang === 'en' ? 'All years' : 'Todos los años'}</option>
+          {yearOptions.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label={lang === 'en' ? 'Filter by year' : 'Filtrar por año'}
-            value={selectedYear}
-            onChange={(e) => {
-              setSelectedYear(e.target.value);
+        <select
+          aria-label={lang === 'en' ? 'Filter by month' : 'Filtrar por mes'}
+          value={selectedMonth}
+          onChange={(e) => setSelectedMonth(e.target.value)}
+          className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+        >
+          <option value="">{lang === 'en' ? 'All months' : 'Todos los meses'}</option>
+          {monthOptions.map((m) => (
+            <option key={m} value={m}>
+              {monthLabel(m, lang)}
+            </option>
+          ))}
+        </select>
+
+        {hasPeriodFilter && (
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedYear('');
               setSelectedMonth('');
             }}
-            className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+            className="inline-flex items-center gap-1 h-9 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--accent-ink)]"
           >
-            <option value="">{lang === 'en' ? 'All years' : 'Todos los años'}</option>
-            {yearOptions.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label={lang === 'en' ? 'Filter by month' : 'Filtrar por mes'}
-            value={selectedMonth}
-            onChange={(e) => setSelectedMonth(e.target.value)}
-            className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
-          >
-            <option value="">{lang === 'en' ? 'All months' : 'Todos los meses'}</option>
-            {monthOptions.map((m) => (
-              <option key={m} value={m}>
-                {monthLabel(m, lang)}
-              </option>
-            ))}
-          </select>
-
-          {hasPeriodFilter && (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedYear('');
-                setSelectedMonth('');
-              }}
-              className="inline-flex items-center gap-1 h-9 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--accent-ink)]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Reset' : 'Todo'}</span>
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>{lang === 'en' ? 'Reset' : 'Todo'}</span>
+          </button>
+        )}
+            <button type="button" onClick={onExport} className={claseBotonSecundario}>
+              <Download className="w-4 h-4" />
+              <span>CSV</span>
             </button>
-          )}
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Unified 4-Column Top KPI Strip */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">

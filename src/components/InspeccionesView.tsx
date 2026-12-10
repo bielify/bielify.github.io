@@ -28,6 +28,7 @@ import {
   Proveedor,
 } from '../types/bielify';
 import { Matricula } from './Matricula';
+import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 
 interface InspeccionesViewProps {
   inspecciones: Inspeccion[];
@@ -219,67 +220,60 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header + Segmented Filter */}
-      {/* Título y texto arriba; debajo, en una fila: pestañas a la izquierda e importar PDF a la derecha */}
-      <div className="flex flex-col gap-4">
-        <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-            {t.nav.inspecciones}
-          </h1>
-          <p className="text-[13px] text-[var(--muted)] mt-1">
-            {lang === 'en'
-              ? 'Log detected parts, compare supplier quotes, and convert directly into parts orders.'
-              : 'Anota las piezas detectadas, compara precios de proveedor y pásalas a Pedidos en un clic.'}
-          </p>
-        </div>
-
-        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div
-            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
-            role="tablist"
-          >
-            {filterButtons.map((btn) => {
-              const active = filter === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(btn.id)}
-                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-                    active
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                  }`}
-                >
-                  <span>{btn.label}</span>
-                  <span className="font-data text-[11px] opacity-75 tabular">
-                    {btn.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenImportPdf}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
-          >
-            <FileUp className="w-4 h-4 text-[var(--accent)]" />
-            <span>
-              {lang === 'en' ? 'Import appraisal PDF' : 'Importar peritación PDF'}
-            </span>
-            {plan === 'starter' && (
-              <Lock
-                className="w-3.5 h-3.5 text-[var(--faint)] ml-0.5"
-                aria-label={lang === 'en' ? 'Pro feature' : 'Función Pro'}
-              />
-            )}
-          </button>
-        </div>
-      </div>
+      {/* Cabecera común: título; debajo pestañas + importar PDF a la izquierda y «Nueva inspección» a la derecha */}
+      <CabeceraPagina
+        titulo={t.nav.inspecciones}
+        descripcion={
+          lang === 'en'
+            ? 'Log detected parts, compare supplier quotes, and convert directly into parts orders.'
+            : 'Anota las piezas detectadas, compara precios de proveedor y pásalas a Pedidos en un clic.'
+        }
+        accion={{ etiqueta: t.cta.inspecciones, onClick: onOpenNewInsp }}
+        herramientas={
+          <>
+            <div
+              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
+              role="tablist"
+            >
+              {filterButtons.map((btn) => {
+                const active = filter === btn.id;
+                return (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(btn.id)}
+                    className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                      active
+                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                    }`}
+                  >
+                    <span>{btn.label}</span>
+                    <span className="font-data text-[11px] opacity-75 tabular">
+                      {btn.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <button type="button" onClick={onOpenImportPdf} className={claseBotonSecundario}>
+              <FileUp className="w-4 h-4" />
+              <span className="sm:hidden">{lang === 'en' ? 'Import PDF' : 'Importar PDF'}</span>
+              <span className="hidden sm:inline">
+                {lang === 'en' ? 'Import appraisal PDF' : 'Importar peritación PDF'}
+              </span>
+              {plan === 'starter' && (
+                <Lock
+                  className="w-3.5 h-3.5 text-[var(--faint)] ml-0.5"
+                  aria-label={lang === 'en' ? 'Pro feature' : 'Función Pro'}
+                />
+              )}
+            </button>
+          </>
+        }
+      />
 
       {/* Main Flat Inspections List */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">

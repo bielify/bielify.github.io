@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { CabeceraPagina } from './CabeceraPagina';
 import { Check, Cloud, Database, LogOut, RefreshCw, RotateCcw } from 'lucide-react';
 import { COPY } from '../data/seedData';
 import { BackupSnapshot, DensityMode, Lang, ThemeId } from '../types/bielify';
@@ -79,16 +80,15 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
 
   return (
     <div className="space-y-6 max-w-4xl animate-fade-in">
-      <div>
-        <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-          {t.nav.ajustes}
-        </h1>
-        <p className="text-[13px] text-[var(--muted)] mt-1">
-          {lang === 'en'
+      {/* Cabecera común (sin botón principal: «Crear copia» está en su apartado) */}
+      <CabeceraPagina
+        titulo={t.nav.ajustes}
+        descripcion={
+          lang === 'en'
             ? 'Appearance, language, who uses this device and backups.'
-            : 'Aspecto, idioma, quién usa este dispositivo y copias de seguridad.'}
-        </p>
-      </div>
+            : 'Aspecto, idioma, quién usa este dispositivo y copias de seguridad.'
+        }
+      />
 
       {/* Appearance & Palette Explorer */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { CabeceraPagina } from './CabeceraPagina';
 import {
   CheckCircle2,
   Edit3,
@@ -77,53 +78,51 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header + Segmented Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-            {t.nav.trabajos}
-          </h1>
-          <p className="text-[13px] text-[var(--muted)] mt-1">
-            {lang === 'en'
-              ? 'Mark bodywork panels on the schematic, assign technicians, and print shop-floor sheets.'
-              : 'Marca las piezas de carrocería en el esquema, asigna técnico e imprime la hoja para el taller.'}
-          </p>
-        </div>
-
-        <div
-          className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto"
-          role="tablist"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === 'abierta'}
-            onClick={() => setFilter('abierta')}
-            className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
-              filter === 'abierta'
-                ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-            }`}
-          >
-            <span>{lang === 'en' ? 'Open' : 'Abiertas'}</span>
-            <span className="font-data text-[11px] opacity-75 tabular">{openCount}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={filter === 'terminada'}
-            onClick={() => setFilter('terminada')}
-            className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
-              filter === 'terminada'
-                ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-            }`}
-          >
-            <span>{lang === 'en' ? 'Completed' : 'Terminadas'}</span>
-            <span className="font-data text-[11px] opacity-75 tabular">{doneCount}</span>
-          </button>
-        </div>
-      </div>
+      {/* Cabecera común: título; debajo pestañas a la izquierda y «Nueva hoja» a la derecha */}
+      <CabeceraPagina
+        titulo={t.nav.trabajos}
+        descripcion={
+          lang === 'en'
+            ? 'Mark bodywork panels on the schematic, assign technicians, and print shop-floor sheets.'
+            : 'Marca las piezas de carrocería en el esquema, asigna técnico e imprime la hoja para el taller.'
+        }
+        accion={{ etiqueta: t.cta.trabajos, onClick: onOpenNewHoja }}
+        herramientas={
+            <div
+              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+              role="tablist"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filter === 'abierta'}
+                onClick={() => setFilter('abierta')}
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                  filter === 'abierta'
+                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                }`}
+              >
+                <span>{lang === 'en' ? 'Open' : 'Abiertas'}</span>
+                <span className="font-data text-[11px] opacity-75 tabular">{openCount}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filter === 'terminada'}
+                onClick={() => setFilter('terminada')}
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                  filter === 'terminada'
+                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                }`}
+              >
+                <span>{lang === 'en' ? 'Completed' : 'Terminadas'}</span>
+                <span className="font-data text-[11px] opacity-75 tabular">{doneCount}</span>
+              </button>
+            </div>
+        }
+      />
 
       {/* Work Orders List */}
       <section className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">

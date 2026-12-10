@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { CabeceraPagina } from './CabeceraPagina';
 import {
   AlertTriangle,
   ArrowRight,
@@ -37,6 +38,7 @@ interface InicioViewProps {
   density: DensityMode;
   lang: Lang;
   onNavigate: (section: NavSection, focusPlate?: string) => void;
+  onNewInspection: () => void;
   onEditCita: (cita: CitaCalendario) => void;
 }
 
@@ -71,6 +73,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
   density,
   lang,
   onNavigate,
+  onNewInspection,
   onEditCita,
 }) => {
   const t = COPY[lang];
@@ -408,15 +411,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Page Title & Date */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight balance">
-            {t.greeting}
-          </h1>
-          <p className="text-[13px] text-[var(--muted)] mt-1">{todayFormatted}</p>
-        </div>
-      </div>
+      {/* Cabecera común: título y fecha; debajo «Nueva inspección» a la derecha */}
+      <CabeceraPagina
+        titulo={t.greeting}
+        descripcion={todayFormatted}
+        accion={{ etiqueta: t.cta.inicio, onClick: onNewInspection }}
+      />
 
       {/* Unified 4-Column KPI Strip (single flat container, vertical dividers) */}
       <section

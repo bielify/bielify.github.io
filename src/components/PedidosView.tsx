@@ -25,6 +25,7 @@ import {
 } from '../data/seedData';
 import { DensityMode, Lang, Pedido, Proveedor } from '../types/bielify';
 import { Matricula } from './Matricula';
+import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 
 interface PedidosViewProps {
   pedidos: Pedido[];
@@ -788,76 +789,57 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header + Status Tabs + CSV Export */}
-      {/* Título y texto arriba; debajo, en una fila: pestañas y CSV a la izquierda, «Nuevo pedido» a la derecha */}
-      <div className="flex flex-col gap-4">
-        <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-            {t.nav.pedidos}
-          </h1>
-          <p className="text-[13px] text-[var(--muted)] mt-1">
-            {lang === 'en'
-              ? 'Filter by vehicle, supplier, year, or month. Received history groups automatically by month.'
-              : 'Filtra por vehículo, proveedor, año o mes. Los recibidos se agrupan automáticamente por mes.'}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0 max-w-full">
-          <div
-            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto min-w-0"
-            role="tablist"
-          >
-            {filterButtons.map((btn) => {
-              const active = filter === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(btn.id)}
-                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-                    active
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                  }`}
-                >
-                  <span>{btn.label}</span>
-                  <span
-                    className={`font-data text-[11px] tabular ${
-                      btn.id === 'retraso' && btn.count > 0
-                        ? 'text-[var(--st-late)] font-semibold'
-                        : 'opacity-75'
+      {/* Cabecera común: título; debajo pestañas + CSV a la izquierda y «Nuevo pedido» a la derecha */}
+      <CabeceraPagina
+        titulo={t.nav.pedidos}
+        descripcion={
+          lang === 'en'
+            ? 'Filter by vehicle, supplier, year, or month. Received history groups automatically by month.'
+            : 'Filtra por vehículo, proveedor, año o mes. Los recibidos se agrupan automáticamente por mes.'
+        }
+        accion={{ etiqueta: t.cta.pedidos, onClick: onOpenNewOrder }}
+        herramientas={
+          <>
+            <div
+              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto min-w-0 max-w-full"
+              role="tablist"
+            >
+              {filterButtons.map((btn) => {
+                const active = filter === btn.id;
+                return (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(btn.id)}
+                    className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                      active
+                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                     }`}
                   >
-                    {btn.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap shrink-0"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>CSV</span>
-          </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={onOpenNewOrder}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>{lang === 'en' ? 'New order' : 'Nuevo pedido'}</span>
-          </button>
-        </div>
-      </div>
+                    <span>{btn.label}</span>
+                    <span
+                      className={`font-data text-[11px] tabular ${
+                        btn.id === 'retraso' && btn.count > 0
+                          ? 'text-[var(--st-late)] font-semibold'
+                          : 'opacity-75'
+                      }`}
+                    >
+                      {btn.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <button type="button" onClick={handleExportCsv} className={claseBotonSecundario}>
+              <Download className="w-4 h-4" />
+              <span>CSV</span>
+            </button>
+          </>
+        }
+      />
 
       {/* Dedicated Filter Container: Vehicle, Supplier, Year, Month + View Toggle */}
       <section
