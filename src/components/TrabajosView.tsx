@@ -97,28 +97,28 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 role="tab"
                 aria-selected={filter === 'abierta'}
                 onClick={() => setFilter('abierta')}
-                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 ${
                   filter === 'abierta'
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                 }`}
               >
                 <span>{lang === 'en' ? 'Open' : 'Abiertas'}</span>
-                <span className="font-data text-[11px] opacity-75 tabular">{openCount}</span>
+                <span className="font-data text-[13px] opacity-60 tabular">{openCount}</span>
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={filter === 'terminada'}
                 onClick={() => setFilter('terminada')}
-                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 ${
                   filter === 'terminada'
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                 }`}
               >
                 <span>{lang === 'en' ? 'Completed' : 'Terminadas'}</span>
-                <span className="font-data text-[11px] opacity-75 tabular">{doneCount}</span>
+                <span className="font-data text-[13px] opacity-60 tabular">{doneCount}</span>
               </button>
             </div>
         }

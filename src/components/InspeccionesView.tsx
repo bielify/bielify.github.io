@@ -244,14 +244,14 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setFilter(btn.id)}
-                    className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-baseline gap-1.5 ${
                       active
                         ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                         : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                     }`}
                   >
                     <span>{btn.label}</span>
-                    <span className="font-data text-[11px] opacity-75 tabular">
+                    <span className="font-data text-[13px] opacity-60 tabular">
                       {btn.count}
                     </span>
                   </button>
