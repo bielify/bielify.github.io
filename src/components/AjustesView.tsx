@@ -85,106 +85,10 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
         titulo={t.nav.ajustes}
         descripcion={
           lang === 'en'
-            ? 'Appearance, language, who uses this device and backups.'
-            : 'Aspecto, idioma, quién usa este dispositivo y copias de seguridad.'
+            ? 'Language, who uses this device and backups.'
+            : 'Idioma, quién usa este dispositivo y copias de seguridad.'
         }
       />
-
-      {/* Appearance & Palette Explorer */}
-      <section className="tarjeta overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)]">
-          <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-            {lang === 'en' ? 'Colour theme' : 'Tema de color'}
-          </h2>
-          <p className="text-[12px] text-[var(--muted)] mt-0.5">
-            {lang === 'en'
-              ? 'Choose how the app looks: light or dark.'
-              : 'Elige cómo se ve la aplicación: clara u oscura.'}
-          </p>
-        </div>
-
-        <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {THEMES.map((item) => {
-            const selected = theme === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onChangeTheme(item.id)}
-                className={`p-4 rounded-lg border text-left transition-colors flex flex-col justify-between gap-3 ${
-                  selected
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                    : 'border-[var(--line)] hover:border-[var(--field-border)] bg-[var(--surface)]'
-                }`}
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[14px] font-semibold text-[var(--ink)]">
-                      {item.name}
-                    </span>
-                    {selected && (
-                      <Check className="w-4 h-4 text-[var(--accent)] shrink-0" />
-                    )}
-                  </div>
-                  <p className="text-[12px] text-[var(--muted)] leading-snug">
-                    {lang === 'en' ? item.descEn : item.descEs}
-                  </p>
-                </div>
-
-                {/* Color Swatch Bar */}
-                <div className="flex items-center gap-1.5 pt-1">
-                  {item.swatches.map((hex) => (
-                    <span
-                      key={hex}
-                      className="h-5 flex-1 rounded border border-black/10"
-                      style={{ backgroundColor: hex }}
-                      title={hex}
-                    />
-                  ))}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="px-5 py-4 border-t border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="text-[14px] font-medium text-[var(--ink)]">
-              {lang === 'en' ? 'List & table density' : 'Densidad de listas y tablas'}
-            </div>
-            <div className="text-[12px] text-[var(--muted)]">
-              {lang === 'en'
-                ? 'Adjust vertical rhythm between rows across views.'
-                : 'Ajusta el espaciado vertical entre filas en todas las vistas.'}
-            </div>
-          </div>
-
-          <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
-            <button
-              type="button"
-              onClick={() => onChangeDensity('comfortable')}
-              className={`px-3 py-1.5 rounded-full text-[13px] transition-colors ${
-                density === 'comfortable'
-                  ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                  : 'text-[var(--muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {lang === 'en' ? 'Comfortable' : 'Cómoda'}
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeDensity('compact')}
-              className={`px-3 py-1.5 rounded-full text-[13px] transition-colors ${
-                density === 'compact'
-                  ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                  : 'text-[var(--muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {lang === 'en' ? 'Compact' : 'Compacta'}
-            </button>
-          </div>
-        </div>
-      </section>
 
       {/* Device Preferences */}
       <section className="tarjeta divide-y divide-[var(--line-soft)]">

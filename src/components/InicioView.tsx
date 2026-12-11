@@ -414,8 +414,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
     <div className="space-y-6 animate-fade-in">
       {/* Cabecera común: título y fecha; debajo «Nueva inspección» a la derecha */}
       <CabeceraPagina
-        titulo={t.greeting}
-        descripcion={todayFormatted}
+        titulo={todayFormatted}
+        descripcion={t.greeting}
         accion={{ etiqueta: t.cta.inicio, onClick: onNewInspection }}
       />
 

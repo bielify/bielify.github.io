@@ -20,7 +20,7 @@ import {
   PLANS,
 } from '../data/plans';
 import { formatEur } from '../data/seedData';
-import heroWorkshopImg from '../assets/images/hero_bielify_workshop_1796763525931.jpg';
+import { HeroCoreOrbit } from './HeroCoreOrbit';
 import {
   BillingCycle,
   Lang,
@@ -62,7 +62,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 }) => {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   // Auth modal state
   const [authModal, setAuthModal] = useState<'signin' | 'signup' | null>(null);
@@ -298,163 +297,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       <main className="flex-1">
         {/* HERO SECTION */}
-        <section className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16 sm:pb-20">
-          {/* Top quiet language + active session strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-8 sm:mb-10">
-            <div className="text-[12px] text-[var(--muted)]">
-              {lang === 'en'
-                ? 'Workshop & bodyshop operations software · Spain & Europe'
-                : 'Software de gestión para talleres de mecánica y chapa · España y Europa'}
-            </div>
-
-            <div className="flex items-center gap-4 text-[12px]">
-              <button
-                type="button"
-                onClick={onEnterApp}
-                className="text-[var(--ink-secondary)] hover:text-[var(--ink)] font-medium transition-colors whitespace-nowrap"
-              >
-                {lang === 'en'
-                  ? `Active workspace (${getPlanLabel(currentPlan, lang)})`
-                  : `Espacio activo (${getPlanLabel(currentPlan, lang)})`}
-              </button>
-              <span className="text-[var(--line)]" aria-hidden="true">
-                /
-              </span>
-              <div className="inline-flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onChangeLang('es')}
-                  className={`font-semibold transition-colors ${
-                    lang === 'es'
-                      ? 'text-[var(--ink)]'
-                      : 'text-[var(--faint)] hover:text-[var(--ink-secondary)]'
-                  }`}
-                >
-                  ES
-                </button>
-                <span className="text-[var(--line)]" aria-hidden="true">
-                  /
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onChangeLang('en')}
-                  className={`font-semibold transition-colors ${
-                    lang === 'en'
-                      ? 'text-[var(--ink)]'
-                      : 'text-[var(--faint)] hover:text-[var(--ink-secondary)]'
-                  }`}
-                >
-                  EN
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Big Typographic Logo Lockup (Text-Based Starting Base) */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 sm:pb-8 border-b border-[var(--line)]">
-            <div className="flex items-baseline">
-              <div
-                className="font-plate font-bold tracking-[0.08em] text-[var(--ink)] leading-[0.88] select-none"
-                style={{ fontSize: 'clamp(3.25rem, 8.5vw, 6.25rem)' }}
-              >
-                BIELIFY
-              </div>
-            </div>
-
-            <div className="text-[13px] font-medium text-[var(--muted)] sm:text-right max-w-xs">
-              {lang === 'en'
-                ? 'Inspections · Parts orders · Bodywork sheets · Insurer PDFs · Analytics'
-                : 'Inspecciones · Pedidos · Chapa y pintura · Peritaciones PDF · Análisis'}
-            </div>
-          </div>
-
-          {/* Headline + Action Row */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pt-8 sm:pt-10 pb-10 sm:pb-12 items-end">
-            <div className="lg:col-span-7">
-              <h1
-                className="font-semibold tracking-[-0.03em] text-[var(--ink)] leading-[1.06] balance"
-                style={{ fontSize: 'clamp(2.25rem, 4.4vw, 3.75rem)' }}
-              >
-                {lang === 'en'
-                  ? 'Amplify the part that moves your workshop.'
-                  : 'Impulsa el motor que mueve tu taller.'}
-              </h1>
-            </div>
-
-            <div className="lg:col-span-5 space-y-5">
-              <p className="text-[15px] sm:text-[16px] text-[var(--ink-secondary)] leading-relaxed">
-                {lang === 'en'
-                  ? 'From vehicle intake and insurance appraisal PDFs to supplier quote comparison, bodywork sheets, and margin analytics—everything your workshop counter needs in one calm workspace.'
-                  : 'Desde la entrada del vehículo y las peritaciones PDF hasta la comparativa de recambistas, hojas de chapa y control de márgenes. Todo lo que gestionas en el mostrador en un solo espacio.'}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onEnterApp}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors whitespace-nowrap shrink-0"
-                >
-                  <span>
-                    {lang === 'en' ? 'Enter workshop' : 'Entrar al taller'}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('pricing')}
-                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0"
-                >
-                  <span>
-                    {lang === 'en' ? 'View pricing & plans' : 'Ver precios y planes'}
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* 16:9 Architectural Workshop Photograph */}
-          <figure className="rounded-xl overflow-hidden border border-[var(--line)] bg-[var(--surface-subtle)]">
-            {!heroImgFailed ? (
-              <img
-                src={heroWorkshopImg}
-                alt={
-                  lang === 'en'
-                    ? 'Clean modern European automotive workshop bay with a dark hatchback on a two-post hydraulic lift, matte steel tool cabinets, and warm daylight'
-                    : 'Taller automotriz europeo moderno y ordenado con un turismo en un elevador hidráulico, bancos de herramientas y luz natural cálida'
-                }
-                referrerPolicy="no-referrer"
-                onError={() => setHeroImgFailed(true)}
-                className="w-full aspect-[16/9] object-cover object-center block"
-              />
-            ) : (
-              <div className="w-full aspect-[16/9] bg-[var(--surface-subtle)] flex flex-col items-center justify-center px-6 text-center">
-                <span className="font-plate text-[44px] font-bold tracking-[0.08em] text-[var(--ink)]">
-                  BIELIFY
-                </span>
-                <span className="text-[13px] text-[var(--muted)] mt-2">
-                  {lang === 'en'
-                    ? 'Automotive workshop operations workspace'
-                    : 'Gestión operativa de talleres mecánicos y de carrocería'}
-                </span>
-              </div>
-            )}
-          </figure>
-
-          {/* Quiet Unboxed Capability Strip */}
-          <div className="mt-6 pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px] text-[var(--muted)]">
-            <span>
-              {lang === 'en'
-                ? 'Built for European workshops (EUR · 21% VAT · 24h calendar)'
-                : 'Diseñado para talleres europeos (EUR · IVA 21 % · horario 24 h)'}
-            </span>
-            <span className="font-data tabular text-[var(--ink-secondary)]">
-              {lang === 'en'
-                ? 'Starter €19/mo · Pro €35/mo'
-                : 'Taller Base 19 €/mes · Taller Pro 35 €/mes'}
-            </span>
-          </div>
-        </section>
+        <HeroCoreOrbit
+          lang={lang}
+          onChangeLang={onChangeLang}
+          currentPlan={currentPlan}
+          onEnterApp={onEnterApp}
+          onScrollToPricing={() => scrollToSection('pricing')}
+          onScrollToProducts={() => scrollToSection('products')}
+        />
 
         {/* PRODUCTS SECTION — Asymmetric Bento Grid */}
         <section

@@ -127,7 +127,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 }) => {
   const t = COPY[lang];
   const [filter, setFilter] = useState<OrderFilter>('pendientes');
-  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [viewMode] = useState<ViewMode>('vehicle');
 
   // Dedicated filter container state
   const [selectedPlate, setSelectedPlate] = useState<string>('');
@@ -573,7 +573,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         {agruparPorDia(orders, refDateOf).map(({ dia, items }) => (
         <tbody key={dia} className="divide-y divide-[var(--line-soft)] border-t border-[var(--line-soft)]">
           <tr className="bg-[var(--surface)]">
-            <th colSpan={6} scope="rowgroup" className="pt-4 pb-2 pl-5 pr-5 text-left font-normal">
+            <th colSpan={6} scope="rowgroup" className="py-3 pl-5 pr-5 text-left font-normal">
               {renderCabeceraDia(dia, items)}
             </th>
           </tr>
@@ -638,7 +638,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     return (
       <div className="divide-y divide-[var(--line-soft)]">
         {agruparPorDia(groups, ultimaFecha).flatMap(({ dia, items: gruposDia }) => [
-          <div key={`dia_${scopeKey}_${dia}`} className="px-5 pt-4 pb-2 bg-[var(--surface)]">
+          <div key={`dia_${scopeKey}_${dia}`} className="px-5 py-3 bg-[var(--surface)]">
             {renderCabeceraDia(dia, gruposDia.flatMap((g) => g.orders.filter((p) => refDateOf(p).slice(0, 10) === dia)))}
           </div>,
           ...gruposDia.map((grp) => {
@@ -946,41 +946,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 ))}
               </select>
             </label>
-          </div>
-
-          {/* Flat Table vs. Grouped by Vehicle Switch */}
-          <div className="flex flex-col gap-1 shrink-0">
-            <span className="text-[12px] font-medium text-[var(--muted)]">
-              {lang === 'en' ? 'View' : 'Vista'}
-            </span>
-            <div className="inline-flex items-center p-0.5 h-9 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] self-start">
-              <button
-                type="button"
-                onClick={() => setViewMode('table')}
-                aria-pressed={viewMode === 'table'}
-                className={`h-full px-3 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                  viewMode === 'table'
-                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                }`}
-              >
-                <List className="w-3.5 h-3.5" />
-                <span>{lang === 'en' ? 'Table' : 'Tabla'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('vehicle')}
-                aria-pressed={viewMode === 'vehicle'}
-                className={`h-full px-3 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                  viewMode === 'vehicle'
-                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                }`}
-              >
-                <Car className="w-3.5 h-3.5" />
-                <span>{lang === 'en' ? 'By vehicle' : 'Por vehículo'}</span>
-              </button>
-            </div>
           </div>
         </div>
 

@@ -163,6 +163,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
   const t = COPY[lang];
   const [selectedYear, setSelectedYear] = useState<string>('');
   const [selectedMonth, setSelectedMonth] = useState<string>('');
+  const [suppliersOpen, setSuppliersOpen] = useState(false);
+  const [partsOpen, setPartsOpen] = useState(false);
+  const [workersOpen, setWorkersOpen] = useState(false);
   const [partSort, setPartSort] = useState<PartSort>('spend');
   const [expandedSupplier, setExpandedSupplier] = useState<string | null>(null);
   const [expandedWorker, setExpandedWorker] = useState<string | null>(null);
@@ -809,25 +812,48 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         </section>
       </div>
 
-      {/* SECTION 3: Detailed Statistics for Each Supplier (Expandable) */}
+      {/* SECTION 3: Detailed Statistics for Each Supplier (Collapsible) */}
       <section className="tarjeta overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-              {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
-            </h2>
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">
-              {lang === 'en'
-                ? 'Volume, average & range of discounts, savings, delivery speed, and delays. Click a row to inspect orders.'
-                : 'Volumen, descuento medio y rango, ahorro logrado, plazo medio de entrega y retrasos. Pulsa para ver sus pedidos.'}
-            </p>
+        <button
+          type="button"
+          onClick={() => setSuppliersOpen((v) => !v)}
+          aria-expanded={suppliersOpen}
+          className={`w-full px-5 py-4 ${
+            suppliersOpen ? 'border-b border-[var(--line)]' : ''
+          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-[var(--muted)] shrink-0">
+              {suppliersOpen ? (
+                <ChevronDown className="w-4 h-4" />
+              ) : (
+                <ChevronRight className="w-4 h-4" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
+              </h2>
+              <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                {lang === 'en'
+                  ? 'Volume, average & range of discounts, savings, delivery speed, and delays. Click a row to inspect orders.'
+                  : 'Volumen, descuento medio y rango, ahorro logrado, plazo medio de entrega y retrasos. Pulsa para ver sus pedidos.'}
+              </p>
+            </div>
           </div>
-          <span className="font-data text-[12px] text-[var(--muted)] tabular">
-            {metrics.suppliers.length}
+          <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
+            {metrics.suppliers.length}{' '}
+            {lang === 'en'
+              ? metrics.suppliers.length === 1
+                ? 'supplier'
+                : 'suppliers'
+              : metrics.suppliers.length === 1
+              ? 'proveedor'
+              : 'proveedores'}
           </span>
-        </div>
+        </button>
 
-        {metrics.suppliers.length === 0 ? (
+        {suppliersOpen && (metrics.suppliers.length === 0 ? (
           <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
             {t.emptySearch}
           </div>
@@ -990,48 +1016,85 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </tbody>
             </table>
           </div>
-        )}
+        ))}
       </section>
 
-      {/* SECTION 4: Statistics for Each Car Part */}
+      {/* SECTION 4: Statistics for Each Car Part (Collapsible) */}
       <section className="tarjeta overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-              {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
-            </h2>
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">
-              {lang === 'en'
-                ? 'Frequency, average net cost, supplier discount, best supplier, and total spend per part.'
-                : 'Frecuencia de compra, coste neto medio, descuento, mejor proveedor y gasto acumulado por recambio.'}
-            </p>
-          </div>
+        <div
+          className={`px-5 py-4 ${
+            partsOpen ? 'border-b border-[var(--line)]' : ''
+          } flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
+        >
+          <button
+            type="button"
+            onClick={() => setPartsOpen((v) => !v)}
+            aria-expanded={partsOpen}
+            className="flex items-center gap-3 text-left min-w-0 flex-1 group"
+          >
+            <span className="text-[var(--muted)] group-hover:text-[var(--ink)] shrink-0">
+              {partsOpen ? (
+                <ChevronDown className="w-4 h-4" />
+              ) : (
+                <ChevronRight className="w-4 h-4" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
+              </h2>
+              <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                {lang === 'en'
+                  ? 'Frequency, average net cost, supplier discount, best supplier, and total spend per part.'
+                  : 'Frecuencia de compra, coste neto medio, descuento, mejor proveedor y gasto acumulado por recambio.'}
+              </p>
+            </div>
+          </button>
 
-          <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto">
-            {(
-              [
-                { id: 'spend', es: 'Mayor gasto', en: 'Top spend' },
-                { id: 'count', es: 'Más pedidas', en: 'Most ordered' },
-                { id: 'discount', es: 'Mayor dto.', en: 'Best discount' },
-              ] as const
-            ).map((btn) => (
+          <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
+            {partsOpen ? (
+              <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
+                {(
+                  [
+                    { id: 'spend', es: 'Mayor gasto', en: 'Top spend' },
+                    { id: 'count', es: 'Más pedidas', en: 'Most ordered' },
+                    { id: 'discount', es: 'Mayor dto.', en: 'Best discount' },
+                  ] as const
+                ).map((btn) => (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    onClick={() => setPartSort(btn.id)}
+                    className={`px-2.5 py-1 rounded-full text-[12px] transition-colors whitespace-nowrap ${
+                      partSort === btn.id
+                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                        : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {lang === 'en' ? btn.en : btn.es}
+                  </button>
+                ))}
+              </div>
+            ) : (
               <button
-                key={btn.id}
                 type="button"
-                onClick={() => setPartSort(btn.id)}
-                className={`px-2.5 py-1 rounded-full text-[12px] transition-colors whitespace-nowrap ${
-                  partSort === btn.id
-                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                }`}
+                onClick={() => setPartsOpen(true)}
+                className="font-data text-[12px] text-[var(--muted)] hover:text-[var(--ink)] tabular"
               >
-                {lang === 'en' ? btn.en : btn.es}
+                {metrics.parts.length}{' '}
+                {lang === 'en'
+                  ? metrics.parts.length === 1
+                    ? 'part'
+                    : 'parts'
+                  : metrics.parts.length === 1
+                  ? 'pieza'
+                  : 'piezas'}
               </button>
-            ))}
+            )}
           </div>
         </div>
 
-        {metrics.parts.length === 0 ? (
+        {partsOpen && (metrics.parts.length === 0 ? (
           <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
             {t.emptySearch}
           </div>
@@ -1125,36 +1188,54 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </tbody>
             </table>
           </div>
-        )}
+        ))}
       </section>
 
-      {/* SECTION 5: Bodywork by Workers (Detailed + Expandable) */}
+      {/* SECTION 5: Bodywork by Workers (Collapsible) */}
       <section className="tarjeta overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-              {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
-            </h2>
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">
-              {lang === 'en'
-                ? 'Open vs. completed sheets, total panels, and repair/replace/paint split per technician.'
-                : 'Hojas abiertas y terminadas, piezas totales y reparto de reparar, sustituir y pintar por técnico.'}
-            </p>
+        <button
+          type="button"
+          onClick={() => setWorkersOpen((v) => !v)}
+          aria-expanded={workersOpen}
+          className={`w-full px-5 py-4 ${
+            workersOpen ? 'border-b border-[var(--line)]' : ''
+          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors`}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-[var(--muted)] shrink-0">
+              {workersOpen ? (
+                <ChevronDown className="w-4 h-4" />
+              ) : (
+                <ChevronRight className="w-4 h-4" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
+              </h2>
+              <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                {lang === 'en'
+                  ? 'Open vs. completed sheets, total panels, and repair/replace/paint split per technician.'
+                  : 'Hojas abiertas y terminadas, piezas totales y reparto de reparar, sustituir y pintar por técnico.'}
+              </p>
+            </div>
           </div>
-          <span className="font-data text-[12px] text-[var(--muted)] tabular">
+          <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
             {metrics.workers.length}{' '}
             {lang === 'en' ? 'workers' : 'técnicos'}
           </span>
-        </div>
+        </button>
 
-        <PiezasPorMes
-          hojas={hojas}
-          lang={lang}
-          selectedYear={selectedYear}
-          selectedMonth={selectedMonth}
-        />
+        {workersOpen && (
+          <>
+            <PiezasPorMes
+              hojas={hojas}
+              lang={lang}
+              selectedYear={selectedYear}
+              selectedMonth={selectedMonth}
+            />
 
-        {metrics.workers.length === 0 ? (
+            {metrics.workers.length === 0 ? (
           <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
             {lang === 'en'
               ? 'No work orders in this period.'
@@ -1304,6 +1385,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </tbody>
             </table>
           </div>
+        )}
+          </>
         )}
       </section>
     </div>
