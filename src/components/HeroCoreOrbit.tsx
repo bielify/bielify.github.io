@@ -1,805 +1,709 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  ClipboardCheck,
-  FileUp,
-  Package,
-  TrendingUp,
-  User,
-  Wrench,
-} from 'lucide-react';
-import { getPlanLabel } from '../data/plans';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import coreBearingImg from '../assets/images/core-bearing.webp';
+import automotiveSatinImg from '../assets/images/automotive-satin-detail.webp';
 import { Lang, PlanId } from '../types/bielify';
+import { DIB, ZONAS_DIBUJO } from './dibujoCoche';
 import { Matricula } from './Matricula';
 
 export interface HeroCoreOrbitProps {
   lang: Lang;
-  onChangeLang: (lang: Lang) => void;
-  currentPlan: PlanId;
+  onChangeLang?: (lang: Lang) => void;
+  currentPlan?: PlanId;
   onEnterApp: () => void;
   onScrollToPricing: () => void;
-  onScrollToProducts: () => void;
+  onScrollToProducts?: () => void;
 }
 
-type RoleId = 'insurers' | 'managers' | 'clients' | 'suppliers' | 'owners' | 'workers';
+type RoleId =
+  | 'insurers'
+  | 'suppliers'
+  | 'workers'
+  | 'managers'
+  | 'clients'
+  | 'owners';
 
-interface StakeholderDef {
+interface RoleDef {
   id: RoleId;
-  angleDeg: number;
-  tilt: number;
-  surfaceCls: string;
-  badgeCls: string;
-  Icon: React.FC<{ className?: string }>;
-  roleEs: string;
-  roleEn: string;
+  num: string;
+  labelEs: string;
+  labelEn: string;
   whisperEs: string;
   whisperEn: string;
-  renderBody: (lang: Lang) => React.ReactNode;
+  staggerCls: string;
 }
 
-const STAKEHOLDERS: StakeholderDef[] = [
+const LEFT_ROLES: RoleDef[] = [
   {
     id: 'insurers',
-    angleDeg: -150,
-    tilt: -5,
-    surfaceCls: 'bg-[var(--surface)]',
-    badgeCls: 'bg-[var(--st-ok-bg)] text-[var(--st-ok)]',
-    Icon: FileUp,
-    roleEs: 'Aseguradoras',
-    roleEn: 'Insurers',
-    whisperEs: 'Aseguradoras · Importa peritaciones PDF en segundos sin teclear referencias.',
-    whisperEn: 'Insurers · Import appraisal PDFs in seconds without retyping references.',
-    renderBody: (lang) => (
-      <>
-        <div className="text-[13px] font-semibold text-[var(--ink)] leading-snug">
-          Audatex · GT Motive
-        </div>
-        <div className="text-[11px] text-[var(--muted)] leading-snug">
-          {lang === 'en' ? 'Appraisal PDF · 14 parts' : 'Peritación PDF · 14 piezas'}
-        </div>
-      </>
-    ),
-  },
-  {
-    id: 'managers',
-    angleDeg: -90,
-    tilt: 0,
-    surfaceCls: 'bg-[var(--surface)]',
-    badgeCls: 'bg-[var(--st-act-bg)] text-[var(--st-act)]',
-    Icon: ClipboardCheck,
-    roleEs: 'Encargados',
-    roleEn: 'Managers',
-    whisperEs: 'Encargados · Cada entrada, cita y alerta de retraso en un solo vistazo.',
-    whisperEn: 'Managers · Every intake, appointment, and delay alert at a glance.',
-    renderBody: (lang) => (
-      <>
-        <div className="text-[13px] font-semibold text-[var(--ink)] leading-snug tabular">
-          {lang === 'en' ? '6 cars · 24h schedule' : '6 coches · Agenda 24 h'}
-        </div>
-        <div className="text-[11px] text-[var(--muted)] leading-snug">
-          {lang === 'en' ? "Today's bay control" : 'Control de entregas hoy'}
-        </div>
-      </>
-    ),
-  },
-  {
-    id: 'clients',
-    angleDeg: -30,
-    tilt: 4.5,
-    surfaceCls: 'bg-[var(--surface)]',
-    badgeCls: 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]',
-    Icon: User,
-    roleEs: 'Clientes',
-    roleEn: 'Clients',
-    whisperEs: 'Clientes · Trazabilidad completa por matrícula desde recepción hasta entrega.',
-    whisperEn: 'Clients · Full plate-to-plate traceability from intake to handover.',
-    renderBody: (lang) => (
-      <>
-        <div className="pt-0.5">
-          <Matricula valor="4821 MKL" tamano="sm" />
-        </div>
-        <div className="text-[11px] text-[var(--muted)] leading-snug mt-0.5">
-          {lang === 'en' ? 'Seat León FR · Handover 17:30' : 'Seat León FR · Entrega 17:30'}
-        </div>
-      </>
-    ),
+    num: '01',
+    labelEs: 'Aseguradoras',
+    labelEn: 'Insurers',
+    whisperEs: 'Peritaciones PDF listas en segundos',
+    whisperEn: 'Appraisal PDFs parsed in seconds',
+    staggerCls: 'translate-x-3',
   },
   {
     id: 'suppliers',
-    angleDeg: 30,
-    tilt: -4,
-    surfaceCls: 'bg-[#fdf9f2]',
-    badgeCls: 'bg-[var(--accent-soft)] text-[var(--accent-ink)]',
-    Icon: Package,
-    roleEs: 'Proveedores',
-    roleEn: 'Suppliers',
-    whisperEs: 'Proveedores · Compara 3 presupuestos netos y pide el mejor en un clic.',
-    whisperEn: 'Suppliers · Compare 3 net supplier quotes and order the best in one click.',
-    renderBody: (lang) => (
-      <>
-        <div className="text-[13px] font-semibold text-[var(--ink)] leading-snug tabular">
-          {lang === 'en' ? '3 quotes · -18%' : '3 tarifas · -18 %'}
-        </div>
-        <div className="text-[11px] text-[var(--muted)] leading-snug">
-          {lang === 'en' ? 'Recambios Levante · In transit' : 'Recambios Levante · En camino'}
-        </div>
-      </>
-    ),
-  },
-  {
-    id: 'owners',
-    angleDeg: 90,
-    tilt: 0,
-    surfaceCls: 'bg-[var(--surface)]',
-    badgeCls: 'bg-[var(--st-ok-bg)] text-[var(--st-ok)]',
-    Icon: TrendingUp,
-    roleEs: 'Propietarios',
-    roleEn: 'Owners',
-    whisperEs: 'Propietarios · Márgenes reales, gasto por pieza y ahorro en descuentos.',
-    whisperEn: 'Owners · Real margins, unit part spend, and verified supplier savings.',
-    renderBody: (lang) => (
-      <>
-        <div className="text-[13px] font-semibold text-[var(--ink)] leading-snug tabular">
-          <span className="text-[var(--st-ok)]">+763,28 €</span>{' '}
-          <span>{lang === 'en' ? 'saved' : 'ahorro'}</span>
-        </div>
-        <div className="text-[11px] text-[var(--muted)] leading-snug tabular">
-          {lang === 'en' ? '20.0% effective discount' : '20,0 % descuento efectivo'}
-        </div>
-      </>
-    ),
+    num: '02',
+    labelEs: 'Proveedores',
+    labelEn: 'Suppliers',
+    whisperEs: '3 presupuestos comparados al céntimo',
+    whisperEn: '3 supplier quotes compared net',
+    staggerCls: '-translate-x-2',
   },
   {
     id: 'workers',
-    angleDeg: 150,
-    tilt: 5,
-    surfaceCls: 'bg-[var(--surface)]',
-    badgeCls: 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]',
-    Icon: Wrench,
-    roleEs: 'Técnicos',
-    roleEn: 'Workers',
-    whisperEs: 'Técnicos · Esquema visual de 18 zonas y hojas A4 listas para cabina.',
-    whisperEn: 'Workers · 18-zone visual car schematic and printable A4 bay sheets.',
-    renderBody: (lang) => (
-      <>
-        <div className="text-[13px] font-semibold text-[var(--ink)] leading-snug tabular">
-          {lang === 'en' ? 'Bodywork · 18 zones' : 'Chapa · 18 zonas'}
-        </div>
-        <div className="text-[11px] text-[var(--muted)] leading-snug">
-          {lang === 'en' ? 'A4 Sheet · Miguel Ángel' : 'Hoja A4 · Miguel Ángel'}
-        </div>
-      </>
-    ),
+    num: '03',
+    labelEs: 'Técnicos',
+    labelEn: 'Technicians',
+    whisperEs: 'Esquema de 18 zonas y hoja A4',
+    whisperEn: '18-zone bodywork sheet & A4 PDF',
+    staggerCls: 'translate-x-3',
   },
 ];
 
-interface AmbientDef {
-  angleDeg: number;
-  tilt: number;
-  render: (lang: Lang) => React.ReactNode;
-}
-
-const AMBIENT_FRAGMENTS: AmbientDef[] = [
+const RIGHT_ROLES: RoleDef[] = [
   {
-    angleDeg: -170,
-    tilt: -7,
-    render: () => (
-      <div className="flex flex-col gap-1">
-        <Matricula valor="6612 HVB" tamano="sm" />
-        <span className="text-[10px] text-[var(--muted)]">Cupra Formentor</span>
-      </div>
-    ),
+    id: 'managers',
+    num: '04',
+    labelEs: 'Encargados',
+    labelEn: 'Managers',
+    whisperEs: 'Entregas, citas y retrasos al día',
+    whisperEn: 'Handovers, bays, and delays live',
+    staggerCls: '-translate-x-3',
   },
   {
-    angleDeg: -115,
-    tilt: 4,
-    render: (lang) => (
-      <div>
-        <div className="text-[12px] font-semibold text-[var(--ink)] tabular">
-          {lang === 'en' ? '21% VAT' : 'IVA 21 %'}
-        </div>
-        <div className="text-[10px] text-[var(--muted)]">
-          {lang === 'en' ? 'Net + VAT' : 'Base + Total'}
-        </div>
-      </div>
-    ),
+    id: 'clients',
+    num: '05',
+    labelEs: 'Clientes',
+    labelEn: 'Clients',
+    whisperEs: 'Trazabilidad total por matrícula',
+    whisperEn: 'Full traceability by plate',
+    staggerCls: 'translate-x-2',
   },
   {
-    angleDeg: -55,
-    tilt: -5,
-    render: (lang) => (
-      <div>
-        <div className="text-[12px] font-semibold text-[var(--ink)] tabular">09:30</div>
-        <div className="text-[10px] text-[var(--muted)]">
-          {lang === 'en' ? 'Delivery today' : 'Entrega hoy'}
-        </div>
-      </div>
-    ),
-  },
-  {
-    angleDeg: 10,
-    tilt: 6,
-    render: (lang) => (
-      <div>
-        <div className="text-[12px] font-semibold text-[var(--ink)] tabular">357,00 €</div>
-        <div className="text-[10px] text-[var(--st-ok)] font-medium tabular">
-          {lang === 'en' ? 'Net -15%' : 'Neto -15 %'}
-        </div>
-      </div>
-    ),
-  },
-  {
-    angleDeg: 65,
-    tilt: -6,
-    render: (lang) => (
-      <div>
-        <div className="text-[12px] font-semibold text-[var(--ink)]">
-          {lang === 'en' ? 'A4 Sheet' : 'Hoja A4'}
-        </div>
-        <div className="text-[10px] text-[var(--muted)]">
-          {lang === 'en' ? 'Workshop PDF' : 'PDF Taller'}
-        </div>
-      </div>
-    ),
-  },
-  {
-    angleDeg: 125,
-    tilt: 5,
-    render: (lang) => (
-      <div>
-        <div className="text-[12px] font-semibold text-[var(--ink)]">Cloud Sync</div>
-        <div className="text-[10px] text-[var(--muted)]">
-          {lang === 'en' ? 'Real time' : 'En vivo'}
-        </div>
-      </div>
-    ),
+    id: 'owners',
+    num: '06',
+    labelEs: 'Propietarios',
+    labelEn: 'Owners',
+    whisperEs: 'Márgenes, descuentos y gasto real',
+    whisperEn: 'Real margins, discounts & spend',
+    staggerCls: '-translate-x-3',
   },
 ];
 
-function superPoint(angle: number, rx: number, ry: number, p = 0.74) {
-  const c = Math.cos(angle);
-  const s = Math.sin(angle);
-  return {
-    x: rx * Math.sign(c) * Math.pow(Math.abs(c), p),
-    y: ry * Math.sign(s) * Math.pow(Math.abs(s), p),
-  };
+const ALL_ROLES: RoleDef[] = [...LEFT_ROLES, ...RIGHT_ROLES];
+
+const ACCENT_PANELS = new Set(['puerta-del-der', 'aleta-del-der']);
+
+function inTopViewBox(pts: { x: number; y: number }[]): boolean {
+  return (
+    pts.length > 1 &&
+    pts.every((p) => p.x >= 195 && p.x <= 810 && p.y >= 220 && p.y <= 480)
+  );
 }
+
+function toSvgPath(pts: { x: number; y: number }[], closed: boolean): string {
+  return (
+    'M' +
+    pts.map((p) => `${Math.round(p.x * 10) / 10} ${Math.round(p.y * 10) / 10}`).join('L') +
+    (closed ? 'Z' : '')
+  );
+}
+
+const CarbonWireframeCar: React.FC<{ highlighted: boolean }> = ({ highlighted }) => {
+  const { panels, glassLines } = useMemo(() => {
+    const outPanels: { key: string; d: string; accent: boolean }[] = [];
+    for (const id of ZONAS_DIBUJO) {
+      const z = DIB.zonas[id];
+      const accent = ACCENT_PANELS.has(id);
+      z.formas.forEach((f, idx) => {
+        if (inTopViewBox(f)) {
+          outPanels.push({ key: `${id}-${idx}`, d: toSvgPath(f, true), accent });
+        }
+      });
+    }
+    const outGlass: { key: string; d: string }[] = [];
+    DIB.deco.forEach((d, idx) => {
+      if ('pts' in d && inTopViewBox(d.pts)) {
+        outGlass.push({ key: `g-${idx}`, d: toSvgPath(d.pts, d.cerrado) });
+      }
+    });
+    return { panels: outPanels, glassLines: outGlass };
+  }, []);
+
+  return (
+    <svg
+      viewBox="194 218 616 264"
+      className="w-full h-auto block"
+      aria-hidden="true"
+    >
+      {panels.map((p) => (
+        <path
+          key={p.key}
+          d={p.d}
+          fill={
+            p.accent
+              ? highlighted
+                ? 'rgba(226, 160, 63, 0.36)'
+                : 'rgba(217, 138, 28, 0.24)'
+              : 'rgba(255, 255, 255, 0.02)'
+          }
+          stroke={p.accent ? '#e2a03f' : 'rgba(255, 255, 255, 0.56)'}
+          strokeWidth={p.accent ? '1.35' : '0.95'}
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+      {glassLines.map((g) => (
+        <path
+          key={g.key}
+          d={g.d}
+          fill="rgba(255, 255, 255, 0.05)"
+          stroke="rgba(255, 255, 255, 0.32)"
+          strokeWidth="0.85"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+  );
+};
 
 export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
   lang,
-  onChangeLang,
-  currentPlan,
   onEnterApp,
   onScrollToPricing,
-  onScrollToProducts,
 }) => {
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const primaryRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const ambientRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const tetherRefs = useRef<(SVGPathElement | null)[]>([]);
-  const dotRefs = useRef<(SVGCircleElement | null)[]>([]);
-
-  const [dims, setDims] = useState({ w: 1280, h: 720 });
-  const dimsRef = useRef({ w: 1280, h: 720 });
+  const sectionRef = useRef<HTMLElement>(null);
+  const bearingImgRef = useRef<HTMLImageElement>(null);
+  const leftFlankRef = useRef<HTMLDivElement>(null);
+  const rightFlankRef = useRef<HTMLDivElement>(null);
 
   const [activeRole, setActiveRole] = useState<RoleId | null>(null);
   const activeRoleRef = useRef<RoleId | null>(null);
-  activeRoleRef.current = activeRole;
+  const prevRoleRef = useRef<RoleId | null>(null);
+  const impulseRef = useRef(0);
+  const pointerTargetRef = useRef({ x: 0, y: 0 });
+  const pointerCurrRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const update = () => {
-      const rect = el.getBoundingClientRect();
-      const next = {
-        w: Math.max(320, Math.round(rect.width)),
-        h: Math.max(520, Math.round(rect.height)),
-      };
-      dimsRef.current = next;
-      setDims((prev) => (prev.w === next.w && prev.h === next.h ? prev : next));
-    };
-    update();
-    if (typeof ResizeObserver !== 'undefined') {
-      const ro = new ResizeObserver(update);
-      ro.observe(el);
-      return () => ro.disconnect();
+    activeRoleRef.current = activeRole;
+    if (activeRole && activeRole !== prevRoleRef.current) {
+      impulseRef.current += 22;
     }
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
+    prevRoleRef.current = activeRole;
+  }, [activeRole]);
 
+  // Smooth continuous bearing rotation + damped role-change impulse + subtle flank parallax
   useEffect(() => {
-    const stageEl = stageRef.current;
-    if (!stageEl) return;
+    const img = bearingImgRef.current;
+    const sec = sectionRef.current;
+    if (!img || !sec) return;
 
-    const DEG = Math.PI / 180;
-    const primarySpeed = (2 * Math.PI) / 78; // rad/s
-    const ambientSpeed = -(2 * Math.PI) / 104; // rad/s
+    const mq =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    if (mq?.matches) return;
 
-    let thetaPrimary = 0;
-    let thetaAmbient = 0;
-    let speedFactor = 1;
-    let lastTs: number | null = null;
-    let rafId: number | null = null;
-    let isVisible = true;
+    let visible = true;
+    let rafId = 0;
+    let lastTs = performance.now();
+    let angle = 0;
 
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              visible = entry.isIntersecting;
+            },
+            { threshold: 0.02 }
+          )
+        : null;
+    io?.observe(sec);
 
-    const paint = () => {
-      const { w, h } = dimsRef.current;
-      const cx = w / 2;
-      const cy = h / 2;
-      const rx = Math.max(350, Math.min(w * 0.405, 515));
-      const ry = Math.max(290, Math.min(h * 0.415, 314));
-      const rx2 = Math.max(390, Math.min(w * 0.465, 615));
-      const ry2 = Math.max(305, Math.min(h * 0.445, 336));
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
 
-      STAKEHOLDERS.forEach((role, i) => {
-        const angle = role.angleDeg * DEG + thetaPrimary;
-        const { x, y } = superPoint(angle, rx, ry, 0.74);
-
-        const cardEl = primaryRefs.current[i];
-        if (cardEl) {
-          cardEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(
-            1
-          )}px, 0) rotate(${role.tilt}deg)`;
+      if (visible) {
+        // Gentle steady turn (3.8 deg/s) plus damped impulse on role switch
+        const baseSpeed = activeRoleRef.current ? 5.2 : 3.8;
+        let impulseStep = 0;
+        if (Math.abs(impulseRef.current) > 0.01) {
+          impulseStep = impulseRef.current * Math.min(1, dt * 6.5);
+          impulseRef.current -= impulseStep;
         }
+        angle = (angle + baseSpeed * dt + impulseStep) % 360;
+        img.style.transform = `rotate(${angle.toFixed(3)}deg)`;
 
-        const len = Math.hypot(x, y) || 1;
-        const bend = 22;
-        const qpx = cx + x * 0.5 - (y / len) * bend;
-        const qpy = cy + y * 0.5 + (x / len) * bend;
-        const ex = cx + x;
-        const ey = cy + y;
+        // Damped subtle parallax (±5px) on flank layers
+        const lx = pointerCurrRef.current.x;
+        const ly = pointerCurrRef.current.y;
+        const tx = pointerTargetRef.current.x;
+        const ty = pointerTargetRef.current.y;
+        pointerCurrRef.current.x = lx + (tx - lx) * Math.min(1, dt * 6);
+        pointerCurrRef.current.y = ly + (ty - ly) * Math.min(1, dt * 6);
 
-        const pathEl = tetherRefs.current[i];
-        if (pathEl) {
-          pathEl.setAttribute(
-            'd',
-            `M ${cx.toFixed(1)} ${cy.toFixed(1)} Q ${qpx.toFixed(1)} ${qpy.toFixed(
-              1
-            )} ${ex.toFixed(1)} ${ey.toFixed(1)}`
-          );
+        if (leftFlankRef.current) {
+          leftFlankRef.current.style.transform = `translate3d(${(
+            pointerCurrRef.current.x * -5
+          ).toFixed(2)}px, ${(pointerCurrRef.current.y * -4).toFixed(2)}px, 0)`;
         }
-
-        // Evaluate the quadratic Bézier point right where the tether meets the card edge
-        const dotEl = dotRefs.current[i];
-        if (dotEl) {
-          let tEdge = 0.76;
-          for (let k = 19; k >= 8; k--) {
-            const t = k / 20;
-            const mt = 1 - t;
-            const bx = mt * mt * cx + 2 * mt * t * qpx + t * t * ex;
-            const by = mt * mt * cy + 2 * mt * t * qpy + t * t * ey;
-            if (Math.abs(bx - ex) >= 94 || Math.abs(by - ey) >= 44) {
-              tEdge = t;
-              break;
-            }
-          }
-          const mt = 1 - tEdge;
-          const dx = mt * mt * cx + 2 * mt * tEdge * qpx + tEdge * tEdge * ex;
-          const dy = mt * mt * cy + 2 * mt * tEdge * qpy + tEdge * tEdge * ey;
-          dotEl.setAttribute('cx', dx.toFixed(1));
-          dotEl.setAttribute('cy', dy.toFixed(1));
+        if (rightFlankRef.current) {
+          rightFlankRef.current.style.transform = `translate3d(${(
+            pointerCurrRef.current.x * 5
+          ).toFixed(2)}px, ${(pointerCurrRef.current.y * 4).toFixed(2)}px, 0)`;
         }
-      });
-
-      AMBIENT_FRAGMENTS.forEach((frag, i) => {
-        const angle = frag.angleDeg * DEG + thetaAmbient;
-        const { x, y } = superPoint(angle, rx2, ry2, 0.78);
-        const fragEl = ambientRefs.current[i];
-        if (fragEl) {
-          fragEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(
-            1
-          )}px, 0) rotate(${frag.tilt}deg)`;
-          const opacity = 0.08 + 0.56 * Math.pow(Math.abs(Math.cos(angle)), 1.6);
-          fragEl.style.opacity = opacity.toFixed(3);
-        }
-      });
-    };
-
-    paint();
-
-    if (reducedMotion) {
-      return;
-    }
-
-    const tick = (ts: number) => {
-      if (!isVisible) {
-        rafId = null;
-        return;
       }
-      if (lastTs !== null) {
-        const dt = Math.min(0.05, (ts - lastTs) / 1000);
-        const target = activeRoleRef.current !== null ? 0.06 : 1;
-        speedFactor += (target - speedFactor) * Math.min(1, dt * 6);
-        thetaPrimary = (thetaPrimary + primarySpeed * speedFactor * dt) % (2 * Math.PI);
-        thetaAmbient = (thetaAmbient + ambientSpeed * speedFactor * dt) % (2 * Math.PI);
-        paint();
-      }
-      lastTs = ts;
+
       rafId = requestAnimationFrame(tick);
     };
 
-    const start = () => {
-      if (rafId === null && isVisible) {
-        lastTs = null;
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const roSync =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => paint()) : null;
-    roSync?.observe(stageEl);
-
-    let io: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== 'undefined') {
-      io = new IntersectionObserver(
-        (entries) => {
-          const vis = entries.some((e) => e.isIntersecting);
-          isVisible = vis;
-          if (vis) {
-            start();
-          } else if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
-          }
-        },
-        { threshold: 0.05 }
-      );
-      io.observe(stageEl);
-    }
-
-    start();
-
+    rafId = requestAnimationFrame(tick);
     return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      cancelAnimationFrame(rafId);
       io?.disconnect();
-      roSync?.disconnect();
     };
   }, []);
 
-  const activeDef = STAKEHOLDERS.find((r) => r.id === activeRole) || null;
-  const cx = dims.w / 2;
-  const cy = dims.h / 2;
-  const rxRing = Math.max(350, Math.min(dims.w * 0.405, 515));
-  const ryRing = Math.max(290, Math.min(dims.h * 0.415, 314));
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || !sectionRef.current) return;
+    const r = sectionRef.current.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+    const ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+    pointerTargetRef.current = {
+      x: Math.max(-1, Math.min(1, nx)),
+      y: Math.max(-1, Math.min(1, ny)),
+    };
+  };
+
+  const handlePointerLeave = () => {
+    pointerTargetRef.current = { x: 0, y: 0 };
+  };
+
+  const copy =
+    lang === 'en'
+      ? {
+          h1: 'The piece that moves your workshop.',
+          subtitle:
+            'The operating core connecting insurers, parts, technicians, and clients in one rhythm.',
+          ctaPrimary: 'Enter workshop',
+          ctaSecondary: 'View pricing',
+          workOrderTag: 'WORK ORDER',
+          handoverTag: 'HANDOVER',
+          appraisalTag: 'APPRAISAL · 14',
+          savingsLabel: 'Parts savings',
+        }
+      : {
+          h1: 'La pieza que mueve tu taller.',
+          subtitle:
+            'El eje que conecta aseguradoras, recambios, técnicos y clientes en un solo ritmo.',
+          ctaPrimary: 'Entrar al taller',
+          ctaSecondary: 'Ver precios',
+          workOrderTag: 'ORDEN DE TRABAJO',
+          handoverTag: 'ENTREGA',
+          appraisalTag: 'PERITACIÓN · 14',
+          savingsLabel: 'Ahorro recambios',
+        };
+
+  const artifactRing = (match: boolean) =>
+    match
+      ? 'ring-2 ring-[#d98a1c]/65 -translate-y-1 transition-all duration-300'
+      : 'transition-all duration-300 hover:-translate-y-0.5';
 
   return (
-    <section className="relative w-full overflow-hidden bg-[var(--bg)] border-b border-[var(--line)]">
-      {/* Warm Daylight Gravitational Core Atmosphere */}
+    <section
+      ref={sectionRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className="relative overflow-hidden bg-[var(--bg)] pt-9 pb-12 sm:pt-11 sm:pb-14 lg:pt-10 lg:pb-14"
+      aria-labelledby="bielify-hero-heading"
+    >
+      {/* Subtle daylight radial glow behind the mechanical core */}
       <div
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 68% 62% at 50% 48%, rgba(255,255,255,0.96) 0%, rgba(253,245,231,0.58) 32%, rgba(246,246,243,0.2) 64%, rgba(246,246,243,0) 100%)',
+            'radial-gradient(520px 380px at 50% 68%, rgba(217, 138, 28, 0.045) 0%, rgba(217, 138, 28, 0.015) 48%, rgba(246, 246, 243, 0) 76%)',
         }}
-        aria-hidden="true"
       />
 
-      {/* Quiet Top Strip */}
-      <div className="relative z-20 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-1 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-[12px] text-[var(--muted)]">
-          {lang === 'en'
-            ? 'Workshop & bodyshop operations software · Spain & Europe'
-            : 'Software de gestión para talleres de mecánica y chapa · España y Europa'}
-        </div>
-
-        <div className="flex items-center gap-4 text-[12px]">
-          <button
-            type="button"
-            onClick={onEnterApp}
-            className="text-[var(--ink-secondary)] hover:text-[var(--ink)] font-medium transition-colors whitespace-nowrap"
-          >
-            {lang === 'en'
-              ? `Active workspace (${getPlanLabel(currentPlan, lang)})`
-              : `Espacio activo (${getPlanLabel(currentPlan, lang)})`}
-          </button>
-          <span className="text-[var(--line)]" aria-hidden="true">
-            /
-          </span>
-          <div className="inline-flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onChangeLang('es')}
-              className={`font-semibold transition-colors ${
-                lang === 'es'
-                  ? 'text-[var(--ink)]'
-                  : 'text-[var(--faint)] hover:text-[var(--ink-secondary)]'
-              }`}
-            >
-              ES
-            </button>
-            <span className="text-[var(--line)]" aria-hidden="true">
-              /
-            </span>
-            <button
-              type="button"
-              onClick={() => onChangeLang('en')}
-              className={`font-semibold transition-colors ${
-                lang === 'en'
-                  ? 'text-[var(--ink)]'
-                  : 'text-[var(--faint)] hover:text-[var(--ink-secondary)]'
-              }`}
-            >
-              EN
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Gravitational Orbital Stage */}
-      <div
-        ref={stageRef}
-        className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-6 min-h-[480px] lg:min-h-[760px] flex items-center justify-center"
-      >
-        {/* Organic Gravitational Field SVG (Desktop lg+) */}
-        <svg
-          className="hidden lg:block pointer-events-none absolute inset-0 w-full h-full z-0"
-          viewBox={`0 0 ${dims.w} ${dims.h}`}
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="bielifyFieldWarm" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="rgba(217,138,28,0.22)" />
-              <stop offset="50%" stopColor="rgba(20,21,18,0.06)" />
-              <stop offset="100%" stopColor="rgba(217,138,28,0.16)" />
-            </linearGradient>
-            <linearGradient id="bielifyFieldNeutral" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(20,21,18,0.09)" />
-              <stop offset="50%" stopColor="rgba(20,21,18,0.02)" />
-              <stop offset="100%" stopColor="rgba(20,21,18,0.08)" />
-            </linearGradient>
-          </defs>
-
-          {/* Soft Core Aura */}
-          <circle cx={cx} cy={cy} r={120} fill="rgba(217,138,28,0.06)" />
-
-          {/* Tilted Elliptical Gravitational Field Paths (not a rigid circle) */}
-          <ellipse
-            cx={cx}
-            cy={cy}
-            rx={rxRing * 1.02}
-            ry={ryRing * 0.96}
-            transform={`rotate(-5 ${cx} ${cy})`}
-            fill="none"
-            stroke="url(#bielifyFieldWarm)"
-            strokeWidth={1}
-          />
-          <ellipse
-            cx={cx}
-            cy={cy}
-            rx={rxRing * 0.94}
-            ry={ryRing * 1.04}
-            transform={`rotate(6 ${cx} ${cy})`}
-            fill="none"
-            stroke="url(#bielifyFieldNeutral)"
-            strokeWidth={1}
-          />
-          <ellipse
-            cx={cx}
-            cy={cy}
-            rx={rxRing * 0.72}
-            ry={ryRing * 0.74}
-            fill="none"
-            stroke="rgba(20,21,18,0.05)"
-            strokeWidth={1}
-            strokeDasharray="2 8"
-          />
-
-          {/* 6 Curved Gravitational Filaments connecting Core -> Stakeholders */}
-          {STAKEHOLDERS.map((role, i) => {
-            const isAct = activeRole === role.id;
-            return (
-              <g key={role.id}>
-                <path
-                  ref={(el) => {
-                    tetherRefs.current[i] = el;
-                  }}
-                  fill="none"
-                  stroke={isAct ? 'var(--accent)' : 'rgba(20, 21, 18, 0.08)'}
-                  strokeWidth={isAct ? 1.75 : 1}
-                  strokeDasharray={isAct ? undefined : '3 6'}
-                />
-                <circle
-                  ref={(el) => {
-                    dotRefs.current[i] = el;
-                  }}
-                  r={isAct ? 3.5 : 0}
-                  fill="var(--accent)"
-                  opacity={isAct ? 1 : 0}
-                />
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* Ambient Depth Halo Fragments (6 counter-revolving atmospheric cards on desktop) */}
-        <div
-          className="hidden lg:block pointer-events-none select-none z-0"
-          aria-hidden="true"
-        >
-          {AMBIENT_FRAGMENTS.map((frag, i) => (
-            <div
-              key={i}
-              ref={(el) => {
-                ambientRefs.current[i] = el;
-              }}
-              className="absolute left-1/2 top-1/2 -ml-[59px] -mt-[26px] w-[118px] rounded-xl border border-[var(--line)]/75 bg-[var(--surface)]/80 px-3 py-2 shadow-[0_4px_14px_rgba(20,21,18,0.04)] will-change-transform"
-            >
-              {frag.render(lang)}
-            </div>
-          ))}
-        </div>
-
-        {/* 6 Primary Interactive Stakeholder Cards Revolving Around Core */}
-        <div className="hidden lg:block">
-          {STAKEHOLDERS.map((role, i) => {
-            const Icon = role.Icon;
-            const isAct = activeRole === role.id;
-            return (
-              <button
-                key={role.id}
-                ref={(el) => {
-                  primaryRefs.current[i] = el;
-                }}
-                type="button"
-                onMouseEnter={() => setActiveRole(role.id)}
-                onMouseLeave={() => setActiveRole((cur) => (cur === role.id ? null : cur))}
-                onFocus={() => setActiveRole(role.id)}
-                onBlur={() => setActiveRole((cur) => (cur === role.id ? null : cur))}
-                onClick={onScrollToProducts}
-                className={`absolute left-1/2 top-1/2 -ml-[90px] -mt-[42px] w-[180px] rounded-2xl border p-3.5 text-left transition-[border-color,box-shadow] duration-200 will-change-transform ${
-                  role.surfaceCls
-                } ${
-                  isAct
-                    ? 'z-30 border-[var(--accent)] shadow-[0_14px_34px_rgba(217,138,28,0.14)]'
-                    : 'z-10 border-[var(--line)] shadow-[0_10px_28px_rgba(20,21,18,0.07)]'
-                }`}
-              >
-                <div className="flex items-center gap-2 mb-1.5">
-                  <span
-                    className={`w-6 h-6 rounded-lg grid place-items-center shrink-0 ${role.badgeCls}`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)] truncate">
-                    {lang === 'en' ? role.roleEn : role.roleEs}
-                  </span>
-                </div>
-                {role.renderBody(lang)}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Centered Focal Core Stack */}
-        <div className="relative z-20 max-w-[580px] mx-auto text-center py-10 lg:py-0 px-2">
-          {/* Gravitational Core Emblem */}
-          <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-[var(--surface)] border border-[var(--line)] shadow-[0_8px_24px_rgba(20,21,18,0.08)] grid place-items-center">
-            <svg viewBox="0 0 40 40" className="w-9 h-9" aria-hidden="true">
-              <ellipse
-                cx="20"
-                cy="20"
-                rx="15"
-                ry="8.5"
-                transform="rotate(-24 20 20)"
-                fill="none"
-                stroke="#d98a1c"
-                strokeWidth="1.4"
-                strokeOpacity="0.65"
-              />
-              <circle cx="8.2" cy="25.2" r="2.1" fill="#d98a1c" />
-              <circle cx="31.8" cy="14.8" r="1.8" fill="#141512" fillOpacity="0.45" />
-              <circle cx="20" cy="20" r="7" fill="#141512" />
-              <circle cx="20" cy="20" r="2.8" fill="#d98a1c" />
-            </svg>
-          </div>
-
+      {/* UPPER BAND — Swiss Editorial Headline + Option 1 Tactile Flank Artifacts */}
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 relative">
+        {/* Centered Editorial Stack */}
+        <div className="max-w-[540px] xl:max-w-[600px] mx-auto text-center relative z-20 pt-1">
           <h1
-            className="font-semibold tracking-[-0.032em] text-[var(--ink)] leading-[1.03] balance"
-            style={{ fontSize: 'clamp(2.25rem, 4.1vw, 3.65rem)' }}
+            id="bielify-hero-heading"
+            className="text-[38px] sm:text-[50px] lg:text-[56px] font-semibold tracking-[-0.035em] leading-[1.04] text-[#141512] balance"
           >
-            {lang === 'en' ? (
-              <>
-                The core that moves{' '}
-                <br />
-                your whole <span className="text-[var(--accent)]">workshop</span>.
-              </>
-            ) : (
-              <>
-                El núcleo que mueve{' '}
-                <br />
-                todo tu <span className="text-[var(--accent)]">taller</span>.
-              </>
-            )}
+            {copy.h1}
           </h1>
 
-          <p className="mt-4 text-[15px] sm:text-[16px] text-[var(--ink-secondary)] leading-relaxed max-w-[460px] mx-auto">
-            {lang === 'en'
-              ? 'Insurers, clients, suppliers, technicians, managers, and owners — connected around one core that controls every move.'
-              : 'Aseguradoras, clientes, proveedores, técnicos, encargados y dueños — conectados en un solo eje que controla cada movimiento.'}
+          <p className="mt-4 text-[16px] sm:text-[17px] text-[var(--muted)] leading-relaxed max-w-[510px] mx-auto">
+            {copy.subtitle}
           </p>
 
-          {/* Fixed-height Role Whisper */}
-          <div className="mt-3 min-h-[20px] text-[13px] transition-colors">
-            {activeDef ? (
-              <span className="text-[var(--accent-ink)] font-medium">
-                {lang === 'en' ? activeDef.whisperEn : activeDef.whisperEs}
-              </span>
-            ) : (
-              <span className="text-[var(--muted)]">
-                {lang === 'en'
-                  ? '6 connected roles · One real-time core'
-                  : '6 actores conectados · Un solo núcleo en tiempo real'}
-              </span>
-            )}
-          </div>
-
-          {/* Centered Pill CTAs */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={onEnterApp}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[14px] font-semibold shadow-[0_10px_28px_rgba(20,21,18,0.16)] transition-all whitespace-nowrap shrink-0"
+              className="h-11 px-6 rounded-full bg-[#141512] text-white text-[14px] font-semibold tracking-[-0.01em] hover:bg-[#282a24] shadow-[0_8px_22px_rgba(20,21,18,0.16)] transition-all cursor-pointer"
             >
-              <span>{lang === 'en' ? 'Enter workshop' : 'Entrar al taller'}</span>
-              <ArrowRight className="w-4 h-4" />
+              {copy.ctaPrimary}
             </button>
-
             <button
               type="button"
               onClick={onScrollToPricing}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[14px] font-semibold shadow-[0_2px_10px_rgba(20,21,18,0.05)] transition-all whitespace-nowrap shrink-0"
+              className="h-11 px-6 rounded-full bg-[var(--surface)] text-[var(--ink)] text-[14px] font-semibold tracking-[-0.01em] border border-[#d8d7ce] hover:border-[#b5b4a8] hover:bg-[#fcfcfa] shadow-[0_2px_10px_rgba(20,21,18,0.04)] transition-all cursor-pointer"
             >
-              <span>{lang === 'en' ? 'View pricing & plans' : 'Ver precios y planes'}</span>
+              {copy.ctaSecondary}
+            </button>
+          </div>
+        </div>
+
+        {/* LEFT TACTILE FLANK (Desktop lg+) */}
+        <div
+          ref={leftFlankRef}
+          className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-[300px] xl:w-[340px] z-10 will-change-transform"
+        >
+          <div className="relative w-full h-full lg:scale-[0.82] xl:scale-100 origin-top-left">
+            {/* 1. Physical Embossed EU Spanish License Plate -> Clients (05) */}
+            <button
+              type="button"
+              onMouseEnter={() => setActiveRole('clients')}
+              onMouseLeave={() => setActiveRole((c) => (c === 'clients' ? null : c))}
+              onFocus={() => setActiveRole('clients')}
+              onBlur={() => setActiveRole((c) => (c === 'clients' ? null : c))}
+              aria-label={lang === 'en' ? 'Client license plate 4821 MKL' : 'Matrícula de cliente 4821 MKL'}
+              className={`pointer-events-auto absolute top-2 left-2 xl:left-6 -rotate-[7deg] rounded-[6px] shadow-[0_12px_28px_rgba(20,21,18,0.14)] cursor-pointer text-left ${artifactRing(
+                activeRole === 'clients'
+              )}`}
+            >
+              <Matricula valor="4821 MKL" tamano="lg" />
+            </button>
+
+            {/* 2. Thermal Paper Work-Order Slip #0412 -> Managers (04) */}
+            <button
+              type="button"
+              onMouseEnter={() => setActiveRole('managers')}
+              onMouseLeave={() => setActiveRole((c) => (c === 'managers' ? null : c))}
+              onFocus={() => setActiveRole('managers')}
+              onBlur={() => setActiveRole((c) => (c === 'managers' ? null : c))}
+              aria-label={lang === 'en' ? 'Work order slip 0412' : 'Orden de trabajo 0412'}
+              className={`pointer-events-auto absolute top-[68px] left-[52px] xl:left-[86px] w-[138px] rotate-[5deg] rounded-xl bg-[#fbfaf4] border border-[#e7e4d9] px-3.5 py-3 shadow-[0_14px_30px_rgba(20,21,18,0.09)] cursor-pointer text-left z-10 ${artifactRing(
+                activeRole === 'managers'
+              )}`}
+            >
+              <div className="text-[8.5px] font-semibold tracking-[0.14em] uppercase text-[#7a786f]">
+                {copy.workOrderTag}
+              </div>
+              <div className="mt-0.5 text-[17px] font-bold tracking-[-0.02em] text-[#141512] tabular leading-none">
+                #0412
+              </div>
+              <div className="my-2 border-t border-dashed border-[#dcd8cb]" />
+              <div className="flex items-center justify-between text-[10px] text-[#6d6b63]">
+                <span>{lang === 'en' ? 'Paint · Bay 2' : 'Pintura · Cab. 2'}</span>
+                <span className="font-semibold text-[#141512] tabular">1.240 €</span>
+              </div>
+            </button>
+
+            {/* 3. Matte Carbon Bodywork Wireframe Card -> Technicians (03) */}
+            <button
+              type="button"
+              onMouseEnter={() => setActiveRole('workers')}
+              onMouseLeave={() => setActiveRole((c) => (c === 'workers' ? null : c))}
+              onFocus={() => setActiveRole('workers')}
+              onBlur={() => setActiveRole((c) => (c === 'workers' ? null : c))}
+              aria-label={lang === 'en' ? 'Bodywork 18-zone sheet' : 'Hoja de carrocería 18 zonas'}
+              className={`pointer-events-auto absolute top-[198px] xl:top-[208px] left-0 xl:left-4 w-[172px] h-[106px] -rotate-[5deg] rounded-2xl bg-[#181917] border border-white/10 px-3 pt-2.5 pb-2 shadow-[0_18px_36px_rgba(20,21,18,0.18)] flex flex-col justify-between cursor-pointer text-left ${artifactRing(
+                activeRole === 'workers'
+              )}`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[8.5px] font-semibold tracking-[0.14em] uppercase text-white/55">
+                  {lang === 'en' ? 'BODYWORK · 18Z' : 'CHAPA · 18 ZONAS'}
+                </span>
+                <span className="text-[9px] font-medium text-[#e2a03f] tabular">A4</span>
+              </div>
+              <div className="px-1 pb-0.5">
+                <CarbonWireframeCar highlighted={activeRole === 'workers'} />
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* RIGHT TACTILE FLANK (Desktop lg+) */}
+        <div
+          ref={rightFlankRef}
+          className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-[300px] xl:w-[340px] z-10 will-change-transform"
+        >
+          <div className="relative w-full h-full lg:scale-[0.82] xl:scale-100 origin-top-right">
+            {/* 4. Brushed Aluminum Time-Slot Plaque 09:30 -> Managers (04) */}
+            <button
+              type="button"
+              onMouseEnter={() => setActiveRole('managers')}
+              onMouseLeave={() => setActiveRole((c) => (c === 'managers' ? null : c))}
+              onFocus={() => setActiveRole('managers')}
+              onBlur={() => setActiveRole((c) => (c === 'managers' ? null : c))}
+              aria-label={lang === 'en' ? '09:30 handover slot' : 'Cita entrega 09:30'}
+              className={`pointer-events-auto absolute top-0 right-[104px] xl:right-[154px] w-[132px] h-[78px] -rotate-[7deg] rounded-xl border border-black/10 px-3.5 py-2.5 shadow-[0_12px_26px_rgba(20,21,18,0.1)] flex flex-col justify-between cursor-pointer text-left ${artifactRing(
+                activeRole === 'managers'
+              )}`}
+              style={{
+                background:
+                  'linear-gradient(135deg, #f0f0ec 0%, #d3d5cf 48%, #e6e7e2 100%)',
+              }}
+            >
+              <span className="text-[8.5px] font-semibold tracking-[0.14em] uppercase text-[#4d4f49]">
+                {copy.handoverTag}
+              </span>
+              <span className="text-[24px] font-semibold tracking-[-0.03em] text-[#141512] tabular leading-none">
+                09:30
+              </span>
+            </button>
+
+            {/* 5. Deep Forest Matte Insurer Card AUDATEX -> Insurers (01) */}
+            <button
+              type="button"
+              onMouseEnter={() => setActiveRole('insurers')}
+              onMouseLeave={() => setActiveRole((c) => (c === 'insurers' ? null : c))}
+              onFocus={() => setActiveRole('insurers')}
+              onBlur={() => setActiveRole((c) => (c === 'insurers' ? null : c))}
+              aria-label={lang === 'en' ? 'Audatex insurance appraisal card' : 'Tarjeta peritación Audatex'}
+              className={`pointer-events-auto absolute top-[62px] right-1 xl:right-6 w-[164px] h-[98px] rotate-[6deg] rounded-2xl bg-[#1f372c] border border-white/10 px-4 py-3.5 shadow-[0_18px_36px_rgba(20,21,18,0.18)] flex flex-col justify-between cursor-pointer text-left z-10 ${artifactRing(
+                activeRole === 'insurers'
+              )}`}
+            >
+              <span className="text-[8.5px] font-semibold tracking-[0.14em] uppercase text-[#a9c4b6]">
+                {copy.appraisalTag}
+              </span>
+              <span className="text-[18px] font-medium tracking-[0.2em] text-[#f5f7f5] leading-none">
+                AUDATEX
+              </span>
+            </button>
+
+            {/* 6. Warm Parchment Savings Tile -18% -> Suppliers (02) */}
+            <button
+              type="button"
+              onMouseEnter={() => setActiveRole('suppliers')}
+              onMouseLeave={() => setActiveRole((c) => (c === 'suppliers' ? null : c))}
+              onFocus={() => setActiveRole('suppliers')}
+              onBlur={() => setActiveRole((c) => (c === 'suppliers' ? null : c))}
+              aria-label={lang === 'en' ? '18% supplier discount savings' : '18% ahorro en recambios'}
+              className={`pointer-events-auto absolute top-[196px] xl:top-[206px] right-[38px] xl:right-[74px] w-[140px] rotate-[4deg] rounded-2xl bg-[#f6efe0] border border-[#e6dcc6] px-4 py-3 shadow-[0_14px_28px_rgba(20,21,18,0.08)] cursor-pointer text-left ${artifactRing(
+                activeRole === 'suppliers'
+              )}`}
+            >
+              <div className="text-[24px] font-semibold tracking-[-0.03em] text-[#141512] tabular leading-none">
+                -18%
+              </div>
+              <div className="mt-1.5 text-[10.5px] font-medium text-[#6f6653] leading-tight">
+                {copy.savingsLabel}
+              </div>
+            </button>
+
+            {/* 7. Satin Automotive Finish Macro Tile (xl+) -> Owners (06) */}
+            <button
+              type="button"
+              onMouseEnter={() => setActiveRole('owners')}
+              onMouseLeave={() => setActiveRole((c) => (c === 'owners' ? null : c))}
+              onFocus={() => setActiveRole('owners')}
+              onBlur={() => setActiveRole((c) => (c === 'owners' ? null : c))}
+              aria-label={lang === 'en' ? 'Workshop finish quality' : 'Acabado de carrocería'}
+              className={`pointer-events-auto hidden xl:block absolute top-[278px] right-2 w-[118px] h-[88px] -rotate-[5deg] rounded-2xl overflow-hidden shadow-[0_16px_30px_rgba(20,21,18,0.16)] ring-1 ring-black/10 cursor-pointer ${artifactRing(
+                activeRole === 'owners'
+              )}`}
+            >
+              <img
+                src={automotiveSatinImg}
+                alt=""
+                draggable={false}
+                className="w-full h-full object-cover"
+              />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile & Tablet Stakeholder Grid (< lg) */}
-      <div className="lg:hidden relative z-20 max-w-[680px] mx-auto px-4 pb-10 grid grid-cols-2 sm:grid-cols-3 gap-3">
-        {STAKEHOLDERS.map((role) => {
-          const Icon = role.Icon;
-          return (
-            <button
-              key={role.id}
-              type="button"
-              onClick={onScrollToProducts}
-              className={`rounded-2xl border border-[var(--line)] ${role.surfaceCls} p-3.5 text-left shadow-[0_6px_18px_rgba(20,21,18,0.05)] hover:border-[var(--accent)] transition-colors flex flex-col justify-between gap-1`}
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <span
-                  className={`w-6 h-6 rounded-lg grid place-items-center shrink-0 ${role.badgeCls}`}
+      {/* LOWER BAND — Precision Machined Planetary Core + 6 Swiss Numbered Roles */}
+      <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8 mt-9 lg:mt-10 relative z-20">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-6 lg:gap-0">
+          {/* Desktop Left Column: 01, 02, 03 */}
+          <div className="hidden lg:flex flex-col justify-between h-[268px] items-end pr-5">
+            {LEFT_ROLES.map((role) => {
+              const isActive = activeRole === role.id;
+              const isDim = activeRole !== null && !isActive;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  onMouseEnter={() => setActiveRole(role.id)}
+                  onMouseLeave={() => setActiveRole((c) => (c === role.id ? null : c))}
+                  onFocus={() => setActiveRole(role.id)}
+                  onBlur={() => setActiveRole((c) => (c === role.id ? null : c))}
+                  onClick={() => setActiveRole((c) => (c === role.id ? null : role.id))}
+                  className={`group text-right cursor-pointer focus:outline-none transition-opacity duration-200 ${role.staggerCls} ${
+                    isDim ? 'opacity-45' : 'opacity-100'
+                  }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
-                </span>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)] truncate">
-                  {lang === 'en' ? role.roleEn : role.roleEs}
-                </span>
-              </div>
-              {role.renderBody(lang)}
-            </button>
-          );
-        })}
-      </div>
+                  <div className="inline-flex items-center justify-end gap-3">
+                    <div>
+                      <div className="text-[11px] font-semibold text-[#9c6b2f] tabular leading-none mb-1">
+                        {role.num}
+                      </div>
+                      <div className="text-[15px] font-semibold tracking-[-0.01em] text-[#141512] leading-tight">
+                        {lang === 'en' ? role.labelEn : role.labelEs}
+                      </div>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className={`h-[1px] transition-all duration-200 ${
+                        isActive ? 'w-8 bg-[#c97e12]' : 'w-6 bg-[#d2d1c8] group-hover:bg-[#9c6b2f]'
+                      }`}
+                    />
+                  </div>
+                  <div
+                    className={`mt-1 min-h-[16px] text-[11.5px] text-[var(--muted)] pr-9 transition-opacity duration-200 ${
+                      isActive ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  >
+                    {lang === 'en' ? role.whisperEn : role.whisperEs}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-      {/* Bottom Quiet Standards Bar */}
-      <div className="relative z-20 border-t border-[var(--line)]/80 bg-[var(--surface)]/75 backdrop-blur-xs">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[12px] text-[var(--muted)]">
-          <span>
-            {lang === 'en'
-              ? 'Built for European workshops · Audatex · GT Motive · SilverDAT · 21% VAT'
-              : 'Diseñado para talleres europeos · Audatex · GT Motive · SilverDAT · IVA 21 %'}
-          </span>
-          <span className="font-data tabular text-[var(--ink-secondary)] font-medium">
-            {lang === 'en'
-              ? 'Starter €19/mo · Pro €35/mo'
-              : 'Taller Base 19 €/mes · Taller Pro 35 €/mes'}
-          </span>
+          {/* Centerpiece: Rotating Precision Mechanical Core with Stationary Cast Shadow */}
+          <div className="relative w-[230px] h-[230px] sm:w-[272px] sm:h-[272px] lg:w-[310px] lg:h-[310px] xl:w-[324px] xl:h-[324px] mx-auto select-none">
+            {/* Stationary diffuse ground shadow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-3 left-1/2 -translate-x-1/2 w-[78%] h-7 rounded-full"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(20, 21, 18, 0.22) 0%, rgba(20, 21, 18, 0.08) 48%, rgba(20, 21, 18, 0) 76%)',
+                filter: 'blur(6px)',
+              }}
+            />
+
+            {/* Subtle warm-brass highlight aura when a role is active */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute -inset-3 rounded-full transition-opacity duration-300 ${
+                activeRole ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{
+                background:
+                  'radial-gradient(circle at center, rgba(217, 138, 28, 0.14) 0%, rgba(217, 138, 28, 0.04) 55%, rgba(217, 138, 28, 0) 75%)',
+              }}
+            />
+
+            <img
+              ref={bearingImgRef}
+              src={coreBearingImg}
+              alt={
+                lang === 'en'
+                  ? 'Bielify precision planetary mechanical core'
+                  : 'Núcleo mecánico de precisión Bielify'
+              }
+              draggable={false}
+              className="relative z-10 w-full h-full object-contain will-change-transform drop-shadow-[0_4px_12px_rgba(20,21,18,0.08)]"
+            />
+          </div>
+
+          {/* Desktop Right Column: 04, 05, 06 */}
+          <div className="hidden lg:flex flex-col justify-between h-[268px] items-start pl-5">
+            {RIGHT_ROLES.map((role) => {
+              const isActive = activeRole === role.id;
+              const isDim = activeRole !== null && !isActive;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  onMouseEnter={() => setActiveRole(role.id)}
+                  onMouseLeave={() => setActiveRole((c) => (c === role.id ? null : c))}
+                  onFocus={() => setActiveRole(role.id)}
+                  onBlur={() => setActiveRole((c) => (c === role.id ? null : c))}
+                  onClick={() => setActiveRole((c) => (c === role.id ? null : role.id))}
+                  className={`group text-left cursor-pointer focus:outline-none transition-opacity duration-200 ${role.staggerCls} ${
+                    isDim ? 'opacity-45' : 'opacity-100'
+                  }`}
+                >
+                  <div className="inline-flex items-center justify-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={`h-[1px] transition-all duration-200 ${
+                        isActive ? 'w-8 bg-[#c97e12]' : 'w-6 bg-[#d2d1c8] group-hover:bg-[#9c6b2f]'
+                      }`}
+                    />
+                    <div>
+                      <div className="text-[11px] font-semibold text-[#9c6b2f] tabular leading-none mb-1">
+                        {role.num}
+                      </div>
+                      <div className="text-[15px] font-semibold tracking-[-0.01em] text-[#141512] leading-tight">
+                        {lang === 'en' ? role.labelEn : role.labelEs}
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    className={`mt-1 min-h-[16px] text-[11.5px] text-[var(--muted)] pl-9 transition-opacity duration-200 ${
+                      isActive ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  >
+                    {lang === 'en' ? role.whisperEn : role.whisperEs}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Mobile & Tablet Fallback: 2-col / 3-col Swiss Numbered Roles + Tactile Accent Pair */}
+        <div className="lg:hidden mt-7 space-y-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-4">
+            {ALL_ROLES.map((role) => {
+              const isActive = activeRole === role.id;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  onClick={() =>
+                    setActiveRole((curr) => (curr === role.id ? null : role.id))
+                  }
+                  className="text-left py-1.5 border-t border-[var(--line)] focus:outline-none"
+                >
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-[11px] font-semibold text-[#9c6b2f] tabular">
+                      {role.num}
+                    </span>
+                    <span className="text-[14px] font-semibold text-[#141512]">
+                      {lang === 'en' ? role.labelEn : role.labelEs}
+                    </span>
+                  </div>
+                  <div
+                    className={`mt-1 text-[11.5px] leading-snug transition-colors ${
+                      isActive ? 'text-[#141512]' : 'text-[var(--muted)]'
+                    }`}
+                  >
+                    {lang === 'en' ? role.whisperEn : role.whisperEs}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+            <div className="-rotate-[3deg] shadow-[0_8px_18px_rgba(20,21,18,0.12)] rounded-[5px]">
+              <Matricula valor="4821 MKL" tamano="md" />
+            </div>
+            <div className="w-[146px] rotate-[3deg] rounded-xl bg-[#181917] px-2.5 py-2 shadow-[0_10px_22px_rgba(20,21,18,0.16)]">
+              <CarbonWireframeCar highlighted={activeRole === 'workers'} />
+            </div>
+          </div>
         </div>
       </div>
     </section>
