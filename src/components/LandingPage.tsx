@@ -182,7 +182,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 h-16 bg-[var(--surface)]/95 backdrop-blur-xs border-b border-[var(--line)]">
+      <header className="sticky top-0 z-40 h-16 bg-[var(--bg)]/90 backdrop-blur-md border-b border-[var(--line)]/75">
         <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Left: Wordmark */}
           <button
@@ -230,8 +230,39 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
           </nav>
 
-          {/* Right: Sign In & Sign Up (Explicitly Required) */}
+          {/* Right: Language switch + Sign In & Sign Up */}
           <div className="flex items-center gap-2.5 shrink-0">
+            <div
+              className="hidden sm:inline-flex items-center gap-1 mr-1 text-[12px] font-medium text-[var(--muted)]"
+              role="group"
+              aria-label={lang === 'en' ? 'Language' : 'Idioma'}
+            >
+              <button
+                type="button"
+                onClick={() => onChangeLang('es')}
+                className={`px-1.5 py-1 rounded transition-colors ${
+                  lang === 'es'
+                    ? 'font-semibold text-[var(--ink)]'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                ES
+              </button>
+              <span className="text-[var(--faint)] select-none" aria-hidden="true">
+                /
+              </span>
+              <button
+                type="button"
+                onClick={() => onChangeLang('en')}
+                className={`px-1.5 py-1 rounded transition-colors ${
+                  lang === 'en'
+                    ? 'font-semibold text-[var(--ink)]'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                EN
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => openAuth('signin')}
@@ -291,6 +322,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             >
               {navCopy.payment}
             </button>
+            <div className="sm:hidden pt-2 mt-1 border-t border-[var(--line-soft)] flex items-center justify-between px-3 py-1.5">
+              <span className="text-[12px] font-medium text-[var(--muted)]">
+                {lang === 'en' ? 'Language' : 'Idioma'}
+              </span>
+              <div className="inline-flex items-center gap-1 text-[12px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangeLang('es');
+                    setMobileNavOpen(false);
+                  }}
+                  className={`px-2 py-1 rounded ${
+                    lang === 'es' ? 'font-semibold text-[var(--ink)] bg-[var(--surface-subtle)]' : 'text-[var(--muted)]'
+                  }`}
+                >
+                  ES
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangeLang('en');
+                    setMobileNavOpen(false);
+                  }}
+                  className={`px-2 py-1 rounded ${
+                    lang === 'en' ? 'font-semibold text-[var(--ink)] bg-[var(--surface-subtle)]' : 'text-[var(--muted)]'
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </header>
