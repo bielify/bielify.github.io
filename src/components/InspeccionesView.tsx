@@ -230,48 +230,33 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
         }
         accion={{ etiqueta: t.cta.inspecciones, onClick: onOpenNewInsp }}
         herramientas={
-          <>
-            <div
-              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
-              role="tablist"
-            >
-              {filterButtons.map((btn) => {
-                const active = filter === btn.id;
-                return (
-                  <button
-                    key={btn.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFilter(btn.id)}
-                    className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-baseline gap-1.5 ${
-                      active
-                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                    }`}
-                  >
-                    <span>{btn.label}</span>
-                    <span className="font-data text-[13px] opacity-60 tabular">
-                      {btn.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <button type="button" onClick={onOpenImportPdf} className={claseBotonSecundario}>
-              <FileUp className="w-4 h-4" />
-              <span className="sm:hidden">{lang === 'en' ? 'Import PDF' : 'Importar PDF'}</span>
-              <span className="hidden sm:inline">
-                {lang === 'en' ? 'Import appraisal PDF' : 'Importar peritación PDF'}
-              </span>
-              {plan === 'starter' && (
-                <Lock
-                  className="w-3.5 h-3.5 text-[var(--faint)] ml-0.5"
-                  aria-label={lang === 'en' ? 'Pro feature' : 'Función Pro'}
-                />
-              )}
-            </button>
-          </>
+          <div
+            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
+            role="tablist"
+          >
+            {filterButtons.map((btn) => {
+              const active = filter === btn.id;
+              return (
+                <button
+                  key={btn.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilter(btn.id)}
+                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-baseline gap-1.5 ${
+                    active
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                  }`}
+                >
+                  <span>{btn.label}</span>
+                  <span className="font-data text-[13px] opacity-60 tabular">
+                    {btn.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         }
       />
 

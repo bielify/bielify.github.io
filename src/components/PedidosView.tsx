@@ -573,7 +573,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         {agruparPorDia(orders, refDateOf).map(({ dia, items }) => (
         <tbody key={dia} className="divide-y divide-[var(--line-soft)] border-t border-[var(--line-soft)]">
           <tr className="bg-[var(--surface)]">
-            <th colSpan={6} scope="rowgroup" className="pt-4 pb-2 pl-5 pr-5 text-left font-normal">
+            <th colSpan={6} scope="rowgroup" className="py-3 pl-5 pr-5 text-left font-normal">
               {renderCabeceraDia(dia, items)}
             </th>
           </tr>
@@ -638,7 +638,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     return (
       <div className="divide-y divide-[var(--line-soft)]">
         {agruparPorDia(groups, ultimaFecha).flatMap(({ dia, items: gruposDia }) => [
-          <div key={`dia_${scopeKey}_${dia}`} className="px-5 pt-4 pb-2 bg-[var(--surface)]">
+          <div key={`dia_${scopeKey}_${dia}`} className="px-5 py-3 bg-[var(--surface)]">
             {renderCabeceraDia(dia, gruposDia.flatMap((g) => g.orders.filter((p) => refDateOf(p).slice(0, 10) === dia)))}
           </div>,
           ...gruposDia.map((grp) => {
