@@ -43,13 +43,13 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Sin herramientas, el botón sube a la fila del título: nunca queda una fila vacía */}
-      <div className={herramientas ? '' : 'flex flex-wrap items-end gap-x-6 gap-y-3'}>
+      {/* Sin herramientas, el botón sube a la fila del título alineado en un solo nivel */}
+      <div className={herramientas ? '' : 'flex flex-wrap items-center justify-between gap-x-6 gap-y-3'}>
         <div className="min-w-0">
           <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight balance">
             {titulo}
           </h1>
-          {descripcion && <p className="text-[13px] text-[var(--muted)] mt-1">{descripcion}</p>}
+          {descripcion && <p className="text-[13px] text-[var(--muted)] mt-0.5">{descripcion}</p>}
         </div>
         {!herramientas && boton}
       </div>

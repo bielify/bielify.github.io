@@ -23,7 +23,7 @@ interface CalendarioViewProps {
   onDeleteCita: (id: string) => void;
 }
 
-type Vista = 'mes' | 'semana' | 'dia';
+type Vista = 'ano' | 'mes' | 'semana' | 'dia';
 
 const TIPO_LABEL: Record<CitaCalendario['tipo'], { es: string; en: string }> = {
   inspeccion: { es: 'Inspección', en: 'Inspection' },
@@ -33,6 +33,7 @@ const TIPO_LABEL: Record<CitaCalendario['tipo'], { es: string; en: string }> = {
 };
 
 const VISTAS: { id: Vista; es: string; en: string }[] = [
+  { id: 'ano', es: 'Año', en: 'Year' },
   { id: 'mes', es: 'Mes', en: 'Month' },
   { id: 'semana', es: 'Semana', en: 'Week' },
   { id: 'dia', es: 'Día', en: 'Day' },
@@ -58,7 +59,7 @@ const capitalizar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const leerVista = (): Vista => {
   try {
     const v = localStorage.getItem(CLAVE_VISTA);
-    return v === 'semana' || v === 'dia' ? v : 'mes';
+    return v === 'ano' || v === 'semana' || v === 'dia' ? v : 'mes';
   } catch {
     return 'mes';
   }
@@ -245,6 +246,9 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
   }, [selectedDate]);
 
   const periodoLabel = useMemo(() => {
+    if (vista === 'ano') {
+      return String(cursor.getFullYear());
+    }
     if (vista === 'mes') {
       return capitalizar(cursor.toLocaleDateString(locale, { month: 'long', year: 'numeric' }));
     }
@@ -273,7 +277,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
   // Versión corta del periodo para pantallas estrechas (móvil)
   const periodoCorto = useMemo(() => {
     const corto = (d: Date) => d.toLocaleDateString(locale, { day: 'numeric', month: 'short' }).replace('.', '');
-    if (vista === 'mes') return periodoLabel;
+    if (vista === 'ano' || vista === 'mes') return periodoLabel;
     if (vista === 'dia') {
       const d = fromIso(selectedDate);
       return capitalizar(`${d.toLocaleDateString(locale, { weekday: 'short' }).replace('.', '')}, ${corto(d)}`);
@@ -302,7 +306,9 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
       : ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
   const mover = (delta: number) => {
-    if (vista === 'mes') {
+    if (vista === 'ano') {
+      setCursor((prev) => new Date(prev.getFullYear() + delta, prev.getMonth(), 1));
+    } else if (vista === 'mes') {
       setCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));
     } else {
       irAFecha(addDays(selectedDate, delta * (vista === 'semana' ? 7 : 1)));
@@ -311,6 +317,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
   const etiquetaMover = (delta: number) => {
     const en = lang === 'en';
+    if (vista === 'ano') return delta < 0 ? (en ? 'Previous year' : 'Año anterior') : en ? 'Next year' : 'Año siguiente';
     if (vista === 'mes') return delta < 0 ? (en ? 'Previous month' : 'Mes anterior') : en ? 'Next month' : 'Mes siguiente';
     if (vista === 'semana') return delta < 0 ? (en ? 'Previous week' : 'Semana anterior') : en ? 'Next week' : 'Semana siguiente';
     return delta < 0 ? (en ? 'Previous day' : 'Día anterior') : en ? 'Next day' : 'Día siguiente';
@@ -341,33 +348,13 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Cabecera común: título; debajo, vistas a la izquierda y «Nueva cita» a la derecha */}
+      {/* Cabecera común: título a la izquierda, «Nueva cita» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.calendario}
         descripcion={
           lang === 'en'
             ? 'Schedule vehicle drop-offs in 24-hour time. Click any appointment to edit, reschedule, or start an inspection.'
             : 'Organiza recepciones en horario europeo (24 h). Pulsa cualquier cita para editarla, cambiar la hora o abrir una inspección.'
-        }
-        herramientas={
-          <div
-            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
-            role="tablist"
-            aria-label={lang === 'en' ? 'Calendar view' : 'Vista del calendario'}
-          >
-            {VISTAS.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                role="tab"
-                aria-selected={vista === v.id}
-                onClick={() => setVista(v.id)}
-                className={pestanaClase(vista === v.id)}
-              >
-                {v[lang]}
-              </button>
-            ))}
-          </div>
         }
         accion={{ etiqueta: t.cta.calendario, onClick: () => onOpenNewCita(selectedDate) }}
       />
@@ -378,40 +365,149 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
             vista === 'mes' ? 'lg:col-span-8' : 'lg:col-span-12'
           } tarjeta overflow-hidden`}
         >
-          {/* Cabecera del calendario: periodo y navegación (mes, semana o día según la vista) */}
-          <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
+          {/* Cabecera interior del calendario: periodo, selector Año/Mes/Semana/Día y navegación */}
+          <div className="px-5 py-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-[16px] font-semibold text-[var(--ink)] min-w-0 truncate" title={periodoLabel}>
               <span className="sm:hidden">{periodoCorto}</span>
               <span className="hidden sm:inline">{periodoLabel}</span>
             </h2>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => mover(-1)}
-                className="p-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
-                aria-label={etiquetaMover(-1)}
-                title={etiquetaMover(-1)}
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              {/* Menú interior de escala: Año / Mes / Semana / Día */}
+              <div
+                className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+                role="tablist"
+                aria-label={lang === 'en' ? 'Calendar view' : 'Vista del calendario'}
               >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => irAFecha(todayIso)}
-                className="px-3 py-1 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink-secondary)]"
-              >
-                {lang === 'en' ? 'Today' : 'Hoy'}
-              </button>
-              <button
-                type="button"
-                onClick={() => mover(1)}
-                className="p-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
-                aria-label={etiquetaMover(1)}
-                title={etiquetaMover(1)}
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+                {VISTAS.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={vista === v.id}
+                    onClick={() => setVista(v.id)}
+                    className={pestanaClase(vista === v.id)}
+                  >
+                    {v[lang]}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => mover(-1)}
+                  className="p-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
+                  aria-label={etiquetaMover(-1)}
+                  title={etiquetaMover(-1)}
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => irAFecha(todayIso)}
+                  className="px-3 py-1 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink-secondary)]"
+                >
+                  {lang === 'en' ? 'Today' : 'Hoy'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => mover(1)}
+                  className="p-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[var(--ink-secondary)]"
+                  aria-label={etiquetaMover(1)}
+                  title={etiquetaMover(1)}
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
+
+          {/* ===================== AÑO (12 meses) ===================== */}
+          {vista === 'ano' && (() => {
+            const year = cursor.getFullYear();
+            const wdShort =
+              lang === 'en'
+                ? ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+                : ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+            return (
+              <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {Array.from({ length: 12 }, (_, mIdx) => {
+                  const first = new Date(year, mIdx, 1);
+                  const monthTitle = capitalizar(first.toLocaleDateString(locale, { month: 'long' }));
+                  const startIso = lunesDe(toIso(first));
+                  const cells = Array.from({ length: 42 }, (_, i) => {
+                    const iso = addDays(startIso, i);
+                    const d = fromIso(iso);
+                    return { iso, day: d.getDate(), inMonth: d.getMonth() === mIdx };
+                  });
+                  const monthPrefix = `${year}-${String(mIdx + 1).padStart(2, '0')}-`;
+                  const monthCount = filteredCitas.filter((c) => c.fecha.startsWith(monthPrefix)).length;
+
+                  return (
+                    <div
+                      key={mIdx}
+                      className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5 flex flex-col gap-2"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCursor(new Date(year, mIdx, 1));
+                          setSelectedDate(toIso(new Date(year, mIdx, 1)));
+                          setVista('mes');
+                        }}
+                        className="flex items-center justify-between gap-2 text-left group"
+                      >
+                        <span className="text-[14px] font-semibold text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                          {monthTitle}
+                        </span>
+                        {monthCount > 0 && (
+                          <span className="font-data text-[11px] font-semibold text-[var(--accent-ink)] bg-[var(--accent-soft)] px-2 py-0.5 rounded-full tabular">
+                            {monthCount}
+                          </span>
+                        )}
+                      </button>
+
+                      <div className="grid grid-cols-7 text-center text-[10px] font-medium text-[var(--faint)]">
+                        {wdShort.map((w, wi) => (
+                          <span key={wi} className="py-0.5">{w}</span>
+                        ))}
+                      </div>
+
+                      <div className="grid grid-cols-7 gap-y-0.5 text-center">
+                        {cells.map((cell) => {
+                          const count = (citasByDate.get(cell.iso) || []).length;
+                          const isToday = cell.iso === todayIso;
+                          return (
+                            <button
+                              key={cell.iso}
+                              type="button"
+                              onClick={() => {
+                                irAFecha(cell.iso);
+                                setVista(count > 0 ? 'dia' : 'mes');
+                              }}
+                              className={`h-6 w-6 mx-auto rounded-full text-[11px] font-data tabular flex flex-col items-center justify-center relative transition-colors ${
+                                !cell.inMonth
+                                  ? 'text-[var(--faint)]/40'
+                                  : isToday
+                                  ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                                  : count > 0
+                                  ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold hover:bg-[var(--accent)] hover:text-white'
+                                  : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
+                              }`}
+                              title={count > 0 ? `${count} ${lang === 'en' ? 'appointments' : 'citas'}` : undefined}
+                            >
+                              {cell.day}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
 
           {/* ===================== MES ===================== */}
           {vista === 'mes' && (

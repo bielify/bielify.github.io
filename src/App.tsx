@@ -174,8 +174,10 @@ export default function App() {
   const [proveedores, setProveedores] = useState<Proveedor[]>(INITIAL_PROVEEDORES);
   const [backups, setBackups] = useState<BackupSnapshot[]>([]);
 
-  const [theme, setTheme] = useState<ThemeId>(initial.theme);
-  const [density, setDensity] = useState<DensityMode>(initial.density);
+  const [theme] = useState<ThemeId>('stone');
+  const [density] = useState<DensityMode>('comfortable');
+  const setTheme = (_next: ThemeId) => {};
+  const setDensity = (_next: DensityMode) => {};
   const [lang, setLang] = useState<Lang>(initial.lang);
   const [operatorName, setOperatorName] = useState<string>(initial.operatorName);
   const [plan, setPlan] = useState<PlanId>(initial.plan);

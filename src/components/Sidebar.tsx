@@ -263,25 +263,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <button
           type="button"
-          onClick={onCycleTheme}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors"
-          title={
-            lang === 'en'
-              ? 'Switch visual palette'
-              : 'Cambiar paleta de color'
-          }
-        >
-          <span className="flex items-center gap-2.5 min-w-0">
-            <Palette className="w-4 h-4 text-[var(--accent)] shrink-0" />
-            <span className="truncate">{themeLabels[theme]}</span>
-          </span>
-          <span className="text-[11px] text-[var(--faint)] shrink-0">
-            {lang === 'en' ? 'Switch' : 'Cambiar'}
-          </span>
-        </button>
-
-        <button
-          type="button"
           onClick={() => {
             onSelect('ajustes');
             onCloseMobile();
