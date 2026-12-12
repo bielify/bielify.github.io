@@ -45,7 +45,10 @@ interface SupportTicket {
 }
 
 const SUPPORT_EMAIL = 'soporte@bielify.com';
-const STORAGE_TICKETS_KEY = 'bielify_support_tickets_v1';
+const STORAGE_TICKETS_KEY =
+  import.meta.env.VITE_BIELIFY_DEMO === '1'
+    ? 'bielify_demo_support_tickets_v1'
+    : 'bielify_support_tickets_v1';
 
 const FAQS: FaqItem[] = [
   {

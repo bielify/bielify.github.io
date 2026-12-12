@@ -76,7 +76,10 @@ import {
   WorkshopAccount,
 } from './types/bielify';
 
-const STORAGE_KEY = 'bielify_redesign_v1';
+const STORAGE_KEY =
+  import.meta.env.VITE_BIELIFY_DEMO === '1'
+    ? 'bielify_demo_v1'
+    : 'bielify_redesign_v1';
 
 interface PersistedState {
   seedVersion?: number;
