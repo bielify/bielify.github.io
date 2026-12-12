@@ -8,8 +8,16 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
-import { COPY, formatShortDate } from '../data/seedData';
-import { AccionCarroceria, HojaTrabajo, Lang } from '../types/bielify';
+import {
+  actionShort,
+  COPY,
+  formatPanelCount,
+  formatShortDate,
+  isBlendOnly,
+  panelUnitLabel,
+  sumPanels,
+} from '../data/seedData';
+import { HojaTrabajo, Lang } from '../types/bielify';
 import { HojaTrabajoModal } from './HojaTrabajoModal';
 import { Matricula } from './Matricula';
 
@@ -22,12 +30,6 @@ interface TrabajosViewProps {
   onToggleComplete: (id: string) => void;
   onDeleteHoja: (id: string) => void;
 }
-
-const ACTION_SHORT: Record<AccionCarroceria, string> = {
-  reparar: 'REP',
-  sustituir: 'SUST',
-  pintar: 'PINT',
-};
 
 export const TrabajosView: React.FC<TrabajosViewProps> = ({
   hojas,
@@ -132,122 +134,129 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         </section>
       ) : (
         <div className="space-y-4">
-          {filtered.map((h) => (
-            <article key={h.id} className="tarjeta overflow-hidden">
-              <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 min-w-0 flex-1">
-                  <span className="shrink-0">
-                    <Matricula valor={h.matricula} tamano="lg" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
-                      <span className="text-[15px] font-semibold text-[var(--ink)]">
-                        {h.marca}
-                      </span>
-                      <span className="text-[13px] text-[var(--muted)] whitespace-nowrap">
-                        {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
-                        <strong className="font-medium text-[var(--ink-secondary)]">
-                          {h.trabajador}
-                        </strong>
-                      </span>
-                    </div>
+          {filtered.map((h) => {
+            const totalPiezas = sumPanels(h.piezas);
+            return (
+              <article key={h.id} className="tarjeta overflow-hidden">
+                <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 min-w-0 flex-1">
+                    <span className="shrink-0">
+                      <Matricula valor={h.matricula} tamano="lg" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
+                        <span className="text-[15px] font-semibold text-[var(--ink)]">
+                          {h.marca}
+                        </span>
+                        <span className="text-[13px] text-[var(--muted)] whitespace-nowrap">
+                          {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
+                          <strong className="font-medium text-[var(--ink-secondary)]">
+                            {h.trabajador}
+                          </strong>
+                        </span>
+                      </div>
 
-                    <div className="mt-0.5 text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
-                      <span>
-                        {lang === 'en' ? 'Received' : 'Recepción'}{' '}
-                        {formatShortDate(h.fechaRecepcion, lang)}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {lang === 'en' ? 'Target delivery' : 'Entrega'}{' '}
-                        <strong className="font-medium text-[var(--ink-secondary)]">
-                          {formatShortDate(h.fechaEntrega, lang)}
-                        </strong>
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-data">
-                        {h.piezas.length} {lang === 'en' ? 'panels' : 'piezas'}
-                      </span>
+                      <div className="mt-0.5 text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
+                        <span>
+                          {lang === 'en' ? 'Received' : 'Recepción'}{' '}
+                          {formatShortDate(h.fechaRecepcion, lang)}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {lang === 'en' ? 'Target delivery' : 'Entrega'}{' '}
+                          <strong className="font-medium text-[var(--ink-secondary)]">
+                            {formatShortDate(h.fechaEntrega, lang)}
+                          </strong>
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-data tabular">
+                          {formatPanelCount(totalPiezas, lang)}{' '}
+                          {panelUnitLabel(totalPiezas, lang)}
+                        </span>
+                      </div>
                     </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewHoja(h)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>{lang === 'en' ? 'View sheet' : 'Ver hoja'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onEditHoja(h)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleComplete(h.id)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
+                        h.estado === 'abierta'
+                          ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
+                          : 'border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
+                      }`}
+                    >
+                      {h.estado === 'abierta' ? (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>{lang === 'en' ? 'Finish' : 'Terminar'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          <span>{lang === 'en' ? 'Reopen' : 'Reabrir'}</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteHoja(h.id)}
+                      className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
+                      aria-label={lang === 'en' ? 'Delete work order' : 'Eliminar hoja'}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewHoja(h)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>{lang === 'en' ? 'View sheet' : 'Ver hoja'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onEditHoja(h)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onToggleComplete(h.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
-                      h.estado === 'abierta'
-                        ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
-                        : 'border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
-                    }`}
-                  >
-                    {h.estado === 'abierta' ? (
-                      <>
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>{lang === 'en' ? 'Finish' : 'Terminar'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>{lang === 'en' ? 'Reopen' : 'Reabrir'}</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteHoja(h.id)}
-                    className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
-                    aria-label={lang === 'en' ? 'Delete work order' : 'Eliminar hoja'}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              {(h.piezas.length > 0 || Boolean(h.notas)) && (
-                <div className="px-5 py-3.5 border-t border-[var(--line-soft)] space-y-1.5">
-                  {/* Clean inline panels summary (no pill stacks) */}
-                  {h.piezas.length > 0 && (
-                    <div className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
-                      {h.piezas.map((pz, idx) => (
-                        <span key={pz.id}>
-                          {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
-                          <span>{pz.nombre}</span>{' '}
-                          <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
-                            ({pz.acciones.map((a) => ACTION_SHORT[a]).join('/')})
+                {(h.piezas.length > 0 || Boolean(h.notas)) && (
+                  <div className="px-5 py-3.5 border-t border-[var(--line-soft)] space-y-1.5">
+                    {/* Clean inline panels summary (no pill stacks) */}
+                    {h.piezas.length > 0 && (
+                      <div className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
+                        {h.piezas.map((pz, idx) => (
+                          <span key={pz.id}>
+                            {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
+                            <span>{pz.nombre}</span>{' '}
+                            <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
+                              (
+                              {pz.acciones.map((a) => actionShort(a, lang)).join('/')}
+                              {isBlendOnly(pz) ? ` · ${formatPanelCount(0.5, lang)}` : ''}
+                              )
+                            </span>
                           </span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                        ))}
+                      </div>
+                    )}
 
-                  {h.notas && (
-                    <p className="text-[12px] text-[var(--muted)] italic">
-                      “{h.notas}”
-                    </p>
-                  )}
-                </div>
-              )}
-            </article>
-          ))}
+                    {h.notas && (
+                      <p className="text-[12px] text-[var(--muted)] italic">
+                        “{h.notas}”
+                      </p>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
 

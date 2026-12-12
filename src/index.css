@@ -308,14 +308,19 @@
   --accent-soft: #eff4ff;
   --accent-ink: #1e40af;
 }
-/* Filas juntas en papel: caben las 19 piezas en una página */
+/* Filas amplias y legibles en A4: las 18 piezas llenan la página con equilibrio en una sola hoja */
 .hoja-a4 .hoja-tabla tbody,
 .hoja-a4 .hoja-tabla tfoot {
-  font-size: 12px;
+  font-size: 13.5px;
+  line-height: 1.35;
 }
 .hoja-a4 .hoja-tabla td {
-  padding-top: 3px;
-  padding-bottom: 3px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.hoja-a4 .hoja-tabla tfoot td {
+  padding-top: 12px;
+  padding-bottom: 4px;
 }
 /* Copia fuera de la vista para imprimir y crear el PDF */
 .hoja-a4-fuente {

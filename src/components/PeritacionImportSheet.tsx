@@ -14,10 +14,12 @@ import {
 } from 'lucide-react';
 import {
   BODY_PANELS,
+  BODYWORK_ACTIONS,
   formatEur,
   isoDaysAgo,
   isoDaysAhead,
   SAMPLE_PERITACION,
+  toggleBodyworkAction,
 } from '../data/seedData';
 import {
   AccionCarroceria,
@@ -446,14 +448,9 @@ export const PeritacionImportSheet: React.FC<{
 
   const toggleBodyAction = (panelId: string, action: AccionCarroceria) => {
     setBodyPanels((prev) =>
-      prev.map((p) => {
-        if (p.id !== panelId) return p;
-        const has = p.acciones.includes(action);
-        const next = has
-          ? p.acciones.filter((a) => a !== action)
-          : [...p.acciones, action];
-        return { ...p, acciones: next.length > 0 ? next : [action] };
-      })
+      prev.map((p) =>
+        p.id !== panelId ? p : { ...p, acciones: toggleBodyworkAction(p.acciones, action) }
+      )
     );
   };
 
@@ -569,11 +566,7 @@ export const PeritacionImportSheet: React.FC<{
     onClose();
   };
 
-  const actionDefs: { id: AccionCarroceria; es: string; en: string }[] = [
-    { id: 'reparar', es: 'Reparar', en: 'Repair' },
-    { id: 'sustituir', es: 'Sustituir', en: 'Replace' },
-    { id: 'pintar', es: 'Pintar', en: 'Paint' },
-  ];
+  const actionDefs = BODYWORK_ACTIONS;
 
   const primaryButtonLabel = () => {
     const partsLabel =

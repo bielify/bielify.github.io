@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { formatPanelCount, sumPanels } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
 
 // Piezas trabajadas por mes (12 meses), por técnico o de todo el taller.
@@ -53,7 +54,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
       const fila = porMes.get((h.fechaRecepcion || '').slice(0, 7));
       if (!fila) return;
       const nombre = h.trabajador || '—';
-      const n = h.piezas.length;
+      const n = sumPanels(h.piezas);
       fila.porTecnico.set(nombre, (fila.porTecnico.get(nombre) || 0) + n);
       totalTecnico.set(nombre, (totalTecnico.get(nombre) || 0) + n);
       if (!tecnico || tecnico === nombre) {
@@ -131,7 +132,10 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
             )}
           </div>
           <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink)] tabular">
-            {vFoco} <span className="text-[12px] font-normal text-[var(--muted)]">{lang === 'en' ? 'panels' : 'piezas'}</span>
+            {formatPanelCount(vFoco, lang)}{' '}
+            <span className="text-[12px] font-normal text-[var(--muted)]">
+              {lang === 'en' ? 'panels' : 'piezas'}
+            </span>
           </div>
         </div>
         <div className="bg-[var(--surface)] px-3.5 py-2.5">
@@ -139,7 +143,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
             {iFoco > 0 ? nombreMes(meses[iFoco - 1]) : lang === 'en' ? 'Previous month' : 'Mes anterior'}
           </div>
           <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink-secondary)] tabular">
-            {vAntes ?? '—'}
+            {vAntes === null ? '—' : formatPanelCount(vAntes, lang)}
           </div>
         </div>
         <div className="bg-[var(--surface)] px-3.5 py-2.5">
@@ -155,7 +159,9 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                 : 'text-[var(--st-late)]'
             }`}
           >
-            {diff === null ? '—' : `${diff > 0 ? '▲ +' : diff < 0 ? '▼ ' : ''}${diff}`}
+            {diff === null
+              ? '—'
+              : `${diff > 0 ? '▲ +' : diff < 0 ? '▼ ' : ''}${formatPanelCount(diff, lang)}`}
             {pct !== null && diff !== 0 && (
               <span className="text-[12px] font-medium"> ({pct > 0 ? '+' : ''}{pct} %)</span>
             )}
@@ -198,6 +204,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                 const desglose = [...v.porTecnico.entries()]
                   .filter(([n]) => !tecnico || n === tecnico)
                   .sort((a, b) => b[1] - a[1]);
+                const piezasTxt = formatPanelCount(v.piezas, lang);
                 return (
                   <button
                     key={m.clave}
@@ -207,12 +214,12 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                     onMouseLeave={() => setEncima(null)}
                     onFocus={() => setEncima(i)}
                     onBlur={() => setEncima(null)}
-                    aria-label={`${nombreMes(m)}: ${v.piezas} ${lang === 'en' ? 'panels' : 'piezas'}`}
+                    aria-label={`${nombreMes(m)}: ${piezasTxt} ${lang === 'en' ? 'panels' : 'piezas'}`}
                     className="relative flex-1 h-full flex flex-col justify-end items-center group outline-none"
                   >
                     {(esFoco || esAntes) && v.piezas > 0 && (
                       <span className="mb-1 font-data text-[11px] font-semibold text-[var(--ink)] tabular">
-                        {v.piezas}
+                        {piezasTxt}
                       </span>
                     )}
                     <span
@@ -234,13 +241,13 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                       >
                         <span className="block font-semibold first-letter:uppercase">{nombreMes(m)}</span>
                         <span className="block font-data">
-                          {v.piezas} {lang === 'en' ? 'panels' : 'piezas'} · {v.hojas}{' '}
+                          {piezasTxt} {lang === 'en' ? 'panels' : 'piezas'} · {v.hojas}{' '}
                           {lang === 'en' ? (v.hojas === 1 ? 'sheet' : 'sheets') : v.hojas === 1 ? 'hoja' : 'hojas'}
                         </span>
                         {!tecnico &&
                           desglose.map(([n, c]) => (
                             <span key={n} className="block opacity-80">
-                              {n}: <span className="font-data">{c}</span>
+                              {n}: <span className="font-data">{formatPanelCount(c, lang)}</span>
                             </span>
                           ))}
                       </span>

@@ -3,11 +3,17 @@ import { ClipboardCheck, FileUp, Plus, Trash2, X } from 'lucide-react';
 import { useSalidaSegura } from './salidaSegura';
 import {
   BODY_PANELS,
+  BODYWORK_ACTIONS,
   formatEur,
+  formatPanelCount,
   getEuropeanTimeSlots,
+  isBlendOnly,
   isoDaysAgo,
   isoDaysAhead,
   netPrice,
+  panelUnitLabel,
+  sumPanels,
+  toggleBodyworkAction,
   withVat,
 } from '../data/seedData';
 import {
@@ -622,17 +628,20 @@ export const WorkOrderSheet: React.FC<{
     });
   };
 
-  // Todo el coche: todas las piezas del dibujo (no los bajos) con «Pintar».
-  // Las ya marcadas conservan sus acciones (y se les añade pintar) y su orden.
+  // Todo el coche: todas las piezas del dibujo (no los bajos).
+  // Las ya marcadas conservan su acabado actual (pintar, difuminar o pulir).
   const piezasCoche = BODY_PANELS.filter((b) => b.id !== 'bajos');
   const todoMarcado = piezasCoche.every((b) => piezas.some((p) => p.id === b.id));
+  const totalPiezas = sumPanels(piezas);
+  const hasFinishAction = (acciones: AccionCarroceria[]) =>
+    acciones.some((a) => a === 'pintar' || a === 'difuminar' || a === 'pulir');
   const marcarTodo = () => {
     setPiezas((prev) => {
       if (piezasCoche.every((b) => prev.some((p) => p.id === b.id))) {
         return prev.filter((p) => p.id === 'bajos');
       }
       const conPintar = prev.map((p) =>
-        p.id === 'bajos' || p.acciones.includes('pintar')
+        p.id === 'bajos' || hasFinishAction(p.acciones)
           ? p
           : { ...p, acciones: [...p.acciones, 'pintar' as AccionCarroceria] }
       );
@@ -650,17 +659,9 @@ export const WorkOrderSheet: React.FC<{
 
   const toggleAction = (panelId: string, action: AccionCarroceria) => {
     setPiezas((prev) =>
-      prev.map((p) => {
-        if (p.id !== panelId) return p;
-        const has = p.acciones.includes(action);
-        const nextActions = has
-          ? p.acciones.filter((a) => a !== action)
-          : [...p.acciones, action];
-        return {
-          ...p,
-          acciones: nextActions.length ? nextActions : [action],
-        };
-      })
+      prev.map((p) =>
+        p.id !== panelId ? p : { ...p, acciones: toggleBodyworkAction(p.acciones, action) }
+      )
     );
   };
 
@@ -683,12 +684,6 @@ export const WorkOrderSheet: React.FC<{
     onClose();
   };
 
-  const actionDefs: { id: AccionCarroceria; es: string; en: string }[] = [
-    { id: 'reparar', es: 'Reparar', en: 'Repair' },
-    { id: 'sustituir', es: 'Sustituir', en: 'Replace' },
-    { id: 'pintar', es: 'Pintar', en: 'Paint' },
-  ];
-
   return (
     <SheetFrame
       wide
@@ -703,7 +698,7 @@ export const WorkOrderSheet: React.FC<{
       }
       subtitle={
         lang === 'en'
-          ? 'Click panels on the vehicle schematic and specify repair, replace, or paint.'
+          ? 'Click panels on the vehicle schematic and specify repair, replace, paint, blend, or polish.'
           : 'Marca las piezas en el esquema del coche e indica qué hacer en cada una.'
       }
       onClose={onClose}
@@ -772,10 +767,8 @@ export const WorkOrderSheet: React.FC<{
             </span>
             <div className="flex items-center gap-3">
               <span className="font-data text-[12px] text-[var(--muted)] tabular">
-                {piezas.length}{' '}
-                {piezas.length === 1
-                  ? lang === 'en' ? 'panel' : 'pieza'
-                  : lang === 'en' ? 'panels' : 'piezas'}
+                {formatPanelCount(totalPiezas, lang)}{' '}
+                {panelUnitLabel(totalPiezas, lang)}
               </span>
               <button
                 type="button"
@@ -802,46 +795,66 @@ export const WorkOrderSheet: React.FC<{
         {/* Per-Panel Operations */}
         {piezas.length > 0 && (
           <div className="space-y-2 border-t border-[var(--line)] pt-4">
-            <div className="text-[13px] font-semibold text-[var(--ink)]">
-              {lang === 'en'
-                ? 'Operations per selected panel'
-                : 'Qué hay que hacer en cada pieza'}
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="text-[13px] font-semibold text-[var(--ink)]">
+                {lang === 'en'
+                  ? 'Operations per selected panel'
+                  : 'Qué hay que hacer en cada pieza'}
+              </div>
+              <span className="text-[11px] text-[var(--muted)]">
+                {lang === 'en' ? 'Blend = 0.5 panel' : 'Difuminar = 0,5 pieza'}
+              </span>
             </div>
             <div className="divide-y divide-[var(--line-soft)] border border-[var(--line)] rounded-lg overflow-hidden">
-              {piezas.map((pz, idx) => (
-                <div
-                  key={pz.id}
-                  className="p-3 bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-data text-[12px] font-semibold text-[var(--muted)]">
-                      {idx + 1}.
-                    </span>
-                    <span className="text-[13px] font-medium text-[var(--ink)] truncate">
-                      {pz.nombre}
-                    </span>
+              {piezas.map((pz, idx) => {
+                const blendHalf = isBlendOnly(pz);
+                return (
+                  <div
+                    key={pz.id}
+                    className="p-3 bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-data text-[12px] font-semibold text-[var(--muted)]">
+                        {idx + 1}.
+                      </span>
+                      <span className="text-[13px] font-medium text-[var(--ink)] truncate">
+                        {pz.nombre}
+                      </span>
+                      {blendHalf && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[11px] font-medium text-[var(--muted)] tabular shrink-0">
+                          {formatPanelCount(0.5, lang)}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {BODYWORK_ACTIONS.map((act) => {
+                        const active = pz.acciones.includes(act.id);
+                        return (
+                          <button
+                            key={act.id}
+                            type="button"
+                            onClick={() => toggleAction(pz.id, act.id)}
+                            title={
+                              act.id === 'difuminar'
+                                ? lang === 'en'
+                                  ? 'Blend only counts as 0.5 panel'
+                                  : 'Solo difuminar cuenta como 0,5 pieza'
+                                : undefined
+                            }
+                            className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
+                              active
+                                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                                : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+                            }`}
+                          >
+                            {lang === 'en' ? act.en : act.es}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {actionDefs.map((act) => {
-                      const active = pz.acciones.includes(act.id);
-                      return (
-                        <button
-                          key={act.id}
-                          type="button"
-                          onClick={() => toggleAction(pz.id, act.id)}
-                          className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
-                            active
-                              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                              : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
-                          }`}
-                        >
-                          {lang === 'en' ? act.en : act.es}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

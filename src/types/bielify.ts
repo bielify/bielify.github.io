@@ -112,7 +112,12 @@ export interface PeritacionExtraida {
   resumenNotas?: string;
 }
 
-export type AccionCarroceria = 'reparar' | 'sustituir' | 'pintar';
+export type AccionCarroceria =
+  | 'reparar'
+  | 'sustituir'
+  | 'pintar'
+  | 'difuminar'
+  | 'pulir';
 
 export interface PiezaTrabajo {
   id: string;

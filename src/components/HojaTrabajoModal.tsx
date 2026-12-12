@@ -1,7 +1,14 @@
 import React, { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, FileText, Loader2, Printer, X } from 'lucide-react';
-import { AccionCarroceria, HojaTrabajo, Lang } from '../types/bielify';
+import {
+  actionShort,
+  formatPanelCount,
+  isBlendOnly,
+  panelUnitLabel,
+  sumPanels,
+} from '../data/seedData';
+import { HojaTrabajo, Lang } from '../types/bielify';
 import { CarDiagram } from './CarDiagram';
 
 // ============================================================
@@ -10,12 +17,6 @@ import { CarDiagram } from './CarDiagram';
 //  Las tres salidas (documento, impresión y PDF) salen de la
 //  MISMA página A4, así siempre coinciden.
 // ============================================================
-
-const ACTION_SHORT: Record<AccionCarroceria, string> = {
-  reparar: 'REP',
-  sustituir: 'SUST',
-  pintar: 'PINT',
-};
 
 // A4 a 96 ppp: 210 × 297 mm. Márgenes de 10 mm arriba/abajo y 12 mm a los lados.
 const A4_ANCHO = 794;
@@ -85,101 +86,114 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
   hoja,
   lang,
   fijo = false,
-}) => (
-  <div className="space-y-3">
-    <div className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--faint)]">
-      Bielify · {lang === 'en' ? 'Work order' : 'Hoja de trabajo'}
-    </div>
+}) => {
+  const totalPiezas = sumPanels(hoja.piezas);
+  const hasBlend = hoja.piezas.some(isBlendOnly);
 
-    {/* Arriba: datos e indicaciones a la izquierda, dibujo a la derecha.
-        En la página A4 (fijo) siempre en dos columnas, también si se genera desde el móvil. */}
-    <div
-      className={`grid gap-4 items-start ${
-        fijo ? 'grid-cols-[minmax(0,1fr)_300px]' : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_300px]'
-      }`}
-    >
-      <div className="space-y-3 min-w-0">
-        <dl className="hoja-ficha grid grid-cols-2 border border-[var(--line)] rounded-lg overflow-hidden">
-          <div className="col-span-2">
-            <dt>{lang === 'en' ? 'Vehicle' : 'Vehículo'}</dt>
-            <dd className="truncate">{hoja.marca || '—'}</dd>
-          </div>
-          <div>
-            <dt>{lang === 'en' ? 'Plate' : 'Matrícula'}</dt>
-            <dd className="font-plate text-[16px] font-bold whitespace-nowrap">
-              {formatoMatricula(hoja.matricula)}
-            </dd>
-          </div>
-          <div>
-            <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
-            <dd className="truncate">{hoja.trabajador || '—'}</dd>
-          </div>
-          <div>
-            <dt>{lang === 'en' ? 'Received' : 'Recepción'}</dt>
-            <dd className="font-data">{fechaHoja(hoja.fechaRecepcion)}</dd>
-          </div>
-          <div>
-            <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
-            <dd className="font-data">{fechaHoja(hoja.fechaEntrega)}</dd>
-          </div>
-        </dl>
-
-        {hoja.notas && (
-          <div className="text-[13px] leading-snug text-[var(--ink-secondary)]">
-            <div className="text-[10px] font-semibold tracking-[0.06em] uppercase text-[var(--muted)] mb-0.5">
-              {lang === 'en' ? 'Notes' : 'Indicaciones'}
-            </div>
-            {hoja.notas}
-          </div>
-        )}
+  return (
+    <div className="space-y-4">
+      <div className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--faint)]">
+        Bielify · {lang === 'en' ? 'Work order' : 'Hoja de trabajo'}
       </div>
 
-      <CarDiagram
-        selectedIds={hoja.piezas.map((p) => p.id)}
-        readOnly
-        horizontal
-        anchoMax="max-w-[300px]"
-        papel={fijo}
-        lang={lang}
-      />
-    </div>
+      {/* Arriba: datos e indicaciones a la izquierda, dibujo a la derecha.
+          En la página A4 (fijo) siempre en dos columnas, también si se genera desde el móvil. */}
+      <div
+        className={`grid gap-4 items-start ${
+          fijo ? 'grid-cols-[minmax(0,1fr)_320px]' : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_320px]'
+        }`}
+      >
+        <div className="space-y-3 min-w-0">
+          <dl className="hoja-ficha grid grid-cols-2 border border-[var(--line)] rounded-lg overflow-hidden">
+            <div className="col-span-2">
+              <dt>{lang === 'en' ? 'Vehicle' : 'Vehículo'}</dt>
+              <dd className="truncate">{hoja.marca || '—'}</dd>
+            </div>
+            <div>
+              <dt>{lang === 'en' ? 'Plate' : 'Matrícula'}</dt>
+              <dd className="font-plate text-[16px] font-bold whitespace-nowrap">
+                {formatoMatricula(hoja.matricula)}
+              </dd>
+            </div>
+            <div>
+              <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
+              <dd className="truncate">{hoja.trabajador || '—'}</dd>
+            </div>
+            <div>
+              <dt>{lang === 'en' ? 'Received' : 'Recepción'}</dt>
+              <dd className="font-data">{fechaHoja(hoja.fechaRecepcion)}</dd>
+            </div>
+            <div>
+              <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
+              <dd className="font-data">{fechaHoja(hoja.fechaEntrega)}</dd>
+            </div>
+          </dl>
 
-    {/* Operaciones por pieza, numeradas como en el dibujo */}
-    <div>
-      <h4 className="text-[13px] font-semibold text-[var(--ink)] mb-1">
-        {lang === 'en' ? 'Operations per panel' : 'Operaciones por pieza'}
-      </h4>
-      <table className="hoja-tabla w-full text-left border-collapse border-t border-[var(--line)]">
-        <tbody className="divide-y divide-[var(--line-soft)] text-[13px]">
-          {hoja.piezas.map((pz, i) => (
-            <tr key={pz.id}>
-              <td className="py-1 pr-3 w-7 font-data font-semibold text-[var(--muted)]">{i + 1}.</td>
-              <td className="py-1 pr-3 font-medium text-[var(--ink)]">{pz.nombre}</td>
-              <td className="py-1 px-3 font-data text-[12px] font-semibold text-[var(--accent-ink)] whitespace-nowrap">
-                {pz.acciones.map((a) => ACTION_SHORT[a]).join(' · ')}
+          {hoja.notas && (
+            <div className="text-[13px] leading-snug text-[var(--ink-secondary)]">
+              <div className="text-[10px] font-semibold tracking-[0.06em] uppercase text-[var(--muted)] mb-0.5">
+                {lang === 'en' ? 'Notes' : 'Indicaciones'}
+              </div>
+              {hoja.notas}
+            </div>
+          )}
+        </div>
+
+        <CarDiagram
+          selectedIds={hoja.piezas.map((p) => p.id)}
+          readOnly
+          horizontal
+          anchoMax="max-w-[320px]"
+          papel={fijo}
+          lang={lang}
+        />
+      </div>
+
+      {/* Operaciones por pieza, numeradas como en el dibujo */}
+      <div>
+        <h4 className="text-[14px] font-semibold text-[var(--ink)] mb-2">
+          {lang === 'en' ? 'Operations per panel' : 'Operaciones por pieza'}
+        </h4>
+        <table className="hoja-tabla w-full text-left border-collapse border-t border-[var(--line)]">
+          <tbody className="divide-y divide-[var(--line-soft)] text-[13.5px]">
+            {hoja.piezas.map((pz, i) => (
+              <tr key={pz.id}>
+                <td className="py-2.5 pr-3 w-8 font-data font-semibold text-[var(--muted)]">{i + 1}.</td>
+                <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">{pz.nombre}</td>
+                <td className="py-2.5 px-3 font-data text-[12px] font-semibold text-[var(--accent-ink)] whitespace-nowrap">
+                  {pz.acciones.map((a) => actionShort(a, lang)).join(' · ')}
+                  {isBlendOnly(pz) && (
+                    <span className="ml-1.5 font-normal text-[11px] text-[var(--muted)]">
+                      ({formatPanelCount(0.5, lang)})
+                    </span>
+                  )}
+                </td>
+                <td className="py-2.5 pl-4 text-[var(--muted)]">{pz.nota || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-[var(--ink)] text-[13px]">
+              <td colSpan={4} className="pt-2 font-semibold text-[var(--ink)]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    Total: <span className="font-data">{formatPanelCount(totalPiezas, lang)}</span>{' '}
+                    {panelUnitLabel(totalPiezas, lang)}
+                  </span>
+                  {hasBlend && (
+                    <span className="text-[11px] font-normal text-[var(--muted)]">
+                      {lang === 'en' ? 'Blend = 0.5 panel' : 'Difuminado = 0,5 pieza'}
+                    </span>
+                  )}
+                </div>
               </td>
-              <td className="py-1 pl-3 text-[var(--muted)]">{pz.nota || '—'}</td>
             </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr className="border-t-2 border-[var(--ink)] text-[13px]">
-            <td colSpan={4} className="pt-1.5 font-semibold text-[var(--ink)]">
-              Total: <span className="font-data">{hoja.piezas.length}</span>{' '}
-              {hoja.piezas.length === 1
-                ? lang === 'en'
-                  ? 'panel'
-                  : 'pieza'
-                : lang === 'en'
-                ? 'panels'
-                : 'piezas'}
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+          </tfoot>
+        </table>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // ---------- Página A4 (blanca siempre, también con el tema oscuro) ----------
 const PaginaA4 = forwardRef<HTMLDivElement, { hoja: HojaTrabajo; lang: Lang }>(
