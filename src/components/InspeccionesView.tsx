@@ -40,7 +40,12 @@ interface InspeccionesViewProps {
   plan: PlanId;
   onAddQuote: (inspId: string, piezaId: string, quote: Omit<CotizacionProveedor, 'id'>) => void;
   onOrderPart: (insp: Inspeccion, pieza: PiezaInspeccion, quote: CotizacionProveedor) => void;
-  onAddPartToInsp: (inspId: string, nombre: string, referencia?: string) => void;
+  onAddPartToInsp: (
+    inspId: string,
+    nombre: string,
+    referencia?: string,
+    initialQuote?: Omit<CotizacionProveedor, 'id'>
+  ) => void;
   onDeleteInsp: (inspId: string) => void;
   onOpenNewInsp: () => void;
   onOpenImportPdf: () => void;
@@ -108,13 +113,15 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   );
   const [qProv, setQProv] = useState(proveedores[0]?.nombre || '');
   const [qPrice, setQPrice] = useState('');
-  const [qDisc, setQDisc] = useState('15');
-  const [qLead, setQLead] = useState('24h');
+  const [qDisc, setQDisc] = useState('');
 
   // Inline add part state
   const [addingPartFor, setAddingPartFor] = useState<string | null>(null);
   const [newPartName, setNewPartName] = useState('');
   const [newPartRef, setNewPartRef] = useState('');
+  const [newPartProv, setNewPartProv] = useState('');
+  const [newPartPrice, setNewPartPrice] = useState('');
+  const [newPartDisc, setNewPartDisc] = useState('');
 
   const q = searchQuery.trim().toLowerCase();
 
@@ -193,19 +200,32 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
     onAddQuote(quoteTarget.inspId, quoteTarget.piezaId, {
       proveedor: qProv.trim(),
       precio: price,
-      descuento: parseFloat(qDisc) || 0,
-      plazo: qLead.trim() || '24h',
+      descuento: Math.min(90, Math.max(0, parseFloat(qDisc) || 0)),
     });
     setQuoteTarget(null);
     setQPrice('');
+    setQDisc('');
   };
 
   const submitPart = (e: React.FormEvent, inspId: string) => {
     e.preventDefault();
     if (!newPartName.trim()) return;
-    onAddPartToInsp(inspId, newPartName.trim(), newPartRef.trim() || undefined);
+    const parsedPrice = parseFloat(newPartPrice);
+    const hasBudget = !Number.isNaN(parsedPrice) && parsedPrice > 0;
+    const initialQuote = hasBudget
+      ? {
+          proveedor:
+            newPartProv.trim() || (lang === 'en' ? 'Budget quote' : 'Presupuesto'),
+          precio: parsedPrice,
+          descuento: Math.min(90, Math.max(0, parseFloat(newPartDisc) || 0)),
+        }
+      : undefined;
+    onAddPartToInsp(inspId, newPartName.trim(), newPartRef.trim() || undefined, initialQuote);
     setNewPartName('');
     setNewPartRef('');
+    setNewPartProv('');
+    setNewPartPrice('');
+    setNewPartDisc('');
     setAddingPartFor(null);
   };
 
@@ -220,6 +240,11 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
+      <datalist id="prov-list-insp">
+        {proveedores.map((pr) => (
+          <option key={pr.nombre} value={pr.nombre} />
+        ))}
+      </datalist>
       {/* Cabecera común: título; debajo pestañas + importar PDF a la izquierda y «Nueva inspección» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.inspecciones}
@@ -406,7 +431,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         <table className="w-full text-left border-collapse">
                           <thead>
                             <tr className="border-b border-[var(--line)] text-[12px] text-[var(--muted)]">
-                              <th className="py-2 pr-4 font-medium w-[28%]">
+                              <th className="py-2 pr-4 font-medium w-[25%]">
                                 {lang === 'en' ? 'Part & Reference' : 'Pieza y referencia'}
                               </th>
                               <th className="py-2 px-3 font-medium">
@@ -414,7 +439,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                   ? 'Supplier quotes (incl. VAT)'
                                   : 'Precios de proveedor (con IVA)'}
                               </th>
-                              <th className="py-2 pl-4 font-medium text-right whitespace-nowrap w-[190px]">
+                              <th className="py-2 pl-4 font-medium text-right whitespace-nowrap w-[175px]">
                                 {lang === 'en' ? 'Action' : 'Acción'}
                               </th>
                             </tr>
@@ -492,7 +517,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                         <div
                                           role={isOrdered ? undefined : 'radiogroup'}
                                           aria-label={pz.nombre}
-                                          className="space-y-1.5"
+                                          className="space-y-2"
                                         >
                                           {sortedQuotes.map((qt, idx) => {
                                             const qtNet = netPrice(qt.precio, qt.descuento);
@@ -502,22 +527,22 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             const isSelected =
                                               !isOrdered && chosenQuote?.id === qt.id;
 
-                                            const rowClasses = `w-full flex items-center justify-between gap-4 px-3 py-2 rounded-lg border text-left transition-colors ${
+                                            const rowClasses = `w-full grid grid-cols-[minmax(0,1fr)_auto_minmax(108px,auto)] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-left transition-all ${
                                               isOrdered
                                                 ? isBest
-                                                  ? 'bg-[var(--surface)] border-[var(--line)]'
-                                                  : 'bg-transparent border-transparent opacity-75'
+                                                  ? 'bg-[var(--surface)] shadow-[0_1px_8px_rgba(13,15,18,0.06)]'
+                                                  : 'bg-[var(--surface-subtle)]/55 opacity-75'
                                                 : isSelected
-                                                ? 'bg-[var(--surface)] border-[var(--accent)]'
-                                                : 'bg-[var(--surface)]/55 border-[var(--line-soft)] hover:border-[var(--field-border)] hover:bg-[var(--surface)]'
+                                                ? 'bg-[var(--surface)] ring-1 ring-[var(--accent)]/80 shadow-[0_2px_12px_rgba(29,78,216,0.10)]'
+                                                : 'bg-[var(--surface-subtle)]/70 hover:bg-[var(--surface)] hover:shadow-[0_2px_10px_rgba(13,15,18,0.06)]'
                                             }`;
 
                                             const rowBody = (
                                               <>
-                                                <div className="flex items-start gap-2.5 min-w-0">
+                                                <div className="flex items-center gap-2.5 min-w-0">
                                                   {!isOrdered && (
                                                     <span
-                                                      className={`mt-0.5 w-4 h-4 rounded-full border grid place-items-center shrink-0 transition-colors ${
+                                                      className={`w-4 h-4 rounded-full border grid place-items-center shrink-0 transition-colors ${
                                                         isSelected
                                                           ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-brand)]'
                                                           : 'border-[var(--field-border)] bg-[var(--surface)]'
@@ -530,48 +555,51 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                     </span>
                                                   )}
                                                   <div className="min-w-0">
-                                                    <div className="flex items-center gap-2 flex-wrap">
-                                                      <span
-                                                        className={`text-[13px] truncate ${
-                                                          isBest || isSelected
-                                                            ? 'font-semibold text-[var(--ink)]'
-                                                            : 'font-medium text-[var(--ink-secondary)]'
-                                                        }`}
-                                                      >
-                                                        {qt.proveedor}
-                                                      </span>
-                                                      {qt.plazo && (
-                                                        <span className="text-[12px] text-[var(--muted)]">
-                                                          · {qt.plazo}
-                                                        </span>
-                                                      )}
+                                                    <div
+                                                      className={`text-[13px] leading-snug truncate ${
+                                                        isBest || isSelected
+                                                          ? 'font-semibold text-[var(--ink)]'
+                                                          : 'font-medium text-[var(--ink-secondary)]'
+                                                      }`}
+                                                    >
+                                                      {qt.proveedor}
                                                     </div>
-
-                                                    <div className="mt-0.5 text-[12px] flex items-center gap-2 flex-wrap">
-                                                      {isBest ? (
-                                                        <span className="inline-flex items-center gap-1 font-semibold text-[var(--st-ok)]">
-                                                          <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
-                                                          <span>
-                                                            {lang === 'en'
-                                                              ? 'Best price'
-                                                              : 'Mejor precio'}
-                                                          </span>
-                                                        </span>
-                                                      ) : (
-                                                        <span className="font-data text-[11px] text-[var(--muted)] tabular">
-                                                          +{formatEur(deltaVat)}{' '}
-                                                          {lang === 'en'
-                                                            ? 'vs best'
-                                                            : 'más que el mejor'}
-                                                        </span>
-                                                      )}
-                                                    </div>
+                                                    {qt.descuento > 0 && (
+                                                      <div className="text-[11px] text-[var(--muted)] font-data tabular leading-tight mt-0.5">
+                                                        -{qt.descuento}%{' '}
+                                                        {lang === 'en' ? 'off' : 'dto.'}
+                                                      </div>
+                                                    )}
                                                   </div>
                                                 </div>
 
-                                                <div className="text-right shrink-0 whitespace-nowrap">
+                                                <div className="flex items-center justify-center shrink-0">
+                                                  {isBest ? (
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] text-[11px] font-semibold whitespace-nowrap">
+                                                      <Check className="w-3 h-3" strokeWidth={2.5} />
+                                                      <span>
+                                                        {lang === 'en'
+                                                          ? 'Best price'
+                                                          : 'Mejor precio'}
+                                                      </span>
+                                                    </span>
+                                                  ) : (
+                                                    <span
+                                                      title={`+${formatEur(deltaVat)} ${
+                                                        lang === 'en'
+                                                          ? 'vs best'
+                                                          : 'más que el mejor'
+                                                      }`}
+                                                      className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-black/[0.045] text-[var(--muted)] text-[11px] font-data font-medium tabular whitespace-nowrap"
+                                                    >
+                                                      +{formatEur(deltaVat)}
+                                                    </span>
+                                                  )}
+                                                </div>
+
+                                                <div className="text-right shrink-0 justify-self-end whitespace-nowrap">
                                                   <div
-                                                    className={`font-data text-[14px] tabular ${
+                                                    className={`font-data text-[15px] tabular leading-tight whitespace-nowrap ${
                                                       isBest || isSelected
                                                         ? 'font-semibold text-[var(--ink)]'
                                                         : 'font-medium text-[var(--ink-secondary)]'
@@ -579,11 +607,9 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                   >
                                                     {formatEur(qtVat)}
                                                   </div>
-                                                  <div className="font-data text-[11px] text-[var(--muted)] tabular">
-                                                    {formatEur(qtNet)} {t.base}
-                                                    {qt.descuento > 0
-                                                      ? ` · -${qt.descuento}%`
-                                                      : ''}
+                                                  <div className="font-data text-[11px] text-[var(--muted)] tabular leading-tight mt-0.5 whitespace-nowrap">
+                                                    {formatEur(qtNet)}{' '}
+                                                    {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                                                   </div>
                                                 </div>
                                               </>
@@ -637,6 +663,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                     : { inspId: insp.id, piezaId: pz.id }
                                                 );
                                                 setQPrice('');
+                                                setQDisc('');
                                               }}
                                               className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors"
                                             >
@@ -673,82 +700,86 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                   </tr>
 
                                   {/* Inline Supplier Quote Form */}
-                                  {isQuoteOpen && (
-                                    <tr>
-                                      <td colSpan={3} className="py-3">
-                                        <form
-                                          onSubmit={submitQuote}
-                                          className="flex flex-wrap items-end gap-3 p-3 rounded-lg bg-[var(--surface)] border border-[var(--line)]"
-                                        >
-                                          <label className="flex-1 min-w-[150px] text-[12px] text-[var(--muted)]">
-                                            {lang === 'en' ? 'Supplier' : 'Proveedor'}
-                                            <input
-                                              type="text"
-                                              value={qProv}
-                                              onChange={(e) => setQProv(e.target.value)}
-                                              list="prov-list-insp"
-                                              required
-                                              className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
-                                            />
-                                            <datalist id="prov-list-insp">
-                                              {proveedores.map((pr) => (
-                                                <option key={pr.nombre} value={pr.nombre} />
-                                              ))}
-                                            </datalist>
-                                          </label>
-                                          <label className="w-28 text-[12px] text-[var(--muted)]">
-                                            {lang === 'en' ? 'List price (€)' : 'PVP (€)'}
-                                            <input
-                                              type="number"
-                                              step="0.01"
-                                              min="0.01"
-                                              value={qPrice}
-                                              onChange={(e) => setQPrice(e.target.value)}
-                                              placeholder="120.00"
-                                              required
-                                              className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data"
-                                            />
-                                          </label>
-                                          <label className="w-20 text-[12px] text-[var(--muted)]">
-                                            Dto. %
-                                            <input
-                                              type="number"
-                                              min="0"
-                                              max="90"
-                                              value={qDisc}
-                                              onChange={(e) => setQDisc(e.target.value)}
-                                              className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data"
-                                            />
-                                          </label>
-                                          <label className="w-24 text-[12px] text-[var(--muted)]">
-                                            {lang === 'en' ? 'Lead time' : 'Plazo'}
-                                            <input
-                                              type="text"
-                                              value={qLead}
-                                              onChange={(e) => setQLead(e.target.value)}
-                                              placeholder="24h"
-                                              className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
-                                            />
-                                          </label>
-                                          <div className="flex items-center gap-2">
-                                            <button
-                                              type="submit"
-                                              className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
-                                            >
-                                              {lang === 'en' ? 'Save quote' : 'Guardar'}
-                                            </button>
-                                            <button
-                                              type="button"
-                                              onClick={() => setQuoteTarget(null)}
-                                              className="h-8 px-2.5 rounded-full text-[12px] text-[var(--muted)] hover:text-[var(--ink)]"
-                                            >
-                                              {lang === 'en' ? 'Cancel' : 'Cancelar'}
-                                            </button>
-                                          </div>
-                                        </form>
-                                      </td>
-                                    </tr>
-                                  )}
+                                  {isQuoteOpen && (() => {
+                                    const qp = parseFloat(qPrice);
+                                    const qd = Math.min(90, Math.max(0, parseFloat(qDisc) || 0));
+                                    const hasQ = !Number.isNaN(qp) && qp > 0;
+                                    const qNet = hasQ ? netPrice(qp, qd) : 0;
+                                    const qVat = hasQ ? withVat(qNet) : 0;
+                                    return (
+                                      <tr>
+                                        <td colSpan={3} className="py-3">
+                                          <form
+                                            onSubmit={submitQuote}
+                                            className="p-3 rounded-[10px] bg-[var(--surface-subtle)]/70 shadow-[0_1px_6px_rgba(13,15,18,0.05)] space-y-2"
+                                          >
+                                            <div className="flex flex-wrap items-end gap-3">
+                                              <label className="flex-1 min-w-[160px] text-[12px] text-[var(--muted)]">
+                                                {lang === 'en' ? 'Supplier' : 'Proveedor'}
+                                                <input
+                                                  type="text"
+                                                  value={qProv}
+                                                  onChange={(e) => setQProv(e.target.value)}
+                                                  list="prov-list-insp"
+                                                  required
+                                                  className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                                                />
+                                              </label>
+                                              <label className="w-28 text-[12px] text-[var(--muted)]">
+                                                {lang === 'en' ? 'List price (€)' : 'PVP (€)'}
+                                                <input
+                                                  type="number"
+                                                  step="0.01"
+                                                  min="0.01"
+                                                  value={qPrice}
+                                                  onChange={(e) => setQPrice(e.target.value)}
+                                                  placeholder="120.00"
+                                                  required
+                                                  className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data"
+                                                />
+                                              </label>
+                                              <label className="w-20 text-[12px] text-[var(--muted)]">
+                                                {lang === 'en' ? 'Disc. %' : 'Dto. %'}
+                                                <input
+                                                  type="number"
+                                                  min="0"
+                                                  max="90"
+                                                  value={qDisc}
+                                                  onChange={(e) => setQDisc(e.target.value)}
+                                                  placeholder="0"
+                                                  className="mt-1 w-full h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data"
+                                                />
+                                              </label>
+                                              <div className="flex items-center gap-2 ml-auto">
+                                                <button
+                                                  type="submit"
+                                                  className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
+                                                >
+                                                  {lang === 'en' ? 'Save quote' : 'Guardar'}
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setQuoteTarget(null)}
+                                                  className="h-8 px-2.5 rounded-full text-[12px] text-[var(--muted)] hover:text-[var(--ink)]"
+                                                >
+                                                  {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                                                </button>
+                                              </div>
+                                            </div>
+                                            {hasQ && (
+                                              <div className="text-[11px] font-data tabular text-[var(--muted)]">
+                                                <strong className="font-semibold text-[var(--ink)]">
+                                                  {formatEur(qVat)}
+                                                </strong>{' '}
+                                                · {formatEur(qNet)}{' '}
+                                                {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                                              </div>
+                                            )}
+                                          </form>
+                                        </td>
+                                      </tr>
+                                    );
+                                  })()}
                                 </React.Fragment>
                               );
                             })}
@@ -758,43 +789,111 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                       {/* Inspection Row Footer: Add Part or Delete */}
                       <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line-soft)]">
-                        {addingPartFor === insp.id ? (
-                          <form
-                            onSubmit={(e) => submitPart(e, insp.id)}
-                            className="flex flex-wrap items-center gap-2 flex-1"
-                          >
-                            <input
-                              type="text"
-                              value={newPartName}
-                              onChange={(e) => setNewPartName(e.target.value)}
-                              placeholder={
-                                lang === 'en' ? 'Part description…' : 'Nombre de la pieza…'
-                              }
-                              required
-                              className="h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] flex-1 min-w-[180px]"
-                            />
-                            <input
-                              type="text"
-                              value={newPartRef}
-                              onChange={(e) => setNewPartRef(e.target.value)}
-                              placeholder={lang === 'en' ? 'OEM Ref (optional)' : 'Ref. (opcional)'}
-                              className="h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data w-40"
-                            />
-                            <button
-                              type="submit"
-                              className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
+                        {addingPartFor === insp.id ? (() => {
+                          const pVal = parseFloat(newPartPrice);
+                          const dVal = Math.min(90, Math.max(0, parseFloat(newPartDisc) || 0));
+                          const hasInlineBudget = !Number.isNaN(pVal) && pVal > 0;
+                          const inlineNet = hasInlineBudget ? netPrice(pVal, dVal) : 0;
+                          const inlineVat = hasInlineBudget ? withVat(inlineNet) : 0;
+                          return (
+                            <form
+                              onSubmit={(e) => submitPart(e, insp.id)}
+                              className="w-full p-3 rounded-[10px] bg-[var(--surface-subtle)]/70 space-y-2.5"
                             >
-                              {lang === 'en' ? 'Add' : 'Añadir'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setAddingPartFor(null)}
-                              className="h-8 px-2 text-[12px] text-[var(--muted)] hover:text-[var(--ink)]"
-                            >
-                              {lang === 'en' ? 'Cancel' : 'Cancelar'}
-                            </button>
-                          </form>
-                        ) : (
+                              <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                  type="text"
+                                  value={newPartName}
+                                  onChange={(e) => setNewPartName(e.target.value)}
+                                  placeholder={
+                                    lang === 'en'
+                                      ? 'Part description…'
+                                      : 'Nombre de la pieza…'
+                                  }
+                                  required
+                                  className="h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] flex-1 min-w-[200px]"
+                                />
+                                <input
+                                  type="text"
+                                  value={newPartRef}
+                                  onChange={(e) => setNewPartRef(e.target.value)}
+                                  placeholder={
+                                    lang === 'en'
+                                      ? 'OEM Ref (optional)'
+                                      : 'Ref. (opcional)'
+                                  }
+                                  className="h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data w-40"
+                                />
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                  type="text"
+                                  value={newPartProv}
+                                  onChange={(e) => setNewPartProv(e.target.value)}
+                                  list="prov-list-insp"
+                                  placeholder={
+                                    lang === 'en'
+                                      ? 'Supplier (optional)'
+                                      : 'Proveedor (opcional)'
+                                  }
+                                  className="h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] flex-1 min-w-[160px]"
+                                />
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  value={newPartPrice}
+                                  onChange={(e) => setNewPartPrice(e.target.value)}
+                                  placeholder={
+                                    lang === 'en' ? 'Price € (opt.)' : 'PVP € (opc.)'
+                                  }
+                                  className="h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data w-28"
+                                />
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="90"
+                                  value={newPartDisc}
+                                  onChange={(e) => setNewPartDisc(e.target.value)}
+                                  placeholder={lang === 'en' ? 'Disc. %' : 'Dto. %'}
+                                  className="h-8 px-2.5 rounded-md border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data w-20"
+                                />
+                                {hasInlineBudget && (
+                                  <span className="text-[11px] font-data tabular text-[var(--muted)] px-1 whitespace-nowrap">
+                                    <strong className="font-semibold text-[var(--ink)]">
+                                      {formatEur(inlineVat)}
+                                    </strong>{' '}
+                                    · {formatEur(inlineNet)}{' '}
+                                    {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                                  </span>
+                                )}
+                                <div className="flex items-center gap-1.5 ml-auto">
+                                  <button
+                                    type="submit"
+                                    className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold"
+                                  >
+                                    {lang === 'en' ? 'Add' : 'Añadir'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setAddingPartFor(null);
+                                      setNewPartName('');
+                                      setNewPartRef('');
+                                      setNewPartProv('');
+                                      setNewPartPrice('');
+                                      setNewPartDisc('');
+                                    }}
+                                    className="h-8 px-2 text-[12px] text-[var(--muted)] hover:text-[var(--ink)]"
+                                  >
+                                    {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                                  </button>
+                                </div>
+                              </div>
+                            </form>
+                          );
+                        })() : (
                           <button
                             type="button"
                             onClick={() => setAddingPartFor(insp.id)}
@@ -810,7 +909,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onDeleteInsp(insp.id)}
-                          className="inline-flex items-center gap-1 text-[12px] text-[var(--muted)] hover:text-[var(--st-late)] transition-colors"
+                          className="ml-auto inline-flex items-center gap-1 text-[12px] text-[var(--muted)] hover:text-[var(--st-late)] transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>{lang === 'en' ? 'Remove inspection' : 'Eliminar'}</span>

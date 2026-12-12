@@ -71,39 +71,63 @@ const inputCls =
 export const NewInspectionSheet: React.FC<{
   lang: Lang;
   operatorName: string;
+  proveedores: Proveedor[];
   prefill?: { matricula?: string; marca?: string; cliente?: string };
   onClose: () => void;
   onSubmit: (insp: Inspeccion) => void;
   onOpenImportPdf?: () => void;
-}> = ({ lang, operatorName, prefill, onClose, onSubmit, onOpenImportPdf }) => {
+}> = ({ lang, operatorName, proveedores, prefill, onClose, onSubmit, onOpenImportPdf }) => {
   const [matricula, setMatricula] = useState(prefill?.matricula || '');
   const [marca, setMarca] = useState(prefill?.marca || '');
   const [cliente, setCliente] = useState(prefill?.cliente || '');
   const [bastidor, setBastidor] = useState('');
-  const [partRows, setPartRows] = useState<{ nombre: string; referencia: string }[]>([
-    { nombre: '', referencia: '' },
-  ]);
+  const [partRows, setPartRows] = useState<
+    {
+      nombre: string;
+      referencia: string;
+      proveedor: string;
+      precio: string;
+      descuento: string;
+    }[]
+  >([{ nombre: '', referencia: '', proveedor: '', precio: '', descuento: '' }]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const validParts = partRows.filter((r) => r.nombre.trim());
     if (!matricula.trim() || validParts.length === 0) return;
 
+    const now = Date.now();
     onSubmit({
-      id: `insp_${Date.now()}`,
+      id: `insp_${now}`,
       matricula: matricula.trim().toUpperCase(),
       marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
       cliente: cliente.trim() || '—',
       bastidor: bastidor.trim().toUpperCase(),
       creada: isoDaysAgo(0),
       anotadoPor: operatorName || 'Taller',
-      piezas: validParts.map((p, idx) => ({
-        id: `pz_${Date.now()}_${idx}`,
-        nombre: p.nombre.trim(),
-        referencia: p.referencia.trim() || undefined,
-        estado: 'pendiente',
-        precios: [],
-      })),
+      piezas: validParts.map((p, idx) => {
+        const parsedPrice = parseFloat(p.precio);
+        const parsedDisc = Math.min(90, Math.max(0, parseFloat(p.descuento) || 0));
+        const hasBudget = !Number.isNaN(parsedPrice) && parsedPrice > 0;
+        return {
+          id: `pz_${now}_${idx}`,
+          nombre: p.nombre.trim(),
+          referencia: p.referencia.trim() || undefined,
+          estado: 'pendiente',
+          precios: hasBudget
+            ? [
+                {
+                  id: `q_${now}_${idx}`,
+                  proveedor:
+                    p.proveedor.trim() ||
+                    (lang === 'en' ? 'Budget quote' : 'Presupuesto'),
+                  precio: parsedPrice,
+                  descuento: parsedDisc,
+                },
+              ]
+            : [],
+        };
+      }),
     });
     onClose();
   };
@@ -193,50 +217,150 @@ export const NewInspectionSheet: React.FC<{
           <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Needed parts' : 'Piezas necesarias'} *
           </div>
-          {partRows.map((row, idx) => (
-            <div key={idx} className="flex items-center gap-2">
-              <input
-                type="text"
-                required={idx === 0}
-                value={row.nombre}
-                onChange={(e) =>
-                  setPartRows((prev) =>
-                    prev.map((r, i) => (i === idx ? { ...r, nombre: e.target.value } : r))
-                  )
-                }
-                placeholder={lang === 'en' ? 'Part name…' : 'Nombre de la pieza…'}
-                className="flex-1 h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
-              />
-              <input
-                type="text"
-                value={row.referencia}
-                onChange={(e) =>
-                  setPartRows((prev) =>
-                    prev.map((r, i) =>
-                      i === idx ? { ...r, referencia: e.target.value } : r
-                    )
-                  )
-                }
-                placeholder="Ref."
-                className="w-32 h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)]"
-              />
-              {partRows.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPartRows((prev) => prev.filter((_, i) => i !== idx))
-                  }
-                  className="p-2 text-[var(--faint)] hover:text-[var(--st-late)]"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          ))}
+          <datalist id="prov-list-new-insp">
+            {proveedores.map((pr) => (
+              <option key={pr.nombre} value={pr.nombre} />
+            ))}
+          </datalist>
+          {partRows.map((row, idx) => {
+            const parsedPrice = parseFloat(row.precio);
+            const parsedDisc = Math.min(90, Math.max(0, parseFloat(row.descuento) || 0));
+            const hasBudget = !Number.isNaN(parsedPrice) && parsedPrice > 0;
+            const budgetNet = hasBudget ? netPrice(parsedPrice, parsedDisc) : 0;
+            const budgetVat = hasBudget ? withVat(budgetNet) : 0;
+
+            return (
+              <div
+                key={idx}
+                className="p-3 rounded-[10px] bg-[var(--surface-subtle)]/75 space-y-2"
+              >
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    required={idx === 0}
+                    value={row.nombre}
+                    onChange={(e) =>
+                      setPartRows((prev) =>
+                        prev.map((r, i) => (i === idx ? { ...r, nombre: e.target.value } : r))
+                      )
+                    }
+                    placeholder={lang === 'en' ? 'Part name…' : 'Nombre de la pieza…'}
+                    className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                  />
+                  <input
+                    type="text"
+                    value={row.referencia}
+                    onChange={(e) =>
+                      setPartRows((prev) =>
+                        prev.map((r, i) =>
+                          i === idx ? { ...r, referencia: e.target.value } : r
+                        )
+                      )
+                    }
+                    placeholder="Ref."
+                    className="w-28 sm:w-32 h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                  />
+                  {partRows.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPartRows((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      aria-label={lang === 'en' ? 'Remove part' : 'Eliminar pieza'}
+                      className="p-2 text-[var(--faint)] hover:text-[var(--st-late)]"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-1.5 pt-0.5">
+                  <div className="text-[11px] font-medium text-[var(--muted)]">
+                    {lang === 'en'
+                      ? 'Budget quote (optional)'
+                      : 'Presupuesto (opcional)'}
+                  </div>
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <input
+                      type="text"
+                      value={row.proveedor}
+                      onChange={(e) =>
+                        setPartRows((prev) =>
+                          prev.map((r, i) =>
+                            i === idx ? { ...r, proveedor: e.target.value } : r
+                          )
+                        )
+                      }
+                      list="prov-list-new-insp"
+                      placeholder={
+                        lang === 'en'
+                          ? 'Supplier (optional)'
+                          : 'Proveedor (opcional)'
+                      }
+                      className="flex-1 min-w-[140px] h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                    />
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={row.precio}
+                      onChange={(e) =>
+                        setPartRows((prev) =>
+                          prev.map((r, i) =>
+                            i === idx ? { ...r, precio: e.target.value } : r
+                          )
+                        )
+                      }
+                      placeholder={lang === 'en' ? 'Price (€)' : 'PVP (€)'}
+                      className="w-24 sm:w-28 h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      max="90"
+                      value={row.descuento}
+                      onChange={(e) =>
+                        setPartRows((prev) =>
+                          prev.map((r, i) =>
+                            i === idx ? { ...r, descuento: e.target.value } : r
+                          )
+                        )
+                      }
+                      placeholder={lang === 'en' ? 'Disc. %' : 'Dto. %'}
+                      className="w-20 h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                    />
+                  </div>
+                  {hasBudget && (
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-data tabular text-[var(--muted)] pt-0.5">
+                      <span>
+                        {lang === 'en' ? 'Estimated total' : 'Total estimado'}
+                      </span>
+                      <span>
+                        <strong className="font-semibold text-[var(--ink)]">
+                          {formatEur(budgetVat)}
+                        </strong>{' '}
+                        · {formatEur(budgetNet)}{' '}
+                        {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
           <button
             type="button"
             onClick={() =>
-              setPartRows((prev) => [...prev, { nombre: '', referencia: '' }])
+              setPartRows((prev) => [
+                ...prev,
+                {
+                  nombre: '',
+                  referencia: '',
+                  proveedor: '',
+                  precio: '',
+                  descuento: '',
+                },
+              ])
             }
             className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--accent-ink)] hover:underline"
           >
