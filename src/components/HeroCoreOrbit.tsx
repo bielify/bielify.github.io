@@ -192,16 +192,16 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-[var(--bg)] pt-9 pb-12 sm:pt-11 sm:pb-14 lg:pt-10 lg:pb-14"
+      className="relative overflow-x-clip bg-[var(--bg)] pt-9 pb-10 sm:pt-11 sm:pb-12 lg:pt-9 lg:pb-6"
       aria-labelledby="bielify-hero-heading"
     >
-      {/* Subtle daylight radial glow behind the mechanical core */}
+      {/* Subtle architectural sheen behind the mechanical core */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(560px 420px at 50% 66%, rgba(217, 138, 28, 0.045) 0%, rgba(217, 138, 28, 0.015) 48%, rgba(246, 246, 243, 0) 76%)',
+            'radial-gradient(560px 420px at 50% 64%, rgba(15, 23, 42, 0.035) 0%, rgba(15, 23, 42, 0.012) 48%, rgba(250, 250, 250, 0) 76%)',
         }}
       />
 
@@ -209,7 +209,7 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
       <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-20">
         <h1
           id="bielify-hero-heading"
-          className="text-[36px] sm:text-[48px] lg:text-[52px] xl:text-[58px] font-semibold tracking-[-0.035em] leading-[1.06] text-[#141512] balance"
+          className="text-[36px] sm:text-[48px] lg:text-[52px] xl:text-[58px] font-semibold tracking-[-0.035em] leading-[1.06] text-[#0d0f12] balance"
         >
           {copy.h1}
         </h1>
@@ -222,14 +222,14 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
           <button
             type="button"
             onClick={onEnterApp}
-            className="h-11 px-6 rounded-full bg-[#141512] text-white text-[14px] font-semibold tracking-[-0.01em] hover:bg-[#282a24] shadow-[0_8px_22px_rgba(20,21,18,0.16)] transition-all cursor-pointer"
+            className="h-11 px-6 rounded-full bg-[#0d0f12] text-white text-[14px] font-semibold tracking-[-0.01em] hover:bg-[#23272e] shadow-[0_8px_22px_rgba(13,15,18,0.14)] transition-all cursor-pointer"
           >
             {copy.ctaPrimary}
           </button>
           <button
             type="button"
             onClick={onScrollToPricing}
-            className="h-11 px-6 rounded-full bg-[var(--surface)] text-[var(--ink)] text-[14px] font-semibold tracking-[-0.01em] border border-[#d8d7ce] hover:border-[#b5b4a8] hover:bg-[#fcfcfa] shadow-[0_2px_10px_rgba(20,21,18,0.04)] transition-all cursor-pointer"
+            className="h-11 px-6 rounded-full bg-[var(--surface)] text-[var(--ink)] text-[14px] font-semibold tracking-[-0.01em] border border-[#d0d5dd] hover:border-[#98a0ab] hover:bg-[#f7f8fa] shadow-[0_1px_2px_rgba(13,15,18,0.04)] transition-all cursor-pointer"
           >
             {copy.ctaSecondary}
           </button>
@@ -240,7 +240,7 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
       <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-10 relative z-20">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-6 lg:gap-0">
           {/* Desktop Left Column: 01, 02, 03 */}
-          <div className="hidden lg:flex flex-col justify-between h-[306px] xl:h-[326px] items-end pr-6">
+          <div className="hidden lg:flex flex-col justify-between h-[306px] xl:h-[324px] items-end pr-6">
             {LEFT_ROLES.map((role) => {
               const isActive = activeRole === role.id;
               const isDim = activeRole !== null && !isActive;
@@ -254,22 +254,28 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
                   onBlur={() => setActiveRole((c) => (c === role.id ? null : c))}
                   onClick={() => setActiveRole((c) => (c === role.id ? null : role.id))}
                   className={`group text-right cursor-pointer focus:outline-none transition-opacity duration-200 ${role.staggerCls} ${
-                    isDim ? 'opacity-45' : 'opacity-100'
+                    isDim ? 'opacity-40' : 'opacity-100'
                   }`}
                 >
                   <div className="inline-flex items-center justify-end gap-4">
                     <div>
-                      <div className="text-[11px] font-semibold text-[#9c6b2f] tabular leading-none mb-1">
+                      <div
+                        className={`text-[11px] font-semibold tabular leading-none mb-1 transition-colors duration-200 ${
+                          isActive ? 'text-[#0d0f12]' : 'text-[#69707b]'
+                        }`}
+                      >
                         {role.num}
                       </div>
-                      <div className="text-[15px] xl:text-[16px] font-semibold tracking-[-0.01em] text-[#141512] leading-tight">
+                      <div className="text-[15px] xl:text-[16px] font-semibold tracking-[-0.01em] text-[#0d0f12] leading-tight">
                         {lang === 'en' ? role.labelEn : role.labelEs}
                       </div>
                     </div>
                     <span
                       aria-hidden="true"
                       className={`h-[1px] transition-all duration-200 ${role.tickTiltCls} ${
-                        isActive ? 'w-8 bg-[#c97e12]' : 'w-6 bg-[#d2d1c8] group-hover:bg-[#9c6b2f]'
+                        isActive
+                          ? 'w-9 bg-[#0d0f12]'
+                          : 'w-6 bg-[#d0d5dd] group-hover:bg-[#69707b]'
                       }`}
                     />
                   </div>
@@ -286,19 +292,19 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
           </div>
 
           {/* Centerpiece: Rotating Precision Mechanical Core with Stationary Cast Shadow */}
-          <div className="relative w-[244px] h-[244px] sm:w-[296px] sm:h-[296px] lg:w-[350px] lg:h-[350px] xl:w-[370px] xl:h-[370px] mx-auto select-none">
+          <div className="relative w-[244px] h-[244px] sm:w-[296px] sm:h-[296px] lg:w-[344px] lg:h-[344px] xl:w-[364px] xl:h-[364px] mx-auto select-none">
             {/* Stationary diffuse ground shadow */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-3.5 left-1/2 -translate-x-1/2 w-[78%] h-8 rounded-full"
               style={{
                 background:
-                  'radial-gradient(ellipse at center, rgba(20, 21, 18, 0.22) 0%, rgba(20, 21, 18, 0.08) 48%, rgba(20, 21, 18, 0) 76%)',
+                  'radial-gradient(ellipse at center, rgba(13, 15, 18, 0.2) 0%, rgba(13, 15, 18, 0.07) 48%, rgba(13, 15, 18, 0) 76%)',
                 filter: 'blur(7px)',
               }}
             />
 
-            {/* Subtle warm-brass highlight aura when a role is active */}
+            {/* Subtle cool architectural aura when a role is active */}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute -inset-3 rounded-full transition-opacity duration-300 ${
@@ -306,7 +312,7 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
               }`}
               style={{
                 background:
-                  'radial-gradient(circle at center, rgba(217, 138, 28, 0.14) 0%, rgba(217, 138, 28, 0.04) 55%, rgba(217, 138, 28, 0) 75%)',
+                  'radial-gradient(circle at center, rgba(13, 15, 18, 0.08) 0%, rgba(13, 15, 18, 0.025) 55%, rgba(13, 15, 18, 0) 75%)',
               }}
             />
 
@@ -319,12 +325,12 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
                   : 'Núcleo mecánico de precisión Bielify'
               }
               draggable={false}
-              className="relative z-10 w-full h-full object-contain will-change-transform drop-shadow-[0_4px_12px_rgba(20,21,18,0.08)]"
+              className="relative z-10 w-full h-full object-contain will-change-transform drop-shadow-[0_4px_12px_rgba(13,15,18,0.08)]"
             />
           </div>
 
           {/* Desktop Right Column: 04, 05, 06 */}
-          <div className="hidden lg:flex flex-col justify-between h-[306px] xl:h-[326px] items-start pl-6">
+          <div className="hidden lg:flex flex-col justify-between h-[306px] xl:h-[324px] items-start pl-6">
             {RIGHT_ROLES.map((role) => {
               const isActive = activeRole === role.id;
               const isDim = activeRole !== null && !isActive;
@@ -338,21 +344,27 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
                   onBlur={() => setActiveRole((c) => (c === role.id ? null : c))}
                   onClick={() => setActiveRole((c) => (c === role.id ? null : role.id))}
                   className={`group text-left cursor-pointer focus:outline-none transition-opacity duration-200 ${role.staggerCls} ${
-                    isDim ? 'opacity-45' : 'opacity-100'
+                    isDim ? 'opacity-40' : 'opacity-100'
                   }`}
                 >
                   <div className="inline-flex items-center justify-start gap-4">
                     <span
                       aria-hidden="true"
                       className={`h-[1px] transition-all duration-200 ${role.tickTiltCls} ${
-                        isActive ? 'w-8 bg-[#c97e12]' : 'w-6 bg-[#d2d1c8] group-hover:bg-[#9c6b2f]'
+                        isActive
+                          ? 'w-9 bg-[#0d0f12]'
+                          : 'w-6 bg-[#d0d5dd] group-hover:bg-[#69707b]'
                       }`}
                     />
                     <div>
-                      <div className="text-[11px] font-semibold text-[#9c6b2f] tabular leading-none mb-1">
+                      <div
+                        className={`text-[11px] font-semibold tabular leading-none mb-1 transition-colors duration-200 ${
+                          isActive ? 'text-[#0d0f12]' : 'text-[#69707b]'
+                        }`}
+                      >
                         {role.num}
                       </div>
-                      <div className="text-[15px] xl:text-[16px] font-semibold tracking-[-0.01em] text-[#141512] leading-tight">
+                      <div className="text-[15px] xl:text-[16px] font-semibold tracking-[-0.01em] text-[#0d0f12] leading-tight">
                         {lang === 'en' ? role.labelEn : role.labelEs}
                       </div>
                     </div>
@@ -384,16 +396,20 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
                 className="text-left py-1.5 border-t border-[var(--line)] focus:outline-none"
               >
                 <div className="flex items-baseline gap-2">
-                  <span className="text-[11px] font-semibold text-[#9c6b2f] tabular">
+                  <span
+                    className={`text-[11px] font-semibold tabular transition-colors ${
+                      isActive ? 'text-[#0d0f12]' : 'text-[#69707b]'
+                    }`}
+                  >
                     {role.num}
                   </span>
-                  <span className="text-[14px] font-semibold text-[#141512]">
+                  <span className="text-[14px] font-semibold text-[#0d0f12]">
                     {lang === 'en' ? role.labelEn : role.labelEs}
                   </span>
                 </div>
                 <div
                   className={`mt-1 text-[11.5px] leading-snug transition-colors ${
-                    isActive ? 'text-[#141512]' : 'text-[var(--muted)]'
+                    isActive ? 'text-[#0d0f12]' : 'text-[var(--muted)]'
                   }`}
                 >
                   {lang === 'en' ? role.whisperEn : role.whisperEs}
@@ -402,6 +418,12 @@ export const HeroCoreOrbit: React.FC<HeroCoreOrbitProps> = ({
             );
           })}
         </div>
+
+        {/* Quiet architectural scroll bridge into the workflow below */}
+        <div
+          aria-hidden="true"
+          className="hidden lg:block w-[1px] h-9 bg-gradient-to-b from-[#d0d5dd] to-transparent mx-auto mt-7"
+        />
       </div>
     </section>
   );

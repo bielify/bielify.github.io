@@ -28,8 +28,8 @@ const ESTILO_PAPEL = `
 .car-papel .d-suave { fill: none; stroke: #8f9188; stroke-width: 0.8px; }
 .car-papel .d-rueda { fill: #ffffff; stroke: #141512; stroke-width: 1.1px; }
 .car-papel .d-rotulo { fill: #8f9188; font-weight: 600; letter-spacing: 0.08em; }
-.car-papel .d-num { fill: #d98a1c; stroke: #ffffff; stroke-width: 1.5px; }
-.car-papel .d-num-t { fill: #141512; font-weight: 700; text-anchor: middle; }
+.car-papel .d-num { fill: #0d0f12; stroke: #ffffff; stroke-width: 1.5px; }
+.car-papel .d-num-t { fill: #ffffff; font-weight: 700; text-anchor: middle; }
 `;
 
 const r1 = (n: number) => Math.round(n * 10) / 10;

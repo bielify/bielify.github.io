@@ -9,40 +9,40 @@
 
 :root,
 [data-theme="stone"] {
-  --bg: #f6f6f3;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --surface-subtle: #f1f1ec;
-  --surface-hover: #f7f7f2;
-  --line: #e4e4dd;
-  --sombra-tarjeta: 0 2px 14px rgba(19, 20, 16, 0.06);
-  --sombra-tarjeta-hover: 0 4px 20px rgba(19, 20, 16, 0.1);
-  --line-soft: #efefea;
-  --field-border: #d5d5cc;
+  --surface-subtle: #f3f4f6;
+  --surface-hover: #f7f8fa;
+  --line: #e4e6ea;
+  --sombra-tarjeta: 0 1px 2px rgba(13, 15, 18, 0.04);
+  --sombra-tarjeta-hover: 0 4px 14px rgba(13, 15, 18, 0.06);
+  --line-soft: #eff1f4;
+  --field-border: #d0d5dd;
 
-  --ink: #141512;
-  --ink-secondary: #4a4c45;
-  --muted: #6c6e66;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c6e66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --faint: #8f9188;
+  --ink: #0d0f12;
+  --ink-secondary: #3e434b;
+  --muted: #69707b;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2369707b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --faint: #98a0ab;
 
-  --brand: #141512;
-  --brand-hover: #282a24;
+  --brand: #0d0f12;
+  --brand-hover: #23272e;
   --on-brand: #ffffff;
-  --accent: #d98a1c;
-  --accent-soft: #fdf5e7;
-  --accent-ink: #8a5308;
+  --accent: #1d4ed8;
+  --accent-soft: #eff4ff;
+  --accent-ink: #1e40af;
 
   /* Semantic status — paired strictly with explicit text/icon */
-  --st-late: #c8321b;
-  --st-late-bg: #fef1ee;
-  --st-warn: #a16207;
-  --st-warn-bg: #fef9e7;
+  --st-late: #c8231c;
+  --st-late-bg: #fef2f2;
+  --st-warn: #9a5b13;
+  --st-warn-bg: #fefce8;
   --st-act: #1d4ed8;
-  --st-act-bg: #eff6ff;
+  --st-act-bg: #eff4ff;
   --st-ok: #15803d;
   --st-ok-bg: #eefbf3;
 
-  --focus-ring: rgba(20, 21, 18, 0.22);
+  --focus-ring: rgba(13, 15, 18, 0.18);
 }
 
 [data-theme="carbon"] {
@@ -147,23 +147,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tarjeta de la app: blanca, esquinas de 24 px y sombra suave, sin borde.
+/* Tarjeta de la app: blanca, esquinas de 10 px, borde fino y sombra contenida.
    En la capa «components» para que las utilidades de Tailwind puedan matizarla. */
 @layer components {
   .tarjeta {
     background: var(--surface);
-    border-radius: 24px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
     box-shadow: var(--sombra-tarjeta);
   }
   .tarjeta-pulsable {
-    transition: box-shadow 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   .tarjeta-pulsable:hover {
+    border-color: var(--field-border);
     box-shadow: var(--sombra-tarjeta-hover);
   }
   @media (max-width: 639px) {
     .tarjeta {
-      border-radius: 16px;
+      border-radius: 8px;
     }
   }
 }
@@ -221,19 +223,19 @@
    De ella salen la vista documento, la impresión y el PDF. */
 .hoja-a4 {
   background: #ffffff;
-  color: #141512;
+  color: #0d0f12;
   --surface: #ffffff;
-  --surface-subtle: #f1f1ec;
-  --line: #d5d5cc;
-  --line-soft: #e4e4dd;
-  --field-border: #d5d5cc;
-  --ink: #141512;
-  --ink-secondary: #4a4c45;
-  --muted: #5c5e57;
-  --faint: #8f9188;
-  --accent: #d98a1c;
-  --accent-soft: #fdf5e7;
-  --accent-ink: #8a5308;
+  --surface-subtle: #f3f4f6;
+  --line: #d0d5dd;
+  --line-soft: #e4e6ea;
+  --field-border: #d0d5dd;
+  --ink: #0d0f12;
+  --ink-secondary: #3e434b;
+  --muted: #69707b;
+  --faint: #98a0ab;
+  --accent: #1d4ed8;
+  --accent-soft: #eff4ff;
+  --accent-ink: #1e40af;
 }
 /* Filas juntas en papel: caben las 19 piezas en una página */
 .hoja-a4 .hoja-tabla tbody,
@@ -379,7 +381,7 @@
 .car-dibujo .d-rueda { fill: var(--surface); stroke: var(--ink); stroke-width: 1.1px; }
 .car-dibujo .d-rotulo { fill: var(--faint); font-weight: 600; letter-spacing: 0.08em; }
 .car-dibujo .d-num { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5px; }
-.car-dibujo .d-num-t { fill: #141512; font-weight: 700; text-anchor: middle; }
+.car-dibujo .d-num-t { fill: #ffffff; font-weight: 700; text-anchor: middle; }
 .car-dibujo .zona:hover .z-fill { fill: color-mix(in srgb, var(--ink) 12%, var(--surface)); }
 .car-dibujo .zona:focus-visible .z-fill { fill: var(--st-act-bg); }
 .car-dibujo .zsel .z-fill { fill: var(--ink); stroke: var(--surface); }

@@ -1,15 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight,
-  BarChart3,
   Check,
-  ClipboardCheck,
-  CreditCard,
-  FileUp,
   Lock,
   Menu,
-  Package,
-  Wrench,
   X,
 } from 'lucide-react';
 import {
@@ -21,12 +14,56 @@ import {
 } from '../data/plans';
 import { formatEur } from '../data/seedData';
 import { HeroCoreOrbit } from './HeroCoreOrbit';
+import { WorkflowShowcase } from './WorkflowShowcase';
 import {
   BillingCycle,
   Lang,
   PlanId,
   WorkshopAccount,
 } from '../types/bielify';
+
+const RevealBlock: React.FC<{ children: React.ReactNode; className?: string }> = ({
+  children,
+  className = '',
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const mq =
+      typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    if (mq?.matches || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 interface LandingPageProps {
   lang: Lang;
@@ -368,195 +405,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onScrollToProducts={() => scrollToSection('products')}
         />
 
-        {/* PRODUCTS SECTION — Asymmetric Bento Grid */}
-        <section
-          id="products"
-          className="border-t border-[var(--line)] bg-[var(--surface)]/50 py-16 sm:py-20 scroll-mt-16"
-        >
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-              <div className="lg:col-span-7 space-y-2">
-                <div className="text-[12px] font-semibold tracking-[0.08em] uppercase text-[var(--accent)]">
-                  {lang === 'en' ? 'Products' : 'Productos'}
-                </div>
-                <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight balance">
-                  {lang === 'en'
-                    ? 'Four workshop modules built around the vehicle plate.'
-                    : 'Cuatro módulos diseñados alrededor de cada matrícula.'}
-                </h2>
-              </div>
-              <p className="lg:col-span-5 text-[14px] text-[var(--muted)] leading-relaxed">
-                {lang === 'en'
-                  ? 'Every inspection, supplier quote, bodywork sheet, and expense stays connected to the car so nothing gets lost between the counter and the lift.'
-                  : 'Cada inspección, presupuesto de proveedor, hoja de chapa y gasto queda enlazado al coche para que nada se pierda entre la oficina y el elevador.'}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              {/* 01 — Wide Feature Card */}
-              <article className="lg:col-span-2 bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-data text-[12px] font-semibold text-[var(--accent)]">
-                      01 · {lang === 'en' ? 'Inspections & Insurer PDFs' : 'Inspecciones y Peritaciones PDF'}
-                    </span>
-                    <span className="text-[12px] text-[var(--muted)]">
-                      {lang === 'en' ? 'Core + PDF AI in Pro' : 'Base + PDF IA en Pro'}
-                    </span>
-                  </div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                    {lang === 'en'
-                      ? 'Stop typing parts by hand from insurance appraisals.'
-                      : 'Deja de copiar piezas a mano desde las valoraciones del perito.'}
-                  </h3>
-                  <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
-                    {lang === 'en'
-                      ? 'Log vehicle inspections manually or drop an Audatex, GT Motive, or SilverDAT appraisal PDF. Bielify extracts vehicle details, claim number, OEM references, and adjuster guide prices into an editable checklist—then compares real quotes from your suppliers side by side.'
-                      : 'Registra inspecciones manualmente o sube el PDF de valoración de Audatex, GT Motive o SilverDAT. Bielify extrae matrícula, siniestro, referencias OEM y precios orientativos del perito en una lista editable para compararlos luego con tus recambistas reales.'}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[var(--muted)]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <ClipboardCheck className="w-4 h-4 text-[var(--accent)]" />
-                    {lang === 'en' ? 'Best net supplier auto-highlighted' : 'Mejor oferta neta resaltada'}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <FileUp className="w-4 h-4 text-[var(--accent)]" />
-                    {lang === 'en' ? 'Appraisal PDF import (Pro)' : 'Importación PDF de perito (Pro)'}
-                  </span>
-                </div>
-              </article>
-
-              {/* 02 — Compact Card */}
-              <article className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-data text-[12px] font-semibold text-[var(--accent)]">
-                      02 · {lang === 'en' ? 'Parts Orders' : 'Pedidos de recambios'}
-                    </span>
-                    <span className="text-[12px] text-[var(--muted)]">
-                      {lang === 'en' ? 'Included in all plans' : 'En todos los planes'}
-                    </span>
-                  </div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                    {lang === 'en'
-                      ? 'Track every order from call to delivery.'
-                      : 'Controla cada pedido desde la llamada hasta la entrega.'}
-                  </h3>
-                  <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
-                    {lang === 'en'
-                      ? 'Flag late parts automatically, mark deliveries in one click, and browse your complete purchase archive grouped by year and month.'
-                      : 'Detecta retrasos automáticamente, marca piezas recibidas en un clic y consulta el archivo histórico agrupado por año y mes.'}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-[var(--line-soft)] flex items-center gap-2 text-[13px] text-[var(--muted)]">
-                  <Package className="w-4 h-4 text-[var(--accent)]" />
-                  <span>
-                    {lang === 'en'
-                      ? 'List price, discount % & 21% VAT'
-                      : 'PVP, % descuento e IVA 21 %'}
-                  </span>
-                </div>
-              </article>
-
-              {/* 03 — Compact Card */}
-              <article className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-data text-[12px] font-semibold text-[var(--accent)]">
-                      03 · {lang === 'en' ? 'Bodywork & Calendar' : 'Chapa y Calendario'}
-                    </span>
-                    <span className="text-[12px] text-[var(--muted)]">
-                      {lang === 'en' ? 'Included in all plans' : 'En todos los planes'}
-                    </span>
-                  </div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                    {lang === 'en'
-                      ? '18-zone car schematic & 24h bay schedule.'
-                      : 'Esquema de 18 zonas y agenda diaria 24 h.'}
-                  </h3>
-                  <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
-                    {lang === 'en'
-                      ? 'Assign panels, paint notes, and technicians on printable bodywork work orders, paired with a European 08:00–20:00 workshop calendar.'
-                      : 'Marca aletas, puertas, pintura y operarios en hojas de trabajo imprimibles, junto a un calendario europeo de 08:00 a 20:00.'}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-[var(--line-soft)] flex items-center gap-2 text-[13px] text-[var(--muted)]">
-                  <Wrench className="w-4 h-4 text-[var(--accent)]" />
-                  <span>
-                    {lang === 'en'
-                      ? 'Printable A4 workshop sheets'
-                      : 'Hojas imprimibles para el taller'}
-                  </span>
-                </div>
-              </article>
-
-              {/* 04 — Wide Pro Analytics Card */}
-              <article className="lg:col-span-2 bg-[var(--surface)] border border-[var(--line)] rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-data text-[12px] font-semibold text-[var(--accent)]">
-                      04 · {lang === 'en' ? 'Workshop Analytics' : 'Análisis y Márgenes'}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--ink-secondary)]">
-                      <Lock className="w-3.5 h-3.5 text-[var(--accent)]" />
-                      {lang === 'en' ? 'Taller Pro (€35/mo)' : 'Exclusivo Taller Pro (35 €/mes)'}
-                    </span>
-                  </div>
-                  <h3 className="text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                    {lang === 'en'
-                      ? 'Know your real spend, supplier discounts, and technician output.'
-                      : 'Controla tu gasto real en piezas, descuentos y carga por operario.'}
-                  </h3>
-                  <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
-                    {lang === 'en'
-                      ? 'Filter any date range to see total list price vs. net spend, effective discount per supplier, recurring part unit costs, and bodywork sheets completed per worker—with one-click CSV export.'
-                      : 'Filtra cualquier rango de fechas para ver el PVP frente al coste neto real, el descuento efectivo por recambista, el coste medio de cada pieza y las hojas cerradas por trabajador, con exportación directa a CSV.'}
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-4">
-                  <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--muted)]">
-                    <BarChart3 className="w-4 h-4 text-[var(--accent)]" />
-                    {lang === 'en'
-                      ? 'Parts spend · Supplier discounts · Bodywork by technician'
-                      : 'Gasto en recambios · Descuentos por proveedor · Chapa por trabajador'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onOpenPayment('pro', billingCycle)}
-                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--accent)] hover:underline whitespace-nowrap shrink-0"
-                  >
-                    <span>
-                      {lang === 'en' ? 'See Pro plan' : 'Ver plan Taller Pro'}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
+        {/* PRODUCTS SECTION — Sticky Scroll Transition Workflow Showcase */}
+        <WorkflowShowcase
+          lang={lang}
+          onOpenProPlan={() => onOpenPayment('pro', billingCycle)}
+        />
 
         {/* ABOUT US SECTION */}
         <section
           id="about"
-          className="border-t border-[var(--line)] py-16 sm:py-20 scroll-mt-16"
+          className="border-t border-[var(--line)] bg-[var(--surface)] py-16 sm:py-24 scroll-mt-16"
         >
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
             <div className="lg:col-span-5 space-y-4">
-              <div className="text-[12px] font-semibold tracking-[0.08em] uppercase text-[var(--accent)]">
+              <span className="inline-flex items-center h-6 px-2.5 rounded-full border border-[var(--line)] bg-[var(--bg)] text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--muted)]">
                 {lang === 'en' ? 'About Us' : 'Nosotros'}
-              </div>
-              <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight balance">
+              </span>
+              <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-[var(--ink)] leading-[1.14] balance">
                 {lang === 'en'
                   ? 'Built from the workshop counter, not from a generic ERP.'
                   : 'Nacido en el mostrador de un taller, no en un ERP genérico.'}
               </h2>
-              <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
+              <p className="text-[14.5px] text-[var(--ink-secondary)] leading-relaxed">
                 {lang === 'en'
                   ? 'Bielify started with a real workshop administrator tired of copying insurance appraisals by hand, chasing supplier quotes across paper notes, and losing track of which car waited for which part. Every screen is shaped around speed, clarity, and daily garage reality.'
                   : 'Bielify nació del día a día de un administrador de taller cansado de teclear peritaciones a mano, buscar presupuestos de recambistas entre papeles y perder de vista qué coche esperaba qué pieza. Cada pantalla prioriza velocidad, orden y claridad real.'}
@@ -565,8 +435,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <div className="lg:col-span-7 divide-y divide-[var(--line)] border-t border-b border-[var(--line)]">
               <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
-                <div className="sm:col-span-4 text-[14px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? '01 · Speed at the desk' : '01 · Rapidez en oficina'}
+                <div className="sm:col-span-4 text-[14px] font-semibold text-[var(--ink)] tabular">
+                  <span className="text-[var(--muted)] mr-1.5">01</span>
+                  {lang === 'en' ? 'Speed at the desk' : 'Rapidez en oficina'}
                 </div>
                 <p className="sm:col-span-8 text-[14px] text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
@@ -576,8 +447,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
-                <div className="sm:col-span-4 text-[14px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? '02 · Real supplier margins' : '02 · Precios reales de proveedor'}
+                <div className="sm:col-span-4 text-[14px] font-semibold text-[var(--ink)] tabular">
+                  <span className="text-[var(--muted)] mr-1.5">02</span>
+                  {lang === 'en' ? 'Real supplier margins' : 'Precios reales de proveedor'}
                 </div>
                 <p className="sm:col-span-8 text-[14px] text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
@@ -587,8 +459,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
 
               <div className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
-                <div className="sm:col-span-4 text-[14px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? '03 · Pay only for what you use' : '03 · Crece al ritmo del taller'}
+                <div className="sm:col-span-4 text-[14px] font-semibold text-[var(--ink)] tabular">
+                  <span className="text-[var(--muted)] mr-1.5">03</span>
+                  {lang === 'en' ? 'Pay only for what you use' : 'Crece al ritmo del taller'}
                 </div>
                 <p className="sm:col-span-8 text-[14px] text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
@@ -597,26 +470,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </p>
               </div>
             </div>
-          </div>
+          </RevealBlock>
         </section>
 
         {/* PRICING SECTION */}
         <section
           id="pricing"
-          className="border-t border-[var(--line)] bg-[var(--surface)]/50 py-16 sm:py-20 scroll-mt-16"
+          className="border-t border-[var(--line)] bg-[var(--bg)] py-16 sm:py-24 scroll-mt-16"
         >
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-              <div className="space-y-2 max-w-xl">
-                <div className="text-[12px] font-semibold tracking-[0.08em] uppercase text-[var(--accent)]">
+              <div className="space-y-3 max-w-xl">
+                <span className="inline-flex items-center h-6 px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] text-[11px] font-semibold tracking-[0.08em] uppercase text-[var(--muted)]">
                   {lang === 'en' ? 'Pricing' : 'Precios'}
-                </div>
-                <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight balance">
+                </span>
+                <h2 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.03em] text-[var(--ink)] leading-[1.14] balance">
                   {lang === 'en'
                     ? 'Simple monthly plans. Switch live anytime.'
                     : 'Planes claros sin permanencia. Cambia en cualquier momento.'}
                 </h2>
-                <p className="text-[14px] text-[var(--muted)]">
+                <p className="text-[14.5px] text-[var(--muted)]">
                   {lang === 'en'
                     ? 'Start with Starter for daily workshop control, or choose Pro for full analytics and AI insurance appraisal PDF import.'
                     : 'Empieza con Taller Base para el día a día o elige Taller Pro para acceder a Análisis completo e importación de peritaciones PDF.'}
@@ -633,7 +506,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   role="tab"
                   aria-selected={billingCycle === 'monthly'}
                   onClick={() => setBillingCycle('monthly')}
-                  className={`px-3.5 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap cursor-pointer ${
                     billingCycle === 'monthly'
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -646,7 +519,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   role="tab"
                   aria-selected={billingCycle === 'annual'}
                   onClick={() => setBillingCycle('annual')}
-                  className={`px-3.5 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap cursor-pointer ${
                     billingCycle === 'annual'
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -659,7 +532,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
             </div>
 
-            {/* Two Plan Cards */}
+            {/* Two Sharp Plan Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {(['starter', 'pro'] as PlanId[]).map((planId) => {
                 const plan = PLANS[planId];
@@ -670,14 +543,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 return (
                   <section
                     key={planId}
-                    className={`bg-[var(--surface)] rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6 border ${
-                      isPro ? 'border-[var(--ink)]' : 'border-[var(--line)]'
+                    className={`bg-[var(--surface)] rounded-[10px] p-6 sm:p-8 flex flex-col justify-between gap-6 border transition-shadow duration-200 ${
+                      isPro
+                        ? 'border-[#0d0f12] shadow-[0_6px_24px_rgba(13,15,18,0.06)]'
+                        : 'border-[var(--line)] shadow-[0_1px_2px_rgba(13,15,18,0.04)]'
                     }`}
                   >
                     <div className="space-y-5">
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <div className="text-[12px] font-semibold text-[var(--accent)]">
+                          <span
+                            className={`inline-flex items-center h-6 px-2.5 rounded-full text-[10.5px] font-semibold tracking-[0.07em] uppercase ${
+                              isPro
+                                ? 'bg-[#0d0f12] text-white'
+                                : 'border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]'
+                            }`}
+                          >
                             {isPro
                               ? lang === 'en'
                                 ? 'Recommended · Full suite'
@@ -685,17 +566,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                               : lang === 'en'
                               ? 'Essential operations'
                               : 'Operativa esencial'}
-                          </div>
-                          <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] mt-1">
+                          </span>
+                          <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--ink)] mt-3">
                             {lang === 'en' ? plan.nameEn : plan.nameEs}
                           </h3>
-                          <p className="text-[13px] text-[var(--muted)] mt-1">
+                          <p className="text-[13.5px] text-[var(--muted)] mt-1">
                             {lang === 'en' ? plan.audienceEn : plan.audienceEs}
                           </p>
                         </div>
 
                         {isCurrent && (
-                          <span className="text-[12px] font-semibold text-[var(--st-ok)] whitespace-nowrap shrink-0">
+                          <span className="inline-flex h-6 px-2.5 items-center rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] text-[11px] font-semibold whitespace-nowrap shrink-0">
                             {lang === 'en' ? 'Active plan' : 'Plan activo'}
                           </span>
                         )}
@@ -746,13 +627,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenPayment(planId, billingCycle)}
-                        className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+                        className={`flex-1 inline-flex items-center justify-center px-5 h-11 rounded-full text-[13.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                           isPro
                             ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
                             : 'border border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
                         }`}
                       >
-                        <CreditCard className="w-4 h-4" />
                         <span>
                           {isCurrent
                             ? lang === 'en'
@@ -771,7 +651,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <button
                         type="button"
                         onClick={() => openAuth('signup', planId)}
-                        className="px-4 py-2.5 rounded-full text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap"
+                        className="px-4 h-11 rounded-full text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap cursor-pointer"
                       >
                         {lang === 'en' ? 'Sign up first' : 'Crear cuenta'}
                       </button>
@@ -782,7 +662,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Feature Comparison Matrix */}
-            <div className="bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden">
+            <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[10px] overflow-hidden shadow-[0_1px_2px_rgba(13,15,18,0.04)]">
               <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[15px] font-semibold text-[var(--ink)]">
                   {lang === 'en'
@@ -799,7 +679,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--line)] bg-[var(--surface-subtle)]/70 text-[12px] text-[var(--muted)]">
+                    <tr className="border-b border-[var(--line)] bg-[var(--surface-subtle)] text-[12px] text-[var(--muted)]">
                       <th className="py-3 px-5 font-semibold">
                         {lang === 'en' ? 'Capability' : 'Módulo / función'}
                       </th>
@@ -845,7 +725,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </table>
               </div>
             </div>
-          </div>
+          </RevealBlock>
         </section>
       </main>
 
@@ -915,7 +795,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             aria-hidden="true"
           />
 
-          <div className="relative z-10 w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-xl overflow-hidden shadow-xl animate-fade-in">
+          <div className="relative z-10 w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-[10px] overflow-hidden shadow-xl animate-fade-in">
             <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="font-plate text-[18px] font-bold tracking-[0.06em] text-[var(--ink)]">
