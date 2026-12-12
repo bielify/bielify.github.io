@@ -14,8 +14,8 @@
   --surface-subtle: #f3f4f6;
   --surface-hover: #f7f8fa;
   --line: #e4e6ea;
-  --sombra-tarjeta: 0 1px 2px rgba(13, 15, 18, 0.04);
-  --sombra-tarjeta-hover: 0 4px 14px rgba(13, 15, 18, 0.06);
+  --sombra-tarjeta: 0 2px 14px rgba(13, 15, 18, 0.06);
+  --sombra-tarjeta-hover: 0 4px 20px rgba(13, 15, 18, 0.1);
   --line-soft: #eff1f4;
   --field-border: #d0d5dd;
 
@@ -147,20 +147,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tarjeta de la app: blanca, esquinas de 10 px, borde fino y sombra contenida.
+/* Tarjeta de la app: blanca, esquinas de 10 px, sombra flotante y líneas interiores con 16 px de margen.
    En la capa «components» para que las utilidades de Tailwind puedan matizarla. */
 @layer components {
   .tarjeta {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: 0;
     border-radius: 10px;
     box-shadow: var(--sombra-tarjeta);
   }
   .tarjeta-pulsable {
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: box-shadow 0.15s ease;
   }
   .tarjeta-pulsable:hover {
-    border-color: var(--field-border);
     box-shadow: var(--sombra-tarjeta-hover);
   }
   @media (max-width: 639px) {
@@ -168,6 +167,78 @@
       border-radius: 8px;
     }
   }
+}
+
+/* Líneas interiores de tarjetas: 16 px de separación respecto a los bordes izquierdo y derecho */
+.tarjeta:not(.hoja-a4) > .border-b {
+  position: relative;
+  border-bottom-color: transparent;
+}
+.tarjeta:not(.hoja-a4) > .border-b::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+.tarjeta:not(.hoja-a4) > .border-t,
+.tarjeta:not(.hoja-a4) .divide-y > div > .border-t {
+  position: relative;
+  border-top-color: transparent;
+}
+.tarjeta:not(.hoja-a4) > .border-t::before,
+.tarjeta:not(.hoja-a4) .divide-y > div > .border-t::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--line-soft);
+  pointer-events: none;
+}
+.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child),
+.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child) {
+  position: relative;
+  border-bottom-color: transparent;
+}
+.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child)::after,
+.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 1px;
+  background: var(--line-soft);
+  pointer-events: none;
+}
+.tarjeta:not(.hoja-a4) .divide-\[var\(--line\)\]:not(tbody):not(.divide-x) > :not(:last-child)::after {
+  background: var(--line);
+}
+
+/* Tablas anchas dentro de tarjetas: sus líneas horizontales paran a 16 px del borde sin desplazar el texto */
+.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table),
+.tarjeta:not(.hoja-a4) .divide-y > div > .overflow-x-auto:has(> table) {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table) > table tr > :first-child.pl-5,
+.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table) > table tr > :first-child.px-5 {
+  padding-left: 4px;
+}
+.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table) > table tr > :last-child.pr-5,
+.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table) > table tr > :last-child.px-5 {
+  padding-right: 4px;
+}
+.tarjeta:not(.hoja-a4) .divide-y > div > .overflow-x-auto:has(> table) > table tr > :first-child.pl-12 {
+  padding-left: 32px;
+}
+.tarjeta:not(.hoja-a4) .divide-y > div > .overflow-x-auto:has(> table) > table tr > :last-child.pr-5 {
+  padding-right: 4px;
 }
 
 .balance {

@@ -147,7 +147,7 @@ const StageBodyworkVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   }, []);
 
   return (
-    <div className="w-full max-w-[430px] rounded-[10px] bg-white/95 backdrop-blur-md border border-[#d0d5dd] p-4 sm:p-5 shadow-[0_18px_40px_rgba(13,15,18,0.08)]">
+    <div className="w-full max-w-[430px] rounded-[10px] bg-white/95 backdrop-blur-md p-4 shadow-[0_14px_34px_rgba(13,15,18,0.08)]">
       <div className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.1em] uppercase text-[#69707b] pb-3 mb-3 border-b border-[#eff1f4]">
         <span>{lang === 'en' ? 'Bay sheet · A4' : 'Hoja de cabina · A4'}</span>
         <span className="tabular text-[#1d4ed8]">
@@ -293,13 +293,13 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
         <div key="inspect" className={baseCls} aria-hidden={!isActive}>
           <div className="w-full max-w-[430px] flex flex-col items-center gap-3.5">
             {/* Soft depth-of-field background rows */}
-            <div className="w-[88%] rounded-full bg-white/55 border border-[#d0d5dd]/60 px-4 py-2 flex items-center justify-between text-[12px] text-[#69707b] opacity-45 blur-[1.6px] scale-[0.96]">
+            <div className="w-[88%] rounded-full bg-white/60 shadow-[0_4px_14px_rgba(13,15,18,0.04)] px-4 py-2 flex items-center justify-between text-[12px] text-[#69707b] opacity-45 blur-[1.6px] scale-[0.96]">
               <span>Ref. 5FA853651 · Rejilla frontal</span>
               <span className="tabular font-medium">142,00 €</span>
             </div>
 
             {/* Razor-sharp focal scan row */}
-            <div className="w-full rounded-full bg-white/95 backdrop-blur-md border border-[#d0d5dd] shadow-[0_16px_36px_rgba(13,15,18,0.09)] px-4 py-2.5 flex items-center justify-between gap-2.5">
+            <div className="w-full rounded-full bg-white/95 backdrop-blur-md shadow-[0_14px_34px_rgba(13,15,18,0.08)] px-4 py-2.5 flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5 min-w-0">
                 <Matricula valor="4821 MKL" tamano="sm" />
                 <span className="text-[13px] font-semibold text-[#0d0f12] truncate">
@@ -316,14 +316,14 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               </div>
             </div>
 
-            <div className="w-[88%] rounded-full bg-white/55 border border-[#d0d5dd]/60 px-4 py-2 flex items-center justify-between text-[12px] text-[#69707b] opacity-45 blur-[1.6px] scale-[0.96]">
+            <div className="w-[88%] rounded-full bg-white/60 shadow-[0_4px_14px_rgba(13,15,18,0.04)] px-4 py-2 flex items-center justify-between text-[12px] text-[#69707b] opacity-45 blur-[1.6px] scale-[0.96]">
               <span>
                 {lang === 'en' ? 'Front left fender' : 'Aleta del. izquierda'}
               </span>
               <span className="tabular font-medium">218,50 €</span>
             </div>
 
-            <div className="w-[78%] rounded-full bg-white/40 border border-[#d0d5dd]/45 px-4 py-2 flex items-center justify-between text-[11.5px] text-[#69707b] opacity-25 blur-[2.6px] scale-[0.92]">
+            <div className="w-[78%] rounded-full bg-white/45 shadow-[0_4px_14px_rgba(13,15,18,0.03)] px-4 py-2 flex items-center justify-between text-[11.5px] text-[#69707b] opacity-25 blur-[2.6px] scale-[0.92]">
               <span>
                 {lang === 'en' ? 'Left LED headlamp' : 'Faro LED izquierdo'}
               </span>
@@ -338,13 +338,13 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
       return (
         <div key="orders" className={baseCls} aria-hidden={!isActive}>
           <div className="w-full max-w-[440px] flex flex-col items-center gap-3.5">
-            <div className="w-[86%] rounded-full bg-white/55 border border-[#d0d5dd]/60 px-4 py-2 flex items-center justify-between text-[12px] text-[#69707b] opacity-45 blur-[1.6px] scale-[0.96]">
+            <div className="w-[86%] rounded-full bg-white/60 shadow-[0_4px_14px_rgba(13,15,18,0.04)] px-4 py-2 flex items-center justify-between text-[12px] text-[#69707b] opacity-45 blur-[1.6px] scale-[0.96]">
               <span>AutoRecambios Sur</span>
               <span className="tabular font-medium">348,00 €</span>
             </div>
 
             {/* Razor-sharp best net winning quote */}
-            <div className="w-full rounded-full bg-white/95 backdrop-blur-md border border-[#1d4ed8]/35 shadow-[0_16px_36px_rgba(13,15,18,0.09)] px-4 py-2.5 flex items-center justify-between gap-2">
+            <div className="w-full rounded-full bg-white/95 backdrop-blur-md shadow-[0_14px_34px_rgba(13,15,18,0.08)] px-4 py-2.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-[#1d4ed8] shrink-0" aria-hidden="true" />
                 <span className="text-[11px] font-bold tracking-[0.06em] uppercase text-[#0d0f12] truncate">
@@ -364,7 +364,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               </div>
             </div>
 
-            <div className="w-[86%] rounded-full bg-white/55 border border-[#d0d5dd]/60 px-4 py-2 flex items-center justify-between text-[12px] text-[#69707b] opacity-45 blur-[1.6px] scale-[0.96]">
+            <div className="w-[86%] rounded-full bg-white/60 shadow-[0_4px_14px_rgba(13,15,18,0.04)] px-4 py-2 flex items-center justify-between text-[12px] text-[#69707b] opacity-45 blur-[1.6px] scale-[0.96]">
               <span>EuroPiezas Central</span>
               <span className="tabular font-medium">329,00 €</span>
             </div>
@@ -383,7 +383,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
 
     return (
       <div key="analytics" className={baseCls} aria-hidden={!isActive}>
-        <div className="w-full max-w-[410px] rounded-[10px] bg-white/95 backdrop-blur-md border border-[#d0d5dd] p-5 sm:p-6 shadow-[0_18px_40px_rgba(13,15,18,0.08)] space-y-5">
+        <div className="w-full max-w-[410px] rounded-[10px] bg-white/95 backdrop-blur-md p-4 sm:p-5 shadow-[0_14px_34px_rgba(13,15,18,0.08)] space-y-5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-semibold tracking-[0.08em] uppercase text-[#69707b]">
               {lang === 'en' ? 'Verified savings' : 'Ahorro verificado'}
@@ -404,7 +404,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </div>
           </div>
 
-          <div className="space-y-3 pt-2 border-t border-[#eff1f4]">
+          <div className="space-y-3 pt-3 border-t border-[#eff1f4]">
             {[
               {
                 label: lang === 'en' ? 'Supplier list price' : 'PVP tarifas',
@@ -476,7 +476,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
           {/* Left Column: Pinned Visual Viewport */}
           <div className="lg:col-span-6 sticky top-24">
             <div
-              className="h-[460px] xl:h-[500px] rounded-[12px] border border-[var(--line)] relative overflow-hidden"
+              className="h-[460px] xl:h-[500px] rounded-[12px] shadow-[0_2px_18px_rgba(13,15,18,0.06)] relative overflow-hidden"
               style={{
                 background:
                   'linear-gradient(145deg, #f3f5f8 0%, #eaeef4 54%, #e2e7ef 100%)',
@@ -495,7 +495,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               {STAGES.map((stage, idx) => renderStageVisuals(stage.id, activeIdx === idx))}
 
               {/* Bottom-left frosted context pill */}
-              <div className="pointer-events-none absolute left-5 bottom-5 z-20 inline-flex items-center gap-3 rounded-full bg-white/88 backdrop-blur-md border border-[#d0d5dd] px-4 py-2 shadow-[0_6px_18px_rgba(13,15,18,0.06)]">
+              <div className="pointer-events-none absolute left-5 bottom-5 z-20 inline-flex items-center gap-3 rounded-full bg-white/92 backdrop-blur-md px-4 py-2 shadow-[0_8px_22px_rgba(13,15,18,0.07)]">
                 <span className="text-[12.5px] font-semibold text-[#0d0f12]">
                   {lang === 'en' ? currentStage.chipLeftEn : currentStage.chipLeftEs}
                 </span>
@@ -616,14 +616,14 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
           </div>
 
           <div
-            className="h-[350px] sm:h-[370px] rounded-[12px] border border-[var(--line)] relative overflow-hidden"
+            className="h-[350px] sm:h-[370px] rounded-[12px] shadow-[0_2px_18px_rgba(13,15,18,0.06)] relative overflow-hidden"
             style={{
               background:
                 'linear-gradient(145deg, #f3f5f8 0%, #eaeef4 54%, #e2e7ef 100%)',
             }}
           >
             {STAGES.map((stage, idx) => renderStageVisuals(stage.id, activeIdx === idx))}
-            <div className="absolute left-3.5 bottom-3.5 inline-flex items-center gap-2.5 rounded-full bg-white/90 backdrop-blur-md border border-[#d0d5dd] px-3 py-1.5 shadow-xs">
+            <div className="absolute left-3.5 bottom-3.5 inline-flex items-center gap-2.5 rounded-full bg-white/92 backdrop-blur-md px-3 py-1.5 shadow-[0_6px_18px_rgba(13,15,18,0.07)]">
               <span className="text-[11.5px] font-semibold text-[#0d0f12]">
                 {lang === 'en' ? currentStage.chipLeftEn : currentStage.chipLeftEs}
               </span>

@@ -447,7 +447,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   return (
                     <div
                       key={mIdx}
-                      className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5 flex flex-col gap-2"
+                      className="rounded-[10px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] p-3.5 flex flex-col gap-2"
                     >
                       <button
                         type="button"

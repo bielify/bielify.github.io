@@ -543,10 +543,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 return (
                   <section
                     key={planId}
-                    className={`bg-[var(--surface)] rounded-[10px] p-6 sm:p-8 flex flex-col justify-between gap-6 border transition-shadow duration-200 ${
+                    className={`bg-[var(--surface)] rounded-[10px] p-6 sm:p-8 flex flex-col justify-between gap-6 transition-shadow duration-200 ${
                       isPro
-                        ? 'border-[#0d0f12] shadow-[0_6px_24px_rgba(13,15,18,0.06)]'
-                        : 'border-[var(--line)] shadow-[0_1px_2px_rgba(13,15,18,0.04)]'
+                        ? 'shadow-[0_8px_28px_rgba(13,15,18,0.11)]'
+                        : 'shadow-[var(--sombra-tarjeta)]'
                     }`}
                   >
                     <div className="space-y-5">
@@ -662,7 +662,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Feature Comparison Matrix */}
-            <div className="bg-[var(--surface)] border border-[var(--line)] rounded-[10px] overflow-hidden shadow-[0_1px_2px_rgba(13,15,18,0.04)]">
+            <div className="tarjeta overflow-hidden">
               <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[15px] font-semibold text-[var(--ink)]">
                   {lang === 'en'
@@ -679,7 +679,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--line)] bg-[var(--surface-subtle)] text-[12px] text-[var(--muted)]">
+                    <tr className="border-b border-[var(--line)] bg-[var(--surface)] text-[12px] text-[var(--muted)]">
                       <th className="py-3 px-5 font-semibold">
                         {lang === 'en' ? 'Capability' : 'Módulo / función'}
                       </th>
@@ -795,8 +795,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             aria-hidden="true"
           />
 
-          <div className="relative z-10 w-full max-w-md bg-[var(--surface)] border border-[var(--line)] rounded-[10px] overflow-hidden shadow-xl animate-fade-in">
-            <div className="px-6 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+          <div className="relative z-10 w-full max-w-md bg-[var(--surface)] rounded-[10px] overflow-hidden shadow-xl animate-fade-in">
+            <div className="mx-4 px-2 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="font-plate text-[18px] font-bold tracking-[0.06em] text-[var(--ink)]">
                   BIELIFY
