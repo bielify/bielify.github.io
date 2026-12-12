@@ -655,74 +655,78 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
 
           <div className="divide-y divide-[var(--line-soft)] text-[13px]">
             <div className="px-5 py-3 flex items-center justify-between gap-4">
-              <span className="text-[var(--ink-secondary)]">
+              <span className="min-w-0 text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Gross list price (before discounts)' : 'PVP bruto (sin descuento)'}
               </span>
-              <span className="font-data font-medium text-[var(--ink)] tabular">
+              <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.grossTotal)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
-              <span className="text-[var(--ink-secondary)]">
+              <span className="min-w-0 text-[var(--ink-secondary)]">
                 {lang === 'en'
                   ? `Supplier discounts (${metrics.avgDiscountPct.toFixed(1)}% avg)`
                   : `Descuentos de proveedor (${metrics.avgDiscountPct.toFixed(1)}% med.)`}
               </span>
-              <span className="font-data font-semibold text-[var(--st-ok)] tabular">
+              <span className="font-data font-semibold text-[var(--st-ok)] tabular whitespace-nowrap shrink-0 text-right">
                 −{formatEur(metrics.discountSavedBase)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
-              <span className="text-[var(--ink-secondary)]">
+              <span className="min-w-0 text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Net base (excl. VAT)' : 'Base imponible neta (sin IVA)'}
               </span>
-              <span className="font-data font-medium text-[var(--ink)] tabular">
+              <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.netTotal)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
-              <span className="text-[var(--ink-secondary)]">
+              <span className="min-w-0 text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'VAT (21%)' : 'IVA soportado (21%)'}
               </span>
-              <span className="font-data font-medium text-[var(--ink)] tabular">
+              <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.vatAmount)}
               </span>
             </div>
-            <div className="px-5 py-3.5 flex items-center justify-between gap-4 bg-[var(--surface-subtle)]/60">
-              <span className="font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Total spend (incl. VAT)' : 'Gasto total (con IVA)'}
-              </span>
-              <span className="font-data text-[15px] font-semibold text-[var(--ink)] tabular">
-                {formatEur(metrics.totalWithVat)}
-              </span>
-            </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4 text-[12px]">
-              <span className="text-[var(--muted)]">
+          </div>
+
+          <div className="px-5 py-3.5 flex items-center justify-between gap-4 bg-[var(--surface-subtle)]/75 text-[13px]">
+            <span className="min-w-0 font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Total spend (incl. VAT)' : 'Gasto total (con IVA)'}
+            </span>
+            <span className="font-data text-[15px] font-semibold text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
+              {formatEur(metrics.totalWithVat)}
+            </span>
+          </div>
+
+          <div className="divide-y divide-[var(--line-soft)] text-[12px]">
+            <div className="px-5 py-3 flex items-center justify-between gap-4">
+              <span className="min-w-0 text-[var(--muted)]">
                 {lang === 'en'
                   ? `Received (${metrics.receivedCount} orders)`
                   : `Recibido (${metrics.receivedCount} pedidos)`}
               </span>
-              <span className="font-data font-medium text-[var(--st-ok)] tabular">
+              <span className="font-data font-medium text-[var(--st-ok)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.receivedVat)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4 text-[12px]">
-              <span className="text-[var(--muted)]">
+            <div className="px-5 py-3 flex items-center justify-between gap-4">
+              <span className="min-w-0 text-[var(--muted)]">
                 {lang === 'en'
                   ? `In transit (${metrics.pendingCount} orders)`
                   : `En camino (${metrics.pendingCount} pedidos)`}
               </span>
-              <span className="font-data font-medium text-[var(--ink-secondary)] tabular">
+              <span className="font-data font-medium text-[var(--ink-secondary)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.pendingVat)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4 text-[12px]">
-              <span className="text-[var(--muted)]">
+            <div className="px-5 py-3 flex items-center justify-between gap-4">
+              <span className="min-w-0 text-[var(--muted)]">
                 {lang === 'en'
                   ? 'Estimated gross margin (quoted inspections)'
                   : 'Margen bruto estimado (piezas cotizadas)'}
               </span>
-              <span className="font-data font-medium text-[var(--ink)] tabular">
+              <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.marginEur)} ({metrics.marginPct.toFixed(1)}%)
               </span>
             </div>

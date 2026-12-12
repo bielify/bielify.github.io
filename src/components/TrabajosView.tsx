@@ -108,8 +108,8 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
       />
 
       {/* Work Orders List */}
-      <section className="tarjeta overflow-hidden">
-        {filtered.length === 0 ? (
+      {filtered.length === 0 ? (
+        <section className="tarjeta overflow-hidden">
           <div className="px-6 py-12 text-center">
             <p className="text-[14px] text-[var(--muted)]">
               {q
@@ -129,63 +129,47 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
               </button>
             )}
           </div>
-        ) : (
-          <div className="divide-y divide-[var(--line)]">
-            {filtered.map((h) => (
-              <div
-                key={h.id}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--surface-hover)] transition-colors"
-              >
-                <div className="min-w-0 space-y-2 flex-1">
-                  <div className="flex items-center gap-3 flex-wrap">
+        </section>
+      ) : (
+        <div className="space-y-4">
+          {filtered.map((h) => (
+            <article key={h.id} className="tarjeta overflow-hidden">
+              <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-4 min-w-0 flex-1">
+                  <span className="shrink-0">
                     <Matricula valor={h.matricula} tamano="lg" />
-                    <span className="text-[15px] font-semibold text-[var(--ink)]">
-                      {h.marca}
-                    </span>
-                    <span className="text-[13px] text-[var(--muted)]">
-                      · {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
-                      <strong className="font-medium text-[var(--ink-secondary)]">
-                        {h.trabajador}
-                      </strong>
-                    </span>
-                  </div>
-
-                  <div className="text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
-                    <span>
-                      {lang === 'en' ? 'Received' : 'Recepción'}{' '}
-                      {formatShortDate(h.fechaRecepcion, lang)}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>
-                      {lang === 'en' ? 'Target delivery' : 'Entrega'}{' '}
-                      <strong className="font-medium text-[var(--ink-secondary)]">
-                        {formatShortDate(h.fechaEntrega, lang)}
-                      </strong>
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-data">
-                      {h.piezas.length} {lang === 'en' ? 'panels' : 'piezas'}
-                    </span>
-                  </div>
-
-                  {/* Clean inline panels summary (no pill stacks) */}
-                  <div className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
-                    {h.piezas.map((pz, idx) => (
-                      <span key={pz.id}>
-                        {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
-                        <span>{pz.nombre}</span>{' '}
-                        <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
-                          ({pz.acciones.map((a) => ACTION_SHORT[a]).join('/')})
-                        </span>
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[15px] font-semibold text-[var(--ink)]">
+                        {h.marca}
                       </span>
-                    ))}
-                  </div>
+                      <span className="text-[13px] text-[var(--muted)]">
+                        · {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
+                        <strong className="font-medium text-[var(--ink-secondary)]">
+                          {h.trabajador}
+                        </strong>
+                      </span>
+                    </div>
 
-                  {h.notas && (
-                    <p className="text-[12px] text-[var(--muted)] italic">
-                      “{h.notas}”
-                    </p>
-                  )}
+                    <div className="mt-0.5 text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
+                      <span>
+                        {lang === 'en' ? 'Received' : 'Recepción'}{' '}
+                        {formatShortDate(h.fechaRecepcion, lang)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {lang === 'en' ? 'Target delivery' : 'Entrega'}{' '}
+                        <strong className="font-medium text-[var(--ink-secondary)]">
+                          {formatShortDate(h.fechaEntrega, lang)}
+                        </strong>
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-data">
+                        {h.piezas.length} {lang === 'en' ? 'panels' : 'piezas'}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Actions */}
@@ -237,10 +221,35 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   </button>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+
+              {(h.piezas.length > 0 || Boolean(h.notas)) && (
+                <div className="px-5 py-3.5 border-t border-[var(--line-soft)] space-y-1.5">
+                  {/* Clean inline panels summary (no pill stacks) */}
+                  {h.piezas.length > 0 && (
+                    <div className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
+                      {h.piezas.map((pz, idx) => (
+                        <span key={pz.id}>
+                          {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
+                          <span>{pz.nombre}</span>{' '}
+                          <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
+                            ({pz.acciones.map((a) => ACTION_SHORT[a]).join('/')})
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {h.notas && (
+                    <p className="text-[12px] text-[var(--muted)] italic">
+                      “{h.notas}”
+                    </p>
+                  )}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
 
       {/* Hoja de trabajo: vista, documento A4, impresión y PDF */}
       {previewHoja && (
