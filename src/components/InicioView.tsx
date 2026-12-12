@@ -14,9 +14,12 @@ import {
   COPY,
   daysSince,
   formatEur,
+  formatPanelCount,
   formatShortDate,
   isoDaysAgo,
   netPrice,
+  panelUnitLabel,
+  sumPanels,
   withVat,
 } from '../data/seedData';
 import {
@@ -320,7 +323,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
     0
   );
   const openHojas = hojas.filter((h) => h.estado === 'abierta');
-  const totalOpenPanels = openHojas.reduce((sum, h) => sum + h.piezas.length, 0);
+  const totalOpenPanels = openHojas.reduce((sum, h) => sum + sumPanels(h.piezas), 0);
   const overdueCount = pendingOrders.filter((p) => daysSince(p.fechaPedido) >= 5).length;
 
   // Upcoming appointments (today & next 3 days)
@@ -455,7 +458,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Open work orders' : 'Hojas abiertas'}
           valor={openHojas.length}
-          nota={`${totalOpenPanels} ${lang === 'en' ? 'body panels assigned' : 'piezas de carrocería asignadas'}`}
+          nota={`${formatPanelCount(totalOpenPanels, lang)} ${
+            lang === 'en' ? 'body panels assigned' : 'piezas de carrocería asignadas'
+          }`}
           onClick={() => onNavigate('trabajos')}
         />
       </RejillaDatos>
@@ -721,8 +726,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
                           {h.marca}
                         </div>
                         <div className="text-[12px] text-[var(--muted)] mt-0.5">
-                          {h.trabajador} · {h.piezas.length}{' '}
-                          {lang === 'en' ? 'panels' : 'piezas'} ·{' '}
+                          {h.trabajador} · {formatPanelCount(sumPanels(h.piezas), lang)}{' '}
+                          {panelUnitLabel(sumPanels(h.piezas), lang)} ·{' '}
                           {lang === 'en' ? 'Due' : 'Entrega'} {formatShortDate(h.fechaEntrega, lang)}
                         </div>
                       </div>

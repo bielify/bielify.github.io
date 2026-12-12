@@ -12,9 +12,11 @@ import {
   COPY,
   daysSince,
   formatEur,
+  formatPanelCount,
   formatShortDate,
   IVA_RATE,
   netPrice,
+  sumPanels,
   withVat,
 } from '../data/seedData';
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido } from '../types/bielify';
@@ -120,10 +122,21 @@ export function buildAnalyticsCsv(
   lines.push('');
 
   // Workers bodywork table
-  lines.push('TRABAJADOR,HOJAS_ABIERTAS,HOJAS_TERMINADAS,PIEZAS,REPARAR,SUSTITUIR,PINTAR');
+  lines.push(
+    'TRABAJADOR,HOJAS_ABIERTAS,HOJAS_TERMINADAS,PIEZAS,REPARAR,SUSTITUIR,PINTAR,DIFUMINAR,PULIR'
+  );
   const wMap = new Map<
     string,
-    { open: number; done: number; panels: number; rep: number; sust: number; pint: number }
+    {
+      open: number;
+      done: number;
+      panels: number;
+      rep: number;
+      sust: number;
+      pint: number;
+      difum: number;
+      pulir: number;
+    }
   >();
   hojas.forEach((h) => {
     const c = wMap.get(h.trabajador) || {
@@ -133,19 +146,25 @@ export function buildAnalyticsCsv(
       rep: 0,
       sust: 0,
       pint: 0,
+      difum: 0,
+      pulir: 0,
     };
     if (h.estado === 'abierta') c.open += 1;
     else c.done += 1;
-    c.panels += h.piezas.length;
+    c.panels += sumPanels(h.piezas);
     h.piezas.forEach((pz) => {
       if (pz.acciones.includes('reparar')) c.rep += 1;
       if (pz.acciones.includes('sustituir')) c.sust += 1;
       if (pz.acciones.includes('pintar')) c.pint += 1;
+      if (pz.acciones.includes('difuminar')) c.difum += 1;
+      if (pz.acciones.includes('pulir')) c.pulir += 1;
     });
     wMap.set(h.trabajador, c);
   });
   [...wMap.entries()].forEach(([name, v]) => {
-    lines.push([q(name), v.open, v.done, v.panels, v.rep, v.sust, v.pint].join(','));
+    lines.push(
+      [q(name), v.open, v.done, v.panels, v.rep, v.sust, v.pint, v.difum, v.pulir].join(',')
+    );
   });
 
   return lines.join('\n');
@@ -464,6 +483,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         reparar: number;
         sustituir: number;
         pintar: number;
+        difuminar: number;
+        pulir: number;
       }
     >();
     scopedHojas.forEach((h) => {
@@ -476,15 +497,19 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         reparar: 0,
         sustituir: 0,
         pintar: 0,
+        difuminar: 0,
+        pulir: 0,
       };
       curr.sheets.push(h);
       if (h.estado === 'abierta') curr.abiertas += 1;
       else curr.terminadas += 1;
-      curr.paneles += h.piezas.length;
+      curr.paneles += sumPanels(h.piezas);
       h.piezas.forEach((pz) => {
         if (pz.acciones.includes('reparar')) curr.reparar += 1;
         if (pz.acciones.includes('sustituir')) curr.sustituir += 1;
         if (pz.acciones.includes('pintar')) curr.pintar += 1;
+        if (pz.acciones.includes('difuminar')) curr.difuminar += 1;
+        if (pz.acciones.includes('pulir')) curr.pulir += 1;
       });
       workerMap.set(h.trabajador, curr);
     });
@@ -628,7 +653,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Bodywork' : 'Carrocería'}
-          valor={metrics.totalBodyPanels}
+          valor={formatPanelCount(metrics.totalBodyPanels, lang)}
           unidad={lang === 'en' ? 'panels' : 'piezas'}
           nota={`${scopedHojas.length} ${lang === 'en' ? 'work orders' : 'hojas'} · ${metrics.workers.length} ${
             lang === 'en' ? 'workers' : 'técnicos'
@@ -655,74 +680,78 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
 
           <div className="divide-y divide-[var(--line-soft)] text-[13px]">
             <div className="px-5 py-3 flex items-center justify-between gap-4">
-              <span className="text-[var(--ink-secondary)]">
+              <span className="min-w-0 text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Gross list price (before discounts)' : 'PVP bruto (sin descuento)'}
               </span>
-              <span className="font-data font-medium text-[var(--ink)] tabular">
+              <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.grossTotal)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
-              <span className="text-[var(--ink-secondary)]">
+              <span className="min-w-0 text-[var(--ink-secondary)]">
                 {lang === 'en'
                   ? `Supplier discounts (${metrics.avgDiscountPct.toFixed(1)}% avg)`
                   : `Descuentos de proveedor (${metrics.avgDiscountPct.toFixed(1)}% med.)`}
               </span>
-              <span className="font-data font-semibold text-[var(--st-ok)] tabular">
+              <span className="font-data font-semibold text-[var(--st-ok)] tabular whitespace-nowrap shrink-0 text-right">
                 −{formatEur(metrics.discountSavedBase)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
-              <span className="text-[var(--ink-secondary)]">
+              <span className="min-w-0 text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Net base (excl. VAT)' : 'Base imponible neta (sin IVA)'}
               </span>
-              <span className="font-data font-medium text-[var(--ink)] tabular">
+              <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.netTotal)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
-              <span className="text-[var(--ink-secondary)]">
+              <span className="min-w-0 text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'VAT (21%)' : 'IVA soportado (21%)'}
               </span>
-              <span className="font-data font-medium text-[var(--ink)] tabular">
+              <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.vatAmount)}
               </span>
             </div>
-            <div className="px-5 py-3.5 flex items-center justify-between gap-4 bg-[var(--surface-subtle)]/60">
-              <span className="font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Total spend (incl. VAT)' : 'Gasto total (con IVA)'}
-              </span>
-              <span className="font-data text-[15px] font-semibold text-[var(--ink)] tabular">
-                {formatEur(metrics.totalWithVat)}
-              </span>
-            </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4 text-[12px]">
-              <span className="text-[var(--muted)]">
+          </div>
+
+          <div className="px-5 py-3.5 flex items-center justify-between gap-4 bg-[var(--surface-subtle)]/75 text-[13px]">
+            <span className="min-w-0 font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Total spend (incl. VAT)' : 'Gasto total (con IVA)'}
+            </span>
+            <span className="font-data text-[15px] font-semibold text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
+              {formatEur(metrics.totalWithVat)}
+            </span>
+          </div>
+
+          <div className="divide-y divide-[var(--line-soft)] text-[12px]">
+            <div className="px-5 py-3 flex items-center justify-between gap-4">
+              <span className="min-w-0 text-[var(--muted)]">
                 {lang === 'en'
                   ? `Received (${metrics.receivedCount} orders)`
                   : `Recibido (${metrics.receivedCount} pedidos)`}
               </span>
-              <span className="font-data font-medium text-[var(--st-ok)] tabular">
+              <span className="font-data font-medium text-[var(--st-ok)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.receivedVat)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4 text-[12px]">
-              <span className="text-[var(--muted)]">
+            <div className="px-5 py-3 flex items-center justify-between gap-4">
+              <span className="min-w-0 text-[var(--muted)]">
                 {lang === 'en'
                   ? `In transit (${metrics.pendingCount} orders)`
                   : `En camino (${metrics.pendingCount} pedidos)`}
               </span>
-              <span className="font-data font-medium text-[var(--ink-secondary)] tabular">
+              <span className="font-data font-medium text-[var(--ink-secondary)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.pendingVat)}
               </span>
             </div>
-            <div className="px-5 py-3 flex items-center justify-between gap-4 text-[12px]">
-              <span className="text-[var(--muted)]">
+            <div className="px-5 py-3 flex items-center justify-between gap-4">
+              <span className="min-w-0 text-[var(--muted)]">
                 {lang === 'en'
                   ? 'Estimated gross margin (quoted inspections)'
                   : 'Margen bruto estimado (piezas cotizadas)'}
               </span>
-              <span className="font-data font-medium text-[var(--ink)] tabular">
+              <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
                 {formatEur(metrics.marginEur)} ({metrics.marginPct.toFixed(1)}%)
               </span>
             </div>
@@ -1215,8 +1244,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </h2>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
-                  ? 'Open vs. completed sheets, total panels, and repair/replace/paint split per technician.'
-                  : 'Hojas abiertas y terminadas, piezas totales y reparto de reparar, sustituir y pintar por técnico.'}
+                  ? 'Open vs. completed sheets, total panels (blend = 0.5), and operation split per technician.'
+                  : 'Hojas abiertas y terminadas, piezas totales (difuminar = 0,5) y reparto de operaciones por técnico.'}
               </p>
             </div>
           </div>
@@ -1260,6 +1289,12 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                   </th>
                   <th className="py-2.5 px-3 font-medium text-right">
                     {lang === 'en' ? 'Paint' : 'Pintar'}
+                  </th>
+                  <th className="py-2.5 px-3 font-medium text-right">
+                    {lang === 'en' ? 'Blend' : 'Difuminar'}
+                  </th>
+                  <th className="py-2.5 px-3 font-medium text-right">
+                    {lang === 'en' ? 'Polish' : 'Pulir'}
                   </th>
                   <th className="py-2.5 pl-3 pr-5 font-medium text-right">
                     {lang === 'en' ? 'Total panels' : 'Total piezas'}
@@ -1325,16 +1360,26 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                           {w.pintar}
                         </td>
                         <td
+                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                        >
+                          {w.difuminar}
+                        </td>
+                        <td
+                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                        >
+                          {w.pulir}
+                        </td>
+                        <td
                           className={`${rowPy} pl-3 pr-5 text-right align-middle font-data text-[14px] font-semibold text-[var(--ink)] tabular`}
                         >
-                          {w.paneles}
+                          {formatPanelCount(w.paneles, lang)}
                         </td>
                       </tr>
 
                       {isOpen && (
                         <tr>
                           <td
-                            colSpan={6}
+                            colSpan={8}
                             className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-3"
                           >
                             <div className="divide-y divide-[var(--line-soft)]">
@@ -1349,7 +1394,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                       {s.marca}
                                     </span>
                                     <span className="text-[var(--muted)]">
-                                      · {s.piezas.length}{' '}
+                                      · {formatPanelCount(sumPanels(s.piezas), lang)}{' '}
                                       {lang === 'en' ? 'panels' : 'piezas'}
                                     </span>
                                   </div>

@@ -20,6 +20,7 @@ import {
   WorkOrderSheet,
 } from './components/Sheets';
 import { Sidebar } from './components/Sidebar';
+import { SoporteView } from './components/SoporteView';
 import { TopBar } from './components/TopBar';
 import { TrabajosView } from './components/TrabajosView';
 import { getPlanLabel } from './data/plans';
@@ -629,19 +630,25 @@ export default function App() {
     );
   };
 
-  const handleAddPartToInsp = (inspId: string, nombre: string, referencia?: string) => {
+  const handleAddPartToInsp = (
+    inspId: string,
+    nombre: string,
+    referencia?: string,
+    initialQuote?: Omit<CotizacionProveedor, 'id'>
+  ) => {
     const target = inspecciones.find((i) => i.id === inspId);
     if (!target) return;
+    const now = Date.now();
     const updatedInsp: Inspeccion = {
       ...target,
       piezas: [
         ...target.piezas,
         {
-          id: `pz_${Date.now()}`,
+          id: `pz_${now}`,
           nombre,
           referencia,
           estado: 'pendiente',
-          precios: [],
+          precios: initialQuote ? [{ ...initialQuote, id: `q_${now}` }] : [],
         },
       ],
     };
@@ -1197,6 +1204,19 @@ export default function App() {
               onSignOut={handleSignOut}
             />
           )}
+
+          {active === 'soporte' && (
+            <SoporteView
+              lang={lang}
+              searchQuery={searchQuery}
+              plan={plan}
+              operatorName={operatorName}
+              workshopName={account.workshopName}
+              signedInEmail={account.email}
+              cloudSynced={cloudSynced}
+              onToast={showToast}
+            />
+          )}
         </main>
       </div>
 
@@ -1205,6 +1225,7 @@ export default function App() {
         <NewInspectionSheet
           lang={lang}
           operatorName={operatorName}
+          proveedores={proveedores}
           prefill={sheet.prefill}
           onClose={() => setSheet(null)}
           onOpenImportPdf={() => {

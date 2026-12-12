@@ -84,78 +84,85 @@ const TarjetaCita: React.FC<{
         onEdit(c);
       }
     }}
-    className={`@container transition-colors cursor-pointer space-y-2 ${className}`}
+    className={`transition-colors cursor-pointer space-y-3 ${className}`}
   >
-    {/* Fila 1: hora · tipo — acciones a la derecha */}
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+    {/* Fila 1: hora y tipo a la izquierda · eliminar discreto a la derecha */}
+    <div className="flex items-center justify-between gap-2">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">{c.hora}</span>
-        <span className="text-[var(--faint)]" aria-hidden="true">
-          ·
+        <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+          {c.hora}
         </span>
-        <span className="text-[12px] font-medium text-[var(--accent-ink)]">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[11px] font-semibold whitespace-nowrap">
           {TIPO_LABEL[c.tipo][lang]}
         </span>
       </div>
 
-      <div className="flex items-center gap-1 ml-auto shrink-0" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          onClick={() => onCreateInspection(c)}
-          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
-        >
-          <ClipboardCheck className="w-3.5 h-3.5" />
-          <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onDelete(c.id)}
-          className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)]"
-          aria-label={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
-          title={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete(c.id);
+        }}
+        className="p-1.5 -mr-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] shrink-0 transition-colors"
+        aria-label={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
+        title={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
+      >
+        <Trash2 className="w-3.5 h-3.5" />
+      </button>
     </div>
 
-    {/* Fila 2: matrícula y coche · cliente · teléfono. En tarjeta ancha, una línea;
-        en estrecha, cliente y teléfono bajan a su propia línea (sin separador suelto). */}
-    <div className="flex flex-col gap-1 @md:flex-row @md:items-center @md:gap-2 text-[13px]">
-      <div className="flex items-center gap-3 min-w-0">
-        <span className="shrink-0">
-          <Matricula valor={c.matricula} tamano="md" />
-        </span>
-        <span className="font-medium text-[var(--ink-secondary)] truncate" title={c.marca}>
+    {/* Fila 2: matrícula + coche a la izquierda · cliente + teléfono a la derecha */}
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0 space-y-1.5">
+        <Matricula valor={c.matricula} tamano="md" />
+        <div className="text-[13px] font-semibold text-[var(--ink)] leading-snug">
           {c.marca}
-        </span>
+        </div>
       </div>
+
       {(c.cliente || c.telefono) && (
-        <div className="flex items-center gap-2 shrink-0 text-[var(--muted)]">
-          <span className="hidden @md:inline text-[var(--faint)]" aria-hidden="true">
-            ·
-          </span>
-          {c.cliente && <span className="whitespace-nowrap">{c.cliente}</span>}
-          {c.cliente && c.telefono && (
-            <span className="text-[var(--faint)]" aria-hidden="true">
-              ·
-            </span>
+        <div className="text-right shrink-0 space-y-1 max-w-[54%]">
+          {c.cliente && (
+            <div
+              className="text-[13px] font-medium text-[var(--ink-secondary)] leading-snug truncate"
+              title={c.cliente}
+            >
+              {c.cliente}
+            </div>
           )}
           {c.telefono && (
-            <span className="inline-flex items-center gap-1 font-data text-[12px] whitespace-nowrap">
-              <Phone className="w-3 h-3 text-[var(--faint)]" />
-              {c.telefono}
-            </span>
+            <div className="inline-flex items-center justify-end gap-1 font-data text-[12px] text-[var(--muted)] tabular whitespace-nowrap">
+              <Phone className="w-3 h-3 text-[var(--faint)] shrink-0" />
+              <span>{c.telefono}</span>
+            </div>
           )}
         </div>
       )}
     </div>
 
-    {/* Fila 3: motivo y nota */}
-    <div className="text-[13px] text-[var(--ink)] leading-snug">{c.motivo}</div>
-    {c.notas && (
-      <div className="text-[12px] text-[var(--muted)] italic leading-snug">“{c.notas}”</div>
-    )}
+    {/* Separador horizontal y detalle (motivo + notas) */}
+    <div className="h-px bg-[var(--line-soft)]" aria-hidden="true" />
+
+    <div className="space-y-1">
+      <div className="text-[13px] text-[var(--ink)] leading-snug">{c.motivo}</div>
+      {c.notas && (
+        <div className="text-[12px] text-[var(--muted)] italic leading-snug">
+          “{c.notas}”
+        </div>
+      )}
+    </div>
+
+    {/* Acción Crear inspección debajo del contenido */}
+    <div className="pt-0.5 flex items-center" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        onClick={() => onCreateInspection(c)}
+        className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+      >
+        <ClipboardCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
+        <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
+      </button>
+    </div>
   </div>
 );
 
@@ -447,7 +454,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   return (
                     <div
                       key={mIdx}
-                      className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5 flex flex-col gap-2"
+                      className="rounded-[10px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] p-3.5 flex flex-col gap-2"
                     >
                       <button
                         type="button"
@@ -716,7 +723,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           key={c.id}
                           c={c}
                           {...tarjetaProps}
-                          className="rounded-xl border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] px-3 sm:px-4 py-3"
+                          className="rounded-[10px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.09)] px-4 py-3.5"
                         />
                       ))}
                     </div>

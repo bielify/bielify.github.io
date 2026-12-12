@@ -1,4 +1,5 @@
 import {
+  AccionCarroceria,
   CitaCalendario,
   HojaTrabajo,
   Inspeccion,
@@ -104,6 +105,75 @@ export const BODY_PANELS: { id: string; labelEs: string; labelEn: string }[] = [
   { id: 'retrovisor-der', labelEs: 'Retrovisor derecho', labelEn: 'Right mirror' },
   { id: 'bajos', labelEs: 'Bajos', labelEn: 'Underbody' },
 ];
+
+export const BODYWORK_ACTIONS: {
+  id: AccionCarroceria;
+  es: string;
+  en: string;
+  shortEs: string;
+  shortEn: string;
+}[] = [
+  { id: 'reparar', es: 'Reparar', en: 'Repair', shortEs: 'REP', shortEn: 'REP' },
+  { id: 'sustituir', es: 'Sustituir', en: 'Replace', shortEs: 'SUST', shortEn: 'REPL' },
+  { id: 'pintar', es: 'Pintar', en: 'Paint', shortEs: 'PINT', shortEn: 'PAINT' },
+  { id: 'difuminar', es: 'Difuminar', en: 'Blend', shortEs: 'DIFUM', shortEn: 'BLEND' },
+  { id: 'pulir', es: 'Pulir', en: 'Polish', shortEs: 'PULIR', shortEn: 'POLISH' },
+];
+
+export function actionShort(action: AccionCarroceria, lang: Lang): string {
+  const found = BODYWORK_ACTIONS.find((a) => a.id === action);
+  if (!found) return String(action).toUpperCase();
+  return lang === 'en' ? found.shortEn : found.shortEs;
+}
+
+const FINISH_ACTIONS: AccionCarroceria[] = ['pintar', 'difuminar', 'pulir'];
+
+export function toggleBodyworkAction(
+  current: AccionCarroceria[],
+  action: AccionCarroceria
+): AccionCarroceria[] {
+  const has = current.includes(action);
+  if (has) {
+    const next = current.filter((a) => a !== action);
+    return next.length > 0 ? next : [action];
+  }
+  const base = FINISH_ACTIONS.includes(action)
+    ? current.filter((a) => !FINISH_ACTIONS.includes(a))
+    : current;
+  return [...base, action];
+}
+
+export function isBlendOnly(pz: { acciones: AccionCarroceria[] }): boolean {
+  return pz.acciones.length === 1 && pz.acciones[0] === 'difuminar';
+}
+
+export function panelWeight(pz: { acciones: AccionCarroceria[] }): number {
+  return isBlendOnly(pz) ? 0.5 : 1;
+}
+
+export function sumPanels(piezas: { acciones: AccionCarroceria[] }[]): number {
+  return piezas.reduce((acc, pz) => acc + panelWeight(pz), 0);
+}
+
+export function formatPanelCount(n: number, lang: Lang): string {
+  const rounded = Math.round(n * 2) / 2;
+  if (Number.isInteger(rounded)) return String(rounded);
+  return rounded.toLocaleString(lang === 'en' ? 'en-GB' : 'es-ES', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+}
+
+export function panelUnitLabel(n: number, lang: Lang): string {
+  const rounded = Math.round(n * 2) / 2;
+  return rounded === 1
+    ? lang === 'en'
+      ? 'panel'
+      : 'pieza'
+    : lang === 'en'
+    ? 'panels'
+    : 'piezas';
+}
 
 export const INITIAL_PROVEEDORES: Proveedor[] = [
   { nombre: 'Recambios Levante', telefono: '+34 612 340 891' },
@@ -562,7 +632,7 @@ export const INITIAL_HOJAS: HojaTrabajo[] = [
       {
         id: 'puerta-del-izq',
         nombre: 'Puerta del. izquierda',
-        acciones: ['pintar'],
+        acciones: ['difuminar'],
         nota: 'Difuminado color',
       },
     ],
@@ -686,10 +756,11 @@ export const COPY = {
       inicio: 'Inicio',
       inspecciones: 'Inspecciones',
       pedidos: 'Pedidos',
-      trabajos: 'Hojas de trabajo',
+      trabajos: 'Área de trabajo',
       calendario: 'Calendario',
       analisis: 'Análisis',
       ajustes: 'Ajustes',
+      soporte: 'Soporte',
     },
     groups: {
       taller: 'Operaciones',
@@ -705,6 +776,7 @@ export const COPY = {
       calendario: 'Nueva cita',
       analisis: 'Exportar resumen',
       ajustes: 'Crear copia',
+      soporte: 'Contactar soporte',
     },
     greeting: 'Resumen del taller',
     attention: 'Requiere atención hoy',
@@ -725,10 +797,11 @@ export const COPY = {
       inicio: 'Overview',
       inspecciones: 'Inspections',
       pedidos: 'Parts Orders',
-      trabajos: 'Work Orders',
+      trabajos: 'Work area',
       calendario: 'Calendar',
       analisis: 'Analytics',
       ajustes: 'Settings',
+      soporte: 'Support',
     },
     groups: {
       taller: 'Operations',
@@ -744,6 +817,7 @@ export const COPY = {
       calendario: 'New appointment',
       analisis: 'Export summary',
       ajustes: 'Create backup',
+      soporte: 'Contact support',
     },
     greeting: 'Workshop overview',
     attention: 'Needs attention today',

@@ -5,7 +5,8 @@ export type NavSection =
   | 'trabajos'
   | 'calendario'
   | 'analisis'
-  | 'ajustes';
+  | 'ajustes'
+  | 'soporte';
 
 export type ThemeId = 'stone' | 'carbon';
 export type DensityMode = 'comfortable' | 'compact';
@@ -111,7 +112,12 @@ export interface PeritacionExtraida {
   resumenNotas?: string;
 }
 
-export type AccionCarroceria = 'reparar' | 'sustituir' | 'pintar';
+export type AccionCarroceria =
+  | 'reparar'
+  | 'sustituir'
+  | 'pintar'
+  | 'difuminar'
+  | 'pulir';
 
 export interface PiezaTrabajo {
   id: string;

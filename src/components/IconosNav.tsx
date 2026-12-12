@@ -103,6 +103,17 @@ export const IconoNav: React.FC<{ seccion: NavSection; activo: boolean }> = ({
           </g>
         </Svg>
       );
+    case 'soporte':
+      return (
+        <Svg activo={activo}>
+          <circle className="ic-f" cx="12" cy="12" r="9" />
+          <path
+            className="ic-in"
+            d="M9.5 9.25a2.6 2.6 0 0 1 5.05.85c0 1.75-2.55 2.25-2.55 3.4"
+          />
+          <path className="ic-in" d="M12 17h.01" strokeWidth={2.4} />
+        </Svg>
+      );
     case 'ajustes':
     default:
       return (

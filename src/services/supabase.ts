@@ -518,7 +518,12 @@ function rowToHoja(r: any): HojaTrabajo {
     id: String(p?.id || `panel_${idx}`),
     nombre: String(p?.nombre || p?.id || ''),
     acciones: (Array.isArray(p?.acciones) ? p.acciones : []).filter(
-      (a: string) => a === 'reparar' || a === 'sustituir' || a === 'pintar'
+      (a: string) =>
+        a === 'reparar' ||
+        a === 'sustituir' ||
+        a === 'pintar' ||
+        a === 'difuminar' ||
+        a === 'pulir'
     ) as AccionCarroceria[],
     nota: p?.nota ? String(p.nota) : undefined,
   }));
