@@ -20,6 +20,7 @@ import {
   WorkOrderSheet,
 } from './components/Sheets';
 import { Sidebar } from './components/Sidebar';
+import { SoporteView } from './components/SoporteView';
 import { TopBar } from './components/TopBar';
 import { TrabajosView } from './components/TrabajosView';
 import { getPlanLabel } from './data/plans';
@@ -1201,6 +1202,19 @@ export default function App() {
               signedInEmail={account.email}
               onSyncNow={() => void syncFromCloud(false)}
               onSignOut={handleSignOut}
+            />
+          )}
+
+          {active === 'soporte' && (
+            <SoporteView
+              lang={lang}
+              searchQuery={searchQuery}
+              plan={plan}
+              operatorName={operatorName}
+              workshopName={account.workshopName}
+              signedInEmail={account.email}
+              cloudSynced={cloudSynced}
+              onToast={showToast}
             />
           )}
         </main>

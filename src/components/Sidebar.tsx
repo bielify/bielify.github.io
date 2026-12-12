@@ -211,6 +211,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               id: 'ajustes',
               label: t.nav.ajustes,
             })}
+            {renderNavItem({
+              id: 'soporte',
+              label: t.nav.soporte,
+            })}
           </div>
         </div>
       </nav>

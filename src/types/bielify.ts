@@ -5,7 +5,8 @@ export type NavSection =
   | 'trabajos'
   | 'calendario'
   | 'analisis'
-  | 'ajustes';
+  | 'ajustes'
+  | 'soporte';
 
 export type ThemeId = 'stone' | 'carbon';
 export type DensityMode = 'comfortable' | 'compact';

@@ -140,12 +140,12 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     <Matricula valor={h.matricula} tamano="lg" />
                   </span>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-3 flex-wrap">
                       <span className="text-[15px] font-semibold text-[var(--ink)]">
                         {h.marca}
                       </span>
                       <span className="text-[13px] text-[var(--muted)]">
-                        · {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
+                        {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
                         <strong className="font-medium text-[var(--ink-secondary)]">
                           {h.trabajador}
                         </strong>
