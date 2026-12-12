@@ -134,17 +134,17 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         <div className="space-y-4">
           {filtered.map((h) => (
             <article key={h.id} className="tarjeta overflow-hidden">
-              <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-4 min-w-0 flex-1">
+              <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 min-w-0 flex-1">
                   <span className="shrink-0">
                     <Matricula valor={h.matricula} tamano="lg" />
                   </span>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-3 flex-wrap">
+                    <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
                       <span className="text-[15px] font-semibold text-[var(--ink)]">
                         {h.marca}
                       </span>
-                      <span className="text-[13px] text-[var(--muted)]">
+                      <span className="text-[13px] text-[var(--muted)] whitespace-nowrap">
                         {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
                         <strong className="font-medium text-[var(--ink-secondary)]">
                           {h.trabajador}
@@ -173,11 +173,11 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 </div>
 
                 {/* Actions */}
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => setPreviewHoja(h)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>{lang === 'en' ? 'View sheet' : 'Ver hoja'}</span>
@@ -185,7 +185,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onEditHoja(h)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     <span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
@@ -193,7 +193,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleComplete(h.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
                       h.estado === 'abierta'
                         ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
                         : 'border border-[var(--line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
