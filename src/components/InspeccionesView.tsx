@@ -4,8 +4,11 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  File as FileIcon,
   FileUp,
+  KeyRound,
   Lock,
+  MapPin,
   Plus,
   ShoppingCart,
   Tag,
@@ -26,13 +29,16 @@ import {
   PiezaInspeccion,
   PlanId,
   Proveedor,
+  UbicacionVehiculo,
 } from '../types/bielify';
+import { formatZoneLabel, normalizePlate } from '../utils/companion';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 
 interface InspeccionesViewProps {
   inspecciones: Inspeccion[];
   proveedores: Proveedor[];
+  ubicaciones: Record<string, UbicacionVehiculo>;
   searchQuery: string;
   focusedPlate?: string;
   density: DensityMode;
@@ -49,6 +55,7 @@ interface InspeccionesViewProps {
   onDeleteInsp: (inspId: string) => void;
   onOpenNewInsp: () => void;
   onOpenImportPdf: () => void;
+  onOpenVehicle: (plate: string) => void;
 }
 
 type InspFilter = 'activas' | 'sin-precio' | 'listas' | 'hechas';
@@ -56,6 +63,7 @@ type InspFilter = 'activas' | 'sin-precio' | 'listas' | 'hechas';
 export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   inspecciones,
   proveedores,
+  ubicaciones,
   searchQuery,
   focusedPlate,
   density,
@@ -67,6 +75,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   onDeleteInsp,
   onOpenNewInsp,
   onOpenImportPdf,
+  onOpenVehicle,
 }) => {
   const t = COPY[lang];
   const [filter, setFilter] = useState<InspFilter>('activas');
@@ -318,6 +327,9 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
               const readyCount = insp.piezas.filter(
                 (p) => p.estado === 'pendiente' && p.precios.length > 0
               ).length;
+              const loc = ubicaciones[normalizePlate(insp.matricula)];
+              const bay = formatZoneLabel(loc?.ubicacion, lang);
+              const keyTag = loc?.llave || '';
 
               return (
                 <div key={insp.id}>
@@ -391,12 +403,30 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                             {formatShortDate(insp.creada, lang)}
                             {insp.anotadoPor ? ` · ${insp.anotadoPor}` : ''}
                           </span>
+                          {bay && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)]">
+                                <MapPin className="w-3 h-3 text-[var(--accent)]" />
+                                <span>{bay}</span>
+                              </span>
+                            </>
+                          )}
+                          {keyTag && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-1 font-data tabular">
+                                <KeyRound className="w-3 h-3 text-[var(--faint)]" />
+                                <span>{keyTag}</span>
+                              </span>
+                            </>
+                          )}
                         </div>
                       </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-5 shrink-0">
+                    <div className="flex items-center gap-3 sm:gap-4 shrink-0">
                       <div className="hidden md:flex items-center gap-3 text-[12px]">
                         {missingQuoteCount > 0 && (
                           <span className="inline-flex items-center gap-1 font-medium text-[var(--st-warn)]">
@@ -421,6 +451,22 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                       <div className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
                         {orderedCount}/{insp.piezas.length}
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenVehicle(insp.matricula);
+                        }}
+                        onKeyDown={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
+                        title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
+                      >
+                        <FileIcon className="w-3 h-3 text-[var(--accent)]" />
+                        <span className="hidden sm:inline">
+                          {lang === 'en' ? 'Dossier' : 'Ficha'}
+                        </span>
+                      </button>
                     </div>
                   </div>
 

@@ -273,6 +273,8 @@ const OPTIONAL_COLS = [
   'pieza_id',
   'referencia',
   'seguro',
+  'ubicacion',
+  'llave',
 ];
 const missingCols = new Set<string>();
 
@@ -498,6 +500,8 @@ function hojaToRow(h: HojaTrabajo): Record<string, any> {
     estado: h.estado || 'abierta',
     fecha_terminada: h.fechaTerminada || null,
     anotado_por: h.anotadoPor || null,
+    ubicacion: h.ubicacion || null,
+    llave: h.llave || null,
     updated_at: new Date().toISOString(),
   };
 }
@@ -540,6 +544,8 @@ function rowToHoja(r: any): HojaTrabajo {
     estado: r.estado === 'terminada' ? 'terminada' : 'abierta',
     fechaTerminada: r.fecha_terminada || undefined,
     anotadoPor: r.anotado_por || undefined,
+    ubicacion: r.ubicacion || undefined,
+    llave: r.llave || undefined,
   };
 }
 
@@ -860,9 +866,11 @@ export async function restoreBackupCloud(
   );
   const conHojas = tablaHojas && Array.isArray(snap.payload.hojas);
   if (conHojas) {
-    await sbInsertMany(
-      T_HOJ,
-      snap.payload.hojas.map((h) => stripMissingCols(hojaToRow(h)))
+    await withAvailableCols(() =>
+      sbInsertMany(
+        T_HOJ,
+        snap.payload.hojas.map((h) => stripMissingCols(hojaToRow(h)))
+      )
     );
   }
   // 3) ...y solo cuando todo eso ha ido bien se quitan las filas que no

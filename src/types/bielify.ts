@@ -58,6 +58,15 @@ export interface DatosSeguro {
   plataforma?: string; // Audatex, GT Motive, SilverDAT, etc.
   archivoNombre?: string;
   totalValoracion?: number;
+  franquicia?: number;
+}
+
+export interface UbicacionVehiculo {
+  matricula: string;
+  ubicacion: string;
+  llave: string;
+  telefonoCliente?: string;
+  updatedAt: string; // YYYY-MM-DD
 }
 
 export interface PiezaInspeccion {
@@ -138,6 +147,8 @@ export interface HojaTrabajo {
   estado: 'abierta' | 'terminada';
   fechaTerminada?: string;
   anotadoPor?: string;
+  ubicacion?: string;
+  llave?: string;
 }
 
 export interface CitaCalendario {
@@ -170,5 +181,6 @@ export interface BackupSnapshot {
     inspecciones: Inspeccion[];
     hojas: HojaTrabajo[];
     citas: CitaCalendario[];
+    ubicaciones?: Record<string, UbicacionVehiculo>;
   };
 }

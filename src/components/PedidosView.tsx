@@ -8,7 +8,11 @@ import {
   ChevronRight,
   Copy,
   Download,
+  ExternalLink,
+  File as FileIcon,
+  KeyRound,
   List,
+  MapPin,
   MessageSquare,
   Plus,
   RotateCcw,
@@ -23,7 +27,18 @@ import {
   netPrice,
   withVat,
 } from '../data/seedData';
-import { DensityMode, Lang, Pedido, Proveedor } from '../types/bielify';
+import {
+  DensityMode,
+  Lang,
+  Pedido,
+  Proveedor,
+  UbicacionVehiculo,
+} from '../types/bielify';
+import {
+  buildWhatsAppUrl,
+  formatZoneLabel,
+  normalizePlate,
+} from '../utils/companion';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
@@ -31,6 +46,7 @@ import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 interface PedidosViewProps {
   pedidos: Pedido[];
   proveedores: Proveedor[];
+  ubicaciones: Record<string, UbicacionVehiculo>;
   searchQuery: string;
   density: DensityMode;
   lang: Lang;
@@ -38,6 +54,7 @@ interface PedidosViewProps {
   onReopenOrder: (id: string) => void;
   onDeleteOrder: (id: string) => void;
   onOpenNewOrder: () => void;
+  onOpenVehicle: (plate: string) => void;
   onToast: (msg: string) => void;
 }
 
@@ -116,6 +133,7 @@ function formatMonthYear(ym: string, lang: Lang): string {
 export const PedidosView: React.FC<PedidosViewProps> = ({
   pedidos,
   proveedores,
+  ubicaciones,
   searchQuery,
   density,
   lang,
@@ -123,6 +141,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   onReopenOrder,
   onDeleteOrder,
   onOpenNewOrder,
+  onOpenVehicle,
   onToast,
 }) => {
   const t = COPY[lang];
@@ -647,15 +666,25 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             selectedPlate === grp.matricula ||
             groups.length === 1 ||
             expandedVehicles.has(vKey);
+          const loc = ubicaciones[normalizePlate(grp.matricula)];
+          const bay = formatZoneLabel(loc?.ubicacion, lang);
+          const keyTag = loc?.llave || '';
 
           return (
             <div key={vKey}>
-              <button
-                type="button"
+              <div
+                role="button"
+                tabIndex={0}
                 onClick={() => toggleVehicle(vKey)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleVehicle(vKey);
+                  }
+                }}
                 className={`w-full ${
                   density === 'compact' ? 'py-2.5 px-5' : 'py-3.5 px-5'
-                } flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors`}
+                } flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] cursor-pointer transition-colors`}
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <span className="text-[var(--muted)] shrink-0">
@@ -711,20 +740,55 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                           </span>
                         </>
                       )}
+                      {bay && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)]">
+                            <MapPin className="w-3 h-3 text-[var(--accent)]" />
+                            <span>{bay}</span>
+                          </span>
+                        </>
+                      )}
+                      {keyTag && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 font-data tabular">
+                            <KeyRound className="w-3 h-3 text-[var(--faint)]" />
+                            <span>{keyTag}</span>
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
                   </div>
                 </div>
 
-                <div className="text-right shrink-0">
-                  <div className="font-data text-[14px] font-semibold text-[var(--ink)] tabular">
-                    {formatEur(grp.totalVat)}
+                <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                  <div className="text-right">
+                    <div className="font-data text-[14px] font-semibold text-[var(--ink)] tabular">
+                      {formatEur(grp.totalVat)}
+                    </div>
+                    <div className="font-data text-[11px] text-[var(--muted)] tabular">
+                      {formatEur(grp.totalNet)} {t.base}
+                    </div>
                   </div>
-                  <div className="font-data text-[11px] text-[var(--muted)] tabular">
-                    {formatEur(grp.totalNet)} {t.base}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenVehicle(grp.matricula);
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
+                    title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
+                  >
+                    <FileIcon className="w-3 h-3 text-[var(--accent)]" />
+                    <span className="hidden sm:inline">
+                      {lang === 'en' ? 'Dossier' : 'Ficha'}
+                    </span>
+                  </button>
                 </div>
-              </button>
+              </div>
 
               {isExpanded && (
                 <div className="bg-[var(--surface)] border-t border-[var(--line-soft)] overflow-x-auto">
@@ -1198,7 +1262,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] text-[13px] text-[var(--ink)] leading-relaxed">
                 {claimMessage(claimOrder)}
               </div>
-              <div className="flex items-center justify-end gap-2 pt-1">
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setClaimOrder(null)}
@@ -1217,11 +1281,23 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     );
                     setClaimOrder(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Copy message' : 'Copiar mensaje'}</span>
                 </button>
+                <a
+                  href={buildWhatsAppUrl(
+                    supplierPhone(claimOrder.proveedor),
+                    claimMessage(claimOrder)
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Open WhatsApp' : 'Abrir WhatsApp'}</span>
+                </a>
               </div>
             </div>
           </div>

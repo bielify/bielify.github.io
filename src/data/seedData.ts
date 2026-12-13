@@ -7,6 +7,7 @@ import {
   Pedido,
   PeritacionExtraida,
   Proveedor,
+  UbicacionVehiculo,
 } from '../types/bielify';
 
 export const IVA_RATE = 0.21;
@@ -615,6 +616,8 @@ export const INITIAL_HOJAS: HojaTrabajo[] = [
     fechaEntrega: isoDaysAhead(2),
     estado: 'abierta',
     anotadoPor: 'Elena',
+    ubicacion: 'Preparación',
+    llave: '#04',
     notas: 'Código pintura Gris Magnetic S7S7. Difuminar puerta delantera izquierda.',
     piezas: [
       {
@@ -646,6 +649,8 @@ export const INITIAL_HOJAS: HojaTrabajo[] = [
     fechaEntrega: isoDaysAhead(3),
     estado: 'abierta',
     anotadoPor: 'Javi',
+    ubicacion: 'Zona chapa',
+    llave: '#07',
     notas: 'Comprobar descuadre en capó tras montar faro derecho.',
     piezas: [
       {
@@ -686,6 +691,51 @@ export const INITIAL_HOJAS: HojaTrabajo[] = [
     ],
   },
 ];
+
+export const INITIAL_UBICACIONES: Record<string, UbicacionVehiculo> = {
+  '6612 HVB': {
+    matricula: '6612 HVB',
+    ubicacion: 'Preparación',
+    llave: '#04',
+    telefonoCliente: '+34 639 815 440',
+    updatedAt: isoDaysAgo(0),
+  },
+  '4821 MKL': {
+    matricula: '4821 MKL',
+    ubicacion: 'Zona chapa',
+    llave: '#07',
+    telefonoCliente: '+34 628 411 902',
+    updatedAt: isoDaysAgo(0),
+  },
+  '7390 JTR': {
+    matricula: '7390 JTR',
+    ubicacion: 'Elevador 1',
+    llave: '#02',
+    telefonoCliente: '+34 651 904 118',
+    updatedAt: isoDaysAgo(1),
+  },
+  '9043 LMN': {
+    matricula: '9043 LMN',
+    ubicacion: 'Campa exterior',
+    llave: '#11',
+    telefonoCliente: '+34 677 203 845',
+    updatedAt: isoDaysAgo(2),
+  },
+  '2156 KLP': {
+    matricula: '2156 KLP',
+    ubicacion: 'Recepción',
+    llave: '#01',
+    telefonoCliente: '+34 654 128 903',
+    updatedAt: isoDaysAgo(0),
+  },
+  '3318 LDK': {
+    matricula: '3318 LDK',
+    ubicacion: 'Listo entrega',
+    llave: '#09',
+    telefonoCliente: '+34 611 490 227',
+    updatedAt: isoDaysAgo(1),
+  },
+};
 
 export const INITIAL_CITAS: CitaCalendario[] = [
   {
