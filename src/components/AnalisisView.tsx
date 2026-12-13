@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
+import { CardHoverTip, ContainerHoverHint } from './HintTooltip';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
   AlertTriangle,
@@ -637,12 +638,22 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           etiqueta={lang === 'en' ? 'Parts spend' : 'Gasto en piezas'}
           importe={metrics.totalWithVat}
           nota={`${formatEur(metrics.netTotal)} ${t.base} · ${formatEur(metrics.vatAmount)} IVA`}
+          pista={
+            lang === 'en'
+              ? 'Total real parts spend with 21% VAT from your actual supplier orders (never adjuster estimates).'
+              : 'Gasto real en piezas con IVA 21 % según tus pedidos reales a recambistas (nunca tarifas del perito).'
+          }
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Discount saved' : 'Ahorro'}
           importe={metrics.discountSavedBase}
           tono="ok"
           nota={`${metrics.effectiveDiscountPct.toFixed(1)}% ${lang === 'en' ? 'effective' : 'efectivo'} · ${metrics.minDiscount}%–${metrics.maxDiscount}%`}
+          pista={
+            lang === 'en'
+              ? 'Money saved on base list prices thanks to supplier discounts negotiated across this period.'
+              : 'Ahorro real sobre el PVP bruto gracias a los descuentos negociados con tus recambistas.'
+          }
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Avg. per part' : 'Ticket medio'}
@@ -650,6 +661,11 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           nota={`${scopedPedidos.length} ${lang === 'en' ? 'orders' : 'pedidos'} · ${metrics.parts.length} ${
             lang === 'en' ? 'distinct parts' : 'piezas distintas'
           }`}
+          pista={
+            lang === 'en'
+              ? 'Average cost per ordered part including 21% VAT in the selected period.'
+              : 'Coste medio por recambio pedido con IVA 21 % incluido en el periodo seleccionado.'
+          }
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Bodywork' : 'Carrocería'}
@@ -658,13 +674,18 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           nota={`${scopedHojas.length} ${lang === 'en' ? 'work orders' : 'hojas'} · ${metrics.workers.length} ${
             lang === 'en' ? 'workers' : 'técnicos'
           }`}
+          pista={
+            lang === 'en'
+              ? 'Total bodywork panels logged across work orders (blend-only operations count as 0.5 panel).'
+              : 'Total de piezas de chapa y pintura registradas (difuminar cuenta automáticamente como 0,5 pieza).'
+          }
         />
       </RejillaDatos>
 
       {/* SECTION 1 & 2: Detailed Total Parts Spent + Monthly Spend & Discount Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Detailed Parts Spend Accounting Breakdown (5 cols) */}
-        <section className="lg:col-span-5 tarjeta overflow-hidden">
+        <section className="lg:col-span-5 tarjeta group">
           <div className="px-5 py-4 border-b border-[var(--line)]">
             <h2 className="text-[15px] font-semibold text-[var(--ink)]">
               {lang === 'en'
@@ -677,6 +698,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 : 'Desde el PVP bruto hasta el total con IVA, separando recibidos y en camino.'}
             </p>
           </div>
+          <CardHoverTip
+            text={
+              lang === 'en'
+                ? 'Calculated from real supplier orders & discounts — use "Export summary" above for your accountant.'
+                : 'Calculado con tus pedidos y descuentos reales — pulsa «Exportar resumen» arriba para tu gestoría.'
+            }
+          />
 
           <div className="divide-y divide-[var(--line-soft)] text-[13px]">
             <div className="px-5 py-3 flex items-center justify-between gap-4">
@@ -759,8 +787,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         </section>
 
         {/* Monthly Parts Spend Trend Table (7 cols) */}
-        <section className="lg:col-span-7 tarjeta overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+        <section className="lg:col-span-7 tarjeta group overflow-hidden">
+          <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Monthly parts spend' : 'Gasto mensual en recambios'}
@@ -771,10 +799,14 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                   : 'Evolución mensual de compras, ahorro por descuento y total con IVA.'}
               </p>
             </div>
-            <span className="font-data text-[12px] text-[var(--muted)] tabular">
-              {metrics.monthlySpend.length}{' '}
-              {lang === 'en' ? 'months' : 'meses'}
-            </span>
+            <ContainerHoverHint
+              text={
+                lang === 'en'
+                  ? 'Use the Year / Month filters above to isolate any month'
+                  : 'Usa los filtros de Año y Mes arriba para aislar cualquier periodo'
+              }
+              className="hidden sm:flex"
+            />
           </div>
 
           {metrics.monthlySpend.length === 0 ? (
@@ -842,14 +874,14 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       </div>
 
       {/* SECTION 3: Detailed Statistics for Each Supplier (Collapsible) */}
-      <section className="tarjeta overflow-hidden">
+      <section className="tarjeta group overflow-hidden">
         <button
           type="button"
           onClick={() => setSuppliersOpen((v) => !v)}
           aria-expanded={suppliersOpen}
           className={`w-full px-5 py-4 ${
             suppliersOpen ? 'border-b border-[var(--line)]' : ''
-          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors`}
+          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
         >
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-[var(--muted)] shrink-0">
@@ -860,9 +892,19 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
-              </h2>
+              <div className="flex items-center gap-3 flex-wrap">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                  {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
+                </h2>
+                <ContainerHoverHint
+                  text={
+                    lang === 'en'
+                      ? 'Click header to expand or collapse · Compare real average discounts per supplier'
+                      : 'Pulsa para desplegar o plegar · Compara qué proveedor te da mejor descuento real'
+                  }
+                  className="hidden md:flex"
+                />
+              </div>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
                   ? 'Volume, average & range of discounts, savings, delivery speed, and delays. Click a row to inspect orders.'
@@ -1049,7 +1091,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       </section>
 
       {/* SECTION 4: Statistics for Each Car Part (Collapsible) */}
-      <section className="tarjeta overflow-hidden">
+      <section className="tarjeta group overflow-hidden">
         <div
           className={`px-5 py-4 ${
             partsOpen ? 'border-b border-[var(--line)]' : ''
@@ -1059,7 +1101,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             type="button"
             onClick={() => setPartsOpen((v) => !v)}
             aria-expanded={partsOpen}
-            className="flex items-center gap-3 text-left min-w-0 flex-1 group"
+            className="flex items-center gap-3 text-left min-w-0 flex-1 cursor-pointer"
           >
             <span className="text-[var(--muted)] group-hover:text-[var(--ink)] shrink-0">
               {partsOpen ? (
@@ -1069,9 +1111,19 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
-              </h2>
+              <div className="flex items-center gap-3 flex-wrap">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                  {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
+                </h2>
+                <ContainerHoverHint
+                  text={
+                    lang === 'en'
+                      ? 'Click to expand · See which supplier gives you the lowest price per recurring part'
+                      : 'Pulsa para desplegar · Mira qué recambista te sale más barato en cada pieza'
+                  }
+                  className="hidden md:flex"
+                />
+              </div>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
                   ? 'Frequency, average net cost, supplier discount, best supplier, and total spend per part.'
@@ -1221,14 +1273,14 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       </section>
 
       {/* SECTION 5: Bodywork by Workers (Collapsible) */}
-      <section className="tarjeta overflow-hidden">
+      <section className="tarjeta group overflow-hidden">
         <button
           type="button"
           onClick={() => setWorkersOpen((v) => !v)}
           aria-expanded={workersOpen}
           className={`w-full px-5 py-4 ${
             workersOpen ? 'border-b border-[var(--line)]' : ''
-          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors`}
+          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
         >
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-[var(--muted)] shrink-0">
@@ -1239,9 +1291,19 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
-              </h2>
+              <div className="flex items-center gap-3 flex-wrap">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                  {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
+                </h2>
+                <ContainerHoverHint
+                  text={
+                    lang === 'en'
+                      ? 'Click to expand · Tracks panels completed per technician (blend = 0.5)'
+                      : 'Pulsa para desplegar · Mide piezas reales por chapista y pintor (difuminado = 0,5)'
+                  }
+                  className="hidden md:flex"
+                />
+              </div>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
                   ? 'Open vs. completed sheets, total panels (blend = 0.5), and operation split per technician.'

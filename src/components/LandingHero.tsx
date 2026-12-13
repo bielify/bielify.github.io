@@ -220,8 +220,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         </div>
 
         {/* Interactive Product Preview Window (Cal.com Framed macOS Browser Aesthetic) */}
-        <div className="mt-12 sm:mt-16 rounded-[28px] bg-gradient-to-b from-[#f1f2f4] via-[#eaedf0] to-[#e3e6ea] p-3 sm:p-6 lg:p-8 ring-1 ring-black/[0.06]">
-          <div className="rounded-3xl bg-white ring-1 ring-black/[0.08] shadow-[0_20px_50px_rgba(13,15,18,0.10)] overflow-hidden">
+        <div className="mt-12 sm:mt-16 rounded-[18px] bg-gradient-to-b from-[#f1f2f4] via-[#eaedf0] to-[#e3e6ea] p-3 sm:p-6 lg:p-8 ring-1 ring-black/[0.06]">
+          <div className="rounded-[14px] bg-white ring-1 ring-black/[0.08] shadow-[0_20px_50px_rgba(13,15,18,0.10)] overflow-hidden">
             {/* macOS Window Chrome */}
             <div className="h-11 px-4 bg-[#fafafa] border-b border-[#eceef2] flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -269,7 +269,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         key={veh.plate}
                         type="button"
                         onClick={() => setSelectedIdx(idx)}
-                        className={`w-full text-left p-3 rounded-2xl transition-all cursor-pointer ${
+                        className={`w-full text-left p-3 rounded-[10px] transition-all cursor-pointer ${
                           active
                             ? 'bg-white ring-1 ring-[#111315]/15 shadow-[0_4px_14px_rgba(13,15,18,0.06)]'
                             : 'bg-transparent hover:bg-white/80 ring-1 ring-transparent hover:ring-black/[0.05]'
@@ -372,7 +372,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     {activeVeh.quotes.map((qt) => (
                       <div
                         key={qt.supplier}
-                        className={`px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 ${
+                        className={`px-3.5 py-2.5 rounded-[10px] flex items-center justify-between gap-2 ${
                           qt.best
                             ? 'bg-white ring-1 ring-[#1d4ed8]/60 shadow-[0_2px_10px_rgba(29,78,216,0.08)]'
                             : 'bg-[#f4f4f5]/80'
@@ -407,7 +407,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               {/* Column 3: Bodywork + WhatsApp + ERP Handoff */}
               <div className="lg:col-span-3 p-4 sm:p-5 bg-[#fcfcfd] flex flex-col justify-between gap-4">
                 <div className="space-y-3">
-                  <div className="p-3 rounded-2xl bg-white ring-1 ring-black/[0.06] space-y-1.5">
+                  <div className="p-3 rounded-[10px] bg-white ring-1 ring-black/[0.06] space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.05em] text-[#69707b]">
                       <span>{lang === 'en' ? 'Bodywork sheet' : 'Hoja de chapa'}</span>
                       <FileText className="w-3.5 h-3.5 text-[#1d4ed8]" />
@@ -420,7 +420,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     </p>
                   </div>
 
-                  <div className="p-3 rounded-2xl bg-white ring-1 ring-black/[0.06] space-y-1.5">
+                  <div className="p-3 rounded-[10px] bg-white ring-1 ring-black/[0.06] space-y-1.5">
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#15803d]">
                       <MessageSquare className="w-3.5 h-3.5" />
                       <span>{lang === 'en' ? '1-click WhatsApp' : 'WhatsApp listo'}</span>

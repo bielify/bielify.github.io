@@ -245,7 +245,7 @@ export const NewInspectionSheet: React.FC<{
             return (
               <div
                 key={idx}
-                className="p-3 rounded-2xl bg-[var(--surface-subtle)]/75 space-y-2"
+                className="p-3 rounded-[10px] bg-[var(--surface-subtle)]/75 space-y-2"
               >
                 <div className="flex items-center gap-2">
                   <input

@@ -709,13 +709,13 @@ export const PeritacionImportSheet: React.FC<{
                     fileInputRef.current?.click();
                   }
                 }}
-                className={`rounded-3xl border border-dashed p-10 text-center cursor-pointer transition-colors ${
+                className={`rounded-[14px] border border-dashed p-10 text-center cursor-pointer transition-colors ${
                   dragging
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]/40'
                     : 'border-[var(--field-border)] bg-[var(--bg)]/50 hover:border-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]'
                 }`}
               >
-                <div className="w-11 h-11 rounded-2xl bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-3.5">
+                <div className="w-11 h-11 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-3.5">
                   <Upload className="w-5 h-5 text-[var(--ink-secondary)]" />
                 </div>
                 <div className="text-[15px] font-semibold text-[var(--ink)]">

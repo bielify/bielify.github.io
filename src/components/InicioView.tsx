@@ -44,6 +44,7 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
+import { ContainerHoverHint } from './HintTooltip';
 import { Matricula } from './Matricula';
 
 interface InicioViewProps {
@@ -590,7 +591,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 key={step.num}
                 type="button"
                 onClick={step.onClick}
-                className="group text-left rounded-2xl bg-[var(--surface-subtle)]/75 hover:bg-[var(--surface-subtle)] p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer ring-1 ring-black/[0.04] hover:ring-black/[0.10]"
+                className="group text-left rounded-[10px] bg-[var(--surface-subtle)]/75 hover:bg-[var(--surface-subtle)] p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer ring-1 ring-black/[0.04] hover:ring-black/[0.10]"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
@@ -668,7 +669,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 className="tarjeta tarjeta-pulsable p-5 text-left flex flex-col justify-between gap-3 cursor-pointer group"
               >
                 <div className="space-y-2.5">
-                  <div className="w-9 h-9 rounded-2xl bg-[var(--accent-soft)] grid place-items-center">
+                  <div className="w-9 h-9 rounded-[10px] bg-[var(--accent-soft)] grid place-items-center">
                     {g.icon}
                   </div>
                   <div className="text-[15px] font-semibold text-[var(--ink)] flex items-center justify-between gap-2">
@@ -779,6 +780,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
           etiqueta={t.carsInShop}
           valor={vehicles.length}
           nota={`${inspecciones.length} ${lang === 'en' ? 'active inspections' : 'inspecciones registradas'}`}
+          pista={
+            lang === 'en'
+              ? 'Vehicles with an open inspection or ordered parts. Click to open Inspections.'
+              : 'Coches con inspección abierta o piezas pedidas. Pulsa para abrir Inspecciones.'
+          }
           onClick={() => onNavigate('inspecciones')}
         />
         <TarjetaDato
@@ -794,6 +800,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
               ? 'No overdue parts'
               : 'Sin piezas con retraso'
           }
+          pista={
+            lang === 'en'
+              ? 'Tasks waiting on you right now: overdue deliveries (+5d), unquoted parts, or quotes ready to order.'
+              : 'Tareas urgentes pendientes: entregas con retraso (+5 días), piezas sin precio o listas para pedir.'
+          }
           onClick={() => onNavigate('pedidos')}
         />
         <TarjetaDato
@@ -804,6 +815,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
               ? `${pendingOrders.length} ${pendingOrders.length === 1 ? 'part' : 'parts'} · incl. VAT`
               : `${pendingOrders.length} ${pendingOrders.length === 1 ? 'pieza' : 'piezas'} · con IVA`
           }
+          pista={
+            lang === 'en'
+              ? 'Total real supplier cost (incl. 21% VAT) of parts already ordered and waiting for delivery.'
+              : 'Importe real (con IVA 21 %) de los recambios ya pedidos que aún no han llegado al taller.'
+          }
           onClick={() => onNavigate('pedidos')}
         />
         <TarjetaDato
@@ -812,6 +828,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
           nota={`${formatPanelCount(totalOpenPanels, lang)} ${
             lang === 'en' ? 'body panels assigned' : 'piezas de carrocería asignadas'
           }`}
+          pista={
+            lang === 'en'
+              ? 'Active body & paint work orders assigned to technicians (blend counts as 0.5 panel).'
+              : 'Hojas activas de chapa y pintura asignadas a técnicos (difuminar cuenta 0,5 pieza).'
+          }
           onClick={() => onNavigate('trabajos')}
         />
       </RejillaDatos>
@@ -821,12 +842,22 @@ export const InicioView: React.FC<InicioViewProps> = ({
         {/* Left Primary Column (8 cols) */}
         <div className="lg:col-span-8 space-y-6 min-w-0">
           {/* Action Queue: Needs Attention */}
-          <section className="tarjeta overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {t.attention}
-              </h2>
-              <span className="font-data text-[12px] text-[var(--muted)] tabular">
+          <section className="tarjeta group overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
+                  {t.attention}
+                </h2>
+                <ContainerHoverHint
+                  text={
+                    lang === 'en'
+                      ? 'Click any row to jump straight to that vehicle’s quote or overdue order'
+                      : 'Pulsa cualquier fila para ir directo a pedir precio, pedir pieza o reclamar retraso'
+                  }
+                  className="hidden sm:flex"
+                />
+              </div>
+              <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
                 {attentionItems.length}
               </span>
             </div>
@@ -846,7 +877,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => onNavigate(item.target, item.plate)}
-                    className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors group`}
+                    className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors group/row`}
                   >
                     {/* Matrícula primero (columna fija para que los textos queden alineados) y luego el texto */}
                     <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
@@ -868,7 +899,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         </div>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[var(--faint)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-[var(--faint)] group-hover/row:text-[var(--ink)] group-hover/row:translate-x-0.5 transition-all shrink-0" />
                   </button>
                 ))}
               </div>
@@ -876,12 +907,22 @@ export const InicioView: React.FC<InicioViewProps> = ({
           </section>
 
           {/* Vehicles in Workshop Pipeline Table */}
-          <section className="tarjeta overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-4">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {t.carsInShop}
-              </h2>
-              <span className="font-data text-[12px] text-[var(--muted)] tabular">
+          <section className="tarjeta group overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
+                  {t.carsInShop}
+                </h2>
+                <ContainerHoverHint
+                  text={
+                    lang === 'en'
+                      ? 'Click any vehicle to open its unified dossier (bay, key, WhatsApp & ERP export)'
+                      : 'Pulsa cualquier coche para abrir su ficha completa (ubicación, llave, WhatsApp y CSV)'
+                  }
+                  className="hidden sm:flex"
+                />
+              </div>
+              <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
                 {vehicles.length} {lang === 'en' ? 'vehicles' : 'vehículos'}
               </span>
             </div>

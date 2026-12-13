@@ -32,6 +32,7 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
+import { CardHoverTip } from './HintTooltip';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 
@@ -295,7 +296,16 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
       />
 
       {/* Main Flat Inspections List */}
-      <section className="tarjeta overflow-hidden">
+      <section className="tarjeta group">
+        {filtered.length > 0 && (
+          <CardHoverTip
+            text={
+              lang === 'en'
+                ? 'Click a vehicle to compare supplier quotes with VAT, "Order" to move it to Orders, or "Dossier" for bay & WhatsApp.'
+                : 'Pulsa un coche para comparar precios con IVA, «Pedir» para pasarlo a Pedidos o «Ficha» para zona y WhatsApp.'
+            }
+          />
+        )}
         {filtered.length === 0 ? (
           <div className="px-6 py-12 text-center max-w-md mx-auto">
             <h3 className="text-[16px] font-semibold text-[var(--ink)]">
@@ -324,7 +334,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
             )}
           </div>
         ) : (
-          <div className="divide-y divide-[var(--line)]">
+          <div className="divide-y divide-[var(--line)] rounded-[14px] overflow-hidden">
             {filtered.map((insp) => {
               const isOpen = expandedIds.has(insp.id);
               const orderedCount = insp.piezas.filter((p) => p.estado === 'pedido').length;
@@ -580,7 +590,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             const isSelected =
                                               !isOrdered && chosenQuote?.id === qt.id;
 
-                                            const rowClasses = `w-full grid grid-cols-[minmax(0,1fr)_auto_minmax(108px,auto)] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left transition-all ${
+                                            const rowClasses = `w-full grid grid-cols-[minmax(0,1fr)_auto_minmax(108px,auto)] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-left transition-all ${
                                               isOrdered
                                                 ? isBest
                                                   ? 'bg-[var(--surface)] shadow-[0_1px_8px_rgba(13,15,18,0.06)]'
@@ -764,7 +774,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                         <td colSpan={3} className="py-3">
                                           <form
                                             onSubmit={submitQuote}
-                                            className="p-3 rounded-2xl bg-[var(--surface-subtle)]/70 shadow-[0_1px_6px_rgba(13,15,18,0.05)] space-y-2"
+                                            className="p-3 rounded-[10px] bg-[var(--surface-subtle)]/70 shadow-[0_1px_6px_rgba(13,15,18,0.05)] space-y-2"
                                           >
                                             <div className="flex flex-wrap items-end gap-3">
                                               <label className="flex-1 min-w-[160px] text-[12px] text-[var(--muted)]">
@@ -851,7 +861,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           return (
                             <form
                               onSubmit={(e) => submitPart(e, insp.id)}
-                              className="w-full p-3 rounded-2xl bg-[var(--surface-subtle)]/70 space-y-2.5"
+                              className="w-full p-3 rounded-[10px] bg-[var(--surface-subtle)]/70 space-y-2.5"
                             >
                               <div className="flex flex-wrap items-center gap-2">
                                 <input

@@ -13,6 +13,7 @@ import {
 import { COPY, isoDaysAgo } from '../data/seedData';
 import { CitaCalendario, Lang } from '../types/bielify';
 import { buildAppointmentWaMessage, buildWhatsAppUrl } from '../utils/companion';
+import { CardHoverTip } from './HintTooltip';
 import { Matricula } from './Matricula';
 
 interface CalendarioViewProps {
@@ -422,7 +423,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
         <section
           className={`${
             vista === 'mes' ? 'lg:col-span-8' : 'lg:col-span-12'
-          } tarjeta overflow-hidden`}
+          } tarjeta group`}
         >
           {/* Cabecera interior del calendario: periodo, selector Año/Mes/Semana/Día y navegación */}
           <div className="px-5 py-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
@@ -482,6 +483,14 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
             </div>
           </div>
 
+          <CardHoverTip
+            text={
+              lang === 'en'
+                ? 'Click any day or time slot to schedule a car drop-off, or switch Year / Month / Week / Day above.'
+                : 'Pulsa cualquier día o franja para añadir una cita, o cambia entre Año, Mes, Semana y Día arriba.'
+            }
+          />
+
           {/* ===================== AÑO (12 meses) ===================== */}
           {vista === 'ano' && (() => {
             const year = cursor.getFullYear();
@@ -506,7 +515,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   return (
                     <div
                       key={mIdx}
-                      className="rounded-3xl bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] p-3.5 flex flex-col gap-2"
+                      className="rounded-[14px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] p-3.5 flex flex-col gap-2"
                     >
                       <button
                         type="button"
@@ -775,7 +784,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           key={c.id}
                           c={c}
                           {...tarjetaProps}
-                          className="rounded-3xl bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.09)] px-4 py-3.5"
+                          className="rounded-[14px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.09)] px-4 py-3.5"
                         />
                       ))}
                     </div>
@@ -788,7 +797,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
         {/* Agenda del día seleccionado: solo en «Mes» (en Semana y Día el calendario ya enseña las citas) */}
         {vista === 'mes' && (
-          <aside className="lg:col-span-4 tarjeta overflow-hidden">
+          <aside className="lg:col-span-4 tarjeta group">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">{selectedDayLabel}</h2>
@@ -806,12 +815,19 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenNewCita(selectedDate)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
               </button>
             </div>
+            <CardHoverTip
+              text={
+                lang === 'en'
+                  ? 'Click "Create inspection" when the vehicle arrives, or tap any card to reschedule.'
+                  : 'Pulsa «Crear inspección» cuando llegue el coche al taller, o toca una cita para editarla.'
+              }
+            />
 
             {dayCitas.length === 0 ? (
               <div className="px-5 py-10 text-center">
@@ -827,7 +843,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-[var(--line-soft)]">
+              <div className="divide-y divide-[var(--line-soft)] rounded-b-[14px] overflow-hidden">
                 {dayCitas.map((c) => (
                   <TarjetaCita
                     key={c.id}

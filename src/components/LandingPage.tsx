@@ -211,16 +211,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
   return (
     <div className="min-h-screen bg-white text-[#111315] flex flex-col">
-      {/* Floating Frosted Navigation Bar */}
-      <header className="sticky top-3 z-40 px-3 sm:px-5">
-        <div className="max-w-[1200px] mx-auto h-14 px-4 sm:px-5 rounded-full bg-[#f4f4f5]/85 backdrop-blur-md ring-1 ring-black/[0.07] shadow-[0_2px_14px_rgba(17,19,21,0.04)] flex items-center justify-between gap-4">
+      {/* Full-Width Edge-to-Edge Navigation Bar with Bottom Divider */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-black/[0.08]">
+        <div className="max-w-[1200px] mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Left: Wordmark */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center text-left whitespace-nowrap shrink-0 cursor-pointer pl-1"
+            className="flex items-center text-left whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="font-heading text-[20px] font-bold tracking-[0.04em] text-[#111315] leading-none">
+            <span className="font-heading text-[21px] font-bold tracking-[0.04em] text-[#111315] leading-none">
               BIELIFY
             </span>
           </button>
@@ -263,7 +263,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Right: Language switch + Sign In & Sign Up */}
           <div className="flex items-center gap-2 shrink-0">
             <div
-              className="hidden sm:inline-flex items-center gap-0.5 mr-1 p-0.5 rounded-full bg-white/80 ring-1 ring-black/[0.06] text-[11.5px] font-medium text-[#69707b]"
+              className="hidden sm:inline-flex items-center gap-0.5 mr-1 p-0.5 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.06] text-[11.5px] font-medium text-[#69707b]"
               role="group"
               aria-label={lang === 'en' ? 'Language' : 'Idioma'}
             >
@@ -272,7 +272,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => onChangeLang('es')}
                 className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                   lang === 'es'
-                    ? 'font-semibold text-[#111315] bg-[#f4f4f5]'
+                    ? 'font-semibold text-[#111315] bg-white shadow-2xs'
                     : 'text-[#69707b] hover:text-[#111315]'
                 }`}
               >
@@ -283,7 +283,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => onChangeLang('en')}
                 className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                   lang === 'en'
-                    ? 'font-semibold text-[#111315] bg-[#f4f4f5]'
+                    ? 'font-semibold text-[#111315] bg-white shadow-2xs'
                     : 'text-[#69707b] hover:text-[#111315]'
                 }`}
               >
@@ -315,9 +315,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
 
-        {/* Mobile Nav Drawer */}
+        {/* Mobile Nav Drawer (flush edge-to-edge) */}
         {mobileNavOpen && (
-          <div className="md:hidden max-w-[1200px] mx-auto mt-2 rounded-3xl bg-white/95 backdrop-blur-md ring-1 ring-black/[0.08] shadow-lg px-3 py-3 space-y-1">
+          <div className="md:hidden bg-white border-t border-black/[0.06] px-4 py-3 space-y-1">
             <button
               type="button"
               onClick={() => scrollToSection('about')}
@@ -450,7 +450,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               ].map((item) => (
                 <div
                   key={item.num}
-                  className="rounded-3xl bg-[#f4f4f5]/75 ring-1 ring-black/[0.06] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start"
+                  className="rounded-[14px] bg-[#f4f4f5]/75 ring-1 ring-black/[0.06] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start"
                 >
                   <div className="sm:col-span-5 flex items-center gap-2.5">
                     <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-white ring-1 ring-black/[0.08] font-data text-[11px] font-semibold text-[#111315] tabular shrink-0">
@@ -496,7 +496,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               const plan = PLANS.pro;
               const pricing = getPlanPrice('pro', 'monthly');
               return (
-                <section className="rounded-3xl bg-white ring-1 ring-black/[0.09] shadow-[0_20px_50px_-24px_rgba(17,19,21,0.14)] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <section className="rounded-[14px] bg-white ring-1 ring-black/[0.09] shadow-[0_20px_50px_-24px_rgba(17,19,21,0.14)] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                   {/* Left: Price + CTAs */}
                   <div className="lg:col-span-5 space-y-6">
                     <div>
@@ -549,7 +549,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
 
                   {/* Right: Clean All-Inclusive Checklist Well */}
-                  <div className="lg:col-span-7 rounded-2xl bg-[#f4f4f5]/80 ring-1 ring-black/[0.05] p-6 sm:p-7 space-y-4">
+                  <div className="lg:col-span-7 rounded-[10px] bg-[#f4f4f5]/80 ring-1 ring-black/[0.05] p-6 sm:p-7 space-y-4">
                     <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
                       {lang === 'en'
                         ? 'Everything included from day one'
@@ -642,7 +642,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             aria-hidden="true"
           />
 
-          <div className="relative z-10 w-full max-w-md bg-white rounded-3xl ring-1 ring-black/[0.08] overflow-hidden shadow-2xl animate-fade-in">
+          <div className="relative z-10 w-full max-w-md bg-white rounded-[14px] ring-1 ring-black/[0.08] overflow-hidden shadow-2xl animate-fade-in">
             <div className="px-6 py-4 border-b border-black/[0.07] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="font-heading text-[18px] font-bold tracking-[0.04em] text-[#111315]">
