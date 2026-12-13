@@ -1,5 +1,16 @@
-import React, { useState } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { HelpCircle, Info } from 'lucide-react';
+
+const HintsContext = createContext<boolean>(true);
+
+export const HintsProvider: React.FC<{
+  showHints: boolean;
+  children: React.ReactNode;
+}> = ({ showHints, children }) => (
+  <HintsContext.Provider value={showHints}>{children}</HintsContext.Provider>
+);
+
+export const useShowHints = () => useContext(HintsContext);
 
 /**
  * Subtle hover-revealed hint pill for card/section headers.
@@ -10,6 +21,9 @@ export const ContainerHoverHint: React.FC<{
   text: string;
   className?: string;
 }> = ({ text, className = '' }) => {
+  const showHints = useShowHints();
+  if (!showHints) return null;
+
   return (
     <div
       className={`pointer-events-none flex items-center gap-1.5 text-[12px] text-[var(--accent-ink)] bg-[var(--accent-soft)] px-2.5 py-1 rounded-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 min-w-0 max-w-full ${className}`}
@@ -23,7 +37,7 @@ export const ContainerHoverHint: React.FC<{
 
 /**
  * Overlap-free, in-flow footer hint strip placed at the bottom of major
- * containers (Inspections, Orders, Work area, Calendar, Analytics).
+ * containers (Inspections, Orders, Work area, Calendar, Analytics, Home).
  * Quiet at rest so cards stay calm; gently illuminates in accent tint when
  * hovering the container — zero overlay on adjacent text, tabs, or dropdowns.
  */
@@ -31,6 +45,9 @@ export const CardHoverTip: React.FC<{
   text: string;
   className?: string;
 }> = ({ text, className = '' }) => {
+  const showHints = useShowHints();
+  if (!showHints) return null;
+
   return (
     <div
       role="note"

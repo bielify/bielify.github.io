@@ -12,6 +12,7 @@ import {
   PeritacionImportConfirmPayload,
   PeritacionImportSheet,
 } from './components/PeritacionImportSheet';
+import { HintsProvider } from './components/HintTooltip';
 import { InteractiveTour } from './components/InteractiveTour';
 import {
   AppointmentSheet,
@@ -178,6 +179,30 @@ export default function App() {
   const setTheme = (_next: ThemeId) => {};
   const setDensity = (_next: DensityMode) => {};
   const [lang, setLang] = useState<Lang>(initial.lang);
+  const [showHints, setShowHints] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('bielify_show_hints_v1') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const handleSetShowHints = (next: boolean) => {
+    setShowHints(next);
+    try {
+      localStorage.setItem('bielify_show_hints_v1', next ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
+    showToast(
+      next
+        ? lang === 'en'
+          ? 'Helpful hints enabled.'
+          : 'Consejos de ayuda activados.'
+        : lang === 'en'
+        ? 'Helpful hints hidden. You can re-enable them in Home or Settings.'
+        : 'Consejos ocultos. Puedes volver a activarlos en Inicio o Ajustes.'
+    );
+  };
   const [operatorName, setOperatorName] = useState<string>(initial.operatorName);
   const [plan, setPlan] = useState<PlanId>(initial.plan);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>(initial.billingCycle);
@@ -996,7 +1021,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[var(--bg)] text-[var(--ink)]">
+    <HintsProvider showHints={showHints}>
+      <div className="min-h-screen flex bg-[var(--bg)] text-[var(--ink)]">
       <Sidebar
         active={active}
         onSelect={(s) => handleNavigate(s)}
@@ -1026,7 +1052,10 @@ export default function App() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenMobile={() => setMobileMenuOpen(true)}
-          onHome={() => handleNavigate('inicio')}
+          onHome={() => {
+            handleNavigate('inicio');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           onOpenTour={() => setTourOpen(true)}
           lang={lang}
         />
@@ -1062,6 +1091,8 @@ export default function App() {
               onClearDemo={canSyncCloud() ? undefined : handleClearDemo}
               onOpenTour={() => setTourOpen(true)}
               cloudSynced={cloudSynced}
+              showHints={showHints}
+              onToggleHints={() => handleSetShowHints(!showHints)}
             />
           )}
 
@@ -1292,6 +1323,8 @@ export default function App() {
               signedInEmail={account.email}
               onSyncNow={() => void syncFromCloud(false)}
               onSignOut={handleSignOut}
+              showHints={showHints}
+              onChangeShowHints={handleSetShowHints}
             />
           )}
 
@@ -1517,6 +1550,7 @@ export default function App() {
           )}
         </div>
       )}
-    </div>
+      </div>
+    </HintsProvider>
   );
 }

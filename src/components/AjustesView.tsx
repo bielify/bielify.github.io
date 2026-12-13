@@ -22,6 +22,8 @@ interface AjustesViewProps {
   signedInEmail?: string;
   onSyncNow?: () => void;
   onSignOut?: () => void;
+  showHints?: boolean;
+  onChangeShowHints?: (show: boolean) => void;
 }
 
 export const AjustesView: React.FC<AjustesViewProps> = ({
@@ -32,6 +34,8 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   sesionIniciada = false,
   signedInEmail,
   onSignOut,
+  showHints = true,
+  onChangeShowHints,
 }) => {
   const t = COPY[lang];
   const [nameInput, setNameInput] = useState(operatorName);
@@ -47,8 +51,8 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
         titulo={t.nav.ajustes}
         descripcion={
           lang === 'en'
-            ? 'Operator name and application language.'
-            : 'Nombre del operario e idioma de la aplicación.'
+            ? 'Operator name, application language, and interface hints.'
+            : 'Nombre del operario, idioma de la aplicación y consejos de ayuda.'
         }
       />
 
@@ -118,6 +122,45 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             </button>
           </div>
         </div>
+
+        {onChangeShowHints && (
+          <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="text-[14px] font-medium text-[var(--ink)]">
+                {lang === 'en' ? 'Helpful hints' : 'Consejos de ayuda'}
+              </div>
+              <div className="text-[12px] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'Show quick explanations at the bottom of cards and metrics.'
+                  : 'Muestra explicaciones rápidas en el pie de cada tarjeta y cifra.'}
+              </div>
+            </div>
+            <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
+              <button
+                type="button"
+                onClick={() => onChangeShowHints(true)}
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                  showHints
+                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {lang === 'en' ? 'On' : 'Activados'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeShowHints(false)}
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                  !showHints
+                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {lang === 'en' ? 'Off' : 'Desactivados'}
+              </button>
+            </div>
+          </div>
+        )}
 
         {sesionIniciada && onSignOut && (
           <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">

@@ -37,9 +37,9 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="font-heading text-[21px] font-bold tracking-[0.04em] text-[var(--ink)] whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-heading text-[22px] font-bold tracking-[-0.025em] text-[var(--ink)] whitespace-nowrap shrink-0 cursor-pointer hover:underline underline-offset-4"
           >
-            BIELIFY
+            Bielify
           </button>
 
           <div className="flex items-center gap-5 shrink-0">

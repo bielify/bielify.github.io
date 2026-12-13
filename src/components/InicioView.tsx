@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  Eye,
+  EyeOff,
   HelpCircle,
   KeyRound,
   MapPin,
@@ -65,6 +67,8 @@ interface InicioViewProps {
   onClearDemo?: () => void;
   onOpenTour?: () => void;
   cloudSynced?: boolean;
+  showHints?: boolean;
+  onToggleHints?: () => void;
 }
 
 interface VehiclePipeline {
@@ -107,6 +111,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
   onClearDemo,
   onOpenTour,
   cloudSynced = false,
+  showHints = true,
+  onToggleHints,
 }) => {
   const t = COPY[lang];
   const q = searchQuery.trim().toLowerCase();
@@ -550,12 +556,45 @@ export const InicioView: React.FC<InicioViewProps> = ({
     },
   ];
 
+  const hintsToggleBtn = onToggleHints ? (
+    <button
+      type="button"
+      onClick={onToggleHints}
+      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+      title={
+        showHints
+          ? lang === 'en'
+            ? 'Hide card hints across the app'
+            : 'Ocultar los consejos de ayuda en toda la app'
+          : lang === 'en'
+          ? 'Show card hints across the app'
+          : 'Mostrar los consejos de ayuda en toda la app'
+      }
+    >
+      {showHints ? (
+        <EyeOff className="w-3.5 h-3.5 text-[var(--muted)]" />
+      ) : (
+        <Eye className="w-3.5 h-3.5 text-[var(--accent)]" />
+      )}
+      <span>
+        {showHints
+          ? lang === 'en'
+            ? 'Hide hints'
+            : 'Ocultar consejos'
+          : lang === 'en'
+          ? 'Show hints'
+          : 'Mostrar consejos'}
+      </span>
+    </button>
+  ) : null;
+
   if (isEmptyWorkshop && !q) {
     return (
       <div className="space-y-6 animate-fade-in">
         <CabeceraPagina
           titulo={todayFormatted}
           descripcion={t.greeting}
+          accionesExtra={hintsToggleBtn}
           accion={{
             etiqueta: t.cta.inicio,
             onClick: onNewInspection,
@@ -694,6 +733,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
       <CabeceraPagina
         titulo={todayFormatted}
         descripcion={t.greeting}
+        accionesExtra={hintsToggleBtn}
         accion={{
           etiqueta: t.cta.inicio,
           onClick: onNewInspection,

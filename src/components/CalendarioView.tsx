@@ -77,6 +77,7 @@ const TarjetaCita: React.FC<{
   workshopName: string;
   lang: Lang;
   className: string;
+  compact?: boolean;
   onEdit: (c: CitaCalendario) => void;
   onDelete: (id: string) => void;
   onCreateInspection: (c: CitaCalendario) => void;
@@ -86,6 +87,7 @@ const TarjetaCita: React.FC<{
   workshopName,
   lang,
   className,
+  compact = false,
   onEdit,
   onDelete,
   onCreateInspection,
@@ -101,15 +103,15 @@ const TarjetaCita: React.FC<{
         onEdit(c);
       }
     }}
-    className={`transition-colors cursor-pointer space-y-3 ${className}`}
+    className={`transition-colors cursor-pointer ${className}`}
   >
-    {/* Fila 1: hora y tipo a la izquierda · eliminar discreto a la derecha */}
-    <div className="flex items-center justify-between gap-2">
+    {/* 1. Header bar: time + type badge on left, subtle delete on right */}
+    <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line-soft)]">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[12px] font-semibold text-[var(--ink)] tabular">
           {c.hora}
         </span>
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[11px] font-semibold whitespace-nowrap">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[11.5px] font-semibold whitespace-nowrap">
           {TIPO_LABEL[c.tipo][lang]}
         </span>
       </div>
@@ -121,7 +123,7 @@ const TarjetaCita: React.FC<{
           onDelete(c.id);
         }}
         onKeyDown={(e) => e.stopPropagation()}
-        className="p-1.5 -mr-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] shrink-0 transition-colors"
+        className="p-1.5 -mr-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] shrink-0 transition-colors cursor-pointer"
         aria-label={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
         title={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
       >
@@ -129,40 +131,64 @@ const TarjetaCita: React.FC<{
       </button>
     </div>
 
-    {/* Fila 2: matrícula + coche a la izquierda · cliente + teléfono a la derecha */}
-    <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0 space-y-1.5">
-        <Matricula valor={c.matricula} tamano="md" />
-        <div className="text-[13px] font-semibold text-[var(--ink)] leading-snug">
-          {c.marca}
+    {/* 2. Vehicle + Client structured identity block */}
+    {compact ? (
+      <div className="py-3 space-y-2.5">
+        <div className="space-y-1.5">
+          <Matricula valor={c.matricula} tamano="md" />
+          <div className="text-[14px] font-semibold text-[var(--ink)] leading-snug">
+            {c.marca}
+          </div>
         </div>
-      </div>
 
-      {(c.cliente || c.telefono) && (
-        <div className="text-right shrink-0 space-y-1 max-w-[54%]">
-          {c.cliente && (
-            <div
-              className="text-[13px] font-medium text-[var(--ink-secondary)] leading-snug truncate"
+        {(c.cliente || c.telefono) && (
+          <div className="rounded-[8px] bg-[var(--surface-subtle)]/75 px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
+            <span
+              className="font-medium text-[var(--ink-secondary)] truncate min-w-0"
               title={c.cliente}
             >
-              {c.cliente}
+              {c.cliente || '—'}
+            </span>
+            {c.telefono && (
+              <span className="inline-flex items-center gap-1 font-data text-[var(--muted)] tabular whitespace-nowrap shrink-0">
+                <Phone className="w-3 h-3 text-[var(--faint)] shrink-0" />
+                <span>{c.telefono}</span>
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+    ) : (
+      <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <span className="shrink-0">
+            <Matricula valor={c.matricula} tamano="md" />
+          </span>
+          <div className="min-w-0">
+            <div className="text-[14.5px] font-semibold text-[var(--ink)] leading-snug truncate">
+              {c.marca}
             </div>
-          )}
-          {c.telefono && (
-            <div className="inline-flex items-center justify-end gap-1 font-data text-[12px] text-[var(--muted)] tabular whitespace-nowrap">
-              <Phone className="w-3 h-3 text-[var(--faint)] shrink-0" />
-              <span>{c.telefono}</span>
-            </div>
-          )}
+            {(c.cliente || c.telefono) && (
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12.5px] text-[var(--muted)]">
+                {c.cliente && (
+                  <span className="font-medium text-[var(--ink-secondary)]">{c.cliente}</span>
+                )}
+                {c.telefono && (
+                  <span className="inline-flex items-center gap-1 font-data tabular whitespace-nowrap">
+                    <Phone className="w-3 h-3 text-[var(--faint)] shrink-0" />
+                    <span>{c.telefono}</span>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      )}
-    </div>
+      </div>
+    )}
 
-    {/* Separador horizontal y detalle (motivo + notas) */}
-    <div className="h-px bg-[var(--line-soft)]" aria-hidden="true" />
-
-    <div className="space-y-1">
-      <div className="text-[13px] text-[var(--ink)] leading-snug">{c.motivo}</div>
+    {/* 3. Reason & notes */}
+    <div className="py-3 border-t border-[var(--line-soft)] space-y-1">
+      <div className="text-[13px] font-medium text-[var(--ink)] leading-snug">{c.motivo}</div>
       {c.notas && (
         <div className="text-[12px] text-[var(--muted)] italic leading-snug">
           “{c.notas}”
@@ -170,47 +196,53 @@ const TarjetaCita: React.FC<{
       )}
     </div>
 
-    {/* Acciones Crear inspección, WhatsApp y Ficha debajo del contenido */}
+    {/* 4. Clean aligned action footer */}
     <div
-      className="pt-0.5 flex flex-wrap items-center gap-2"
+      className={`pt-3 border-t border-[var(--line-soft)] ${
+        compact ? 'space-y-2' : 'flex flex-wrap items-center gap-2'
+      }`}
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
     >
       <button
         type="button"
         onClick={() => onCreateInspection(c)}
-        className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+        className={`inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+          compact ? 'w-full' : ''
+        }`}
       >
-        <ClipboardCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
+        <ClipboardCheck className="w-3.5 h-3.5" />
         <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
       </button>
 
-      <a
-        href={buildWhatsAppUrl(
-          c.telefono,
-          buildAppointmentWaMessage(c, workshopName, lang)
-        )}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
-        title={lang === 'en' ? 'Send WhatsApp reminder' : 'Recordatorio por WhatsApp'}
-      >
-        <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
-        <span>WhatsApp</span>
-      </a>
+      <div className={compact ? 'grid grid-cols-2 gap-2' : 'contents'}>
+        <a
+          href={buildWhatsAppUrl(
+            c.telefono,
+            buildAppointmentWaMessage(c, workshopName, lang)
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+          title={lang === 'en' ? 'Send WhatsApp reminder' : 'Recordatorio por WhatsApp'}
+        >
+          <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
+          <span>WhatsApp</span>
+        </a>
 
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpenVehicle(c.matricula);
-        }}
-        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
-        title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
-      >
-        <FileIcon className="w-3 h-3 text-[var(--accent)]" />
-        <span>{lang === 'en' ? 'Dossier' : 'Ficha'}</span>
-      </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenVehicle(c.matricula);
+          }}
+          className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
+          title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
+        >
+          <FileIcon className="w-3.5 h-3.5 text-[var(--accent)]" />
+          <span>{lang === 'en' ? 'Dossier' : 'Ficha'}</span>
+        </button>
+      </div>
     </div>
   </div>
 );
@@ -841,6 +873,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   <TarjetaCita
                     key={c.id}
                     c={c}
+                    compact
                     {...tarjetaProps}
                     className="px-5 py-4 hover:bg-[var(--surface-hover)]"
                   />

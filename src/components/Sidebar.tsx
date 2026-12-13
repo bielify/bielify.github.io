@@ -155,12 +155,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={() => {
             onSelect('inicio');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             onCloseMobile();
           }}
-          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0"
+          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer group"
+          title={lang === 'en' ? 'Go to Home' : 'Ir a Inicio'}
         >
-          <span className="font-heading text-[21px] font-bold tracking-[0.04em] text-[var(--ink)] leading-none">
-            BIELIFY
+          <span className="font-heading text-[22px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-none group-hover:underline underline-offset-4">
+            Bielify
           </span>
         </button>
 

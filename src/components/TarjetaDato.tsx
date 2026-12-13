@@ -1,6 +1,7 @@
 import React from 'react';
 import { HelpCircle, Info } from 'lucide-react';
 import { formatEur } from '../data/seedData';
+import { useShowHints } from './HintTooltip';
 
 // ============================================================
 //  Tarjeta de cifra (resúmenes de Inicio, Pedidos y Análisis).
@@ -42,12 +43,15 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
   tono = 'normal',
   onClick,
 }) => {
+  const showHints = useShowHints();
+  const visiblePista = showHints ? pista : undefined;
+
   const contenido = (
     <>
       <div className="p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <div className="text-[13px] text-[var(--muted)] font-medium truncate">{etiqueta}</div>
-          {pista && (
+          {visiblePista && (
             <HelpCircle
               className="w-3.5 h-3.5 text-[var(--faint)] group-hover:text-[var(--accent)] transition-colors shrink-0"
               aria-hidden="true"
@@ -65,13 +69,13 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
         {nota && <div className="mt-2 text-[12px] leading-snug text-[var(--faint)]">{nota}</div>}
       </div>
 
-      {pista && (
+      {visiblePista && (
         <div
           role="note"
           className="px-4 sm:px-5 py-2 border-t border-[var(--line-soft)] bg-[var(--surface-subtle)]/40 group-hover:bg-[var(--accent-soft)]/70 group-focus-visible:bg-[var(--accent-soft)]/70 flex items-start gap-1.5 text-[11.5px] leading-snug text-[var(--faint)] group-hover:text-[var(--accent-ink)] group-focus-visible:text-[var(--accent-ink)] transition-colors duration-200 whitespace-normal"
         >
           <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--faint)] group-hover:text-[var(--accent)] group-focus-visible:text-[var(--accent)] transition-colors duration-200" />
-          <span>{pista}</span>
+          <span>{visiblePista}</span>
         </div>
       )}
     </>
