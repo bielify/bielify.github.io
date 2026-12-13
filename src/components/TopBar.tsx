@@ -1,5 +1,5 @@
 import React from 'react';
-import { Menu, Search, X } from 'lucide-react';
+import { HelpCircle, Menu, Search, X } from 'lucide-react';
 import { COPY } from '../data/seedData';
 import { Lang, NavSection } from '../types/bielify';
 
@@ -9,6 +9,7 @@ interface TopBarProps {
   onSearchChange: (q: string) => void;
   onOpenMobile: () => void;
   onHome: () => void;
+  onOpenTour?: () => void;
   lang: Lang;
 }
 
@@ -18,6 +19,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSearchChange,
   onOpenMobile,
   onHome,
+  onOpenTour,
   lang,
 }) => {
   const t = COPY[lang];
@@ -39,7 +41,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={onHome}
-              className="hidden sm:inline text-[var(--muted)] hover:text-[var(--ink)] hover:underline underline-offset-2"
+              title={lang === 'en' ? 'Go to Home' : 'Ir a Inicio'}
+              className="hidden sm:inline font-heading font-semibold tracking-[-0.015em] text-[var(--muted)] hover:text-[var(--ink)] hover:underline underline-offset-4 transition-colors cursor-pointer"
             >
               Bielify
             </button>
@@ -54,7 +57,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="flex-1 max-w-md min-w-0">
           <div className="relative flex items-center">
             <Search
-              className="w-4 h-4 text-[var(--faint)] absolute left-3 pointer-events-none"
+              className="w-4 h-4 text-[var(--faint)] absolute left-3.5 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -62,7 +65,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full h-9 pl-9 pr-8 rounded-lg bg-[var(--surface-subtle)] border border-transparent focus:border-[var(--field-border)] focus:bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors"
+              className="w-full h-9 pl-10 pr-8 rounded-full bg-[var(--surface-subtle)] border border-transparent focus:border-[var(--field-border)] focus:bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors"
             />
             {searchQuery && (
               <button
@@ -77,6 +80,18 @@ export const TopBar: React.FC<TopBarProps> = ({
           </div>
         </div>
 
+        {/* Zone 3: Replayable Interactive Guide button */}
+        {onOpenTour && (
+          <button
+            type="button"
+            onClick={onOpenTour}
+            className="ml-auto inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            title={lang === 'en' ? 'Start interactive guide' : 'Ver guía interactiva'}
+          >
+            <HelpCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />
+            <span className="hidden sm:inline">{lang === 'en' ? 'Guide' : 'Guía'}</span>
+          </button>
+        )}
       </div>
     </header>
   );

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
-import { Check, Cloud, Database, LogOut, RefreshCw, RotateCcw } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { COPY } from '../data/seedData';
 import { BackupSnapshot, DensityMode, Lang, ThemeId } from '../types/bielify';
 
@@ -16,62 +16,29 @@ interface AjustesViewProps {
   backups: BackupSnapshot[];
   onCreateBackup: () => void;
   onRestoreBackup: (id: string) => void;
-  /** Sin sesión (modo demo) solamente: con el taller real no se ofrece. */
   onResetDemo?: () => void;
   cloudSynced?: boolean;
-  /** Hay sesión del taller aunque la última carga haya fallado. */
   sesionIniciada?: boolean;
   signedInEmail?: string;
   onSyncNow?: () => void;
   onSignOut?: () => void;
+  showHints?: boolean;
+  onChangeShowHints?: (show: boolean) => void;
 }
 
-const THEMES: {
-  id: ThemeId;
-  name: string;
-  descEs: string;
-  descEn: string;
-  swatches: [string, string, string, string];
-}[] = [
-  {
-    id: 'stone',
-    name: 'Warm Stone',
-    descEs: 'Identidad Bielify refinada: piedra neutra, blanco limpio y acento ámbar.',
-    descEn: 'Refined Bielify identity: warm neutral stone, crisp white, amber accent.',
-    swatches: ['#F6F6F3', '#FFFFFF', '#141512', '#D98A1C'],
-  },
-  {
-    id: 'carbon',
-    name: 'Garage Carbon',
-    descEs: 'Modo oscuro de alto contraste pensado para pantallas de taller.',
-    descEn: 'High-contrast dark console tailored for low-glare workshop displays.',
-    swatches: ['#0E1012', '#16191D', '#F3F4F6', '#F0A840'],
-  },
-];
-
 export const AjustesView: React.FC<AjustesViewProps> = ({
-  theme,
-  onChangeTheme,
-  density,
-  onChangeDensity,
   lang,
   onChangeLang,
   operatorName,
   onChangeOperator,
-  backups,
-  onCreateBackup,
-  onRestoreBackup,
-  onResetDemo,
-  cloudSynced = false,
   sesionIniciada = false,
   signedInEmail,
-  onSyncNow,
   onSignOut,
+  showHints = true,
+  onChangeShowHints,
 }) => {
   const t = COPY[lang];
   const [nameInput, setNameInput] = useState(operatorName);
-  // Confirmación en el sitio antes de restaurar (id de la copia o 'demo')
-  const [confirmar, setConfirmar] = useState<string | null>(null);
 
   const saveName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,17 +47,16 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
 
   return (
     <div className="space-y-6 max-w-4xl animate-fade-in">
-      {/* Cabecera común (sin botón principal: «Crear copia» está en su apartado) */}
       <CabeceraPagina
         titulo={t.nav.ajustes}
         descripcion={
           lang === 'en'
-            ? 'Language, who uses this device and backups.'
-            : 'Idioma, quién usa este dispositivo y copias de seguridad.'
+            ? 'Operator name, application language, and interface hints.'
+            : 'Nombre del operario, idioma de la aplicación y consejos de ayuda.'
         }
       />
 
-      {/* Device Preferences */}
+      {/* Client Preferences */}
       <section className="tarjeta divide-y divide-[var(--line-soft)]">
         <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -109,11 +75,11 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
               placeholder={lang === 'en' ? 'Your name' : 'Tu nombre'}
-              className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] w-40"
+              className="h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] w-40"
             />
             <button
               type="submit"
-              className="h-9 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+              className="h-9 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] cursor-pointer"
             >
               {lang === 'en' ? 'Save' : 'Guardar'}
             </button>
@@ -135,7 +101,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeLang('es')}
-              className={`px-3 py-1.5 rounded-full text-[13px] transition-colors ${
+              className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
                 lang === 'es'
                   ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -146,7 +112,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <button
               type="button"
               onClick={() => onChangeLang('en')}
-              className={`px-3 py-1.5 rounded-full text-[13px] transition-colors ${
+              className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
                 lang === 'en'
                   ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                   : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -157,174 +123,64 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
           </div>
         </div>
 
-        <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="text-[14px] font-medium text-[var(--ink)] flex items-center gap-2">
-              <Cloud
-                className={`w-4 h-4 ${
-                  cloudSynced
-                    ? 'text-[var(--st-ok)]'
-                    : sesionIniciada
-                    ? 'text-[var(--st-late)]'
-                    : 'text-[var(--muted)]'
-                }`}
-              />
-              <span>
-                {cloudSynced
-                  ? lang === 'en'
-                    ? 'Supabase cloud sync active'
-                    : 'Sincronización Supabase activa'
-                  : sesionIniciada
-                  ? lang === 'en'
-                    ? 'Workshop data not loaded'
-                    : 'Datos del taller sin cargar'
-                  : lang === 'en'
-                  ? 'Local browser mode'
-                  : 'Modo local del navegador'}
-              </span>
+        {onChangeShowHints && (
+          <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="text-[14px] font-medium text-[var(--ink)]">
+                {lang === 'en' ? 'Helpful hints' : 'Consejos de ayuda'}
+              </div>
+              <div className="text-[12px] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'Show quick explanations at the bottom of cards and metrics.'
+                  : 'Muestra explicaciones rápidas en el pie de cada tarjeta y cifra.'}
+              </div>
             </div>
-            <div className="text-[12px] text-[var(--muted)] mt-0.5">
-              {cloudSynced
-                ? signedInEmail ||
-                  (lang === 'en'
-                    ? 'Changes are shared in real time across workshop devices.'
-                    : 'Los cambios se comparten en tiempo real entre dispositivos del taller.')
-                : sesionIniciada
-                ? lang === 'en'
-                  ? 'The last load from Supabase failed. Copies and restores are paused until it loads.'
-                  : 'La última carga desde Supabase falló. Las copias y restauraciones esperan hasta que carguen.'
-                : lang === 'en'
-                ? 'Sign in from the landing page to sync with your Supabase workshop database.'
-                : 'Inicia sesión desde la portada para sincronizar con la base de datos Supabase del taller.'}
-            </div>
-          </div>
-          {(cloudSynced || sesionIniciada) && (
-            <div className="flex items-center gap-2">
-              {onSyncNow && (
-                <button
-                  type="button"
-                  onClick={onSyncNow}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink)]"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>{lang === 'en' ? 'Sync now' : 'Sincronizar'}</span>
-                </button>
-              )}
-              {onSignOut && (
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--st-late-bg)] hover:text-[var(--st-late)] text-[12px] font-medium text-[var(--muted)]"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>{lang === 'en' ? 'Sign out' : 'Cerrar sesión'}</span>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Backups & Demo Reset */}
-      <section className="tarjeta overflow-hidden">
-        <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-              {lang === 'en' ? 'Workshop backups' : 'Copias de seguridad'}
-            </h2>
-            <p className="text-[12px] text-[var(--muted)]">
-              {lang === 'en'
-                ? 'Save a copy of your data before big changes, and go back to it if something goes wrong.'
-                : 'Guarda una copia de tus datos antes de cambios grandes y vuelve a ella si algo sale mal.'}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {onResetDemo && (
+            <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
               <button
                 type="button"
-                onClick={() => setConfirmar('demo')}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+                onClick={() => onChangeShowHints(true)}
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                  showHints
+                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>{lang === 'en' ? 'Reset sample data' : 'Restaurar datos demo'}</span>
+                {lang === 'en' ? 'On' : 'Activados'}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={onCreateBackup}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)]"
-            >
-              <Database className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Create backup' : 'Crear copia'}</span>
-            </button>
-          </div>
-        </div>
-
-        {confirmar === 'demo' && onResetDemo && (
-          <div className="px-5 py-3 border-b border-[var(--line)] bg-[var(--st-warn-bg)] flex flex-wrap items-center justify-between gap-3 text-[13px]">
-            <span className="text-[var(--ink)]">
-              {lang === 'en'
-                ? 'Replace everything with the sample data? Your current data will be lost.'
-                : '¿Cambiar todo por los datos de demostración? Se perderán los datos actuales.'}
-            </span>
-            <span className="flex gap-2">
-              <button type="button" onClick={() => setConfirmar(null)} className="px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Cancel' : 'Cancelar'}
+              <button
+                type="button"
+                onClick={() => onChangeShowHints(false)}
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                  !showHints
+                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {lang === 'en' ? 'Off' : 'Desactivados'}
               </button>
-              <button type="button" onClick={() => { setConfirmar(null); onResetDemo(); }} className="px-3 py-1 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold">
-                {lang === 'en' ? 'Yes, reset' : 'Sí, cambiar'}
-              </button>
-            </span>
+            </div>
           </div>
         )}
 
-        {backups.length === 0 ? (
-          <div className="px-5 py-6 text-[13px] text-[var(--muted)]">
-            {lang === 'en'
-              ? 'No manual snapshots created yet.'
-              : 'Todavía no hay copias creadas en esta sesión.'}
-          </div>
-        ) : (
-          <div className="divide-y divide-[var(--line-soft)]">
-            {backups.map((b) => (
-              <div
-                key={b.id}
-                className="px-5 py-3 flex items-center justify-between gap-4 text-[13px]"
-              >
-                <div>
-                  <div className="font-medium text-[var(--ink)]">{b.etiqueta}</div>
-                  <div className="text-[12px] text-[var(--muted)] font-data">
-                    {b.createdAt} · {b.inspeccionesCount}{' '}
-                    {lang === 'en' ? 'inspections' : b.inspeccionesCount === 1 ? 'inspección' : 'inspecciones'} ·{' '}
-                    {b.pedidosCount} {lang === 'en' ? 'orders' : b.pedidosCount === 1 ? 'pedido' : 'pedidos'} ·{' '}
-                    {b.hojasCount} {lang === 'en' ? 'work orders' : b.hojasCount === 1 ? 'hoja' : 'hojas'}
-                  </div>
-                </div>
-                {confirmar === b.id ? (
-                  <span className="flex flex-wrap items-center justify-end gap-2">
-                    <span className="text-[12px] text-[var(--ink-secondary)]">
-                      {lang === 'en'
-                        ? 'Your current data will be replaced by this backup.'
-                        : 'Los datos actuales se cambiarán por los de esta copia.'}
-                    </span>
-                    <button type="button" onClick={() => setConfirmar(null)} className="px-3 py-1 rounded-full border border-[var(--field-border)] text-[12px] font-semibold text-[var(--ink)]">
-                      {lang === 'en' ? 'Cancel' : 'Cancelar'}
-                    </button>
-                    <button type="button" onClick={() => { setConfirmar(null); onRestoreBackup(b.id); }} className="px-3 py-1 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold">
-                      {lang === 'en' ? 'Yes, restore' : 'Sí, restaurar'}
-                    </button>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmar(b.id)}
-                    className="shrink-0 px-3 py-1 rounded-full border border-[var(--field-border)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)]"
-                  >
-                    {lang === 'en' ? 'Restore' : 'Restaurar'}
-                  </button>
-                )}
+        {sesionIniciada && onSignOut && (
+          <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="text-[14px] font-medium text-[var(--ink)]">
+                {lang === 'en' ? 'Workshop account' : 'Cuenta del taller'}
               </div>
-            ))}
+              <div className="text-[12px] text-[var(--muted)] mt-0.5">
+                {signedInEmail ||
+                  (lang === 'en' ? 'Signed in to your workshop.' : 'Sesión activa en tu taller.')}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--st-late-bg)] hover:text-[var(--st-late)] text-[12px] font-medium text-[var(--muted)] cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>{lang === 'en' ? 'Sign out' : 'Cerrar sesión'}</span>
+            </button>
           </div>
         )}
       </section>

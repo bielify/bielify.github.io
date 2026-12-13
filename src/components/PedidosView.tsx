@@ -39,6 +39,7 @@ import {
   formatZoneLabel,
   normalizePlate,
 } from '../utils/companion';
+import { CardHoverTip } from './HintTooltip';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
@@ -1098,12 +1099,22 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           etiqueta={lang === 'en' ? 'Orders' : 'Pedidos'}
           valor={summaryStats.orderCount}
           nota={lang === 'en' ? 'shown in this view' : 'en esta vista'}
+          pista={
+            lang === 'en'
+              ? 'Total part orders matching your active tab and supplier/date filters.'
+              : 'Número total de recambios pedidos que coinciden con la pestaña y filtros activos.'
+          }
         />
         {filter === 'recibidos' ? (
           <TarjetaDato
             etiqueta={lang === 'en' ? 'Vehicles' : 'Vehículos'}
             valor={summaryStats.vehicleCount}
             nota={lang === 'en' ? 'in the period' : 'en el periodo'}
+            pista={
+              lang === 'en'
+                ? 'Distinct cars that received parts in this view.'
+                : 'Coches distintos que han recibido recambios en esta vista.'
+            }
           />
         ) : (
           <TarjetaDato
@@ -1111,51 +1122,75 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             valor={summaryStats.lateCount}
             tono={summaryStats.lateCount > 0 ? 'retraso' : 'normal'}
             nota={lang === 'en' ? 'waiting more than 5 days' : 'más de 5 días esperando'}
+            pista={
+              lang === 'en'
+                ? 'Waiting over 5 days. Use WhatsApp on any row to chase the supplier.'
+                : 'Llevan más de 5 días sin llegar. Reclama por WhatsApp en cada pedido.'
+            }
           />
         )}
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Net total' : 'Total neto'}
           importe={summaryStats.baseTotal}
           nota={lang === 'en' ? 'base, excl. VAT' : 'base, sin IVA'}
+          pista={
+            lang === 'en'
+              ? 'Net supplier cost after discounts, before 21% VAT.'
+              : 'Importe neto tras tus descuentos de recambista, sin IVA.'
+          }
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Total incl. VAT' : 'Total con IVA'}
           importe={summaryStats.vatTotal}
           nota={lang === 'en' ? '21% VAT included' : 'IVA 21% incluido'}
+          pista={
+            lang === 'en'
+              ? 'Final supplier cost incl. 21% VAT for the orders shown.'
+              : 'Importe final con IVA 21 % de los pedidos mostrados.'
+          }
         />
       </RejillaDatos>
 
       {/* Main Orders Content: Collapsible Month Archive (Recibidos / Todos) OR Direct List */}
       {filtered.length === 0 ? (
         <section className="tarjeta px-6 py-12 text-center">
-          <p className="text-[14px] text-[var(--muted)]">
-            {hasActiveFilters || q
-              ? t.emptySearch
-              : lang === 'en'
-              ? 'No orders in this filter.'
-              : 'No hay pedidos en este filtro.'}
-          </p>
-          {hasActiveFilters ? (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Reset filters' : 'Quitar filtros'}</span>
-            </button>
-          ) : (
-            !q && (
+          <div className="max-w-md mx-auto">
+            <h3 className="text-[16px] font-semibold text-[var(--ink)]">
+              {hasActiveFilters || q
+                ? t.emptySearch
+                : lang === 'en'
+                ? 'No part orders yet'
+                : 'Todavía no hay pedidos de recambios'}
+            </h3>
+            {!hasActiveFilters && !q && (
+              <p className="mt-1.5 text-[13.5px] text-[var(--muted)] leading-relaxed">
+                {lang === 'en'
+                  ? 'Every part ordered from Inspections (or added here) stays grouped by vehicle. Bielify automatically flags orders waiting over 5 days.'
+                  : 'Cada pieza que pidas desde Inspecciones (o añadas aquí) queda agrupada por coche. Bielify avisa en rojo si un recambio tarda más de 5 días.'}
+              </p>
+            )}
+            {hasActiveFilters ? (
               <button
                 type="button"
-                onClick={onOpenNewOrder}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                onClick={clearFilters}
+                className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>{t.cta.pedidos}</span>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Reset filters' : 'Quitar filtros'}</span>
               </button>
-            )
-          )}
+            ) : (
+              !q && (
+                <button
+                  type="button"
+                  onClick={onOpenNewOrder}
+                  className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{t.cta.pedidos}</span>
+                </button>
+              )
+            )}
+          </div>
         </section>
       ) : useMonthArchive ? (
         <div className="space-y-4">
@@ -1164,13 +1199,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             return (
               <section
                 key={bucket.key}
-                className="tarjeta overflow-hidden"
+                className="tarjeta group overflow-hidden"
               >
                 <button
                   type="button"
                   onClick={() => toggleMonth(bucket.key, idx)}
                   aria-expanded={open}
-                  className="w-full px-5 py-3.5 flex items-center justify-between gap-4 bg-[var(--surface)] hover:bg-[var(--surface-hover)] transition-colors text-left"
+                  className="w-full px-5 py-3.5 flex items-center justify-between gap-4 bg-[var(--surface)] hover:bg-[var(--surface-hover)] transition-colors text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-[var(--muted)] shrink-0">
@@ -1180,11 +1215,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                         <ChevronRight className="w-4 h-4" />
                       )}
                     </span>
-                    <div className="flex items-baseline gap-2.5 flex-wrap min-w-0">
-                      <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                    <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+                      <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
                         {bucket.label}
                       </h2>
-                      <span className="text-[12px] text-[var(--muted)]">
+                      <span className="text-[12px] text-[var(--muted)] shrink-0">
                         {bucket.vehicleCount}{' '}
                         {lang === 'en'
                           ? bucket.vehicleCount === 1
@@ -1222,15 +1257,29 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       : renderGroupedByVehicle(bucket.orders, bucket.key)}
                   </div>
                 )}
+                <CardHoverTip
+                  text={
+                    lang === 'en'
+                      ? 'Click the month header above to expand or collapse archived orders.'
+                      : 'Pulsa la cabecera del mes arriba para abrir o plegar el archivo de pedidos.'
+                  }
+                />
               </section>
             );
           })}
         </div>
       ) : (
-        <section className="tarjeta overflow-hidden">
+        <section className="tarjeta group overflow-hidden">
           {viewMode === 'table'
             ? renderFlatTable(filtered)
             : renderGroupedByVehicle(filtered, filter)}
+          <CardHoverTip
+            text={
+              lang === 'en'
+                ? 'Click a car row to see ordered parts, tap "Received" when delivered, or send WhatsApp on delays over 5 days.'
+                : 'Pulsa un coche para ver sus piezas pedidas, marca «Recibido» al llegar o usa WhatsApp si supera 5 días.'
+            }
+          />
         </section>
       )}
 

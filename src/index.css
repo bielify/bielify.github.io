@@ -83,9 +83,9 @@
 }
 
 @layer base {
-  /* Toda la app en Barlow (la Condensed solo en la placa de matrícula) */
+  /* Texto general en DM Sans, titulares en Outfit (Barlow Condensed solo en matrícula) */
   html {
-    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
     background-color: var(--bg);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -118,7 +118,7 @@
   h4,
   h5,
   h6 {
-    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+    font-family: 'Outfit', 'DM Sans', system-ui, -apple-system, sans-serif;
   }
 
   button:focus-visible,
@@ -131,15 +131,19 @@
   }
 }
 
+.font-heading {
+  font-family: 'Outfit', 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
 .font-plate {
-  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
+  font-family: 'Barlow Condensed', 'DM Sans', sans-serif;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .font-data {
-  /* Importes, referencias y VIN: la misma letra que el texto, con cifras alineadas */
-  font-family: 'Barlow', system-ui, sans-serif;
+  /* Importes, referencias y VIN: DM Sans con cifras alineadas */
+  font-family: 'DM Sans', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -147,14 +151,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tarjeta de la app: blanca, esquinas de 10 px, sombra flotante y líneas interiores con 16 px de margen.
+/* Tarjeta de la app: blanca, esquinas nítidas de 16 px (múltiplo de 4), sombra flotante y líneas interiores con 16 px de margen.
    En la capa «components» para que las utilidades de Tailwind puedan matizarla. */
 @layer components {
   .tarjeta {
+    position: relative;
     background: var(--surface);
     border: 0;
-    border-radius: 10px;
+    border-radius: 16px;
     box-shadow: var(--sombra-tarjeta);
+  }
+  .tarjeta.hoja-a4 {
+    border-radius: 8px;
   }
   .tarjeta-pulsable {
     transition: box-shadow 0.15s ease;
@@ -164,6 +172,9 @@
   }
   @media (max-width: 639px) {
     .tarjeta {
+      border-radius: 12px;
+    }
+    .tarjeta.hoja-a4 {
       border-radius: 8px;
     }
   }

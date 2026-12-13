@@ -17,100 +17,67 @@ export interface PlanDefinition {
   features: PlanFeatureItem[];
 }
 
-export const ANNUAL_DISCOUNT_RATE = 0.15;
+export const SINGLE_PLAN_MONTHLY_EUR = 20;
+export const ANNUAL_DISCOUNT_RATE = 0;
 
+export const SINGLE_PLAN_FEATURES: PlanFeatureItem[] = [
+  {
+    labelEs: 'Tablero diario «Hoy», ubicaciones y control de llaves',
+    labelEn: 'Daily "Today" board, bay locations & key tracking',
+    included: true,
+  },
+  {
+    labelEs: 'Inspecciones ilimitadas y comparativa de recambistas con IVA',
+    labelEn: 'Unlimited inspections & supplier quote comparison incl. VAT',
+    included: true,
+  },
+  {
+    labelEs: 'Pedidos agrupados por vehículo con alertas de retraso (+5 días)',
+    labelEn: 'Parts orders grouped by car with overdue (+5d) alerts',
+    included: true,
+  },
+  {
+    labelEs: 'Hojas A4 de chapa y pintura (esquema 18 zonas y difuminado 0,5)',
+    labelEn: 'A4 bodywork sheets (18-zone car schematic & 0.5 blend)',
+    included: true,
+  },
+  {
+    labelEs: 'Importación automática de peritaciones PDF (Audatex, GT Motive)',
+    labelEn: 'AI insurance appraisal PDF import (Audatex, GT Motive)',
+    included: true,
+  },
+  {
+    labelEs: 'Avisos por WhatsApp en 1 clic a clientes y recambistas',
+    labelEn: '1-click WhatsApp updates for clients & suppliers',
+    included: true,
+  },
+  {
+    labelEs: 'Calendario europeo 24 h, análisis completo y exportación CSV para ERP',
+    labelEn: '24h European calendar, full analytics & ERP billing CSV export',
+    included: true,
+  },
+  {
+    labelEs: 'Sin límites de coches ni usuarios · Copias de seguridad incluidas',
+    labelEn: 'Unlimited cars & team members · Backups included',
+    included: true,
+  },
+];
+
+const UNIFIED_PLAN: PlanDefinition = {
+  id: 'pro',
+  nameEs: 'Plan Único Taller',
+  nameEn: 'All-in-One Workshop',
+  audienceEs: 'Todo Bielify desbloqueado por una tarifa plana mensual, sin permanencia.',
+  audienceEn: 'Every Bielify feature unlocked for one flat monthly price, cancel anytime.',
+  monthlyEur: SINGLE_PLAN_MONTHLY_EUR,
+  recommended: true,
+  features: SINGLE_PLAN_FEATURES,
+};
+
+// Backwards-compatible map so legacy saved plans ('starter' | 'pro') both resolve to the single €20 plan
 export const PLANS: Record<PlanId, PlanDefinition> = {
-  starter: {
-    id: 'starter',
-    nameEs: 'Taller Base',
-    nameEn: 'Starter',
-    audienceEs: 'Para talleres independientes que organizan su día a día',
-    audienceEn: 'For independent workshops organizing daily operations',
-    monthlyEur: 19,
-    features: [
-      {
-        labelEs: 'Resumen diario e Inspecciones de vehículos',
-        labelEn: 'Daily overview & Vehicle inspections',
-        included: true,
-      },
-      {
-        labelEs: 'Comparativa de precios de proveedores con IVA',
-        labelEn: 'Supplier quote comparison incl. VAT',
-        included: true,
-      },
-      {
-        labelEs: 'Pedidos de recambios con archivo por año y mes',
-        labelEn: 'Parts orders with year & month archive',
-        included: true,
-      },
-      {
-        labelEs: 'Hojas de trabajo de chapa y esquema del vehículo',
-        labelEn: 'Bodywork work orders & 18-zone car schematic',
-        included: true,
-      },
-      {
-        labelEs: 'Calendario europeo 24 h y copias de seguridad',
-        labelEn: '24-hour workshop calendar & local backups',
-        included: true,
-      },
-      {
-        labelEs: 'Análisis de gastos, descuentos y rendimiento',
-        labelEn: 'Spend, supplier discount & worker analytics',
-        included: false,
-      },
-      {
-        labelEs: 'Importación automática de peritaciones PDF con IA',
-        labelEn: 'AI insurance appraisal PDF import',
-        included: false,
-      },
-      {
-        labelEs: 'Exportación de resúmenes financieros en CSV',
-        labelEn: 'Financial summary CSV export',
-        included: false,
-      },
-    ],
-  },
-  pro: {
-    id: 'pro',
-    nameEs: 'Taller Pro',
-    nameEn: 'Pro',
-    audienceEs: 'Para talleres con aseguradoras y control total de márgenes',
-    audienceEn: 'For bodyshops working with insurers and tracking margins',
-    monthlyEur: 35,
-    recommended: true,
-    features: [
-      {
-        labelEs: 'Todo lo incluido en Taller Base sin límites',
-        labelEn: 'Everything in Starter with full access',
-        included: true,
-      },
-      {
-        labelEs: 'Análisis completo: gasto en piezas y descuentos reales',
-        labelEn: 'Full Analytics: total parts spend & supplier discounts',
-        included: true,
-      },
-      {
-        labelEs: 'Estadísticas detalladas por proveedor, pieza y trabajador',
-        labelEn: 'Per-supplier, per-part & technician bodywork stats',
-        included: true,
-      },
-      {
-        labelEs: 'Importación automática de peritaciones PDF (Audatex, GT Motive)',
-        labelEn: 'AI insurance appraisal PDF import (Audatex, GT Motive)',
-        included: true,
-      },
-      {
-        labelEs: 'Creación automática de Hoja de trabajo desde el PDF',
-        labelEn: 'Automatic bodywork work order from appraisal PDF',
-        included: true,
-      },
-      {
-        labelEs: 'Exportación de resúmenes financieros en CSV',
-        labelEn: 'Financial summary CSV export',
-        included: true,
-      },
-    ],
-  },
+  starter: UNIFIED_PLAN,
+  pro: UNIFIED_PLAN,
 };
 
 export interface ComparisonRow {
@@ -123,97 +90,14 @@ export interface ComparisonRow {
   starterIncluded: boolean;
 }
 
-export const PLAN_COMPARISON_ROWS: ComparisonRow[] = [
-  {
-    featureEs: 'Inspecciones y comparativa de proveedores',
-    featureEn: 'Inspections & supplier quote comparison',
-    starterEs: 'Incluido',
-    starterEn: 'Included',
-    proEs: 'Incluido',
-    proEn: 'Included',
-    starterIncluded: true,
-  },
-  {
-    featureEs: 'Pedidos de recambios y archivo histórico (año/mes)',
-    featureEn: 'Parts orders & historical archive (year/month)',
-    starterEs: 'Incluido',
-    starterEn: 'Included',
-    proEs: 'Incluido',
-    proEn: 'Included',
-    starterIncluded: true,
-  },
-  {
-    featureEs: 'Hojas de trabajo con esquema de 18 zonas',
-    featureEn: 'Work orders with 18-zone bodywork schematic',
-    starterEs: 'Incluido',
-    starterEn: 'Included',
-    proEs: 'Incluido',
-    proEn: 'Included',
-    starterIncluded: true,
-  },
-  {
-    featureEs: 'Calendario europeo 24 h (08:00–20:00)',
-    featureEn: '24-hour European calendar (08:00–20:00)',
-    starterEs: 'Incluido',
-    starterEn: 'Included',
-    proEs: 'Incluido',
-    proEn: 'Included',
-    starterIncluded: true,
-  },
-  {
-    featureEs: 'Análisis de gasto, descuentos y proveedores',
-    featureEn: 'Spend, discount & supplier analytics',
-    starterEs: 'Bloqueado',
-    starterEn: 'Locked',
-    proEs: 'Completo',
-    proEn: 'Full access',
-    starterIncluded: false,
-  },
-  {
-    featureEs: 'Estadísticas por pieza y chapa por trabajador',
-    featureEn: 'Per-part stats & bodywork by technician',
-    starterEs: 'Bloqueado',
-    starterEn: 'Locked',
-    proEs: 'Completo',
-    proEn: 'Full access',
-    starterIncluded: false,
-  },
-  {
-    featureEs: 'Importación automática de peritaciones PDF (IA)',
-    featureEn: 'AI insurance appraisal PDF import',
-    starterEs: 'Bloqueado',
-    starterEn: 'Locked',
-    proEs: 'Ilimitado',
-    proEn: 'Unlimited',
-    starterIncluded: false,
-  },
-  {
-    featureEs: 'Exportación de resúmenes en CSV',
-    featureEn: 'Analytics CSV summary export',
-    starterEs: 'Bloqueado',
-    starterEn: 'Locked',
-    proEs: 'Incluido',
-    proEn: 'Included',
-    starterIncluded: false,
-  },
-];
+export const PLAN_COMPARISON_ROWS: ComparisonRow[] = [];
 
-export function getPlanPrice(planId: PlanId, cycle: BillingCycle) {
-  const baseMonthly = PLANS[planId].monthlyEur;
-  const effectiveMonthly =
-    cycle === 'annual'
-      ? Math.round(baseMonthly * (1 - ANNUAL_DISCOUNT_RATE) * 100) / 100
-      : baseMonthly;
-  const subtotal =
-    cycle === 'annual'
-      ? Math.round(effectiveMonthly * 12 * 100) / 100
-      : effectiveMonthly;
+export function getPlanPrice(_planId: PlanId = 'pro', _cycle: BillingCycle = 'monthly') {
+  const baseMonthly = SINGLE_PLAN_MONTHLY_EUR;
+  const effectiveMonthly = baseMonthly;
+  const subtotal = baseMonthly;
   const vat = Math.round(subtotal * 0.21 * 100) / 100;
   const total = Math.round((subtotal + vat) * 100) / 100;
-  const annualSavings =
-    cycle === 'annual'
-      ? Math.round((baseMonthly * 12 - subtotal) * 100) / 100
-      : 0;
 
   return {
     baseMonthly,
@@ -221,10 +105,10 @@ export function getPlanPrice(planId: PlanId, cycle: BillingCycle) {
     subtotal,
     vat,
     total,
-    annualSavings,
+    annualSavings: 0,
   };
 }
 
-export function getPlanLabel(planId: PlanId, lang: Lang): string {
-  return lang === 'en' ? PLANS[planId].nameEn : PLANS[planId].nameEs;
+export function getPlanLabel(_planId: PlanId, lang: Lang): string {
+  return lang === 'en' ? UNIFIED_PLAN.nameEn : UNIFIED_PLAN.nameEs;
 }

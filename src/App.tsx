@@ -12,7 +12,8 @@ import {
   PeritacionImportConfirmPayload,
   PeritacionImportSheet,
 } from './components/PeritacionImportSheet';
-import { ProUpgradeGate } from './components/ProUpgradeGate';
+import { HintsProvider } from './components/HintTooltip';
+import { InteractiveTour } from './components/InteractiveTour';
 import {
   AppointmentSheet,
   NewInspectionSheet,
@@ -24,16 +25,10 @@ import { SoporteView } from './components/SoporteView';
 import { TopBar } from './components/TopBar';
 import { TrabajosView } from './components/TrabajosView';
 import { VehiculoSheet } from './components/VehiculoSheet';
-import { getPlanLabel } from './data/plans';
 import {
+  createSingleExampleCar,
   daysSince,
-  HISTORICAL_PEDIDOS,
-  INITIAL_CITAS,
-  INITIAL_HOJAS,
-  INITIAL_INSPECCIONES,
-  INITIAL_PEDIDOS,
   INITIAL_PROVEEDORES,
-  INITIAL_UBICACIONES,
   isoDaysAgo,
 } from './data/seedData';
 import {
@@ -82,8 +77,9 @@ import { normalizePlate } from './utils/companion';
 
 const STORAGE_KEY =
   import.meta.env.VITE_BIELIFY_DEMO === '1'
-    ? 'bielify_demo_v1'
-    : 'bielify_redesign_v1';
+    ? 'bielify_demo_v2'
+    : 'bielify_redesign_v2';
+const TOUR_DONE_KEY = 'bielify_tour_done_v1';
 
 interface PersistedState {
   seedVersion?: number;
@@ -107,38 +103,26 @@ const DEFAULT_ACCOUNT: WorkshopAccount = {
   email: 'admin@tallerbielify.es',
 };
 
-const CURRENT_SEED_VERSION = 3;
+const CURRENT_SEED_VERSION = 4;
 
 function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedState>;
-      let loadedPedidos = parsed.pedidos ?? INITIAL_PEDIDOS;
-      if ((parsed.seedVersion ?? 1) < CURRENT_SEED_VERSION) {
-        const existingIds = new Set(loadedPedidos.map((p) => p.id));
-        const missingHistory = HISTORICAL_PEDIDOS.filter((p) => !existingIds.has(p.id));
-        if (missingHistory.length > 0) {
-          loadedPedidos = [...loadedPedidos, ...missingHistory];
-        }
-      }
-      const loadedPlan: PlanId = parsed.plan === 'starter' ? 'starter' : 'pro';
-      const loadedCycle: BillingCycle =
-        parsed.billingCycle === 'annual' ? 'annual' : 'monthly';
       return {
         seedVersion: CURRENT_SEED_VERSION,
-        inspecciones: parsed.inspecciones ?? INITIAL_INSPECCIONES,
-        pedidos: loadedPedidos,
-        hojas: parsed.hojas ?? INITIAL_HOJAS,
-        citas: parsed.citas ?? INITIAL_CITAS,
-        ubicaciones: parsed.ubicaciones ?? INITIAL_UBICACIONES,
-        // «Precision Slate» ya no existe: quien lo tuviera vuelve a Warm Stone.
-        theme: parsed.theme === 'carbon' ? 'carbon' : 'stone',
-        density: parsed.density ?? 'comfortable',
+        inspecciones: parsed.inspecciones ?? [],
+        pedidos: parsed.pedidos ?? [],
+        hojas: parsed.hojas ?? [],
+        citas: parsed.citas ?? [],
+        ubicaciones: parsed.ubicaciones ?? {},
+        theme: 'stone',
+        density: 'comfortable',
         lang: parsed.lang ?? 'es',
         operatorName: parsed.operatorName ?? 'Javi',
-        plan: loadedPlan,
-        billingCycle: loadedCycle,
+        plan: 'pro',
+        billingCycle: 'monthly',
         account: {
           ...DEFAULT_ACCOUNT,
           ...(parsed.account ?? {}),
@@ -146,15 +130,15 @@ function loadState(): PersistedState {
       };
     }
   } catch {
-    // Fallback to initial seed state
+    // Fallback to clean empty state
   }
   return {
     seedVersion: CURRENT_SEED_VERSION,
-    inspecciones: INITIAL_INSPECCIONES,
-    pedidos: INITIAL_PEDIDOS,
-    hojas: INITIAL_HOJAS,
-    citas: INITIAL_CITAS,
-    ubicaciones: INITIAL_UBICACIONES,
+    inspecciones: [],
+    pedidos: [],
+    hojas: [],
+    citas: [],
+    ubicaciones: {},
     theme: 'stone',
     density: 'comfortable',
     lang: 'es',
@@ -178,13 +162,14 @@ export default function App() {
   const [calendarFocusDate, setCalendarFocusDate] = useState<string | undefined>(undefined);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cloudSynced, setCloudSynced] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
 
   const [inspecciones, setInspecciones] = useState<Inspeccion[]>(initial.inspecciones);
   const [pedidos, setPedidos] = useState<Pedido[]>(initial.pedidos);
   const [hojas, setHojas] = useState<HojaTrabajo[]>(initial.hojas);
   const [citas, setCitas] = useState<CitaCalendario[]>(initial.citas);
   const [ubicaciones, setUbicaciones] = useState<Record<string, UbicacionVehiculo>>(
-    initial.ubicaciones ?? INITIAL_UBICACIONES
+    initial.ubicaciones ?? {}
   );
   const [proveedores, setProveedores] = useState<Proveedor[]>(INITIAL_PROVEEDORES);
   const [backups, setBackups] = useState<BackupSnapshot[]>([]);
@@ -194,6 +179,30 @@ export default function App() {
   const setTheme = (_next: ThemeId) => {};
   const setDensity = (_next: DensityMode) => {};
   const [lang, setLang] = useState<Lang>(initial.lang);
+  const [showHints, setShowHints] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('bielify_show_hints_v1') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const handleSetShowHints = (next: boolean) => {
+    setShowHints(next);
+    try {
+      localStorage.setItem('bielify_show_hints_v1', next ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
+    showToast(
+      next
+        ? lang === 'en'
+          ? 'Helpful hints enabled.'
+          : 'Consejos de ayuda activados.'
+        : lang === 'en'
+        ? 'Helpful hints hidden. You can re-enable them in Home or Settings.'
+        : 'Consejos ocultos. Puedes volver a activarlos en Inicio o Ajustes.'
+    );
+  };
   const [operatorName, setOperatorName] = useState<string>(initial.operatorName);
   const [plan, setPlan] = useState<PlanId>(initial.plan);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>(initial.billingCycle);
@@ -210,7 +219,54 @@ export default function App() {
     cycle: initial.billingCycle,
     returnTarget: 'landing',
   });
-  const [pdfUpgradeModalOpen, setPdfUpgradeModalOpen] = useState(false);
+  // Auto-open the 5-step interactive spotlight tour once for fresh demo/local visits
+  useEffect(() => {
+    if (surface !== 'app' || cloudSynced) return;
+    try {
+      if (localStorage.getItem(TOUR_DONE_KEY) !== '1') {
+        const timer = window.setTimeout(() => setTourOpen(true), 350);
+        return () => window.clearTimeout(timer);
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, [surface, cloudSynced]);
+
+  const handleCloseTour = () => {
+    setTourOpen(false);
+    try {
+      localStorage.setItem(TOUR_DONE_KEY, '1');
+    } catch {
+      // Ignore storage write errors
+    }
+  };
+
+  const handleLoadExampleCar = () => {
+    const sample = createSingleExampleCar();
+    setInspecciones(sample.inspecciones);
+    setPedidos(sample.pedidos);
+    setHojas(sample.hojas);
+    setCitas(sample.citas);
+    setUbicaciones(sample.ubicaciones);
+    showToast(
+      lang === 'en'
+        ? 'Loaded 1 example car (6612 HVB · Cupra Formentor VZ).'
+        : 'Coche de ejemplo cargado (6612 HVB · Cupra Formentor VZ).'
+    );
+  };
+
+  const handleClearDemo = () => {
+    setInspecciones([]);
+    setPedidos([]);
+    setHojas([]);
+    setCitas([]);
+    setUbicaciones({});
+    showToast(
+      lang === 'en'
+        ? 'Workspace cleared — ready for your own cars.'
+        : 'Taller vaciado — listo para tus propios coches.'
+    );
+  };
 
   // Active slide-over sheet state
   const [sheet, setSheet] = useState<
@@ -449,9 +505,9 @@ export default function App() {
     showToast(lang === 'en' ? `Palette: ${label}` : `Paleta activa: ${label}`);
   };
 
-  // Cada cambio de sección se apunta en el historial del navegador (sin cambiar
-  // la URL), así funcionan el botón «Atrás» de la barra y el atrás del móvil.
-  const [pasosAtras, setPasosAtras] = useState(0);
+  // Historial propio de secciones para que «Atrás» vuelva exactamente un paso
+  // atrás (tanto en la web como en vistas incrustadas o móvil).
+  const [navHistory, setNavHistory] = useState<{ section: NavSection; plate?: string }[]>([]);
   const irA = (section: NavSection, plate?: string) => {
     setActive(section);
     setFocusedPlate(plate);
@@ -462,44 +518,31 @@ export default function App() {
       irA(section, plate);
       return;
     }
-    window.history.pushState(
-      { bielify: true, section, plate: plate || '', paso: pasosAtras + 1 },
-      '',
-      window.location.href
-    );
-    setPasosAtras((n) => n + 1);
+    setNavHistory((prev) => [
+      ...prev.slice(-49),
+      { section: active, plate: focusedPlate },
+    ]);
     irA(section, plate);
   };
   // Cambio de sección desde una acción (guardar un formulario…): se apunta
   // en el historial sin tocar la búsqueda ni la matrícula enfocada.
   const cambiarSeccion = (section: NavSection) => {
     if (section === active) return;
-    window.history.pushState(
-      { bielify: true, section, plate: '', paso: pasosAtras + 1 },
-      '',
-      window.location.href
-    );
-    setPasosAtras((n) => n + 1);
+    setNavHistory((prev) => [
+      ...prev.slice(-49),
+      { section: active, plate: focusedPlate },
+    ]);
     setActive(section);
   };
   const goBack = () => {
-    if (pasosAtras > 0) window.history.back();
-    else irA('inicio');
+    if (navHistory.length > 0) {
+      const prev = navHistory[navHistory.length - 1];
+      setNavHistory((h) => h.slice(0, -1));
+      irA(prev.section, prev.plate);
+      return;
+    }
+    irA('inicio');
   };
-  useEffect(() => {
-    const alVolver = (e: PopStateEvent) => {
-      const st = e.state as { bielify?: boolean; section?: NavSection; plate?: string; paso?: number } | null;
-      if (st?.bielify && st.section) {
-        irA(st.section, st.plate || undefined);
-        setPasosAtras(st.paso ?? 0);
-      } else {
-        irA('inicio');
-        setPasosAtras(0);
-      }
-    };
-    window.addEventListener('popstate', alVolver);
-    return () => window.removeEventListener('popstate', alVolver);
-  }, []);
 
   // Eliminar con «Deshacer»: se borra al momento y, si se deshace, se vuelve
   // a guardar igual (mismo id, misma posición en la lista).
@@ -623,19 +666,11 @@ export default function App() {
   };
 
   const handleRequestPdfImport = () => {
-    if (plan === 'starter') {
-      setPdfUpgradeModalOpen(true);
-      return;
-    }
     setSheet({ type: 'import-pdf' });
   };
 
-  // Análisis → CSV del resumen (en el plan Starter abre la pantalla de planes)
+  // Análisis → CSV del resumen (incluido en el plan único de 20 €/mes)
   const exportarAnalisis = () => {
-    if (plan === 'starter') {
-      openPaymentScreen('pro', billingCycle, 'app', 'analytics');
-      return;
-    }
     const csv = buildAnalyticsCsv(pedidos, hojas, lang);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -900,8 +935,8 @@ export default function App() {
                 await syncFromCloud(true);
                 showToast(
                   lang === 'en'
-                    ? `Welcome to ${workshopName} (${getPlanLabel(chosenPlan, lang)}).`
-                    : `Bienvenido a ${workshopName} (${getPlanLabel(chosenPlan, lang)}).`
+                    ? `Welcome to ${workshopName}.`
+                    : `Bienvenido a ${workshopName}.`
                 );
                 return;
               }
@@ -909,7 +944,7 @@ export default function App() {
 
             // Local demo fallback when Supabase is disabled (e.g. offline preview)
             if (mode === 'signup') {
-              setPlan(chosenPlan);
+              setPlan('pro');
               setOperatorName(opName);
               setAccount({
                 signedIn: true,
@@ -917,15 +952,15 @@ export default function App() {
                 workshopName,
               });
               if (goToPayment) {
-                openPaymentScreen(chosenPlan, billingCycle, 'landing');
+                openPaymentScreen('pro', billingCycle, 'landing');
                 return;
               }
               setSurface('app');
               window.scrollTo({ top: 0, behavior: 'auto' });
               showToast(
                 lang === 'en'
-                  ? `Welcome to ${workshopName} (${getPlanLabel(chosenPlan, lang)}).`
-                  : `Bienvenido a ${workshopName} (${getPlanLabel(chosenPlan, lang)}).`
+                  ? `Welcome to ${workshopName}.`
+                  : `Bienvenido a ${workshopName}.`
               );
             } else {
               setAccount((prev) => ({
@@ -947,7 +982,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+            className="fixed bottom-5 right-5 z-50 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
           >
             {toast}
           </div>
@@ -976,7 +1011,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+            className="fixed bottom-5 right-5 z-50 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
           >
             {toast}
           </div>
@@ -986,7 +1021,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex bg-[var(--bg)] text-[var(--ink)]">
+    <HintsProvider showHints={showHints}>
+      <div className="min-h-screen flex bg-[var(--bg)] text-[var(--ink)]">
       <Sidebar
         active={active}
         onSelect={(s) => handleNavigate(s)}
@@ -1016,17 +1052,21 @@ export default function App() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenMobile={() => setMobileMenuOpen(true)}
-          onHome={() => handleNavigate('inicio')}
+          onHome={() => {
+            handleNavigate('inicio');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onOpenTour={() => setTourOpen(true)}
           lang={lang}
         />
 
         <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {/* Atrás: arriba a la izquierda del contenido, bajo el menú */}
-          {(active !== 'inicio' || pasosAtras > 0) && (
+          {(active !== 'inicio' || navHistory.length > 0) && (
             <button
               type="button"
               onClick={goBack}
-              className="no-print -mt-2 sm:-mt-4 mb-2 -ml-2 flex w-fit items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors"
+              className="no-print -mt-2 sm:-mt-4 mb-2 -ml-2 flex w-fit items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
               {lang === 'en' ? 'Back' : 'Atrás'}
@@ -1035,6 +1075,7 @@ export default function App() {
           {active === 'inicio' && (
             <InicioView
               onNewInspection={() => setSheet({ type: 'insp' })}
+              onNewWorkOrder={() => setSheet({ type: 'hoja', editing: null })}
               inspecciones={inspecciones}
               pedidos={pedidos}
               hojas={hojas}
@@ -1046,6 +1087,12 @@ export default function App() {
               onNavigate={handleNavigate}
               onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
               onEditCita={(cita) => setSheet({ type: 'cita', editing: cita })}
+              onLoadExampleCar={canSyncCloud() ? undefined : handleLoadExampleCar}
+              onClearDemo={canSyncCloud() ? undefined : handleClearDemo}
+              onOpenTour={() => setTourOpen(true)}
+              cloudSynced={cloudSynced}
+              showHints={showHints}
+              onToggleHints={() => handleSetShowHints(!showHints)}
             />
           )}
 
@@ -1178,26 +1225,17 @@ export default function App() {
             />
           )}
 
-          {active === 'analisis' &&
-            (plan === 'starter' ? (
-              <ProUpgradeGate
-                lang={lang}
-                feature="analytics"
-                onUpgrade={() =>
-                  openPaymentScreen('pro', billingCycle, 'app', 'analytics')
-                }
-              />
-            ) : (
-              <AnalisisView
-                onExport={exportarAnalisis}
-                pedidos={pedidos}
-                inspecciones={inspecciones}
-                hojas={hojas}
-                searchQuery={searchQuery}
-                density={density}
-                lang={lang}
-              />
-            ))}
+          {active === 'analisis' && (
+            <AnalisisView
+              onExport={exportarAnalisis}
+              pedidos={pedidos}
+              inspecciones={inspecciones}
+              hojas={hojas}
+              searchQuery={searchQuery}
+              density={density}
+              lang={lang}
+            />
+          )}
 
           {active === 'ajustes' && (
             <AjustesView
@@ -1279,27 +1317,14 @@ export default function App() {
                   lang === 'en' ? 'Backup restored.' : 'Copia de seguridad restaurada.'
                 );
               }}
-              onResetDemo={
-                canSyncCloud()
-                  ? undefined
-                  : () => {
-                setInspecciones(INITIAL_INSPECCIONES);
-                setPedidos(INITIAL_PEDIDOS);
-                setHojas(INITIAL_HOJAS);
-                setCitas(INITIAL_CITAS);
-                setUbicaciones(INITIAL_UBICACIONES);
-                showToast(
-                  lang === 'en'
-                    ? 'Sample workshop data restored.'
-                    : 'Datos de demostración restaurados.'
-                );
-                    }
-              }
+              onResetDemo={canSyncCloud() ? undefined : handleClearDemo}
               cloudSynced={cloudSynced}
               sesionIniciada={canSyncCloud()}
               signedInEmail={account.email}
               onSyncNow={() => void syncFromCloud(false)}
               onSignOut={handleSignOut}
+              showHints={showHints}
+              onChangeShowHints={handleSetShowHints}
             />
           )}
 
@@ -1492,37 +1517,22 @@ export default function App() {
       )}
 
       {/* Pro Upgrade Modal for PDF Appraisal Import */}
-      {pdfUpgradeModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 no-print"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="fixed inset-0 bg-black/45"
-            onClick={() => setPdfUpgradeModalOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="relative z-10 w-full max-w-2xl">
-            <ProUpgradeGate
-              lang={lang}
-              feature="pdf-import"
-              onDismiss={() => setPdfUpgradeModalOpen(false)}
-              onUpgrade={() => {
-                setPdfUpgradeModalOpen(false);
-                openPaymentScreen('pro', billingCycle, 'app', 'pdf-import');
-              }}
-            />
-          </div>
-        </div>
-      )}
+      {/* 5-Step Interactive Spotlight Onboarding Tour */}
+      <InteractiveTour
+        open={tourOpen}
+        lang={lang}
+        onClose={handleCloseTour}
+        onNavigate={handleNavigate}
+        onNewInspection={() => setSheet({ type: 'insp' })}
+        onLoadExampleCar={canSyncCloud() ? undefined : handleLoadExampleCar}
+      />
 
       {/* Subtle Toast Feedback */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex items-center justify-between gap-4 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+          className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex items-center justify-between gap-4 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
         >
           <span>{toast}</span>
           {toastAccion && (
@@ -1540,6 +1550,7 @@ export default function App() {
           )}
         </div>
       )}
-    </div>
+      </div>
+    </HintsProvider>
   );
 }

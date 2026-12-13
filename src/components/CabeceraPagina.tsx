@@ -15,12 +15,14 @@ interface AccionPrincipal {
   etiqueta: string;
   onClick: () => void;
   icono?: React.ReactNode;
+  dataTour?: string;
 }
 
 interface CabeceraPaginaProps {
   titulo: React.ReactNode;
   descripcion?: React.ReactNode;
   herramientas?: React.ReactNode;
+  accionesExtra?: React.ReactNode;
   accion?: AccionPrincipal;
 }
 
@@ -28,13 +30,15 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
   titulo,
   descripcion,
   herramientas,
+  accionesExtra,
   accion,
 }) => {
   const boton = accion && (
     <button
       type="button"
+      data-tour={accion.dataTour}
       onClick={accion.onClick}
-      className="ml-auto inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
+      className="ml-auto inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
     >
       {accion.icono ?? <Plus className="w-4 h-4 shrink-0" strokeWidth={2.2} />}
       <span>{accion.etiqueta}</span>
@@ -51,7 +55,12 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
           </h1>
           {descripcion && <p className="text-[13px] text-[var(--muted)] mt-0.5">{descripcion}</p>}
         </div>
-        {!herramientas && boton}
+        {!herramientas && (accionesExtra || boton) && (
+          <div className="ml-auto flex items-center gap-2.5 flex-wrap">
+            {accionesExtra}
+            {boton}
+          </div>
+        )}
       </div>
 
       {herramientas && (

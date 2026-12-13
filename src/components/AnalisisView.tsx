@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
+import { CardHoverTip } from './HintTooltip';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
   AlertTriangle,
@@ -637,12 +638,22 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           etiqueta={lang === 'en' ? 'Parts spend' : 'Gasto en piezas'}
           importe={metrics.totalWithVat}
           nota={`${formatEur(metrics.netTotal)} ${t.base} · ${formatEur(metrics.vatAmount)} IVA`}
+          pista={
+            lang === 'en'
+              ? 'Real spend incl. 21% VAT from actual supplier orders.'
+              : 'Gasto real con IVA 21 % según tus pedidos a recambistas.'
+          }
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Discount saved' : 'Ahorro'}
           importe={metrics.discountSavedBase}
           tono="ok"
           nota={`${metrics.effectiveDiscountPct.toFixed(1)}% ${lang === 'en' ? 'effective' : 'efectivo'} · ${metrics.minDiscount}%–${metrics.maxDiscount}%`}
+          pista={
+            lang === 'en'
+              ? 'Saved on list prices from your supplier discounts.'
+              : 'Ahorro sobre el PVP bruto gracias a tus descuentos.'
+          }
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Avg. per part' : 'Ticket medio'}
@@ -650,6 +661,11 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           nota={`${scopedPedidos.length} ${lang === 'en' ? 'orders' : 'pedidos'} · ${metrics.parts.length} ${
             lang === 'en' ? 'distinct parts' : 'piezas distintas'
           }`}
+          pista={
+            lang === 'en'
+              ? 'Average cost per ordered part incl. 21% VAT.'
+              : 'Coste medio por recambio pedido con IVA 21 %.'
+          }
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Bodywork' : 'Carrocería'}
@@ -658,13 +674,18 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           nota={`${scopedHojas.length} ${lang === 'en' ? 'work orders' : 'hojas'} · ${metrics.workers.length} ${
             lang === 'en' ? 'workers' : 'técnicos'
           }`}
+          pista={
+            lang === 'en'
+              ? 'Bodywork panels logged (blend-only counts as 0.5).'
+              : 'Piezas de chapa y pintura (difuminar cuenta 0,5).'
+          }
         />
       </RejillaDatos>
 
       {/* SECTION 1 & 2: Detailed Total Parts Spent + Monthly Spend & Discount Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Detailed Parts Spend Accounting Breakdown (5 cols) */}
-        <section className="lg:col-span-5 tarjeta overflow-hidden">
+        <section className="lg:col-span-5 tarjeta group overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--line)]">
             <h2 className="text-[15px] font-semibold text-[var(--ink)]">
               {lang === 'en'
@@ -756,25 +777,26 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </span>
             </div>
           </div>
+          <CardHoverTip
+            text={
+              lang === 'en'
+                ? 'Based on real supplier orders & discounts — use CSV above for your accountant.'
+                : 'Calculado con tus pedidos y descuentos reales — usa CSV arriba para tu gestoría.'
+            }
+          />
         </section>
 
         {/* Monthly Parts Spend Trend Table (7 cols) */}
-        <section className="lg:col-span-7 tarjeta overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Monthly parts spend' : 'Gasto mensual en recambios'}
-              </h2>
-              <p className="text-[12px] text-[var(--muted)] mt-0.5">
-                {lang === 'en'
-                  ? 'Chronological spend and discount savings per month.'
-                  : 'Evolución mensual de compras, ahorro por descuento y total con IVA.'}
-              </p>
-            </div>
-            <span className="font-data text-[12px] text-[var(--muted)] tabular">
-              {metrics.monthlySpend.length}{' '}
-              {lang === 'en' ? 'months' : 'meses'}
-            </span>
+        <section className="lg:col-span-7 tarjeta group overflow-hidden">
+          <div className="px-5 py-4 border-b border-[var(--line)]">
+            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Monthly parts spend' : 'Gasto mensual en recambios'}
+            </h2>
+            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+              {lang === 'en'
+                ? 'Chronological spend and discount savings per month.'
+                : 'Evolución mensual de compras, ahorro por descuento y total con IVA.'}
+            </p>
           </div>
 
           {metrics.monthlySpend.length === 0 ? (
@@ -838,18 +860,25 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </table>
             </div>
           )}
+          <CardHoverTip
+            text={
+              lang === 'en'
+                ? 'Use the Year and Month filters above to isolate any period.'
+                : 'Usa los filtros de Año y Mes arriba para aislar cualquier periodo.'
+            }
+          />
         </section>
       </div>
 
       {/* SECTION 3: Detailed Statistics for Each Supplier (Collapsible) */}
-      <section className="tarjeta overflow-hidden">
+      <section className="tarjeta group overflow-hidden">
         <button
           type="button"
           onClick={() => setSuppliersOpen((v) => !v)}
           aria-expanded={suppliersOpen}
           className={`w-full px-5 py-4 ${
             suppliersOpen ? 'border-b border-[var(--line)]' : ''
-          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors`}
+          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
         >
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-[var(--muted)] shrink-0">
@@ -1046,10 +1075,17 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             </table>
           </div>
         ))}
+        <CardHoverTip
+          text={
+            lang === 'en'
+              ? 'Click the header above to expand or collapse · Compare real average discounts and delivery speed per supplier.'
+              : 'Pulsa la cabecera arriba para desplegar o plegar · Compara qué proveedor te da mejor descuento real y plazo.'
+          }
+        />
       </section>
 
       {/* SECTION 4: Statistics for Each Car Part (Collapsible) */}
-      <section className="tarjeta overflow-hidden">
+      <section className="tarjeta group overflow-hidden">
         <div
           className={`px-5 py-4 ${
             partsOpen ? 'border-b border-[var(--line)]' : ''
@@ -1059,7 +1095,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             type="button"
             onClick={() => setPartsOpen((v) => !v)}
             aria-expanded={partsOpen}
-            className="flex items-center gap-3 text-left min-w-0 flex-1 group"
+            className="flex items-center gap-3 text-left min-w-0 flex-1 cursor-pointer"
           >
             <span className="text-[var(--muted)] group-hover:text-[var(--ink)] shrink-0">
               {partsOpen ? (
@@ -1218,17 +1254,24 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             </table>
           </div>
         ))}
+        <CardHoverTip
+          text={
+            lang === 'en'
+              ? 'Click the header above to expand or collapse · See which supplier gives you the lowest price on each recurring part.'
+              : 'Pulsa la cabecera arriba para desplegar o plegar · Mira qué recambista te sale más barato en cada pieza.'
+          }
+        />
       </section>
 
       {/* SECTION 5: Bodywork by Workers (Collapsible) */}
-      <section className="tarjeta overflow-hidden">
+      <section className="tarjeta group overflow-hidden">
         <button
           type="button"
           onClick={() => setWorkersOpen((v) => !v)}
           aria-expanded={workersOpen}
           className={`w-full px-5 py-4 ${
             workersOpen ? 'border-b border-[var(--line)]' : ''
-          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors`}
+          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
         >
           <div className="flex items-center gap-3 min-w-0">
             <span className="text-[var(--muted)] shrink-0">
@@ -1433,6 +1476,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         )}
           </>
         )}
+        <CardHoverTip
+          text={
+            lang === 'en'
+              ? 'Click the header above to expand or collapse · Tracks panels completed per technician (blend counts as 0.5).'
+              : 'Pulsa la cabecera arriba para desplegar o plegar · Mide piezas reales por chapista y pintor (difuminado = 0,5).'
+          }
+        />
       </section>
     </div>
   );

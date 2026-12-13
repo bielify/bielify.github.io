@@ -1,15 +1,11 @@
 import React from 'react';
 import {
-  Cloud,
   CreditCard,
   Globe,
-  Lock,
   LogOut,
-  Palette,
   X,
 } from 'lucide-react';
-import { getPlanLabel, PLANS } from '../data/plans';
-import { COPY, formatEur } from '../data/seedData';
+import { COPY } from '../data/seedData';
 import { Lang, NavSection, PlanId, ThemeId } from '../types/bielify';
 import { IconoNav } from './IconosNav';
 
@@ -116,11 +112,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <button
         key={item.id}
         type="button"
+        data-tour={`nav-${item.id}`}
         onClick={() => {
           onSelect(item.id);
           onCloseMobile();
         }}
-        className={`w-full flex items-center gap-3 px-3 py-2 rounded-full text-[14px] transition-colors whitespace-nowrap ${
+        className={`w-full flex items-center gap-3 px-3 py-2 rounded-full text-[14px] transition-colors whitespace-nowrap cursor-pointer ${
           isActive
             ? 'bg-[var(--surface-subtle)] text-[var(--ink)] font-semibold'
             : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] font-medium'
@@ -135,13 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <IconoNav seccion={item.id} activo={isActive} />
         </span>
         <span className="truncate">{item.label}</span>
-        {item.locked && (
-          <Lock
-            className="ml-auto w-3.5 h-3.5 text-[var(--faint)] shrink-0"
-            aria-label={lang === 'en' ? 'Pro feature' : 'Función Pro'}
-          />
-        )}
-        {!item.locked && typeof item.count === 'number' && item.count > 0 && (
+        {typeof item.count === 'number' && item.count > 0 && (
           <span
             className={`ml-auto font-data text-[12px] tabular ${
               item.alert
@@ -164,11 +155,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={() => {
             onSelect('inicio');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             onCloseMobile();
           }}
-          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0"
+          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer group"
+          title={lang === 'en' ? 'Go to Home' : 'Ir a Inicio'}
         >
-          <span className="font-plate text-[22px] font-bold tracking-wide text-[var(--ink)] leading-none">
+          <span className="font-heading text-[21px] font-bold tracking-[0.02em] text-[var(--ink)] leading-none group-hover:underline underline-offset-4">
             BIELIFY
           </span>
         </button>
@@ -224,28 +217,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={() => {
-            onOpenPayment(plan === 'starter' ? 'pro' : plan);
+            onOpenPayment('pro');
             onCloseMobile();
           }}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors"
+          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors cursor-pointer"
         >
           <span className="flex items-center gap-2.5 min-w-0">
             <CreditCard className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span className="truncate font-medium">
-              {getPlanLabel(plan, lang)} ·{' '}
-              <span className="font-data tabular">
-                {formatEur(PLANS[plan].monthlyEur)}
-              </span>
+              {lang === 'en' ? 'Workshop plan' : 'Plan único'}
             </span>
           </span>
-          <span className="text-[11px] font-semibold text-[var(--accent)] shrink-0">
-            {plan === 'starter'
-              ? lang === 'en'
-                ? 'Upgrade'
-                : 'Mejorar'
-              : lang === 'en'
-              ? 'Plan'
-              : 'Plan'}
+          <span className="font-data text-[12px] font-semibold text-[var(--accent)] tabular shrink-0">
+            {lang === 'en' ? '€20/mo' : '20 €/mes'}
           </span>
         </button>
 
@@ -271,26 +255,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onSelect('ajustes');
             onCloseMobile();
           }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[var(--surface-hover)] transition-colors text-left"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full hover:bg-[var(--surface-hover)] transition-colors text-left"
         >
-          <span className="w-7 h-7 rounded-md bg-[var(--surface-subtle)] border border-[var(--line)] text-[var(--ink)] text-[12px] font-semibold grid place-items-center shrink-0">
+          <span className="w-7 h-7 rounded-[8px] bg-[var(--surface-subtle)] border border-[var(--line)] text-[var(--ink)] text-[12px] font-semibold grid place-items-center shrink-0">
             {(operatorName || '?').trim().charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1 leading-tight">
             <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
               {operatorName || (lang === 'en' ? 'Set operator' : 'Sin operario')}
             </div>
-            <div className="text-[11.5px] text-[var(--muted)] truncate flex items-center gap-1">
-              {cloudSynced ? (
-                <>
-                  <Cloud className="w-3 h-3 text-[var(--st-ok)] shrink-0" />
-                  <span className="truncate">
-                    {signedInEmail || (lang === 'en' ? 'Cloud synced' : 'Sincronizado')}
-                  </span>
-                </>
-              ) : (
-                <span>{lang === 'en' ? 'Local demo' : 'Modo local'}</span>
-              )}
+            <div className="text-[11.5px] text-[var(--muted)] truncate">
+              {cloudSynced
+                ? signedInEmail || (lang === 'en' ? 'Active workshop' : 'Taller activo')
+                : lang === 'en'
+                ? 'Interactive demo'
+                : 'Demo interactiva'}
             </div>
           </div>
         </button>
