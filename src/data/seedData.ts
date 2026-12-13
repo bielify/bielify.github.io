@@ -803,7 +803,7 @@ export const INITIAL_CITAS: CitaCalendario[] = [
 export const COPY = {
   es: {
     nav: {
-      inicio: 'Inicio',
+      inicio: 'Hoy',
       inspecciones: 'Inspecciones',
       pedidos: 'Pedidos',
       trabajos: 'Área de trabajo',
@@ -828,7 +828,7 @@ export const COPY = {
       ajustes: 'Crear copia',
       soporte: 'Contactar soporte',
     },
-    greeting: 'Resumen del taller',
+    greeting: 'Tu tablero diario del taller',
     attention: 'Requiere atención hoy',
     carsInShop: 'Coches en el taller',
     recentActivity: 'Actividad reciente',
@@ -844,7 +844,7 @@ export const COPY = {
   },
   en: {
     nav: {
-      inicio: 'Overview',
+      inicio: 'Today',
       inspecciones: 'Inspections',
       pedidos: 'Parts Orders',
       trabajos: 'Work area',
@@ -869,7 +869,7 @@ export const COPY = {
       ajustes: 'Create backup',
       soporte: 'Contact support',
     },
-    greeting: 'Workshop overview',
+    greeting: 'Your daily workshop board',
     attention: 'Needs attention today',
     carsInShop: 'Vehicles in workshop',
     recentActivity: 'Recent activity',
@@ -884,3 +884,140 @@ export const COPY = {
     readyToFit: 'Ready to fit',
   },
 } as const;
+
+/**
+ * Un único coche de ejemplo limpio y comprensible para quien quiera probar
+ * todas las pantallas de la demo sin tener que escribir datos primero.
+ */
+export function createSingleExampleCar(): {
+  inspecciones: Inspeccion[];
+  pedidos: Pedido[];
+  hojas: HojaTrabajo[];
+  citas: CitaCalendario[];
+  ubicaciones: Record<string, UbicacionVehiculo>;
+} {
+  return {
+    inspecciones: [
+      {
+        id: 'insp_example_1',
+        matricula: '6612 HVB',
+        marca: 'Cupra Formentor VZ',
+        cliente: 'Mutua Madrileña · A. Ruiz',
+        bastidor: 'VSSZZZKMZNR014820',
+        fechaMatriculacion: '2023-05-12',
+        creada: isoDaysAgo(0),
+        anotadoPor: 'Javi',
+        seguro: {
+          compania: 'Mutua Madrileña',
+          numeroSiniestro: 'MM-2026-44108',
+          perito: 'C. Domínguez',
+          plataforma: 'Audatex',
+          totalValoracion: 1480,
+        },
+        piezas: [
+          {
+            id: 'p_ex_1',
+            nombre: 'Faro delantero derecho Full LED',
+            referencia: '5FF941008B',
+            estado: 'pendiente',
+            precioPerito: 510,
+            precios: [
+              {
+                id: 'qt_ex_1',
+                proveedor: 'Recambios Levante',
+                precio: 420,
+                descuento: 15,
+                plazo: '24 h',
+              },
+              {
+                id: 'qt_ex_2',
+                proveedor: 'Recambios Oficial VAG',
+                precio: 468,
+                descuento: 12,
+                plazo: '48 h',
+              },
+            ],
+          },
+          {
+            id: 'p_ex_2',
+            nombre: 'Sensor aparcamiento delantero',
+            referencia: '5Q0919275C',
+            estado: 'pendiente',
+            precios: [],
+          },
+        ],
+      },
+    ],
+    pedidos: [
+      {
+        id: 'ped_example_1',
+        matricula: '6612 HVB',
+        marca: 'Cupra Formentor VZ',
+        pieza: 'Aleta delantera izquierda',
+        referencia: '5FF821105',
+        proveedor: 'Recambios Oficial VAG',
+        precio: 268,
+        descuento: 15,
+        fechaPedido: isoDaysAgo(2),
+        estado: 'pedido',
+        anotadoPor: 'Javi',
+      },
+    ],
+    hojas: [
+      {
+        id: 'hoja_example_1',
+        matricula: '6612 HVB',
+        marca: 'Cupra Formentor VZ',
+        trabajador: 'Miguel Ángel',
+        fechaRecepcion: isoDaysAgo(1),
+        fechaEntrega: isoDaysAhead(2),
+        estado: 'abierta',
+        anotadoPor: 'Javi',
+        ubicacion: 'Preparación',
+        llave: '#04',
+        notas: 'Revisar ajuste de aleta nueva antes de pasar a cabina.',
+        piezas: [
+          {
+            id: 'aleta-del-izq',
+            nombre: 'Aleta del. izquierda',
+            acciones: ['sustituir', 'pintar'],
+          },
+          {
+            id: 'paragolpes-del',
+            nombre: 'Paragolpes delantero',
+            acciones: ['reparar', 'pintar'],
+          },
+          {
+            id: 'puerta-del-izq',
+            nombre: 'Puerta del. izquierda',
+            acciones: ['difuminar'],
+          },
+        ],
+      },
+    ],
+    citas: [
+      {
+        id: 'cita_example_1',
+        fecha: isoDaysAhead(2),
+        hora: '16:30',
+        matricula: '6612 HVB',
+        marca: 'Cupra Formentor VZ',
+        cliente: 'Mutua Madrileña · A. Ruiz',
+        telefono: '+34 639 815 440',
+        motivo: 'Entrega prevista tras chapa y pintura',
+        notas: 'Revisar difuminado bajo luz natural.',
+        tipo: 'entrega',
+      },
+    ],
+    ubicaciones: {
+      '6612 HVB': {
+        matricula: '6612 HVB',
+        ubicacion: 'Preparación',
+        llave: '#04',
+        telefonoCliente: '+34 639 815 440',
+        updatedAt: isoDaysAgo(0),
+      },
+    },
+  };
+}
+

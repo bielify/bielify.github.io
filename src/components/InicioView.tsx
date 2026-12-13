@@ -1,16 +1,25 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
   AlertTriangle,
   ArrowRight,
+  Calendar,
+  Check,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
+  HelpCircle,
   KeyRound,
   MapPin,
+  Package,
+  Plus,
   ShoppingCart,
+  Sparkles,
   Tag,
+  Trash2,
   Wrench,
+  X,
 } from 'lucide-react';
 import {
   COPY,
@@ -49,7 +58,12 @@ interface InicioViewProps {
   onNavigate: (section: NavSection, focusPlate?: string) => void;
   onOpenVehicle: (plate: string) => void;
   onNewInspection: () => void;
+  onNewWorkOrder?: () => void;
   onEditCita: (cita: CitaCalendario) => void;
+  onLoadExampleCar?: () => void;
+  onClearDemo?: () => void;
+  onOpenTour?: () => void;
+  cloudSynced?: boolean;
 }
 
 interface VehiclePipeline {
@@ -86,10 +100,16 @@ export const InicioView: React.FC<InicioViewProps> = ({
   onNavigate,
   onOpenVehicle,
   onNewInspection,
+  onNewWorkOrder,
   onEditCita,
+  onLoadExampleCar,
+  onClearDemo,
+  onOpenTour,
+  cloudSynced = false,
 }) => {
   const t = COPY[lang];
   const q = searchQuery.trim().toLowerCase();
+  const [hintDismissed, setHintDismissed] = useState(false);
 
   const resolveLoc = (plate: string) => {
     const key = normalizePlate(plate);
@@ -436,14 +456,322 @@ export const InicioView: React.FC<InicioViewProps> = ({
     return <CheckCircle2 className="w-4 h-4 shrink-0" />;
   };
 
+  const isEmptyWorkshop =
+    inspecciones.length === 0 &&
+    pedidos.length === 0 &&
+    hojas.length === 0 &&
+    citas.length === 0;
+
+  const isOnlyExampleCar =
+    !cloudSynced &&
+    inspecciones.length === 1 &&
+    inspecciones[0]?.id === 'insp_example_1';
+
+  const setupSteps = [
+    {
+      num: '01',
+      done: inspecciones.length > 0,
+      title: lang === 'en' ? 'Log your first car' : 'Registra tu primer coche',
+      desc:
+        lang === 'en'
+          ? 'Enter a license plate & needed parts, or drop an Audatex / GT Motive PDF.'
+          : 'Anota matrícula y piezas necesarias, o sube el PDF de Audatex / GT Motive.',
+      cta: lang === 'en' ? 'New inspection' : 'Nueva inspección',
+      onClick: onNewInspection,
+    },
+    {
+      num: '02',
+      done: pedidos.length > 0,
+      title: lang === 'en' ? 'Compare & order a part' : 'Compara y pide un recambio',
+      desc:
+        lang === 'en'
+          ? 'Compare net supplier prices with 21% VAT and turn the winner into an order in 1 click.'
+          : 'Compara precios de recambistas con IVA 21 % y pasa el mejor a Pedidos en 1 clic.',
+      cta: lang === 'en' ? 'Open Inspections' : 'Ir a Inspecciones',
+      onClick: () => onNavigate('inspecciones'),
+    },
+    {
+      num: '03',
+      done: hojas.length > 0,
+      title: lang === 'en' ? 'Create an A4 bodywork sheet' : 'Crea una hoja de chapa A4',
+      desc:
+        lang === 'en'
+          ? 'Tap panels on the 18-zone car diagram (with 0.5 blend) and print a clean sheet for the bay.'
+          : 'Marca zonas en el dibujo del coche (con difuminado 0,5) e imprime la hoja para cabina.',
+      cta: lang === 'en' ? 'New work order' : 'Nueva hoja de chapa',
+      onClick: () => (onNewWorkOrder ? onNewWorkOrder() : onNavigate('trabajos')),
+    },
+  ];
+
+  const completedSteps = setupSteps.filter((s) => s.done).length;
+
+  const sectionGuides: {
+    id: NavSection;
+    title: string;
+    desc: string;
+    icon: React.ReactNode;
+  }[] = [
+    {
+      id: 'inspecciones',
+      title: t.nav.inspecciones,
+      desc:
+        lang === 'en'
+          ? 'Every car entering the shop: log parts, import appraisal PDFs, and compare supplier quotes.'
+          : 'Cada coche que entra: anota piezas, sube peritaciones PDF y compara precios de recambistas.',
+      icon: <ClipboardCheck className="w-4 h-4 text-[var(--accent)]" />,
+    },
+    {
+      id: 'pedidos',
+      title: t.nav.pedidos,
+      desc:
+        lang === 'en'
+          ? 'Parts already ordered, grouped by car. Flags delays over 5 days with 1-click WhatsApp follow-ups.'
+          : 'Recambios ya pedidos agrupados por coche. Avisa si tardan más de 5 días con WhatsApp en 1 clic.',
+      icon: <Package className="w-4 h-4 text-[var(--accent)]" />,
+    },
+    {
+      id: 'trabajos',
+      title: t.nav.trabajos,
+      desc:
+        lang === 'en'
+          ? 'Body & paint work orders on the 18-zone schematic, technician workload, and printable A4 sheets.'
+          : 'Hojas de chapa y pintura sobre el esquema de 18 zonas, reparto por técnico e impresión A4.',
+      icon: <Wrench className="w-4 h-4 text-[var(--accent)]" />,
+    },
+    {
+      id: 'calendario',
+      title: lang === 'en' ? 'Calendar & Analytics' : 'Calendario y Análisis',
+      desc:
+        lang === 'en'
+          ? 'Schedule appointments and deliveries, track real supplier discounts, and export CSVs for your ERP.'
+          : 'Organiza citas y entregas, mide descuentos reales de proveedores y exporta CSV para facturar.',
+      icon: <Calendar className="w-4 h-4 text-[var(--accent)]" />,
+    },
+  ];
+
+  if (isEmptyWorkshop && !q) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <CabeceraPagina
+          titulo={todayFormatted}
+          descripcion={t.greeting}
+          accion={{
+            etiqueta: t.cta.inicio,
+            onClick: onNewInspection,
+            dataTour: 'cta-new-inspection',
+          }}
+        />
+
+        {/* Hero Welcome & 3-Step Interactive Onboarding Card */}
+        <section className="tarjeta p-6 sm:p-8 space-y-6">
+          <div className="max-w-2xl space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[11.5px] font-semibold">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>
+                {lang === 'en' ? 'Clean workspace · Ready to try' : 'Taller limpio · Listo para empezar'}
+              </span>
+            </span>
+            <h2 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-tight">
+              {lang === 'en'
+                ? 'Welcome to your Today board'
+                : 'Bienvenido a tu tablero de Hoy'}
+            </h2>
+            <p className="text-[14.5px] text-[var(--muted)] leading-relaxed">
+              {lang === 'en'
+                ? 'Every morning, this screen shows only what needs action today: parts waiting for quotes, overdue deliveries, and cars in your bays. Start with 3 simple steps below.'
+                : 'Cada mañana verás aquí solo lo que requiere acción hoy: piezas sin precio, recambios con retraso y coches en nave. Empieza con estos 3 pasos:'}
+            </p>
+          </div>
+
+          {/* 3-Step Interactive Checklist Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {setupSteps.map((step) => (
+              <button
+                key={step.num}
+                type="button"
+                onClick={step.onClick}
+                className="group text-left rounded-2xl bg-[var(--surface-subtle)]/75 hover:bg-[var(--surface-subtle)] p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer ring-1 ring-black/[0.04] hover:ring-black/[0.10]"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--surface)] ring-1 ring-black/[0.08] font-data text-[11.5px] font-semibold text-[var(--ink)]">
+                      {step.num}
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-[var(--faint)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <h3 className="text-[15.5px] font-semibold text-[var(--ink)] tracking-[-0.015em]">
+                    {step.title}
+                  </h3>
+                  <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+                <span className="text-[12.5px] font-semibold text-[var(--accent)]">
+                  {step.cta} →
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Action Row */}
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onNewInspection}
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13.5px] font-semibold transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>{lang === 'en' ? 'Add my first car' : 'Añadir mi primer coche'}</span>
+            </button>
+
+            {onLoadExampleCar && (
+              <button
+                type="button"
+                onClick={onLoadExampleCar}
+                className="inline-flex items-center gap-2 h-10 px-5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[13.5px] font-semibold transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4 text-[var(--accent)]" />
+                <span>
+                  {lang === 'en' ? 'Load 1 example car' : 'Cargar 1 coche de ejemplo'}
+                </span>
+              </button>
+            )}
+
+            {onOpenTour && (
+              <button
+                type="button"
+                onClick={onOpenTour}
+                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+              >
+                <HelpCircle className="w-4 h-4" />
+                <span>
+                  {lang === 'en' ? 'Interactive guide (5 steps)' : 'Guía interactiva (5 pasos)'}
+                </span>
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* Plain-Language Map of Each Sidebar Sheet */}
+        <section className="space-y-3">
+          <div className="px-1">
+            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'What each screen is for' : 'Para qué sirve cada pantalla'}
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {sectionGuides.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => onNavigate(g.id)}
+                className="tarjeta tarjeta-pulsable p-5 text-left flex flex-col justify-between gap-3 cursor-pointer group"
+              >
+                <div className="space-y-2.5">
+                  <div className="w-9 h-9 rounded-2xl bg-[var(--accent-soft)] grid place-items-center">
+                    {g.icon}
+                  </div>
+                  <div className="text-[15px] font-semibold text-[var(--ink)] flex items-center justify-between gap-2">
+                    <span>{g.title}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[var(--faint)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 transition-all" />
+                  </div>
+                  <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+                    {g.desc}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Cabecera común: título y fecha; debajo «Nueva inspección» a la derecha */}
       <CabeceraPagina
         titulo={todayFormatted}
         descripcion={t.greeting}
-        accion={{ etiqueta: t.cta.inicio, onClick: onNewInspection }}
+        accion={{
+          etiqueta: t.cta.inicio,
+          onClick: onNewInspection,
+          dataTour: 'cta-new-inspection',
+        }}
       />
+
+      {/* Compact Dismissible Demo / Onboarding Hint Banner */}
+      {!cloudSynced && !hintDismissed && (isOnlyExampleCar || completedSteps < 3) && (
+        <div className="tarjeta px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-8 h-8 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center shrink-0">
+              {isOnlyExampleCar ? <Sparkles className="w-4 h-4" /> : <Check className="w-4 h-4" />}
+            </span>
+            <div className="min-w-0 text-[13px] leading-snug">
+              {isOnlyExampleCar ? (
+                <>
+                  <span className="font-semibold text-[var(--ink)]">
+                    {lang === 'en' ? 'Exploring 1 example car (6612 HVB).' : 'Estás probando con 1 coche de ejemplo (6612 HVB).'}
+                  </span>{' '}
+                  <span className="text-[var(--muted)]">
+                    {lang === 'en'
+                      ? 'Click the plate to open its dossier, compare quotes in Inspections, or clear it to enter your own cars.'
+                      : 'Pulsa la matrícula para abrir su ficha, compara precios en Inspecciones o vacíalo para meter tus propios coches.'}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold text-[var(--ink)]">
+                    {lang === 'en'
+                      ? `Getting started: ${completedSteps} of 3 steps done.`
+                      : `Primeros pasos: ${completedSteps} de 3 completados.`}
+                  </span>{' '}
+                  <span className="text-[var(--muted)]">
+                    {completedSteps === 1
+                      ? lang === 'en'
+                        ? 'Next: compare a supplier quote in Inspections and pass it to Orders.'
+                        : 'Siguiente: compara un precio en Inspecciones y pásalo a Pedidos.'
+                      : lang === 'en'
+                      ? 'Next: create a printable A4 bodywork sheet in Work area.'
+                      : 'Siguiente: crea una hoja A4 de chapa en Área de trabajo.'}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {isOnlyExampleCar && onClearDemo && (
+              <button
+                type="button"
+                onClick={onClearDemo}
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Clear example' : 'Vaciar ejemplo'}</span>
+              </button>
+            )}
+            {onOpenTour && (
+              <button
+                type="button"
+                onClick={onOpenTour}
+                className="inline-flex items-center gap-1 h-8 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] cursor-pointer"
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>{lang === 'en' ? 'Guide' : 'Guía'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setHintDismissed(true)}
+              className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+              aria-label={lang === 'en' ? 'Dismiss hint' : 'Ocultar aviso'}
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Resumen en tarjetas de cifra */}
       <RejillaDatos etiqueta={lang === 'en' ? 'Workshop summary' : 'Resumen numérico'}>
@@ -560,7 +888,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
             {vehicles.length === 0 ? (
               <div className="px-5 py-10 text-center text-[14px] text-[var(--muted)]">
-                {t.emptySearch}
+                {q
+                  ? t.emptySearch
+                  : lang === 'en'
+                  ? 'No active vehicles with open inspections or orders yet.'
+                  : 'Todavía no hay coches activos con inspecciones o pedidos en marcha.'}
               </div>
             ) : (
               <div className="overflow-x-auto">

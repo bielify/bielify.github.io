@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Check, Clock, Lock } from 'lucide-react';
+import React from 'react';
+import { ArrowLeft, Check, Clock } from 'lucide-react';
 import { getPlanPrice, PLANS } from '../data/plans';
 import { formatEur } from '../data/seedData';
 import {
@@ -23,17 +23,11 @@ interface PaymentScreenProps {
 export const PaymentScreen: React.FC<PaymentScreenProps> = ({
   lang,
   onChangeLang,
-  initialPlan,
-  initialCycle,
-  currentPlan,
-  account,
   returnTarget,
   onBack,
 }) => {
-  const [selectedPlan, setSelectedPlan] = useState<PlanId>(initialPlan);
-  const [cycle, setCycle] = useState<BillingCycle>(initialCycle);
-  const planDef = PLANS[selectedPlan];
-  const pricing = getPlanPrice(selectedPlan, cycle);
+  const planDef = PLANS.pro;
+  const pricing = getPlanPrice('pro', 'monthly');
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
@@ -43,7 +37,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="font-plate text-[22px] font-bold tracking-[0.06em] text-[var(--ink)] whitespace-nowrap shrink-0"
+            className="font-heading text-[21px] font-bold tracking-[0.04em] text-[var(--ink)] whitespace-nowrap shrink-0 cursor-pointer"
           >
             BIELIFY
           </button>
@@ -53,21 +47,20 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeLang('es')}
-                className={`transition-colors ${
+                className={`px-2 py-1 rounded-full transition-colors cursor-pointer ${
                   lang === 'es'
-                    ? 'text-[var(--ink)] font-semibold'
+                    ? 'text-[var(--ink)] font-semibold bg-[var(--surface-subtle)]'
                     : 'hover:text-[var(--ink)]'
                 }`}
               >
                 ES
               </button>
-              <span aria-hidden="true">/</span>
               <button
                 type="button"
                 onClick={() => onChangeLang('en')}
-                className={`transition-colors ${
+                className={`px-2 py-1 rounded-full transition-colors cursor-pointer ${
                   lang === 'en'
-                    ? 'text-[var(--ink)] font-semibold'
+                    ? 'text-[var(--ink)] font-semibold bg-[var(--surface-subtle)]'
                     : 'hover:text-[var(--ink)]'
                 }`}
               >
@@ -78,7 +71,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] whitespace-nowrap transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>
@@ -95,127 +88,54 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
         </div>
       </header>
 
-      {/* Main Checkout Content */}
+      {/* Main Content */}
       <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
         <div className="mb-8">
-          <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-[-0.025em] text-[var(--ink)] leading-tight">
-            {lang === 'en' ? 'Plans and prices' : 'Planes y precios'}
+          <h1 className="text-[28px] sm:text-[36px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-tight">
+            {lang === 'en' ? 'One simple subscription' : 'Una única suscripción'}
           </h1>
-          <p className="text-[14px] text-[var(--muted)] mt-1.5 max-w-2xl">
+          <p className="text-[14.5px] text-[var(--muted)] mt-1.5 max-w-2xl">
             {lang === 'en'
-              ? 'Compare what each Bielify plan includes. Online subscription isn’t available yet.'
-              : 'Compara lo que incluye cada plan de Bielify. La contratación online todavía no está disponible.'}
+              ? 'Test everything in the free demo first. When you are ready, one flat monthly plan includes every feature with no limits.'
+              : 'Prueba todo primero en la demo gratuita. Cuando quieras usarlo en tu taller, una sola cuota mensual incluye todas las funciones sin límites.'}
           </p>
         </div>
 
-        <div
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
-        >
-          {/* Left Column: Plan, Billing & Payment Details */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column: Included features & billing notice */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Step 1: Select Plan */}
-            <section className="tarjeta p-6 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? 'Plans' : 'Planes'}
-                </h2>
-
-                <div
-                  className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
-                  role="tablist"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={cycle === 'monthly'}
-                    onClick={() => setCycle('monthly')}
-                    className={`px-3 py-1 rounded-full text-[12px] whitespace-nowrap transition-colors ${
-                      cycle === 'monthly'
-                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                        : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {lang === 'en' ? 'Monthly' : 'Mensual'}
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={cycle === 'annual'}
-                    onClick={() => setCycle('annual')}
-                    className={`px-3 py-1 rounded-full text-[12px] whitespace-nowrap transition-colors ${
-                      cycle === 'annual'
-                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                        : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {lang === 'en' ? 'Annual (-15%)' : 'Anual (-15%)'}
-                  </button>
+            <section className="tarjeta p-6 sm:p-7 space-y-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="inline-flex items-center h-6 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[10.5px] font-semibold tracking-[0.06em] uppercase">
+                    {lang === 'en' ? 'All features included' : 'Todo incluido'}
+                  </span>
+                  <h2 className="text-[22px] font-bold text-[var(--ink)] mt-3">
+                    {lang === 'en' ? planDef.nameEn : planDef.nameEs}
+                  </h2>
+                  <p className="text-[13.5px] text-[var(--muted)] mt-1">
+                    {lang === 'en' ? planDef.audienceEn : planDef.audienceEs}
+                  </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {(['starter', 'pro'] as PlanId[]).map((id) => {
-                  const item = PLANS[id];
-                  const itemPrice = getPlanPrice(id, cycle);
-                  const active = selectedPlan === id;
-                  const isCurrent = currentPlan === id && account.signedIn;
-
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setSelectedPlan(id)}
-                      className={`p-4 rounded-3xl border text-left transition-colors ${
-                        active
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]/35'
-                          : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--field-border)]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[15px] font-semibold text-[var(--ink)]">
-                          {lang === 'en' ? item.nameEn : item.nameEs}
-                        </span>
-                        <span
-                          className={`w-4 h-4 rounded-full border grid place-items-center shrink-0 ${
-                            active
-                              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-brand)]'
-                              : 'border-[var(--field-border)] bg-[var(--surface)]'
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {active && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                          )}
-                        </span>
-                      </div>
-
-                      <div className="mt-2 font-data text-[22px] font-semibold text-[var(--ink)] tabular">
-                        {formatEur(itemPrice.effectiveMonthly)}
-                        <span className="text-[12px] font-normal text-[var(--muted)]">
-                          {lang === 'en' ? ' / mo' : ' / mes'}
-                        </span>
-                      </div>
-
-                      <p className="mt-1.5 text-[12px] text-[var(--muted)] leading-snug">
-                        {lang === 'en' ? item.audienceEn : item.audienceEs}
-                      </p>
-
-                      {isCurrent && (
-                        <div className="mt-2 text-[11px] font-semibold text-[var(--st-ok)]">
-                          {lang === 'en' ? 'Currently active' : 'Plan activo actual'}
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--line-soft)]">
+                {planDef.features.map((feat) => (
+                  <li
+                    key={feat.labelEn}
+                    className="flex items-start gap-2.5 text-[13.5px] text-[var(--ink-secondary)]"
+                  >
+                    <span className="w-5 h-5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] grid place-items-center shrink-0 mt-0.5">
+                      <Check className="w-3 h-3" strokeWidth={2.5} />
+                    </span>
+                    <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
 
-            {/* Pago online: todavía no disponible */}
-            <section
-              role="note"
-              className="tarjeta p-6 space-y-3"
-            >
+            {/* Online payment notice */}
+            <section role="note" className="tarjeta p-6 space-y-3">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 <h2 className="text-[15px] font-semibold text-[var(--ink)]">
@@ -230,113 +150,68 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             </section>
           </div>
 
-          {/* Right Column: Order Summary & Feature Access */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-24 tarjeta p-6 space-y-5">
+          {/* Right Column: Flat €20 Summary */}
+          <aside className="lg:col-span-5 lg:sticky lg:top-24 tarjeta p-6 sm:p-7 space-y-5">
             <div>
               <div className="text-[12px] text-[var(--muted)]">
-                {lang === 'en' ? 'Order summary' : 'Resumen de suscripción'}
+                {lang === 'en' ? 'Monthly summary' : 'Resumen mensual'}
               </div>
               <div className="mt-1 flex items-baseline justify-between gap-2">
-                <h2 className="text-[18px] font-semibold text-[var(--ink)]">
-                  Bielify {lang === 'en' ? planDef.nameEn : planDef.nameEs}
+                <h2 className="text-[18px] font-bold text-[var(--ink)]">
+                  Bielify · {lang === 'en' ? planDef.nameEn : planDef.nameEs}
                 </h2>
                 <span className="text-[12px] text-[var(--muted)]">
-                  {cycle === 'annual'
-                    ? lang === 'en'
-                      ? 'Billed annually'
-                      : 'Facturación anual'
-                    : lang === 'en'
-                    ? 'Billed monthly'
-                    : 'Facturación mensual'}
+                  {lang === 'en' ? 'Monthly' : 'Mensual'}
                 </span>
               </div>
             </div>
 
-            <div className="py-4 border-y border-[var(--line)] space-y-2.5 text-[13px]">
+            <div className="py-4 border-y border-[var(--line)] space-y-2.5 text-[13.5px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[var(--muted)]">
-                  {cycle === 'annual'
-                    ? lang === 'en'
-                      ? `12 months × ${formatEur(pricing.effectiveMonthly)}`
-                      : `12 meses × ${formatEur(pricing.effectiveMonthly)}`
-                    : lang === 'en'
-                    ? 'Monthly base (excl. VAT)'
-                    : 'Base mensual (sin IVA)'}
+                  {lang === 'en' ? 'Base monthly fee' : 'Cuota mensual base'}
                 </span>
-                <span className="font-data text-[var(--ink)] tabular">
+                <span className="font-data font-medium text-[var(--ink)] tabular">
                   {formatEur(pricing.subtotal)}
                 </span>
               </div>
-
-              {pricing.annualSavings > 0 && (
-                <div className="flex items-center justify-between gap-2 text-[var(--st-ok)]">
-                  <span>
-                    {lang === 'en' ? 'Annual discount (15%)' : 'Ahorro anual (15%)'}
-                  </span>
-                  <span className="font-data tabular">
-                    -{formatEur(pricing.annualSavings)}
-                  </span>
-                </div>
-              )}
-
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[var(--muted)]">
-                  {lang === 'en' ? 'VAT (21%)' : 'IVA (21%)'}
+                  {lang === 'en' ? 'VAT (21%)' : 'IVA (21 %)'}
                 </span>
-                <span className="font-data text-[var(--ink)] tabular">
+                <span className="font-data font-medium text-[var(--ink)] tabular">
                   {formatEur(pricing.vat)}
                 </span>
               </div>
-
               <div className="pt-2.5 border-t border-[var(--line-soft)] flex items-baseline justify-between gap-2">
-                <span className="text-[14px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? 'Total incl. VAT' : 'Total con IVA'}
+                <span className="font-semibold text-[var(--ink)]">
+                  {lang === 'en' ? 'Total per month' : 'Total al mes'}
                 </span>
-                <span className="font-data text-[20px] font-semibold text-[var(--ink)] tabular">
+                <span className="font-data text-[24px] font-bold text-[var(--ink)] tabular">
                   {formatEur(pricing.total)}
                 </span>
               </div>
             </div>
 
-            {/* Exact Feature Access List */}
-            <div className="space-y-2">
-              <div className="text-[12px] font-semibold text-[var(--ink)]">
-                {lang === 'en'
-                  ? 'Access in your workshop'
-                  : 'Acceso en tu taller'}
-              </div>
-              <ul className="space-y-1.5">
-                {planDef.features.map((f) => (
-                  <li
-                    key={f.labelEn}
-                    className={`flex items-start gap-2 text-[12px] ${
-                      f.included ? 'text-[var(--ink-secondary)]' : 'text-[var(--faint)]'
-                    }`}
-                  >
-                    {f.included ? (
-                      <Check className="w-3.5 h-3.5 text-[var(--st-ok)] shrink-0 mt-0.5" />
-                    ) : (
-                      <Lock className="w-3.5 h-3.5 text-[var(--faint)] shrink-0 mt-0.5" />
-                    )}
-                    <span>{lang === 'en' ? f.labelEn : f.labelEs}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
             <button
               type="button"
               onClick={onBack}
-              className="w-full py-2.5 px-4 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[14px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+              className="w-full h-11 px-5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[14px] font-semibold transition-colors cursor-pointer"
             >
               {returnTarget === 'app'
                 ? lang === 'en'
-                  ? 'Back to workshop'
-                  : 'Volver al taller'
+                  ? 'Continue testing in demo'
+                  : 'Seguir probando en la demo'
                 : lang === 'en'
-                ? 'Back to home'
-                : 'Volver al inicio'}
+                ? 'Back to landing page'
+                : 'Volver a la portada'}
             </button>
+
+            <p className="text-[12px] text-[var(--muted)] text-center leading-relaxed">
+              {lang === 'en'
+                ? 'No lock-in contract · Cancel anytime · Unlimited cars & team users'
+                : 'Sin permanencia · Cancela cuando quieras · Coches y usuarios ilimitados'}
+            </p>
           </aside>
         </div>
       </main>

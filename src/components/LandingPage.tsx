@@ -1,15 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
-  Lock,
   Menu,
   X,
 } from 'lucide-react';
 import {
-  ANNUAL_DISCOUNT_RATE,
-  getPlanLabel,
   getPlanPrice,
-  PLAN_COMPARISON_ROWS,
   PLANS,
 } from '../data/plans';
 import { formatEur } from '../data/seedData';
@@ -212,9 +208,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           signIn: 'Iniciar sesión',
           signUp: 'Crear cuenta',
         };
-
-  const starterPricing = getPlanPrice('starter', billingCycle);
-  const proPricing = getPlanPrice('pro', billingCycle);
 
   return (
     <div className="min-h-screen bg-white text-[#111315] flex flex-col">
@@ -476,254 +469,109 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </RevealBlock>
         </section>
 
-        {/* PRICING SECTION */}
+        {/* PRICING SECTION — Single Flat €20/month All-Inclusive Plan */}
         <section
           id="pricing"
           className="border-t border-black/[0.06] bg-white py-20 sm:py-28 scroll-mt-20"
         >
           <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-              <div className="space-y-3 max-w-xl">
-                <span className="inline-flex items-center h-6 px-3 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.07] text-[11px] font-semibold tracking-[0.06em] uppercase text-[#525866]">
-                  {lang === 'en' ? 'Pricing' : 'Precios'}
-                </span>
-                <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.03em] text-[#111315] leading-[1.1] balance">
-                  {lang === 'en'
-                    ? 'Simple monthly plans. Switch live anytime.'
-                    : 'Planes claros sin permanencia. Cambia cuando quieras.'}
-                </h2>
-                <p className="text-[15px] text-[#525866]">
-                  {lang === 'en'
-                    ? 'Start with Starter for daily shop-floor control, or choose Pro for full margin analytics and AI appraisal PDF import.'
-                    : 'Empieza con Taller Base para el control diario de nave o elige Taller Pro para Análisis completo e importación de peritaciones PDF.'}
-                </p>
-              </div>
-
-              {/* Monthly / Annual Billing Toggle */}
-              <div
-                className="inline-flex items-center p-1 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.07] self-start sm:self-auto shrink-0"
-                role="tablist"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={billingCycle === 'monthly'}
-                  onClick={() => setBillingCycle('monthly')}
-                  className={`px-4 py-1.5 rounded-full text-[13px] transition-all whitespace-nowrap cursor-pointer ${
-                    billingCycle === 'monthly'
-                      ? 'bg-white text-[#111315] font-semibold shadow-xs ring-1 ring-black/[0.06]'
-                      : 'text-[#69707b] hover:text-[#111315] font-medium'
-                  }`}
-                >
-                  {lang === 'en' ? 'Monthly' : 'Mensual'}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={billingCycle === 'annual'}
-                  onClick={() => setBillingCycle('annual')}
-                  className={`px-4 py-1.5 rounded-full text-[13px] transition-all whitespace-nowrap cursor-pointer ${
-                    billingCycle === 'annual'
-                      ? 'bg-white text-[#111315] font-semibold shadow-xs ring-1 ring-black/[0.06]'
-                      : 'text-[#69707b] hover:text-[#111315] font-medium'
-                  }`}
-                >
-                  {lang === 'en'
-                    ? `Annual (-${Math.round(ANNUAL_DISCOUNT_RATE * 100)}%)`
-                    : `Anual (-${Math.round(ANNUAL_DISCOUNT_RATE * 100)} %)`}
-                </button>
-              </div>
+            <div className="space-y-3 max-w-2xl">
+              <span className="inline-flex items-center h-6 px-3 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.07] text-[11px] font-semibold tracking-[0.06em] uppercase text-[#525866]">
+                {lang === 'en' ? 'Pricing' : 'Precio único'}
+              </span>
+              <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.08] balance">
+                {lang === 'en'
+                  ? 'Try the demo free. One flat price when you are ready.'
+                  : 'Prueba la demo gratis. Una sola tarifa cuando decidas usarlo.'}
+              </h2>
+              <p className="text-[15.5px] text-[#525866] leading-relaxed">
+                {lang === 'en'
+                  ? 'No hidden tiers, no locked features, no per-seat fees. Every workshop tool is included in one monthly plan.'
+                  : 'Sin niveles escondidos, sin funciones bloqueadas ni costes por usuario. Todo Bielify incluido en una sola suscripción mensual.'}
+              </p>
             </div>
 
-            {/* Two Rounded-3xl Plan Cards */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {(['starter', 'pro'] as PlanId[]).map((planId) => {
-                const plan = PLANS[planId];
-                const pricing = planId === 'starter' ? starterPricing : proPricing;
-                const isPro = planId === 'pro';
-                const isCurrent = currentPlan === planId;
-
-                return (
-                  <section
-                    key={planId}
-                    className={`rounded-3xl p-7 sm:p-8 flex flex-col justify-between gap-6 transition-all duration-200 ${
-                      isPro
-                        ? 'bg-white ring-1 ring-[#111315]/20 shadow-[0_20px_50px_-24px_rgba(17,19,21,0.18)]'
-                        : 'bg-[#f4f4f5]/60 ring-1 ring-black/[0.08]'
-                    }`}
-                  >
-                    <div className="space-y-5">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <span
-                            className={`inline-flex items-center h-6 px-3 rounded-full text-[10.5px] font-semibold tracking-[0.06em] uppercase ${
-                              isPro
-                                ? 'bg-[#111315] text-white'
-                                : 'bg-white ring-1 ring-black/[0.08] text-[#525866]'
-                            }`}
-                          >
-                            {isPro
-                              ? lang === 'en'
-                                ? 'Recommended · Full suite'
-                                : 'Recomendado · Suite completa'
-                              : lang === 'en'
-                              ? 'Essential operations'
-                              : 'Operativa esencial'}
-                          </span>
-                          <h3 className="text-[24px] font-semibold tracking-[-0.025em] text-[#111315] mt-3">
-                            {lang === 'en' ? plan.nameEn : plan.nameEs}
-                          </h3>
-                          <p className="text-[14px] text-[#525866] mt-1">
-                            {lang === 'en' ? plan.audienceEn : plan.audienceEs}
-                          </p>
-                        </div>
-
-                        {isCurrent && (
-                          <span className="inline-flex h-6 px-2.5 items-center rounded-full bg-[#e8f5ee] text-[#15803d] text-[11px] font-semibold whitespace-nowrap shrink-0">
-                            {lang === 'en' ? 'Active plan' : 'Plan activo'}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="pb-5 border-b border-black/[0.08]">
-                        <div className="flex items-baseline gap-2">
-                          <span className="font-data text-[40px] font-semibold tracking-[-0.03em] text-[#111315] tabular leading-none">
-                            {formatEur(pricing.effectiveMonthly)}
-                          </span>
-                          <span className="text-[13px] text-[#69707b]">
-                            {lang === 'en' ? '/ month excl. VAT' : '/ mes + IVA'}
-                          </span>
-                        </div>
-                        <div className="text-[12px] text-[#69707b] mt-2 font-data tabular">
-                          {billingCycle === 'annual'
-                            ? lang === 'en'
-                              ? `Billed annually (${formatEur(pricing.subtotal)}/yr · save ${formatEur(pricing.annualSavings)})`
-                              : `Facturación anual (${formatEur(pricing.subtotal)}/año · ahorras ${formatEur(pricing.annualSavings)})`
-                            : lang === 'en'
-                            ? `Total with 21% VAT: ${formatEur(pricing.total)}/mo`
-                            : `Total con IVA 21 %: ${formatEur(pricing.total)}/mes`}
-                        </div>
-                      </div>
-
-                      <ul className="space-y-2.5">
-                        {plan.features.map((feat) => (
-                          <li
-                            key={feat.labelEn}
-                            className={`flex items-start gap-2.5 text-[14px] ${
-                              feat.included ? 'text-[#374151]' : 'text-[#9ca3af]'
-                            }`}
-                          >
-                            {feat.included ? (
-                              <Check className="w-4 h-4 text-[#15803d] shrink-0 mt-0.5" />
-                            ) : (
-                              <Lock className="w-3.5 h-3.5 text-[#9ca3af] shrink-0 mt-0.5" />
-                            )}
-                            <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
-                          </li>
-                        ))}
-                      </ul>
+            {/* Single Heroic Rounded-3xl Plan Card */}
+            {(() => {
+              const plan = PLANS.pro;
+              const pricing = getPlanPrice('pro', 'monthly');
+              return (
+                <section className="rounded-3xl bg-white ring-1 ring-black/[0.09] shadow-[0_20px_50px_-24px_rgba(17,19,21,0.14)] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                  {/* Left: Price + CTAs */}
+                  <div className="lg:col-span-5 space-y-6">
+                    <div>
+                      <span className="inline-flex items-center h-6 px-3 rounded-full bg-[#111315] text-white text-[10.5px] font-semibold tracking-[0.06em] uppercase">
+                        {lang === 'en' ? 'All features included' : 'Todo incluido · Sin límites'}
+                      </span>
+                      <h3 className="text-[26px] font-bold tracking-[-0.025em] text-[#111315] mt-3">
+                        {lang === 'en' ? plan.nameEn : plan.nameEs}
+                      </h3>
+                      <p className="text-[14px] text-[#525866] mt-1.5 leading-relaxed">
+                        {lang === 'en' ? plan.audienceEn : plan.audienceEs}
+                      </p>
                     </div>
 
-                    <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => onOpenPayment(planId, billingCycle)}
-                        className={`flex-1 inline-flex items-center justify-center px-6 h-11 rounded-full text-[13.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                          isPro
-                            ? 'bg-[#111315] text-white hover:bg-[#23262b] shadow-[0_1px_2px_rgba(17,19,21,0.18)]'
-                            : 'bg-white ring-1 ring-black/[0.12] text-[#111315] hover:bg-[#f9fafb]'
-                        }`}
-                      >
-                        <span>
-                          {isCurrent
-                            ? lang === 'en'
-                              ? 'See plan'
-                              : 'Ver plan'
-                            : isPro
-                            ? lang === 'en'
-                              ? 'Choose Pro'
-                              : 'Elegir Taller Pro'
-                            : lang === 'en'
-                            ? 'Choose Starter'
-                            : 'Elegir Taller Base'}
+                    <div className="pb-6 border-b border-black/[0.08]">
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-data text-[48px] font-bold tracking-[-0.035em] text-[#111315] tabular leading-none">
+                          {formatEur(pricing.effectiveMonthly)}
                         </span>
+                        <span className="text-[14px] text-[#69707b]">
+                          {lang === 'en' ? '/ month excl. VAT' : '/ mes + IVA'}
+                        </span>
+                      </div>
+                      <div className="text-[12.5px] text-[#69707b] mt-2 font-data tabular">
+                        {lang === 'en'
+                          ? `Total with 21% VAT: ${formatEur(pricing.total)}/mo · Cancel anytime`
+                          : `Total con IVA 21 %: ${formatEur(pricing.total)}/mes · Sin permanencia`}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5">
+                      <button
+                        type="button"
+                        onClick={onEnterApp}
+                        className="w-full inline-flex items-center justify-center px-6 h-12 rounded-full bg-[#111315] text-white text-[14px] font-semibold hover:bg-[#23262b] shadow-[0_1px_2px_rgba(17,19,21,0.18)] transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        {lang === 'en' ? 'Try free interactive demo' : 'Probar demo gratis'}
                       </button>
 
                       <button
                         type="button"
-                        onClick={() => openAuth('signup', planId)}
-                        className="px-5 h-11 rounded-full text-[13px] font-medium text-[#525866] hover:text-[#111315] hover:bg-black/[0.04] transition-colors whitespace-nowrap cursor-pointer"
+                        onClick={() => onOpenPayment('pro', 'monthly')}
+                        className="w-full inline-flex items-center justify-center px-6 h-12 rounded-full bg-white ring-1 ring-black/[0.12] text-[#111315] text-[14px] font-semibold hover:bg-[#f9fafb] transition-colors whitespace-nowrap cursor-pointer"
                       >
-                        {lang === 'en' ? 'Sign up first' : 'Crear cuenta'}
+                        {lang === 'en'
+                          ? `Subscribe · ${formatEur(pricing.effectiveMonthly)}/mo`
+                          : `Suscribirse · ${formatEur(pricing.effectiveMonthly)}/mes`}
                       </button>
                     </div>
-                  </section>
-                );
-              })}
-            </div>
+                  </div>
 
-            {/* Feature Comparison Matrix */}
-            <div className="rounded-3xl bg-white ring-1 ring-black/[0.08] overflow-hidden">
-              <div className="px-6 py-4 border-b border-black/[0.07] bg-[#f4f4f5]/60 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[15px] font-semibold text-[#111315]">
-                  {lang === 'en'
-                    ? 'Plan feature comparison'
-                    : 'Comparativa detallada de funciones'}
-                </h3>
-                <span className="text-[12px] text-[#69707b]">
-                  {lang === 'en'
-                    ? 'Online subscription coming soon'
-                    : 'Contratación online muy pronto'}
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-black/[0.07] bg-white text-[12px] text-[#69707b]">
-                      <th className="py-3.5 px-6 font-semibold">
-                        {lang === 'en' ? 'Capability' : 'Módulo / función'}
-                      </th>
-                      <th className="py-3.5 px-6 font-semibold w-44">
-                        {lang === 'en' ? 'Starter (€19)' : 'Taller Base (19 €)'}
-                      </th>
-                      <th className="py-3.5 px-6 font-semibold w-44 text-[#111315]">
-                        {lang === 'en' ? 'Pro (€35)' : 'Taller Pro (35 €)'}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/[0.06] text-[13.5px]">
-                    {PLAN_COMPARISON_ROWS.map((row) => (
-                      <tr key={row.featureEn} className="hover:bg-[#f9fafb] transition-colors">
-                        <td className="py-3.5 px-6 text-[#111315]">
-                          {lang === 'en' ? row.featureEn : row.featureEs}
-                        </td>
-                        <td className="py-3.5 px-6">
-                          <span
-                            className={`inline-flex items-center gap-1.5 ${
-                              row.starterIncluded ? 'text-[#374151]' : 'text-[#9ca3af]'
-                            }`}
-                          >
-                            {row.starterIncluded ? (
-                              <Check className="w-3.5 h-3.5 text-[#15803d]" />
-                            ) : (
-                              <Lock className="w-3.5 h-3.5 text-[#9ca3af]" />
-                            )}
-                            <span>{lang === 'en' ? row.starterEn : row.starterEs}</span>
+                  {/* Right: Clean All-Inclusive Checklist Well */}
+                  <div className="lg:col-span-7 rounded-2xl bg-[#f4f4f5]/80 ring-1 ring-black/[0.05] p-6 sm:p-7 space-y-4">
+                    <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
+                      {lang === 'en'
+                        ? 'Everything included from day one'
+                        : 'Todo lo que incluye desde el primer día'}
+                    </div>
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {plan.features.map((feat) => (
+                        <li
+                          key={feat.labelEn}
+                          className="flex items-start gap-2.5 text-[13.5px] text-[#272b33] leading-snug"
+                        >
+                          <span className="w-5 h-5 rounded-full bg-[#e8f5ee] text-[#15803d] grid place-items-center shrink-0 mt-0.5">
+                            <Check className="w-3 h-3" strokeWidth={2.5} />
                           </span>
-                        </td>
-                        <td className="py-3.5 px-6 font-medium text-[#111315]">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Check className="w-3.5 h-3.5 text-[#15803d]" />
-                            <span>{lang === 'en' ? row.proEn : row.proEs}</span>
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+                          <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+              );
+            })()}
           </RevealBlock>
         </section>
       </main>
@@ -911,39 +759,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 />
               </label>
 
-              {authModal === 'signup' && (
-                <div className="space-y-1.5">
-                  <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
-                    {lang === 'en' ? 'Starting plan' : 'Plan inicial'}
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {(['starter', 'pro'] as PlanId[]).map((pid) => {
-                      const active = authPlan === pid;
-                      return (
-                        <button
-                          key={pid}
-                          type="button"
-                          onClick={() => setAuthPlan(pid)}
-                          className={`text-left p-3 rounded-2xl border transition-colors cursor-pointer ${
-                            active
-                              ? 'border-[#111315] bg-[#f4f4f5]'
-                              : 'border-black/[0.08] hover:border-black/20'
-                          }`}
-                        >
-                          <div className="text-[13px] font-semibold text-[#111315]">
-                            {getPlanLabel(pid, lang)}
-                          </div>
-                          <div className="font-data text-[12px] text-[#69707b] tabular mt-0.5">
-                            {formatEur(PLANS[pid].monthlyEur)}
-                            {lang === 'en' ? '/mo' : '/mes'}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
               {authError && (
                 <p className="text-[13px] font-medium text-[var(--st-late)]">
                   {authError}
@@ -965,10 +780,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       ? 'Sign in to workshop'
                       : 'Entrar al taller'
                     : lang === 'en'
-                    ? `Create account (${getPlanLabel(authPlan, lang)})`
-                    : `Crear cuenta (${getPlanLabel(authPlan, lang)})`}
+                    ? 'Create workshop account'
+                    : 'Crear cuenta de taller'}
                 </button>
-
               </div>
 
               <p className="text-[11.5px] text-[var(--faint)] text-center">

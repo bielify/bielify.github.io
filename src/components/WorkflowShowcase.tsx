@@ -947,7 +947,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               onClick={onOpenProPlan}
               className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full border border-[#e4e6ea] bg-white hover:bg-[#f7f8fa] text-[13.5px] font-semibold text-[#111315] transition-colors self-start sm:self-auto whitespace-nowrap cursor-pointer"
             >
-              <span>{lang === 'en' ? 'See Taller Pro' : 'Ver Taller Pro'}</span>
+              <span>{lang === 'en' ? 'One plan · €20/mo' : 'Plan único · 20 €/mes'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

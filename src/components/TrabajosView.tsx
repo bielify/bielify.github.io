@@ -129,19 +129,26 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
       {/* Work Orders List */}
       {filtered.length === 0 ? (
         <section className="tarjeta overflow-hidden">
-          <div className="px-6 py-12 text-center">
-            <p className="text-[14px] text-[var(--muted)]">
+          <div className="px-6 py-12 text-center max-w-md mx-auto">
+            <h3 className="text-[16px] font-semibold text-[var(--ink)]">
               {q
                 ? t.emptySearch
                 : lang === 'en'
-                ? 'No work orders here.'
-                : 'No hay hojas de trabajo en esta vista.'}
-            </p>
+                ? 'No bodywork sheets here yet'
+                : 'Todavía no hay hojas de chapa aquí'}
+            </h3>
+            {!q && (
+              <p className="mt-1.5 text-[13.5px] text-[var(--muted)] leading-relaxed">
+                {lang === 'en'
+                  ? 'Create a sheet for any body or paint job: tap damaged zones on the 18-panel diagram (repair, replace, paint, polish, or 0.5 blend) and print a clean A4 page for the booth.'
+                  : 'Crea una hoja para cada trabajo de chapa o pintura: marca las zonas sobre el esquema de 18 piezas (reparar, sustituir, pintar, pulir o difuminar 0,5) e imprime en A4 para cabina.'}
+              </p>
+            )}
             {!q && filter === 'abierta' && (
               <button
                 type="button"
                 onClick={onOpenNewHoja}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.trabajos}</span>

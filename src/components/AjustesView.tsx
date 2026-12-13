@@ -246,7 +246,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>{lang === 'en' ? 'Reset sample data' : 'Restaurar datos demo'}</span>
+                <span>{lang === 'en' ? 'Clear demo data' : 'Vaciar datos demo'}</span>
               </button>
             )}
             <button

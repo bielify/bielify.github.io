@@ -297,19 +297,26 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
       {/* Main Flat Inspections List */}
       <section className="tarjeta overflow-hidden">
         {filtered.length === 0 ? (
-          <div className="px-6 py-12 text-center">
-            <p className="text-[14px] text-[var(--muted)]">
+          <div className="px-6 py-12 text-center max-w-md mx-auto">
+            <h3 className="text-[16px] font-semibold text-[var(--ink)]">
               {q
                 ? t.emptySearch
                 : lang === 'en'
-                ? 'No inspections in this view.'
-                : 'No hay inspecciones en esta vista.'}
-            </p>
+                ? 'No inspections here yet'
+                : 'Todavía no hay inspecciones aquí'}
+            </h3>
+            {!q && (
+              <p className="mt-1.5 text-[13.5px] text-[var(--muted)] leading-relaxed">
+                {lang === 'en'
+                  ? 'Start here whenever a car arrives: log its plate and needed parts (or drop an Audatex PDF), compare supplier quotes with VAT, and order in 1 click.'
+                  : 'Empieza aquí cada vez que entra un coche: anota matrícula y piezas (o sube el PDF de Audatex), compara precios de recambistas con IVA y pide en 1 clic.'}
+              </p>
+            )}
             {!q && (
               <button
                 type="button"
                 onClick={onOpenNewInsp}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.inspecciones}</span>

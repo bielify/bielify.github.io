@@ -15,6 +15,7 @@ interface AccionPrincipal {
   etiqueta: string;
   onClick: () => void;
   icono?: React.ReactNode;
+  dataTour?: string;
 }
 
 interface CabeceraPaginaProps {
@@ -33,8 +34,9 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
   const boton = accion && (
     <button
       type="button"
+      data-tour={accion.dataTour}
       onClick={accion.onClick}
-      className="ml-auto inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
+      className="ml-auto inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
     >
       {accion.icono ?? <Plus className="w-4 h-4 shrink-0" strokeWidth={2.2} />}
       <span>{accion.etiqueta}</span>

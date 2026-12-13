@@ -1128,34 +1128,43 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       {/* Main Orders Content: Collapsible Month Archive (Recibidos / Todos) OR Direct List */}
       {filtered.length === 0 ? (
         <section className="tarjeta px-6 py-12 text-center">
-          <p className="text-[14px] text-[var(--muted)]">
-            {hasActiveFilters || q
-              ? t.emptySearch
-              : lang === 'en'
-              ? 'No orders in this filter.'
-              : 'No hay pedidos en este filtro.'}
-          </p>
-          {hasActiveFilters ? (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Reset filters' : 'Quitar filtros'}</span>
-            </button>
-          ) : (
-            !q && (
+          <div className="max-w-md mx-auto">
+            <h3 className="text-[16px] font-semibold text-[var(--ink)]">
+              {hasActiveFilters || q
+                ? t.emptySearch
+                : lang === 'en'
+                ? 'No part orders yet'
+                : 'Todavía no hay pedidos de recambios'}
+            </h3>
+            {!hasActiveFilters && !q && (
+              <p className="mt-1.5 text-[13.5px] text-[var(--muted)] leading-relaxed">
+                {lang === 'en'
+                  ? 'Every part ordered from Inspections (or added here) stays grouped by vehicle. Bielify automatically flags orders waiting over 5 days.'
+                  : 'Cada pieza que pidas desde Inspecciones (o añadas aquí) queda agrupada por coche. Bielify avisa en rojo si un recambio tarda más de 5 días.'}
+              </p>
+            )}
+            {hasActiveFilters ? (
               <button
                 type="button"
-                onClick={onOpenNewOrder}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold"
+                onClick={clearFilters}
+                className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>{t.cta.pedidos}</span>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Reset filters' : 'Quitar filtros'}</span>
               </button>
-            )
-          )}
+            ) : (
+              !q && (
+                <button
+                  type="button"
+                  onClick={onOpenNewOrder}
+                  className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{t.cta.pedidos}</span>
+                </button>
+              )
+            )}
+          </div>
         </section>
       ) : useMonthArchive ? (
         <div className="space-y-4">
