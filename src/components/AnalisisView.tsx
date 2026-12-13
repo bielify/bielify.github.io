@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
-import { CardHoverTip, ContainerHoverHint } from './HintTooltip';
+import { CardHoverTip } from './HintTooltip';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
   AlertTriangle,
@@ -889,19 +889,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-3 flex-nowrap">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
-                  {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
-                </h2>
-                <ContainerHoverHint
-                  text={
-                    lang === 'en'
-                      ? 'Click header to expand or collapse · Compare real average discounts per supplier'
-                      : 'Pulsa para desplegar o plegar · Compara qué proveedor te da mejor descuento real'
-                  }
-                  className="hidden md:flex"
-                />
-              </div>
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
+              </h2>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
                   ? 'Volume, average & range of discounts, savings, delivery speed, and delays. Click a row to inspect orders.'
@@ -1085,6 +1075,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             </table>
           </div>
         ))}
+        <CardHoverTip
+          text={
+            lang === 'en'
+              ? 'Click the header above to expand or collapse · Compare real average discounts and delivery speed per supplier.'
+              : 'Pulsa la cabecera arriba para desplegar o plegar · Compara qué proveedor te da mejor descuento real y plazo.'
+          }
+        />
       </section>
 
       {/* SECTION 4: Statistics for Each Car Part (Collapsible) */}
@@ -1108,19 +1105,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-3 flex-nowrap">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
-                  {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
-                </h2>
-                <ContainerHoverHint
-                  text={
-                    lang === 'en'
-                      ? 'Click to expand · See which supplier gives you the lowest price per recurring part'
-                      : 'Pulsa para desplegar · Mira qué recambista te sale más barato en cada pieza'
-                  }
-                  className="hidden md:flex"
-                />
-              </div>
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
+              </h2>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
                   ? 'Frequency, average net cost, supplier discount, best supplier, and total spend per part.'
@@ -1267,6 +1254,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             </table>
           </div>
         ))}
+        <CardHoverTip
+          text={
+            lang === 'en'
+              ? 'Click the header above to expand or collapse · See which supplier gives you the lowest price on each recurring part.'
+              : 'Pulsa la cabecera arriba para desplegar o plegar · Mira qué recambista te sale más barato en cada pieza.'
+          }
+        />
       </section>
 
       {/* SECTION 5: Bodywork by Workers (Collapsible) */}
@@ -1288,19 +1282,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-3 flex-nowrap">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
-                  {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
-                </h2>
-                <ContainerHoverHint
-                  text={
-                    lang === 'en'
-                      ? 'Click to expand · Tracks panels completed per technician (blend = 0.5)'
-                      : 'Pulsa para desplegar · Mide piezas reales por chapista y pintor (difuminado = 0,5)'
-                  }
-                  className="hidden md:flex"
-                />
-              </div>
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
+              </h2>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
                   ? 'Open vs. completed sheets, total panels (blend = 0.5), and operation split per technician.'
@@ -1492,6 +1476,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         )}
           </>
         )}
+        <CardHoverTip
+          text={
+            lang === 'en'
+              ? 'Click the header above to expand or collapse · Tracks panels completed per technician (blend counts as 0.5).'
+              : 'Pulsa la cabecera arriba para desplegar o plegar · Mide piezas reales por chapista y pintor (difuminado = 0,5).'
+          }
+        />
       </section>
     </div>
   );

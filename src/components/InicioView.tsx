@@ -44,7 +44,7 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
-import { ContainerHoverHint } from './HintTooltip';
+import { CardHoverTip } from './HintTooltip';
 import { Matricula } from './Matricula';
 
 interface InicioViewProps {
@@ -844,19 +844,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
           {/* Action Queue: Needs Attention */}
           <section className="tarjeta group overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
-                  {t.attention}
-                </h2>
-                <ContainerHoverHint
-                  text={
-                    lang === 'en'
-                      ? 'Click any row to jump straight to that vehicle’s quote or overdue order'
-                      : 'Pulsa cualquier fila para ir directo a pedir precio, pedir pieza o reclamar retraso'
-                  }
-                  className="hidden sm:flex"
-                />
-              </div>
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {t.attention}
+              </h2>
               <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
                 {attentionItems.length}
               </span>
@@ -904,24 +894,21 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 ))}
               </div>
             )}
+            <CardHoverTip
+              text={
+                lang === 'en'
+                  ? 'Click any row to jump straight to that vehicle’s quote, part order, or overdue claim.'
+                  : 'Pulsa cualquier fila para ir directo a pedir precio, pedir pieza o reclamar retraso.'
+              }
+            />
           </section>
 
           {/* Vehicles in Workshop Pipeline Table */}
           <section className="tarjeta group overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
-                  {t.carsInShop}
-                </h2>
-                <ContainerHoverHint
-                  text={
-                    lang === 'en'
-                      ? 'Click any vehicle to open its unified dossier (bay, key, WhatsApp & ERP export)'
-                      : 'Pulsa cualquier coche para abrir su ficha completa (ubicación, llave, WhatsApp y CSV)'
-                  }
-                  className="hidden sm:flex"
-                />
-              </div>
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {t.carsInShop}
+              </h2>
               <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
                 {vehicles.length} {lang === 'en' ? 'vehicles' : 'vehículos'}
               </span>
@@ -1062,13 +1049,20 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 </table>
               </div>
             )}
+            <CardHoverTip
+              text={
+                lang === 'en'
+                  ? 'Click any vehicle to open its unified dossier (bay, key, WhatsApp & CSV export).'
+                  : 'Pulsa cualquier coche para abrir su ficha completa (ubicación, llave, WhatsApp y CSV).'
+              }
+            />
           </section>
         </div>
 
         {/* Right Secondary Column (4 cols) */}
         <aside className="lg:col-span-4 space-y-6 min-w-0">
           {/* Upcoming Schedule */}
-          <section className="tarjeta overflow-hidden">
+          <section className="tarjeta group overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Upcoming schedule' : 'Próximas citas'}
@@ -1117,10 +1111,17 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 ))
               )}
             </div>
+            <CardHoverTip
+              text={
+                lang === 'en'
+                  ? 'Click an appointment to edit it or start an inspection when the car arrives.'
+                  : 'Pulsa una cita para editarla o crear la inspección cuando llegue el coche.'
+              }
+            />
           </section>
 
           {/* Active Bodywork Summary */}
-          <section className="tarjeta overflow-hidden">
+          <section className="tarjeta group overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Active bodywork' : 'Chapa y pintura'}
@@ -1175,10 +1176,17 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 })
               )}
             </div>
+            <CardHoverTip
+              text={
+                lang === 'en'
+                  ? 'Click a sheet to open it in Work area or print the 1-page A4 bay PDF.'
+                  : 'Pulsa una hoja para abrirla en Área de trabajo o imprimir el PDF A4.'
+              }
+            />
           </section>
 
           {/* Recent Activity Feed */}
-          <section className="tarjeta overflow-hidden">
+          <section className="tarjeta group overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
                 {t.recentActivity}
@@ -1205,6 +1213,13 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 </button>
               ))}
             </div>
+            <CardHoverTip
+              text={
+                lang === 'en'
+                  ? 'Click any recent update to jump directly to that vehicle.'
+                  : 'Pulsa cualquier movimiento reciente para ir directo al coche.'
+              }
+            />
           </section>
         </aside>
       </div>

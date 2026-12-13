@@ -34,9 +34,9 @@ export const CardHoverTip: React.FC<{
   return (
     <div
       role="note"
-      className={`px-5 py-2.5 border-t border-[var(--line-soft)] bg-[var(--surface-subtle)]/40 group-hover:bg-[var(--accent-soft)]/70 flex items-center gap-2 text-[12px] leading-snug text-[var(--faint)] group-hover:text-[var(--accent-ink)] transition-colors duration-200 ${className}`}
+      className={`px-5 py-2.5 border-t border-[var(--line-soft)] bg-[var(--surface-subtle)]/40 group-hover:bg-[var(--accent-soft)]/70 flex items-start gap-2 text-[12px] leading-snug text-[var(--faint)] group-hover:text-[var(--accent-ink)] transition-colors duration-200 ${className}`}
     >
-      <Info className="w-3.5 h-3.5 shrink-0 text-[var(--faint)] group-hover:text-[var(--accent)] transition-colors duration-200" />
+      <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--faint)] group-hover:text-[var(--accent)] transition-colors duration-200" />
       <span>{text}</span>
     </div>
   );

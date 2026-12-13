@@ -39,7 +39,7 @@ import {
   formatZoneLabel,
   normalizePlate,
 } from '../utils/companion';
-import { CardHoverTip, ContainerHoverHint } from './HintTooltip';
+import { CardHoverTip } from './HintTooltip';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
@@ -1215,7 +1215,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                         <ChevronRight className="w-4 h-4" />
                       )}
                     </span>
-                    <div className="flex items-center gap-2.5 flex-nowrap min-w-0">
+                    <div className="flex items-center gap-2.5 flex-wrap min-w-0">
                       <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
                         {bucket.label}
                       </h2>
@@ -1237,14 +1237,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                           ? 'pieza'
                           : 'piezas'}
                       </span>
-                      <ContainerHoverHint
-                        text={
-                          lang === 'en'
-                            ? 'Click to expand this month’s archived orders'
-                            : 'Pulsa para abrir o plegar el archivo de este mes'
-                        }
-                        className="hidden md:flex"
-                      />
                     </div>
                   </div>
 
@@ -1265,6 +1257,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       : renderGroupedByVehicle(bucket.orders, bucket.key)}
                   </div>
                 )}
+                <CardHoverTip
+                  text={
+                    lang === 'en'
+                      ? 'Click the month header above to expand or collapse archived orders.'
+                      : 'Pulsa la cabecera del mes arriba para abrir o plegar el archivo de pedidos.'
+                  }
+                />
               </section>
             );
           })}
