@@ -4,22 +4,27 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardCheck,
+  File as FileIcon,
+  MessageSquare,
   Phone,
   Plus,
   Trash2,
 } from 'lucide-react';
 import { COPY, isoDaysAgo } from '../data/seedData';
 import { CitaCalendario, Lang } from '../types/bielify';
+import { buildAppointmentWaMessage, buildWhatsAppUrl } from '../utils/companion';
 import { Matricula } from './Matricula';
 
 interface CalendarioViewProps {
   citas: CitaCalendario[];
   searchQuery: string;
   focusDate?: string;
+  workshopName: string;
   lang: Lang;
   onOpenNewCita: (defaultDate?: string, defaultHora?: string) => void;
   onEditCita: (cita: CitaCalendario) => void;
   onCreateInspectionFromCita: (cita: CitaCalendario) => void;
+  onOpenVehicle: (plate: string) => void;
   onDeleteCita: (id: string) => void;
 }
 
@@ -68,12 +73,23 @@ const leerVista = (): Vista => {
 // ---------- Tarjeta de cita (panel del día y vista Día) ----------
 const TarjetaCita: React.FC<{
   c: CitaCalendario;
+  workshopName: string;
   lang: Lang;
   className: string;
   onEdit: (c: CitaCalendario) => void;
   onDelete: (id: string) => void;
   onCreateInspection: (c: CitaCalendario) => void;
-}> = ({ c, lang, className, onEdit, onDelete, onCreateInspection }) => (
+  onOpenVehicle: (plate: string) => void;
+}> = ({
+  c,
+  workshopName,
+  lang,
+  className,
+  onEdit,
+  onDelete,
+  onCreateInspection,
+  onOpenVehicle,
+}) => (
   <div
     onClick={() => onEdit(c)}
     role="button"
@@ -103,6 +119,7 @@ const TarjetaCita: React.FC<{
           e.stopPropagation();
           onDelete(c.id);
         }}
+        onKeyDown={(e) => e.stopPropagation()}
         className="p-1.5 -mr-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] shrink-0 transition-colors"
         aria-label={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
         title={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
@@ -152,8 +169,12 @@ const TarjetaCita: React.FC<{
       )}
     </div>
 
-    {/* Acción Crear inspección debajo del contenido */}
-    <div className="pt-0.5 flex items-center" onClick={(e) => e.stopPropagation()}>
+    {/* Acciones Crear inspección, WhatsApp y Ficha debajo del contenido */}
+    <div
+      className="pt-0.5 flex flex-wrap items-center gap-2"
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
       <button
         type="button"
         onClick={() => onCreateInspection(c)}
@@ -161,6 +182,33 @@ const TarjetaCita: React.FC<{
       >
         <ClipboardCheck className="w-3.5 h-3.5 text-[var(--accent)]" />
         <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
+      </button>
+
+      <a
+        href={buildWhatsAppUrl(
+          c.telefono,
+          buildAppointmentWaMessage(c, workshopName, lang)
+        )}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+        title={lang === 'en' ? 'Send WhatsApp reminder' : 'Recordatorio por WhatsApp'}
+      >
+        <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
+        <span>WhatsApp</span>
+      </a>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpenVehicle(c.matricula);
+        }}
+        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
+        title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
+      >
+        <FileIcon className="w-3 h-3 text-[var(--accent)]" />
+        <span>{lang === 'en' ? 'Dossier' : 'Ficha'}</span>
       </button>
     </div>
   </div>
@@ -170,10 +218,12 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
   citas,
   searchQuery,
   focusDate,
+  workshopName,
   lang,
   onOpenNewCita,
   onEditCita,
   onCreateInspectionFromCita,
+  onOpenVehicle,
   onDeleteCita,
 }) => {
   const t = COPY[lang];
@@ -347,10 +397,12 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
     }`;
 
   const tarjetaProps = {
+    workshopName,
     lang,
     onEdit: onEditCita,
     onDelete: onDeleteCita,
     onCreateInspection: onCreateInspectionFromCita,
+    onOpenVehicle,
   };
 
   return (

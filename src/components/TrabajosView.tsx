@@ -3,7 +3,10 @@ import { CabeceraPagina } from './CabeceraPagina';
 import {
   CheckCircle2,
   Edit3,
+  File as FileIcon,
   FileText,
+  KeyRound,
+  MapPin,
   Plus,
   RotateCcw,
   Trash2,
@@ -17,26 +20,31 @@ import {
   panelUnitLabel,
   sumPanels,
 } from '../data/seedData';
-import { HojaTrabajo, Lang } from '../types/bielify';
+import { HojaTrabajo, Lang, UbicacionVehiculo } from '../types/bielify';
+import { formatZoneLabel, normalizePlate } from '../utils/companion';
 import { HojaTrabajoModal } from './HojaTrabajoModal';
 import { Matricula } from './Matricula';
 
 interface TrabajosViewProps {
   hojas: HojaTrabajo[];
+  ubicaciones: Record<string, UbicacionVehiculo>;
   searchQuery: string;
   lang: Lang;
   onOpenNewHoja: () => void;
   onEditHoja: (hoja: HojaTrabajo) => void;
+  onOpenVehicle: (plate: string) => void;
   onToggleComplete: (id: string) => void;
   onDeleteHoja: (id: string) => void;
 }
 
 export const TrabajosView: React.FC<TrabajosViewProps> = ({
   hojas,
+  ubicaciones,
   searchQuery,
   lang,
   onOpenNewHoja,
   onEditHoja,
+  onOpenVehicle,
   onToggleComplete,
   onDeleteHoja,
 }) => {
@@ -60,6 +68,15 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
       );
     });
   }, [hojas, filter, q]);
+
+  const mergeHojaLoc = (h: HojaTrabajo): HojaTrabajo => {
+    const loc = ubicaciones[normalizePlate(h.matricula)];
+    return {
+      ...h,
+      ubicacion: h.ubicacion || loc?.ubicacion,
+      llave: h.llave || loc?.llave,
+    };
+  };
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -136,6 +153,9 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         <div className="space-y-4">
           {filtered.map((h) => {
             const totalPiezas = sumPanels(h.piezas);
+            const loc = ubicaciones[normalizePlate(h.matricula)];
+            const bay = formatZoneLabel(h.ubicacion || loc?.ubicacion, lang);
+            const keyTag = h.llave || loc?.llave || '';
             return (
               <article key={h.id} className="tarjeta overflow-hidden">
                 <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -173,6 +193,24 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                           {formatPanelCount(totalPiezas, lang)}{' '}
                           {panelUnitLabel(totalPiezas, lang)}
                         </span>
+                        {bay && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)]">
+                              <MapPin className="w-3 h-3 text-[var(--accent)]" />
+                              <span>{bay}</span>
+                            </span>
+                          </>
+                        )}
+                        {keyTag && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="inline-flex items-center gap-1 font-data text-[var(--muted)] tabular">
+                              <KeyRound className="w-3 h-3 text-[var(--faint)]" />
+                              <span>{keyTag}</span>
+                            </span>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -181,7 +219,16 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => setPreviewHoja(h)}
+                      onClick={() => onOpenVehicle(h.matricula)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
+                      title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
+                    >
+                      <FileIcon className="w-3.5 h-3.5 text-[var(--accent)]" />
+                      <span>{lang === 'en' ? 'Dossier' : 'Ficha'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewHoja(mergeHojaLoc(h))}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
                     >
                       <FileText className="w-3.5 h-3.5" />
@@ -262,7 +309,11 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
 
       {/* Hoja de trabajo: vista, documento A4, impresión y PDF */}
       {previewHoja && (
-        <HojaTrabajoModal hoja={previewHoja} lang={lang} onClose={() => setPreviewHoja(null)} />
+        <HojaTrabajoModal
+          hoja={mergeHojaLoc(previewHoja)}
+          lang={lang}
+          onClose={() => setPreviewHoja(null)}
+        />
       )}
     </div>
   );

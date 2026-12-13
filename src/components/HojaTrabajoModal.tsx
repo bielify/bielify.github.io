@@ -9,6 +9,7 @@ import {
   sumPanels,
 } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
+import { formatZoneLabel } from '../utils/companion';
 import { CarDiagram } from './CarDiagram';
 
 // ============================================================
@@ -127,6 +128,20 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
               <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
               <dd className="font-data">{fechaHoja(hoja.fechaEntrega)}</dd>
             </div>
+            {(hoja.ubicacion || hoja.llave) && (
+              <>
+                <div>
+                  <dt>{lang === 'en' ? 'Location' : 'Ubicación'}</dt>
+                  <dd className="truncate">
+                    {formatZoneLabel(hoja.ubicacion, lang) || '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{lang === 'en' ? 'Key' : 'Llave'}</dt>
+                  <dd className="font-data whitespace-nowrap">{hoja.llave || '—'}</dd>
+                </div>
+              </>
+            )}
           </dl>
 
           {hoja.notas && (
@@ -154,7 +169,13 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
         <h4 className="text-[14px] font-semibold text-[var(--ink)] mb-2">
           {lang === 'en' ? 'Operations per panel' : 'Operaciones por pieza'}
         </h4>
-        <table className="hoja-tabla w-full text-left border-collapse border-t border-[var(--line)]">
+        <table
+          className={`hoja-tabla ${
+            hoja.piezas.length >= 16 && (hoja.ubicacion || hoja.llave)
+              ? 'hoja-tabla--densa'
+              : ''
+          } w-full text-left border-collapse border-t border-[var(--line)]`}
+        >
           <tbody className="divide-y divide-[var(--line-soft)] text-[13.5px]">
             {hoja.piezas.map((pz, i) => (
               <tr key={pz.id}>

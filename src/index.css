@@ -318,6 +318,10 @@
   padding-top: 8px;
   padding-bottom: 8px;
 }
+.hoja-a4 .hoja-tabla.hoja-tabla--densa td {
+  padding-top: 6.5px;
+  padding-bottom: 6.5px;
+}
 .hoja-a4 .hoja-tabla tfoot td {
   padding-top: 12px;
   padding-bottom: 4px;

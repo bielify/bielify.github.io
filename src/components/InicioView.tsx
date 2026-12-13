@@ -6,6 +6,8 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  KeyRound,
+  MapPin,
   ShoppingCart,
   Tag,
   Wrench,
@@ -30,7 +32,9 @@ import {
   Lang,
   NavSection,
   Pedido,
+  UbicacionVehiculo,
 } from '../types/bielify';
+import { formatZoneLabel, normalizePlate } from '../utils/companion';
 import { Matricula } from './Matricula';
 
 interface InicioViewProps {
@@ -38,10 +42,12 @@ interface InicioViewProps {
   pedidos: Pedido[];
   hojas: HojaTrabajo[];
   citas: CitaCalendario[];
+  ubicaciones: Record<string, UbicacionVehiculo>;
   searchQuery: string;
   density: DensityMode;
   lang: Lang;
   onNavigate: (section: NavSection, focusPlate?: string) => void;
+  onOpenVehicle: (plate: string) => void;
   onNewInspection: () => void;
   onEditCita: (cita: CitaCalendario) => void;
 }
@@ -73,15 +79,32 @@ export const InicioView: React.FC<InicioViewProps> = ({
   pedidos,
   hojas,
   citas,
+  ubicaciones,
   searchQuery,
   density,
   lang,
   onNavigate,
+  onOpenVehicle,
   onNewInspection,
   onEditCita,
 }) => {
   const t = COPY[lang];
   const q = searchQuery.trim().toLowerCase();
+
+  const resolveLoc = (plate: string) => {
+    const key = normalizePlate(plate);
+    const saved = ubicaciones[key];
+    if (saved && (saved.ubicacion || saved.llave)) {
+      return { ubicacion: saved.ubicacion, llave: saved.llave };
+    }
+    const matchingHoja = hojas.find(
+      (h) => normalizePlate(h.matricula) === key && (h.ubicacion || h.llave)
+    );
+    return {
+      ubicacion: matchingHoja?.ubicacion || '',
+      llave: matchingHoja?.llave || '',
+    };
+  };
 
   const todayFormatted = useMemo(() => {
     const str = new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
@@ -547,6 +570,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       <th className="py-2.5 pl-5 pr-3 font-medium">
                         {lang === 'en' ? 'Vehicle' : 'Vehículo'}
                       </th>
+                      <th className="py-2.5 px-3 font-medium hidden md:table-cell">
+                        {lang === 'en' ? 'Bay / Key' : 'Ubicación / Llave'}
+                      </th>
                       <th className="py-2.5 px-3 font-medium hidden sm:table-cell">
                         {lang === 'en' ? 'Workflow' : 'Progreso'}
                       </th>
@@ -559,75 +585,106 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--line-soft)]">
-                    {vehicles.map((v) => (
-                      <tr
-                        key={v.matricula}
-                        onClick={() => onNavigate(v.targetSection, v.matricula)}
-                        className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
-                      >
-                        <td className="py-3 pl-5 pr-3 align-middle">
-                          {/* Matrícula en su columna; modelo y cliente alineados */}
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span className="w-[116px] shrink-0">
-                              <Matricula valor={v.matricula} tamano="md" />
-                            </span>
-                            <div className="min-w-0">
-                              <div className="text-[14px] font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[240px]">
-                                {v.marca}
-                              </div>
-                              <div className="text-[12px] text-[var(--muted)] mt-0.5 truncate">
-                                {v.cliente}
-                                <span className="sm:hidden"> · {v.detail}</span>
+                    {vehicles.map((v) => {
+                      const loc = resolveLoc(v.matricula);
+                      const bayLabel = formatZoneLabel(loc.ubicacion, lang);
+                      return (
+                        <tr
+                          key={v.matricula}
+                          onClick={() => onOpenVehicle(v.matricula)}
+                          className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+                        >
+                          <td className="py-3 pl-5 pr-3 align-middle">
+                            {/* Matrícula en su columna; modelo y cliente alineados */}
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="w-[116px] shrink-0">
+                                <Matricula valor={v.matricula} tamano="md" />
+                              </span>
+                              <div className="min-w-0">
+                                <div className="text-[14px] font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[220px]">
+                                  {v.marca}
+                                </div>
+                                <div className="text-[12px] text-[var(--muted)] mt-0.5 truncate">
+                                  {v.cliente}
+                                  <span className="sm:hidden"> · {v.detail}</span>
+                                  {(bayLabel || loc.llave) && (
+                                    <span className="md:hidden">
+                                      {' · '}
+                                      {[bayLabel, loc.llave].filter(Boolean).join(' · ')}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </td>
+                          </td>
 
-                        <td className="py-3 px-3 align-middle hidden sm:table-cell">
-                          <div
-                            className="flex items-center gap-1 w-24"
-                            aria-label={`${v.stage} / 4`}
-                          >
-                            {[1, 2, 3, 4].map((step) => (
-                              <span
-                                key={step}
-                                className={`h-1.5 flex-1 rounded-full ${
-                                  step <= v.stage
-                                    ? v.statusTone === 'late' && step === v.stage
-                                      ? 'bg-[var(--st-late)]'
-                                      : v.statusTone === 'ok'
-                                      ? 'bg-[var(--st-ok)]'
-                                      : 'bg-[var(--accent)]'
-                                    : 'bg-[var(--line)]'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          <div className="text-[12px] text-[var(--muted)] mt-1 truncate max-w-[220px]">
-                            {v.detail}
-                          </div>
-                        </td>
+                          <td className="py-3 px-3 align-middle hidden md:table-cell whitespace-nowrap">
+                            {bayLabel || loc.llave ? (
+                              <div className="space-y-0.5">
+                                {bayLabel && (
+                                  <div className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--ink-secondary)]">
+                                    <MapPin className="w-3 h-3 text-[var(--accent)] shrink-0" />
+                                    <span>{bayLabel}</span>
+                                  </div>
+                                )}
+                                {loc.llave && (
+                                  <div className="flex items-center gap-1 font-data text-[11.5px] text-[var(--muted)] tabular">
+                                    <KeyRound className="w-3 h-3 text-[var(--faint)] shrink-0" />
+                                    <span>{loc.llave}</span>
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-[12px] text-[var(--faint)]">—</span>
+                            )}
+                          </td>
 
-                        <td className="py-3 px-3 align-middle whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-                              toneColor[v.statusTone]
-                            }`}
-                          >
-                            {renderToneIcon(v.statusTone)}
-                            <span>{v.stageLabel}</span>
-                          </span>
-                        </td>
+                          <td className="py-3 px-3 align-middle hidden sm:table-cell">
+                            <div
+                              className="flex items-center gap-1 w-24"
+                              aria-label={`${v.stage} / 4`}
+                            >
+                              {[1, 2, 3, 4].map((step) => (
+                                <span
+                                  key={step}
+                                  className={`h-1.5 flex-1 rounded-full ${
+                                    step <= v.stage
+                                      ? v.statusTone === 'late' && step === v.stage
+                                        ? 'bg-[var(--st-late)]'
+                                        : v.statusTone === 'ok'
+                                        ? 'bg-[var(--st-ok)]'
+                                        : 'bg-[var(--accent)]'
+                                      : 'bg-[var(--line)]'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            <div className="text-[12px] text-[var(--muted)] mt-1 truncate max-w-[200px]">
+                              {v.detail}
+                            </div>
+                          </td>
 
-                        <td className="py-3 pl-3 pr-5 align-middle text-right whitespace-nowrap">
-                          <span className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
-                            {v.daysWaiting > 0
-                              ? `${v.daysWaiting}d`
-                              : '—'}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                          <td className="py-3 px-3 align-middle whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
+                                toneColor[v.statusTone]
+                              }`}
+                            >
+                              {renderToneIcon(v.statusTone)}
+                              <span>{v.stageLabel}</span>
+                            </span>
+                          </td>
+
+                          <td className="py-3 pl-3 pr-5 align-middle text-right whitespace-nowrap">
+                            <span className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
+                              {v.daysWaiting > 0
+                                ? `${v.daysWaiting}d`
+                                : '—'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -709,31 +766,40 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   {lang === 'en' ? 'No open work orders.' : 'Sin hojas abiertas.'}
                 </div>
               ) : (
-                openHojas.map((h) => (
-                  <button
-                    key={h.id}
-                    type="button"
-                    onClick={() => onNavigate('trabajos', h.matricula)}
-                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start justify-between gap-3"
-                  >
-                    <div className="flex items-start gap-3 min-w-0">
-                      <span className="w-[96px] shrink-0 self-center">
-                        <Matricula valor={h.matricula} tamano="sm" />
-                      </span>
-                      <Wrench className="w-3.5 h-3.5 self-center text-[var(--accent)] shrink-0" />
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-semibold text-[var(--ink)] truncate leading-5">
-                          {h.marca}
-                        </div>
-                        <div className="text-[12px] text-[var(--muted)] mt-0.5">
-                          {h.trabajador} · {formatPanelCount(sumPanels(h.piezas), lang)}{' '}
-                          {panelUnitLabel(sumPanels(h.piezas), lang)} ·{' '}
-                          {lang === 'en' ? 'Due' : 'Entrega'} {formatShortDate(h.fechaEntrega, lang)}
+                openHojas.map((h) => {
+                  const loc = resolveLoc(h.matricula);
+                  const bay = formatZoneLabel(h.ubicacion || loc.ubicacion, lang);
+                  const keyTag = h.llave || loc.llave;
+                  const locStr = [bay, keyTag].filter(Boolean).join(' · ');
+                  return (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => onNavigate('trabajos', h.matricula)}
+                      className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start justify-between gap-3"
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        <span className="w-[96px] shrink-0 self-center">
+                          <Matricula valor={h.matricula} tamano="sm" />
+                        </span>
+                        <Wrench className="w-3.5 h-3.5 self-center text-[var(--accent)] shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-semibold text-[var(--ink)] truncate leading-5">
+                            {h.marca}
+                          </div>
+                          <div className="text-[12px] text-[var(--muted)] mt-0.5">
+                            {h.trabajador} · {formatPanelCount(sumPanels(h.piezas), lang)}{' '}
+                            {panelUnitLabel(sumPanels(h.piezas), lang)} ·{' '}
+                            {lang === 'en' ? 'Due' : 'Entrega'} {formatShortDate(h.fechaEntrega, lang)}
+                            {locStr && (
+                              <span className="text-[var(--ink-secondary)]"> · {locStr}</span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </button>
-                ))
+                    </button>
+                  );
+                })
               )}
             </div>
           </section>

@@ -25,7 +25,14 @@ import {
   Pedido,
   PiezaTrabajo,
   Proveedor,
+  UbicacionVehiculo,
 } from '../types/bielify';
+import {
+  canonicalizeZone,
+  formatZoneLabel,
+  normalizePlate,
+  WORKSHOP_ZONES,
+} from '../utils/companion';
 import { CarDiagram } from './CarDiagram';
 
 /* ==================== SHARED SLIDE-OVER SHELL ==================== */
@@ -583,11 +590,30 @@ export const WorkOrderSheet: React.FC<{
   lang: Lang;
   operatorName: string;
   initialHoja?: HojaTrabajo | null;
+  prefill?: {
+    matricula?: string;
+    marca?: string;
+    ubicacion?: string;
+    llave?: string;
+  };
+  ubicaciones?: Record<string, UbicacionVehiculo>;
   onClose: () => void;
   onSubmit: (hoja: HojaTrabajo) => void;
-}> = ({ lang, operatorName, initialHoja, onClose, onSubmit }) => {
-  const [matricula, setMatricula] = useState(initialHoja?.matricula || '');
-  const [marca, setMarca] = useState(initialHoja?.marca || '');
+}> = ({
+  lang,
+  operatorName,
+  initialHoja,
+  prefill,
+  ubicaciones,
+  onClose,
+  onSubmit,
+}) => {
+  const initialPlate = initialHoja?.matricula || prefill?.matricula || '';
+  const initialSavedLoc = initialPlate
+    ? ubicaciones?.[normalizePlate(initialPlate)]
+    : undefined;
+  const [matricula, setMatricula] = useState(initialPlate);
+  const [marca, setMarca] = useState(initialHoja?.marca || prefill?.marca || '');
   const [trabajador, setTrabajador] = useState(initialHoja?.trabajador || 'Miguel Ángel');
   const [fechaRecepcion, setFechaRecepcion] = useState(
     initialHoja?.fechaRecepcion || isoDaysAgo(0)
@@ -595,20 +621,34 @@ export const WorkOrderSheet: React.FC<{
   const [fechaEntrega, setFechaEntrega] = useState(
     initialHoja?.fechaEntrega || isoDaysAhead(3)
   );
+  const [ubicacion, setUbicacion] = useState(
+    formatZoneLabel(
+      initialHoja?.ubicacion || initialSavedLoc?.ubicacion || prefill?.ubicacion,
+      lang
+    )
+  );
+  const [llave, setLlave] = useState(
+    initialHoja?.llave || initialSavedLoc?.llave || prefill?.llave || ''
+  );
   const [notas, setNotas] = useState(initialHoja?.notas || '');
   const [piezas, setPiezas] = useState<PiezaTrabajo[]>(initialHoja?.piezas || []);
 
   useEffect(() => {
     if (initialHoja) {
+      const savedLoc = ubicaciones?.[normalizePlate(initialHoja.matricula)];
       setMatricula(initialHoja.matricula);
       setMarca(initialHoja.marca);
       setTrabajador(initialHoja.trabajador);
       setFechaRecepcion(initialHoja.fechaRecepcion);
       setFechaEntrega(initialHoja.fechaEntrega);
+      setUbicacion(
+        formatZoneLabel(initialHoja.ubicacion || savedLoc?.ubicacion, lang)
+      );
+      setLlave(initialHoja.llave || savedLoc?.llave || '');
       setNotas(initialHoja.notas || '');
       setPiezas(initialHoja.piezas);
     }
-  }, [initialHoja]);
+  }, [initialHoja, ubicaciones, lang]);
 
   const togglePanel = (panelId: string) => {
     setPiezas((prev) => {
@@ -671,12 +711,14 @@ export const WorkOrderSheet: React.FC<{
 
     onSubmit({
       id: initialHoja?.id || `hoj_${Date.now()}`,
-      matricula: matricula.trim().toUpperCase(),
+      matricula: normalizePlate(matricula),
       marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
       trabajador: trabajador.trim() || 'Taller',
       fechaRecepcion,
       fechaEntrega,
       piezas,
+      ubicacion: canonicalizeZone(ubicacion) || undefined,
+      llave: llave.trim() || undefined,
       notas: notas.trim() || undefined,
       estado: initialHoja?.estado || 'abierta',
       anotadoPor: initialHoja?.anotadoPor || operatorName || 'Taller',
@@ -712,6 +754,17 @@ export const WorkOrderSheet: React.FC<{
               required
               value={matricula}
               onChange={(e) => setMatricula(e.target.value)}
+              onBlur={() => {
+                const hit = ubicaciones?.[normalizePlate(matricula)];
+                if (hit) {
+                  if (!ubicacion.trim() && hit.ubicacion) {
+                    setUbicacion(formatZoneLabel(hit.ubicacion, lang));
+                  }
+                  if (!llave.trim() && hit.llave) {
+                    setLlave(hit.llave);
+                  }
+                }
+              }}
               placeholder="6612 HVB"
               className={`${inputCls} font-plate uppercase text-[15px]`}
             />
@@ -755,6 +808,37 @@ export const WorkOrderSheet: React.FC<{
               value={fechaEntrega}
               onChange={(e) => setFechaEntrega(e.target.value)}
               className={`${inputCls} font-data text-[13px]`}
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Workshop location' : 'Ubicación en taller'}
+            <input
+              type="text"
+              list="wo-zones-list"
+              value={ubicacion}
+              onChange={(e) => setUbicacion(e.target.value)}
+              placeholder={
+                lang === 'en' ? 'e.g. Prep bay, Paint booth…' : 'Ej. Preparación, Cabina pintura…'
+              }
+              className={inputCls}
+            />
+            <datalist id="wo-zones-list">
+              {WORKSHOP_ZONES.map((z) => (
+                <option key={z.id} value={z[lang]} />
+              ))}
+            </datalist>
+          </label>
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Key # (optional)' : 'Nº de llave (opcional)'}
+            <input
+              type="text"
+              value={llave}
+              onChange={(e) => setLlave(e.target.value)}
+              placeholder="#04"
+              className={`${inputCls} font-data`}
             />
           </label>
         </div>
@@ -901,6 +985,12 @@ export const AppointmentSheet: React.FC<{
   defaultDate?: string;
   defaultHora?: string;
   initialCita?: CitaCalendario | null;
+  prefill?: {
+    matricula?: string;
+    marca?: string;
+    cliente?: string;
+    telefono?: string;
+  };
   onClose: () => void;
   onSubmit: (cita: CitaCalendario) => void;
   onDelete?: (id: string) => void;
@@ -910,6 +1000,7 @@ export const AppointmentSheet: React.FC<{
   defaultDate,
   defaultHora,
   initialCita,
+  prefill,
   onClose,
   onSubmit,
   onDelete,
@@ -918,10 +1009,14 @@ export const AppointmentSheet: React.FC<{
   const isEditing = !!initialCita;
   const [fecha, setFecha] = useState(initialCita?.fecha || defaultDate || isoDaysAgo(0));
   const [hora, setHora] = useState(initialCita?.hora || defaultHora || '09:00');
-  const [matricula, setMatricula] = useState(initialCita?.matricula || '');
-  const [marca, setMarca] = useState(initialCita?.marca || '');
-  const [cliente, setCliente] = useState(initialCita?.cliente || '');
-  const [telefono, setTelefono] = useState(initialCita?.telefono || '');
+  const [matricula, setMatricula] = useState(
+    initialCita?.matricula || prefill?.matricula || ''
+  );
+  const [marca, setMarca] = useState(initialCita?.marca || prefill?.marca || '');
+  const [cliente, setCliente] = useState(initialCita?.cliente || prefill?.cliente || '');
+  const [telefono, setTelefono] = useState(
+    initialCita?.telefono || prefill?.telefono || ''
+  );
   const [tipo, setTipo] = useState<CitaCalendario['tipo']>(
     initialCita?.tipo || 'inspeccion'
   );
@@ -948,7 +1043,7 @@ export const AppointmentSheet: React.FC<{
     id: initialCita?.id || `cita_${Date.now()}`,
     fecha,
     hora,
-    matricula: matricula.trim().toUpperCase(),
+    matricula: normalizePlate(matricula),
     marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
     cliente: cliente.trim() || '—',
     telefono: telefono.trim() || undefined,

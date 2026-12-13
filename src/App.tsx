@@ -23,6 +23,7 @@ import { Sidebar } from './components/Sidebar';
 import { SoporteView } from './components/SoporteView';
 import { TopBar } from './components/TopBar';
 import { TrabajosView } from './components/TrabajosView';
+import { VehiculoSheet } from './components/VehiculoSheet';
 import { getPlanLabel } from './data/plans';
 import {
   daysSince,
@@ -32,6 +33,7 @@ import {
   INITIAL_INSPECCIONES,
   INITIAL_PEDIDOS,
   INITIAL_PROVEEDORES,
+  INITIAL_UBICACIONES,
   isoDaysAgo,
 } from './data/seedData';
 import {
@@ -73,8 +75,10 @@ import {
   PlanId,
   Proveedor,
   ThemeId,
+  UbicacionVehiculo,
   WorkshopAccount,
 } from './types/bielify';
+import { normalizePlate } from './utils/companion';
 
 const STORAGE_KEY =
   import.meta.env.VITE_BIELIFY_DEMO === '1'
@@ -87,6 +91,7 @@ interface PersistedState {
   pedidos: Pedido[];
   hojas: HojaTrabajo[];
   citas: CitaCalendario[];
+  ubicaciones?: Record<string, UbicacionVehiculo>;
   theme: ThemeId;
   density: DensityMode;
   lang: Lang;
@@ -102,7 +107,7 @@ const DEFAULT_ACCOUNT: WorkshopAccount = {
   email: 'admin@tallerbielify.es',
 };
 
-const CURRENT_SEED_VERSION = 2;
+const CURRENT_SEED_VERSION = 3;
 
 function loadState(): PersistedState {
   try {
@@ -126,6 +131,7 @@ function loadState(): PersistedState {
         pedidos: loadedPedidos,
         hojas: parsed.hojas ?? INITIAL_HOJAS,
         citas: parsed.citas ?? INITIAL_CITAS,
+        ubicaciones: parsed.ubicaciones ?? INITIAL_UBICACIONES,
         // «Precision Slate» ya no existe: quien lo tuviera vuelve a Warm Stone.
         theme: parsed.theme === 'carbon' ? 'carbon' : 'stone',
         density: parsed.density ?? 'comfortable',
@@ -148,6 +154,7 @@ function loadState(): PersistedState {
     pedidos: INITIAL_PEDIDOS,
     hojas: INITIAL_HOJAS,
     citas: INITIAL_CITAS,
+    ubicaciones: INITIAL_UBICACIONES,
     theme: 'stone',
     density: 'comfortable',
     lang: 'es',
@@ -167,6 +174,7 @@ export default function App() {
   const [active, setActive] = useState<NavSection>('inicio');
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedPlate, setFocusedPlate] = useState<string | undefined>(undefined);
+  const [dossierPlate, setDossierPlate] = useState<string | null>(null);
   const [calendarFocusDate, setCalendarFocusDate] = useState<string | undefined>(undefined);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cloudSynced, setCloudSynced] = useState(false);
@@ -175,6 +183,9 @@ export default function App() {
   const [pedidos, setPedidos] = useState<Pedido[]>(initial.pedidos);
   const [hojas, setHojas] = useState<HojaTrabajo[]>(initial.hojas);
   const [citas, setCitas] = useState<CitaCalendario[]>(initial.citas);
+  const [ubicaciones, setUbicaciones] = useState<Record<string, UbicacionVehiculo>>(
+    initial.ubicaciones ?? INITIAL_UBICACIONES
+  );
   const [proveedores, setProveedores] = useState<Proveedor[]>(INITIAL_PROVEEDORES);
   const [backups, setBackups] = useState<BackupSnapshot[]>([]);
 
@@ -207,8 +218,28 @@ export default function App() {
     | { type: 'insp'; prefill?: { matricula?: string; marca?: string; cliente?: string } }
     | { type: 'import-pdf' }
     | { type: 'order' }
-    | { type: 'hoja'; editing?: HojaTrabajo | null }
-    | { type: 'cita'; defaultDate?: string; defaultHora?: string; editing?: CitaCalendario | null }
+    | {
+        type: 'hoja';
+        editing?: HojaTrabajo | null;
+        prefill?: {
+          matricula?: string;
+          marca?: string;
+          ubicacion?: string;
+          llave?: string;
+        };
+      }
+    | {
+        type: 'cita';
+        defaultDate?: string;
+        defaultHora?: string;
+        editing?: CitaCalendario | null;
+        prefill?: {
+          matricula?: string;
+          marca?: string;
+          cliente?: string;
+          telefono?: string;
+        };
+      }
   >(null);
 
   const [toast, setToast] = useState<string | null>(null);
@@ -244,6 +275,7 @@ export default function App() {
         pedidos,
         hojas,
         citas,
+        ubicaciones,
         theme,
         density,
         lang,
@@ -261,6 +293,7 @@ export default function App() {
     pedidos,
     hojas,
     citas,
+    ubicaciones,
     theme,
     density,
     lang,
@@ -278,6 +311,24 @@ export default function App() {
       setPedidos(remote.pedidos);
       setInspecciones(remote.inspecciones);
       setHojas(remote.hojas);
+      setUbicaciones((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        remote.hojas.forEach((h) => {
+          if (!h.ubicacion && !h.llave) return;
+          const k = normalizePlate(h.matricula);
+          if (!next[k]) {
+            changed = true;
+            next[k] = {
+              matricula: k,
+              ubicacion: h.ubicacion || '',
+              llave: h.llave || '',
+              updatedAt: h.fechaRecepcion || isoDaysAgo(0),
+            };
+          }
+        });
+        return changed ? next : prev;
+      });
       if (remote.proveedores && remote.proveedores.length > 0) {
         setProveedores(remote.proveedores);
       }
@@ -481,6 +532,36 @@ export default function App() {
     });
   };
 
+  const handleSaveUbicacion = (
+    plate: string,
+    data: { ubicacion: string; llave: string; telefonoCliente?: string }
+  ) => {
+    const normPlate = normalizePlate(plate);
+    setUbicaciones((prev) => ({
+      ...prev,
+      [normPlate]: {
+        matricula: normPlate,
+        ubicacion: data.ubicacion,
+        llave: data.llave,
+        telefonoCliente: data.telefonoCliente,
+        updatedAt: isoDaysAgo(0),
+      },
+    }));
+
+    const touched = hojas
+      .filter((h) => h.estado === 'abierta' && normalizePlate(h.matricula) === normPlate)
+      .map((h) => ({
+        ...h,
+        ubicacion: data.ubicacion || undefined,
+        llave: data.llave || undefined,
+      }));
+    if (touched.length > 0) {
+      const updatedById = new Map(touched.map((h) => [h.id, h]));
+      setHojas((prev) => prev.map((h) => updatedById.get(h.id) || h));
+      touched.forEach((h) => runCloud(saveHojaCloud(h)));
+    }
+  };
+
   const handleCreateBackup = () => {
     const etiqueta =
       lang === 'en'
@@ -496,7 +577,7 @@ export default function App() {
       pedidosCount: pedidos.length,
       inspeccionesCount: inspecciones.length,
       hojasCount: hojas.length,
-      payload: { pedidos, inspecciones, hojas, citas },
+      payload: { pedidos, inspecciones, hojas, citas, ubicaciones },
     };
     if (canSyncCloud()) {
       if (!cloudSynced) {
@@ -958,10 +1039,12 @@ export default function App() {
               pedidos={pedidos}
               hojas={hojas}
               citas={citas}
+              ubicaciones={ubicaciones}
               searchQuery={searchQuery}
               density={density}
               lang={lang}
               onNavigate={handleNavigate}
+              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
               onEditCita={(cita) => setSheet({ type: 'cita', editing: cita })}
             />
           )}
@@ -970,6 +1053,7 @@ export default function App() {
             <InspeccionesView
               inspecciones={inspecciones}
               proveedores={proveedores}
+              ubicaciones={ubicaciones}
               searchQuery={searchQuery}
               focusedPlate={focusedPlate}
               density={density}
@@ -984,6 +1068,7 @@ export default function App() {
               }
               onOpenNewInsp={() => setSheet({ type: 'insp' })}
               onOpenImportPdf={handleRequestPdfImport}
+              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
             />
           )}
 
@@ -991,6 +1076,7 @@ export default function App() {
             <PedidosView
               pedidos={pedidos}
               proveedores={proveedores}
+              ubicaciones={ubicaciones}
               searchQuery={searchQuery}
               density={density}
               lang={lang}
@@ -1027,6 +1113,7 @@ export default function App() {
                   lang === 'en' ? 'Order deleted.' : 'Pedido eliminado.')
               }
               onOpenNewOrder={() => setSheet({ type: 'order' })}
+              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
               onToast={showToast}
             />
           )}
@@ -1034,10 +1121,12 @@ export default function App() {
           {active === 'trabajos' && (
             <TrabajosView
               hojas={hojas}
+              ubicaciones={ubicaciones}
               searchQuery={searchQuery}
               lang={lang}
               onOpenNewHoja={() => setSheet({ type: 'hoja', editing: null })}
               onEditHoja={(h) => setSheet({ type: 'hoja', editing: h })}
+              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
               onToggleComplete={(id) => {
                 const target = hojas.find((h) => h.id === id);
                 if (!target) return;
@@ -1065,6 +1154,7 @@ export default function App() {
               citas={citas}
               searchQuery={searchQuery}
               focusDate={calendarFocusDate}
+              workshopName={account.workshopName}
               lang={lang}
               onOpenNewCita={(defaultDate, defaultHora) =>
                 setSheet({ type: 'cita', defaultDate, defaultHora, editing: null })
@@ -1080,6 +1170,7 @@ export default function App() {
                   },
                 })
               }
+              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
               onDeleteCita={(id) =>
                 eliminarConDeshacer(citas, id, setCitas, deleteCitaCloud, saveCitaCloud,
                   lang === 'en' ? 'Appointment removed.' : 'Cita eliminada.')
@@ -1181,6 +1272,9 @@ export default function App() {
                 setInspecciones(snap.payload.inspecciones);
                 setHojas(snap.payload.hojas);
                 if (snap.payload.citas.length > 0) setCitas(snap.payload.citas);
+                if (snap.payload.ubicaciones) {
+                  setUbicaciones(snap.payload.ubicaciones);
+                }
                 showToast(
                   lang === 'en' ? 'Backup restored.' : 'Copia de seguridad restaurada.'
                 );
@@ -1193,6 +1287,7 @@ export default function App() {
                 setPedidos(INITIAL_PEDIDOS);
                 setHojas(INITIAL_HOJAS);
                 setCitas(INITIAL_CITAS);
+                setUbicaciones(INITIAL_UBICACIONES);
                 showToast(
                   lang === 'en'
                     ? 'Sample workshop data restored.'
@@ -1223,6 +1318,39 @@ export default function App() {
         </main>
       </div>
 
+      {/* Unified Vehicle Dossier Slide-Over */}
+      {dossierPlate && (
+        <VehiculoSheet
+          plate={dossierPlate}
+          inspecciones={inspecciones}
+          pedidos={pedidos}
+          hojas={hojas}
+          citas={citas}
+          ubicaciones={ubicaciones}
+          workshopName={account.workshopName}
+          lang={lang}
+          suspended={Boolean(sheet)}
+          onClose={() => setDossierPlate(null)}
+          onSaveUbicacion={handleSaveUbicacion}
+          onNavigate={handleNavigate}
+          onCreateInspection={(prefill) => {
+            setDossierPlate(null);
+            setSheet({ type: 'insp', prefill });
+          }}
+          onCreateWorkOrder={(prefill) => {
+            setDossierPlate(null);
+            setSheet({ type: 'hoja', editing: null, prefill });
+          }}
+          onCreateAppointment={(prefill) => {
+            setDossierPlate(null);
+            setSheet({ type: 'cita', editing: null, prefill });
+          }}
+          onEditHoja={(h) => setSheet({ type: 'hoja', editing: h })}
+          onEditCita={(cita) => setSheet({ type: 'cita', editing: cita })}
+          onToast={showToast}
+        />
+      )}
+
       {/* Creation & Edit Slide-Over Sheets */}
       {sheet?.type === 'insp' && (
         <NewInspectionSheet
@@ -1238,6 +1366,7 @@ export default function App() {
           onSubmit={(insp) => {
             setInspecciones((prev) => [insp, ...prev]);
             runCloud(saveInspeccionCloud(insp));
+            setDossierPlate(null);
             cambiarSeccion('inspecciones');
             setFocusedPlate(insp.matricula);
             showToast(
@@ -1268,6 +1397,7 @@ export default function App() {
           onSubmit={(order) => {
             setPedidos((prev) => [order, ...prev]);
             runCloud(savePedidoCloud(order));
+            setDossierPlate(null);
             cambiarSeccion('pedidos');
             showToast(
               lang === 'en'
@@ -1283,6 +1413,8 @@ export default function App() {
           lang={lang}
           operatorName={operatorName}
           initialHoja={sheet.editing}
+          prefill={sheet.prefill}
+          ubicaciones={ubicaciones}
           onClose={() => setSheet(null)}
           onSubmit={(hoja) => {
             setHojas((prev) => {
@@ -1291,7 +1423,21 @@ export default function App() {
                 ? prev.map((h) => (h.id === hoja.id ? hoja : h))
                 : [hoja, ...prev];
             });
+            if (hoja.ubicacion || hoja.llave) {
+              const normPlate = normalizePlate(hoja.matricula);
+              setUbicaciones((prev) => ({
+                ...prev,
+                [normPlate]: {
+                  matricula: normPlate,
+                  ubicacion: hoja.ubicacion || prev[normPlate]?.ubicacion || '',
+                  llave: hoja.llave || prev[normPlate]?.llave || '',
+                  telefonoCliente: prev[normPlate]?.telefonoCliente,
+                  updatedAt: isoDaysAgo(0),
+                },
+              }));
+            }
             runCloud(saveHojaCloud(hoja));
+            setDossierPlate(null);
             cambiarSeccion('trabajos');
             showToast(
               lang === 'en'
@@ -1308,6 +1454,7 @@ export default function App() {
           defaultDate={sheet.defaultDate}
           defaultHora={sheet.defaultHora}
           initialCita={sheet.editing}
+          prefill={sheet.prefill}
           onClose={() => setSheet(null)}
           onSubmit={(cita) => {
             const exists = citas.some((c) => c.id === cita.id);
@@ -1331,6 +1478,7 @@ export default function App() {
               lang === 'en' ? 'Appointment removed.' : 'Cita eliminada.')
           }
           onCreateInspection={(cita) => {
+            setDossierPlate(null);
             setSheet({
               type: 'insp',
               prefill: {
