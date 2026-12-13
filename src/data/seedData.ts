@@ -803,7 +803,7 @@ export const INITIAL_CITAS: CitaCalendario[] = [
 export const COPY = {
   es: {
     nav: {
-      inicio: 'Hoy',
+      inicio: 'Inicio',
       inspecciones: 'Inspecciones',
       pedidos: 'Pedidos',
       trabajos: 'Área de trabajo',
@@ -844,7 +844,7 @@ export const COPY = {
   },
   en: {
     nav: {
-      inicio: 'Today',
+      inicio: 'Home',
       inspecciones: 'Inspections',
       pedidos: 'Parts Orders',
       trabajos: 'Work area',

@@ -41,10 +41,10 @@ const TOUR_STEPS: TourStep[] = [
     id: 'today',
     targetSelector: '[data-tour="nav-inicio"]',
     section: 'inicio',
-    badgeEs: 'Paso 1 de 5 · Tablero diario',
-    badgeEn: 'Step 1 of 5 · Daily board',
-    titleEs: '«Hoy» es tu punto de control cada mañana',
-    titleEn: '"Today" is your morning control board',
+    badgeEs: 'Paso 1 de 5 · Pantalla principal',
+    badgeEn: 'Step 1 of 5 · Main screen',
+    titleEs: '«Inicio» es tu punto de control cada mañana',
+    titleEn: '"Home" is your morning control board',
     bodyEs:
       'En lugar de buscar coche por coche, aquí aparece solo lo que requiere acción hoy: piezas sin precio, pedidos con retraso y entregas previstas.',
     bodyEn:
@@ -259,7 +259,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
       {/* Floating Coachmark Card */}
       <div
         style={cardStyle}
-        className="z-10 rounded-[14px] bg-white ring-1 ring-black/[0.08] shadow-[0_24px_60px_rgba(13,15,18,0.22)] p-6 space-y-4 animate-fade-in"
+        className="z-10 rounded-[16px] bg-white ring-1 ring-black/[0.08] shadow-[0_24px_60px_rgba(13,15,18,0.22)] p-6 space-y-4 animate-fade-in"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eff4ff] text-[#1d4ed8] text-[11.5px] font-semibold">
@@ -286,7 +286,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
           <p className="text-[14px] text-[#3e434b] leading-relaxed">
             {lang === 'en' ? step.bodyEn : step.bodyEs}
           </p>
-          <p className="text-[12.5px] text-[#69707b] bg-[#f4f4f5] rounded-[10px] px-3.5 py-2.5 leading-snug">
+          <p className="text-[12.5px] text-[#69707b] bg-[#f4f4f5] rounded-[8px] px-3.5 py-2.5 leading-snug">
             {lang === 'en' ? step.tipEn : step.tipEs}
           </p>
         </div>

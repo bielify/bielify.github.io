@@ -75,7 +75,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   return (
     <div className="w-full max-w-[440px] space-y-2.5">
       {/* Header mini bar */}
-      <div className="rounded-[10px] bg-white ring-1 ring-black/[0.07] shadow-[0_2px_10px_rgba(13,15,18,0.04)] p-3.5 space-y-2.5">
+      <div className="rounded-[8px] bg-white ring-1 ring-black/[0.07] shadow-[0_2px_10px_rgba(13,15,18,0.04)] p-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#eff1f4]">
           <div className="min-w-0">
             <div className="text-[13px] font-semibold text-[#111315] truncate">
@@ -215,7 +215,7 @@ const AnimatedBayVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   const activeIdx = useCycleStep(bays.length, 2100);
 
   return (
-    <div className="w-full max-w-[280px] rounded-[10px] bg-white ring-1 ring-black/[0.07] shadow-[0_2px_10px_rgba(13,15,18,0.04)] p-4 space-y-3.5">
+    <div className="w-full max-w-[280px] rounded-[8px] bg-white ring-1 ring-black/[0.07] shadow-[0_2px_10px_rgba(13,15,18,0.04)] p-4 space-y-3.5">
       <div className="flex items-center justify-between gap-2">
         <Matricula valor="6612 HVB" tamano="sm" />
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#f4f4f5] font-data text-[11.5px] font-semibold text-[#111315]">
@@ -315,7 +315,7 @@ const AnimatedWorkflowNodesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
     <div className="w-full max-w-[390px] flex flex-col items-center">
       {/* Node 1: Trigger */}
       <div
-        className={`w-full rounded-[10px] bg-white p-3.5 transition-all duration-300 ${
+        className={`w-full rounded-[8px] bg-white p-3.5 transition-all duration-300 ${
           phase === 0
             ? 'ring-1 ring-[#c8231c]/40 shadow-[0_4px_14px_rgba(200,35,28,0.08)]'
             : 'ring-1 ring-black/[0.07] shadow-[0_2px_8px_rgba(13,15,18,0.03)]'
@@ -350,7 +350,7 @@ const AnimatedWorkflowNodesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 
       {/* Node 2: Action */}
       <div
-        className={`w-full rounded-[10px] bg-white p-3.5 transition-all duration-300 ${
+        className={`w-full rounded-[8px] bg-white p-3.5 transition-all duration-300 ${
           phase >= 1
             ? 'ring-1 ring-[#111315]/15 shadow-[0_6px_18px_rgba(13,15,18,0.07)]'
             : 'ring-1 ring-black/[0.07] shadow-[0_2px_8px_rgba(13,15,18,0.03)]'
@@ -451,7 +451,7 @@ const AnimatedBodyworkVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   return (
     <div className="w-full max-w-[540px] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
       {/* Left: Real Top-Down Schematic */}
-      <div className="sm:col-span-6 rounded-[10px] bg-white ring-1 ring-black/[0.07] p-3.5">
+      <div className="sm:col-span-6 rounded-[8px] bg-white ring-1 ring-black/[0.07] p-3.5">
         <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#69707b] mb-2">
           <span>{lang === 'en' ? '18-zone schematic' : 'Esquema 18 zonas'}</span>
           <span className="font-data text-[#1d4ed8] tabular">
@@ -489,7 +489,7 @@ const AnimatedBodyworkVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
       </div>
 
       {/* Right: A4 Live Operations List */}
-      <div className="sm:col-span-6 rounded-[10px] bg-white ring-1 ring-black/[0.07] p-3.5 space-y-2">
+      <div className="sm:col-span-6 rounded-[8px] bg-white ring-1 ring-black/[0.07] p-3.5 space-y-2">
         <div className="flex items-center justify-between pb-1.5 border-b border-[#eff1f4]">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#69707b]">
             {lang === 'en' ? 'A4 Bay sheet' : 'Hoja A4 imprimible'}
@@ -530,8 +530,8 @@ const AnimatedErpExportVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   const phase = useCycleStep(3, 2300);
 
   return (
-    <div className="w-full max-w-[270px] rounded-[10px] bg-white ring-1 ring-black/[0.07] shadow-[0_2px_10px_rgba(13,15,18,0.04)] p-4 text-center space-y-3">
-      <div className="w-11 h-11 mx-auto rounded-[10px] bg-[#f4f4f5] ring-1 ring-black/[0.06] grid place-items-center text-[#111315]">
+    <div className="w-full max-w-[270px] rounded-[8px] bg-white ring-1 ring-black/[0.07] shadow-[0_2px_10px_rgba(13,15,18,0.04)] p-4 text-center space-y-3">
+      <div className="w-11 h-11 mx-auto rounded-[8px] bg-[#f4f4f5] ring-1 ring-black/[0.06] grid place-items-center text-[#111315]">
         <FileSpreadsheet className="w-5 h-5 text-[#1d4ed8]" />
       </div>
 
@@ -545,9 +545,9 @@ const AnimatedErpExportVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
       </div>
 
       <div className="flex items-center justify-center gap-1 text-[10.5px] font-medium text-[#69707b]">
-        <span className="px-2 py-0.5 rounded-md bg-[#f4f4f5]">GestFuturo</span>
-        <span className="px-2 py-0.5 rounded-md bg-[#f4f4f5]">Excel</span>
-        <span className="px-2 py-0.5 rounded-md bg-[#f4f4f5]">
+        <span className="px-2 py-0.5 rounded-[8px] bg-[#f4f4f5]">GestFuturo</span>
+        <span className="px-2 py-0.5 rounded-[8px] bg-[#f4f4f5]">Excel</span>
+        <span className="px-2 py-0.5 rounded-[8px] bg-[#f4f4f5]">
           {lang === 'en' ? 'Accountant' : 'Gestoría'}
         </span>
       </div>
@@ -652,7 +652,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                       key={s.id}
                       type="button"
                       onClick={() => setActiveStep(idx)}
-                      className={`relative w-full text-left rounded-[14px] px-6 py-5 overflow-hidden transition-all duration-300 cursor-pointer ${
+                      className={`relative w-full text-left rounded-[16px] px-6 py-5 overflow-hidden transition-all duration-300 cursor-pointer ${
                         isActive
                           ? 'bg-white ring-1 ring-black/[0.09] shadow-[0_6px_22px_rgba(13,15,18,0.05)]'
                           : 'bg-[#f4f4f5] hover:bg-[#eceef1]'
@@ -687,7 +687,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </div>
 
             {/* Right Column: Dynamic Rounded-3xl Visual Stage */}
-            <div className="lg:col-span-7 rounded-[14px] bg-[#f4f4f5] ring-1 ring-black/[0.06] p-5 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[430px] relative overflow-hidden">
+            <div className="lg:col-span-7 rounded-[16px] bg-[#f4f4f5] ring-1 ring-black/[0.06] p-5 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[430px] relative overflow-hidden">
               {/* Subtle top stage tag */}
               <div className="flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[#69707b]">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white ring-1 ring-black/[0.06] text-[#111315]">
@@ -717,7 +717,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                 className="my-auto py-5 animate-fade-in w-full max-w-[540px] mx-auto"
               >
                 {activeStep === 0 && (
-                  <div className="rounded-[10px] bg-white ring-1 ring-black/[0.08] shadow-[0_14px_34px_rgba(13,15,18,0.08)] p-5 space-y-4">
+                  <div className="rounded-[8px] bg-white ring-1 ring-black/[0.08] shadow-[0_14px_34px_rgba(13,15,18,0.08)] p-5 space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
                         <span className="w-9 h-9 rounded-xl bg-[#eff4ff] text-[#1d4ed8] grid place-items-center shrink-0">
@@ -789,7 +789,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                 )}
 
                 {activeStep === 1 && (
-                  <div className="rounded-[10px] bg-white ring-1 ring-black/[0.08] shadow-[0_14px_34px_rgba(13,15,18,0.08)] p-5 space-y-4">
+                  <div className="rounded-[8px] bg-white ring-1 ring-black/[0.08] shadow-[0_14px_34px_rgba(13,15,18,0.08)] p-5 space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <Matricula valor="7390 JTR" tamano="sm" />
@@ -856,7 +856,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                 )}
 
                 {activeStep === 2 && (
-                  <div className="rounded-[10px] bg-white ring-1 ring-black/[0.08] shadow-[0_14px_34px_rgba(13,15,18,0.08)] p-5 space-y-4">
+                  <div className="rounded-[8px] bg-white ring-1 ring-black/[0.08] shadow-[0_14px_34px_rgba(13,15,18,0.08)] p-5 space-y-4">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
                         <Matricula valor="6612 HVB" tamano="sm" />
@@ -955,8 +955,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
           {/* 3-Column Bento Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {/* Row 1, Left (col-span-2): Supplier Quote Comparison */}
-            <article className="lg:col-span-2 rounded-[14px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <div className="rounded-[10px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
+            <article className="lg:col-span-2 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
+              <div className="rounded-[8px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
                 <AnimatedQuotesVisual lang={lang} />
               </div>
               <div className="px-4 pt-5 pb-4 space-y-1">
@@ -972,8 +972,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </article>
 
             {/* Row 1, Right (col-span-1): Bay Location & Key Tag */}
-            <article className="lg:col-span-1 rounded-[14px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <div className="rounded-[10px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
+            <article className="lg:col-span-1 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
+              <div className="rounded-[8px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
                 <AnimatedBayVisual lang={lang} />
               </div>
               <div className="px-4 pt-5 pb-4 space-y-1">
@@ -989,8 +989,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </article>
 
             {/* Row 2, Left (col-span-1): Technician Load */}
-            <article className="lg:col-span-1 rounded-[14px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <div className="rounded-[10px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
+            <article className="lg:col-span-1 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
+              <div className="rounded-[8px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
                 <AnimatedTeamVisual lang={lang} />
               </div>
               <div className="px-4 pt-5 pb-4 space-y-1">
@@ -1006,8 +1006,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </article>
 
             {/* Row 2, Right (col-span-2): Automated WhatsApp & Delay Alerts */}
-            <article className="lg:col-span-2 rounded-[14px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <div className="rounded-[10px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
+            <article className="lg:col-span-2 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
+              <div className="rounded-[8px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
                 <AnimatedWorkflowNodesVisual lang={lang} />
               </div>
               <div className="px-4 pt-5 pb-4 space-y-1">
@@ -1023,8 +1023,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </article>
 
             {/* Row 3, Left (col-span-2): Live 18-Zone Bodywork Schematic */}
-            <article className="lg:col-span-2 rounded-[14px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <div className="rounded-[10px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
+            <article className="lg:col-span-2 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
+              <div className="rounded-[8px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
                 <AnimatedBodyworkVisual lang={lang} />
               </div>
               <div className="px-4 pt-5 pb-4 space-y-1">
@@ -1040,8 +1040,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </article>
 
             {/* Row 3, Right (col-span-1): ERP Billing Handoff */}
-            <article className="lg:col-span-1 rounded-[14px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <div className="rounded-[10px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
+            <article className="lg:col-span-1 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
+              <div className="rounded-[8px] bg-[#f4f4f5] p-5 sm:p-6 min-h-[250px] flex items-center justify-center overflow-hidden">
                 <AnimatedErpExportVisual lang={lang} />
               </div>
               <div className="px-4 pt-5 pb-4 space-y-1">

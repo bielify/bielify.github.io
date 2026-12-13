@@ -480,9 +480,9 @@ export default function App() {
     showToast(lang === 'en' ? `Palette: ${label}` : `Paleta activa: ${label}`);
   };
 
-  // Cada cambio de sección se apunta en el historial del navegador (sin cambiar
-  // la URL), así funcionan el botón «Atrás» de la barra y el atrás del móvil.
-  const [pasosAtras, setPasosAtras] = useState(0);
+  // Historial propio de secciones para que «Atrás» vuelva exactamente un paso
+  // atrás (tanto en la web como en vistas incrustadas o móvil).
+  const [navHistory, setNavHistory] = useState<{ section: NavSection; plate?: string }[]>([]);
   const irA = (section: NavSection, plate?: string) => {
     setActive(section);
     setFocusedPlate(plate);
@@ -493,44 +493,31 @@ export default function App() {
       irA(section, plate);
       return;
     }
-    window.history.pushState(
-      { bielify: true, section, plate: plate || '', paso: pasosAtras + 1 },
-      '',
-      window.location.href
-    );
-    setPasosAtras((n) => n + 1);
+    setNavHistory((prev) => [
+      ...prev.slice(-49),
+      { section: active, plate: focusedPlate },
+    ]);
     irA(section, plate);
   };
   // Cambio de sección desde una acción (guardar un formulario…): se apunta
   // en el historial sin tocar la búsqueda ni la matrícula enfocada.
   const cambiarSeccion = (section: NavSection) => {
     if (section === active) return;
-    window.history.pushState(
-      { bielify: true, section, plate: '', paso: pasosAtras + 1 },
-      '',
-      window.location.href
-    );
-    setPasosAtras((n) => n + 1);
+    setNavHistory((prev) => [
+      ...prev.slice(-49),
+      { section: active, plate: focusedPlate },
+    ]);
     setActive(section);
   };
   const goBack = () => {
-    if (pasosAtras > 0) window.history.back();
-    else irA('inicio');
+    if (navHistory.length > 0) {
+      const prev = navHistory[navHistory.length - 1];
+      setNavHistory((h) => h.slice(0, -1));
+      irA(prev.section, prev.plate);
+      return;
+    }
+    irA('inicio');
   };
-  useEffect(() => {
-    const alVolver = (e: PopStateEvent) => {
-      const st = e.state as { bielify?: boolean; section?: NavSection; plate?: string; paso?: number } | null;
-      if (st?.bielify && st.section) {
-        irA(st.section, st.plate || undefined);
-        setPasosAtras(st.paso ?? 0);
-      } else {
-        irA('inicio');
-        setPasosAtras(0);
-      }
-    };
-    window.addEventListener('popstate', alVolver);
-    return () => window.removeEventListener('popstate', alVolver);
-  }, []);
 
   // Eliminar con «Deshacer»: se borra al momento y, si se deshace, se vuelve
   // a guardar igual (mismo id, misma posición en la lista).
@@ -1046,11 +1033,11 @@ export default function App() {
 
         <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {/* Atrás: arriba a la izquierda del contenido, bajo el menú */}
-          {(active !== 'inicio' || pasosAtras > 0) && (
+          {(active !== 'inicio' || navHistory.length > 0) && (
             <button
               type="button"
               onClick={goBack}
-              className="no-print -mt-2 sm:-mt-4 mb-2 -ml-2 flex w-fit items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors"
+              className="no-print -mt-2 sm:-mt-4 mb-2 -ml-2 flex w-fit items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
               {lang === 'en' ? 'Back' : 'Atrás'}

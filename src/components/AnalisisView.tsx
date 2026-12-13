@@ -640,8 +640,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           nota={`${formatEur(metrics.netTotal)} ${t.base} · ${formatEur(metrics.vatAmount)} IVA`}
           pista={
             lang === 'en'
-              ? 'Total real parts spend with 21% VAT from your actual supplier orders (never adjuster estimates).'
-              : 'Gasto real en piezas con IVA 21 % según tus pedidos reales a recambistas (nunca tarifas del perito).'
+              ? 'Real spend incl. 21% VAT from actual supplier orders.'
+              : 'Gasto real con IVA 21 % según tus pedidos a recambistas.'
           }
         />
         <TarjetaDato
@@ -651,8 +651,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           nota={`${metrics.effectiveDiscountPct.toFixed(1)}% ${lang === 'en' ? 'effective' : 'efectivo'} · ${metrics.minDiscount}%–${metrics.maxDiscount}%`}
           pista={
             lang === 'en'
-              ? 'Money saved on base list prices thanks to supplier discounts negotiated across this period.'
-              : 'Ahorro real sobre el PVP bruto gracias a los descuentos negociados con tus recambistas.'
+              ? 'Saved on list prices from your supplier discounts.'
+              : 'Ahorro sobre el PVP bruto gracias a tus descuentos.'
           }
         />
         <TarjetaDato
@@ -663,8 +663,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           }`}
           pista={
             lang === 'en'
-              ? 'Average cost per ordered part including 21% VAT in the selected period.'
-              : 'Coste medio por recambio pedido con IVA 21 % incluido en el periodo seleccionado.'
+              ? 'Average cost per ordered part incl. 21% VAT.'
+              : 'Coste medio por recambio pedido con IVA 21 %.'
           }
         />
         <TarjetaDato
@@ -676,8 +676,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           }`}
           pista={
             lang === 'en'
-              ? 'Total bodywork panels logged across work orders (blend-only operations count as 0.5 panel).'
-              : 'Total de piezas de chapa y pintura registradas (difuminar cuenta automáticamente como 0,5 pieza).'
+              ? 'Bodywork panels logged (blend-only counts as 0.5).'
+              : 'Piezas de chapa y pintura (difuminar cuenta 0,5).'
           }
         />
       </RejillaDatos>
@@ -685,7 +685,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       {/* SECTION 1 & 2: Detailed Total Parts Spent + Monthly Spend & Discount Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Detailed Parts Spend Accounting Breakdown (5 cols) */}
-        <section className="lg:col-span-5 tarjeta group">
+        <section className="lg:col-span-5 tarjeta group overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--line)]">
             <h2 className="text-[15px] font-semibold text-[var(--ink)]">
               {lang === 'en'
@@ -698,13 +698,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 : 'Desde el PVP bruto hasta el total con IVA, separando recibidos y en camino.'}
             </p>
           </div>
-          <CardHoverTip
-            text={
-              lang === 'en'
-                ? 'Calculated from real supplier orders & discounts — use "Export summary" above for your accountant.'
-                : 'Calculado con tus pedidos y descuentos reales — pulsa «Exportar resumen» arriba para tu gestoría.'
-            }
-          />
 
           <div className="divide-y divide-[var(--line-soft)] text-[13px]">
             <div className="px-5 py-3 flex items-center justify-between gap-4">
@@ -784,29 +777,26 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </span>
             </div>
           </div>
+          <CardHoverTip
+            text={
+              lang === 'en'
+                ? 'Based on real supplier orders & discounts — use CSV above for your accountant.'
+                : 'Calculado con tus pedidos y descuentos reales — usa CSV arriba para tu gestoría.'
+            }
+          />
         </section>
 
         {/* Monthly Parts Spend Trend Table (7 cols) */}
         <section className="lg:col-span-7 tarjeta group overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Monthly parts spend' : 'Gasto mensual en recambios'}
-              </h2>
-              <p className="text-[12px] text-[var(--muted)] mt-0.5">
-                {lang === 'en'
-                  ? 'Chronological spend and discount savings per month.'
-                  : 'Evolución mensual de compras, ahorro por descuento y total con IVA.'}
-              </p>
-            </div>
-            <ContainerHoverHint
-              text={
-                lang === 'en'
-                  ? 'Use the Year / Month filters above to isolate any month'
-                  : 'Usa los filtros de Año y Mes arriba para aislar cualquier periodo'
-              }
-              className="hidden sm:flex"
-            />
+          <div className="px-5 py-4 border-b border-[var(--line)]">
+            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Monthly parts spend' : 'Gasto mensual en recambios'}
+            </h2>
+            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+              {lang === 'en'
+                ? 'Chronological spend and discount savings per month.'
+                : 'Evolución mensual de compras, ahorro por descuento y total con IVA.'}
+            </p>
           </div>
 
           {metrics.monthlySpend.length === 0 ? (
@@ -870,6 +860,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </table>
             </div>
           )}
+          <CardHoverTip
+            text={
+              lang === 'en'
+                ? 'Use the Year and Month filters above to isolate any period.'
+                : 'Usa los filtros de Año y Mes arriba para aislar cualquier periodo.'
+            }
+          />
         </section>
       </div>
 
@@ -892,8 +889,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              <div className="flex items-center gap-3 flex-nowrap">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
                   {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
                 </h2>
                 <ContainerHoverHint
@@ -1111,8 +1108,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              <div className="flex items-center gap-3 flex-nowrap">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
                   {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
                 </h2>
                 <ContainerHoverHint
@@ -1291,8 +1288,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               )}
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              <div className="flex items-center gap-3 flex-nowrap">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
                   {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
                 </h2>
                 <ContainerHoverHint

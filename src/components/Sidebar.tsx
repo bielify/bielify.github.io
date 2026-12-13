@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Cloud,
   CreditCard,
   Globe,
   LogOut,
@@ -256,24 +255,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }}
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full hover:bg-[var(--surface-hover)] transition-colors text-left"
         >
-          <span className="w-7 h-7 rounded-md bg-[var(--surface-subtle)] border border-[var(--line)] text-[var(--ink)] text-[12px] font-semibold grid place-items-center shrink-0">
+          <span className="w-7 h-7 rounded-[8px] bg-[var(--surface-subtle)] border border-[var(--line)] text-[var(--ink)] text-[12px] font-semibold grid place-items-center shrink-0">
             {(operatorName || '?').trim().charAt(0).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1 leading-tight">
             <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
               {operatorName || (lang === 'en' ? 'Set operator' : 'Sin operario')}
             </div>
-            <div className="text-[11.5px] text-[var(--muted)] truncate flex items-center gap-1">
-              {cloudSynced ? (
-                <>
-                  <Cloud className="w-3 h-3 text-[var(--st-ok)] shrink-0" />
-                  <span className="truncate">
-                    {signedInEmail || (lang === 'en' ? 'Cloud synced' : 'Sincronizado')}
-                  </span>
-                </>
-              ) : (
-                <span>{lang === 'en' ? 'Local demo' : 'Modo local'}</span>
-              )}
+            <div className="text-[11.5px] text-[var(--muted)] truncate">
+              {cloudSynced
+                ? signedInEmail || (lang === 'en' ? 'Active workshop' : 'Taller activo')
+                : lang === 'en'
+                ? 'Interactive demo'
+                : 'Demo interactiva'}
             </div>
           </div>
         </button>

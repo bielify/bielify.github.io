@@ -1124,8 +1124,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             nota={lang === 'en' ? 'waiting more than 5 days' : 'más de 5 días esperando'}
             pista={
               lang === 'en'
-                ? 'Parts ordered over 5 days ago and not yet received. Use the WhatsApp button on any overdue row to chase the supplier.'
-                : 'Piezas pedidas hace más de 5 días sin recibir. Usa el botón de WhatsApp en el pedido para reclamar al recambista.'
+                ? 'Waiting over 5 days. Use WhatsApp on any row to chase the supplier.'
+                : 'Llevan más de 5 días sin llegar. Reclama por WhatsApp en cada pedido.'
             }
           />
         )}
@@ -1135,8 +1135,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           nota={lang === 'en' ? 'base, excl. VAT' : 'base, sin IVA'}
           pista={
             lang === 'en'
-              ? 'Supplier net cost after your workshop discounts, before 21% VAT.'
-              : 'Importe neto de compra tras aplicar tus descuentos de recambista, antes de IVA.'
+              ? 'Net supplier cost after discounts, before 21% VAT.'
+              : 'Importe neto tras tus descuentos de recambista, sin IVA.'
           }
         />
         <TarjetaDato
@@ -1145,8 +1145,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           nota={lang === 'en' ? '21% VAT included' : 'IVA 21% incluido'}
           pista={
             lang === 'en'
-              ? 'Final supplier cost including 21% VAT for the orders shown below.'
-              : 'Importe total real con IVA 21 % de los pedidos mostrados debajo.'
+              ? 'Final supplier cost incl. 21% VAT for the orders shown.'
+              : 'Importe final con IVA 21 % de los pedidos mostrados.'
           }
         />
       </RejillaDatos>
@@ -1215,11 +1215,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                         <ChevronRight className="w-4 h-4" />
                       )}
                     </span>
-                    <div className="flex items-center gap-2.5 flex-wrap min-w-0">
-                      <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                    <div className="flex items-center gap-2.5 flex-nowrap min-w-0">
+                      <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
                         {bucket.label}
                       </h2>
-                      <span className="text-[12px] text-[var(--muted)]">
+                      <span className="text-[12px] text-[var(--muted)] shrink-0">
                         {bucket.vehicleCount}{' '}
                         {lang === 'en'
                           ? bucket.vehicleCount === 1
@@ -1270,7 +1270,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           })}
         </div>
       ) : (
-        <section className="tarjeta group">
+        <section className="tarjeta group overflow-hidden">
+          {viewMode === 'table'
+            ? renderFlatTable(filtered)
+            : renderGroupedByVehicle(filtered, filter)}
           <CardHoverTip
             text={
               lang === 'en'
@@ -1278,11 +1281,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 : 'Pulsa un coche para ver sus piezas pedidas, marca «Recibido» al llegar o usa WhatsApp si supera 5 días.'
             }
           />
-          <div className="rounded-[14px] overflow-hidden">
-            {viewMode === 'table'
-              ? renderFlatTable(filtered)
-              : renderGroupedByVehicle(filtered, filter)}
-          </div>
         </section>
       )}
 

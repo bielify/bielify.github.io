@@ -61,13 +61,25 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
           <span className="ml-1.5 text-[14px] font-normal text-[var(--muted)]">{unidad}</span>
         )}
       </div>
-      {nota && <div className="mt-2 text-[12px] leading-snug text-[var(--faint)]">{nota}</div>}
-      {pista && (
-        <div
-          role="tooltip"
-          className="pointer-events-none absolute left-3 right-3 bottom-full mb-2 z-30 rounded-[10px] bg-[#111315] text-white text-[12px] font-normal leading-snug px-3 py-2 shadow-lg opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150"
-        >
-          {pista}
+      {(nota || pista) && (
+        <div className="relative mt-2 min-h-[34px]">
+          {nota && (
+            <div
+              className={`text-[12px] leading-snug text-[var(--faint)] transition-opacity duration-150 ${
+                pista ? 'group-hover:opacity-0 group-focus-visible:opacity-0' : ''
+              }`}
+            >
+              {nota}
+            </div>
+          )}
+          {pista && (
+            <div
+              role="note"
+              className="absolute inset-0 text-[11.5px] leading-[1.35] font-medium text-[var(--accent-ink)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 line-clamp-2"
+            >
+              {pista}
+            </div>
+          )}
         </div>
       )}
     </>

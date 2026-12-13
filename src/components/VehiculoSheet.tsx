@@ -657,7 +657,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           {/* Location & Key Quick Editor */}
           <form
             onSubmit={handleLocSubmit}
-            className="p-4 rounded-[10px] bg-[var(--surface-subtle)]/75 space-y-3"
+            className="p-4 rounded-[8px] bg-[var(--surface-subtle)]/75 space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
@@ -804,7 +804,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
           {/* Collapsible Client WhatsApp Templates Composer */}
           {waOpen && (
-            <div className="p-4 rounded-[10px] bg-[var(--surface-subtle)]/75 space-y-3 animate-fade-in">
+            <div className="p-4 rounded-[8px] bg-[var(--surface-subtle)]/75 space-y-3 animate-fade-in">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[12px] font-semibold text-[var(--ink)]">
                   {lang === 'en'
@@ -879,7 +879,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
           {/* 3-Stat Summary Row */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-3 rounded-[10px] bg-[var(--surface-subtle)]/55">
+            <div className="p-3 rounded-[8px] bg-[var(--surface-subtle)]/55">
               <div className="text-[11.5px] text-[var(--muted)]">
                 {lang === 'en' ? 'Ordered parts' : 'Total recambios'}
               </div>
@@ -899,7 +899,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-[10px] bg-[var(--surface-subtle)]/55">
+            <div className="p-3 rounded-[8px] bg-[var(--surface-subtle)]/55">
               <div className="text-[11.5px] text-[var(--muted)]">
                 {lang === 'en' ? 'Bodywork' : 'Carrocería'}
               </div>
@@ -921,7 +921,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-[10px] bg-[var(--surface-subtle)]/55">
+            <div className="p-3 rounded-[8px] bg-[var(--surface-subtle)]/55">
               <div className="text-[11.5px] text-[var(--muted)]">
                 {lang === 'en' ? 'Vehicle records' : 'Actividad ficha'}
               </div>
@@ -978,7 +978,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
             {/* Tab 1: Unified Timeline */}
             {tab === 'historial' && (
-              <div className="rounded-[10px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
+              <div className="rounded-[8px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
                 {timeline.length === 0 ? (
                   <div className="px-4 py-8 text-center text-[13px] text-[var(--muted)]">
                     {lang === 'en'
@@ -1038,7 +1038,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             {tab === 'piezas' && (
               <div className="space-y-4">
                 {/* Ordered parts */}
-                <div className="rounded-[10px] border border-[var(--line)] overflow-hidden">
+                <div className="rounded-[8px] border border-[var(--line)] overflow-hidden">
                   <div className="px-4 py-2.5 bg-[var(--surface-subtle)]/60 border-b border-[var(--line)] flex items-center justify-between gap-2">
                     <span className="text-[12px] font-semibold text-[var(--ink)] flex items-center gap-1.5">
                       <Package className="w-3.5 h-3.5 text-[var(--accent)]" />
@@ -1127,7 +1127,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
                 {/* Pending Inspection Parts */}
                 {vehInspecciones.some((i) => i.piezas.some((p) => p.estado !== 'pedido')) && (
-                  <div className="rounded-[10px] border border-[var(--line)] overflow-hidden">
+                  <div className="rounded-[8px] border border-[var(--line)] overflow-hidden">
                     <div className="px-4 py-2.5 bg-[var(--surface-subtle)]/60 border-b border-[var(--line)] flex items-center justify-between gap-2">
                       <span className="text-[12px] font-semibold text-[var(--ink)] flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-[var(--st-warn)]" />
@@ -1216,7 +1216,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             {tab === 'carroceria' && (
               <div className="space-y-3">
                 {vehHojas.length === 0 ? (
-                  <div className="rounded-[10px] border border-[var(--line)] px-4 py-8 text-center text-[13px] text-[var(--muted)]">
+                  <div className="rounded-[8px] border border-[var(--line)] px-4 py-8 text-center text-[13px] text-[var(--muted)]">
                     {lang === 'en'
                       ? 'No bodywork sheets for this vehicle yet.'
                       : 'No hay hojas de carrocería para este vehículo todavía.'}
@@ -1227,7 +1227,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                     return (
                       <div
                         key={h.id}
-                        className="rounded-[10px] border border-[var(--line)] overflow-hidden"
+                        className="rounded-[8px] border border-[var(--line)] overflow-hidden"
                       >
                         <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line-soft)]">
                           <div>
@@ -1311,7 +1311,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
             {/* Tab 4: Appointments */}
             {tab === 'citas' && (
-              <div className="rounded-[10px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
+              <div className="rounded-[8px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
                 {vehCitas.length === 0 ? (
                   <div className="px-4 py-8 text-center text-[13px] text-[var(--muted)]">
                     {lang === 'en'

@@ -709,13 +709,13 @@ export const PeritacionImportSheet: React.FC<{
                     fileInputRef.current?.click();
                   }
                 }}
-                className={`rounded-[14px] border border-dashed p-10 text-center cursor-pointer transition-colors ${
+                className={`rounded-[16px] border border-dashed p-10 text-center cursor-pointer transition-colors ${
                   dragging
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]/40'
                     : 'border-[var(--field-border)] bg-[var(--bg)]/50 hover:border-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]'
                 }`}
               >
-                <div className="w-11 h-11 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-3.5">
+                <div className="w-11 h-11 rounded-[8px] bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-3.5">
                   <Upload className="w-5 h-5 text-[var(--ink-secondary)]" />
                 </div>
                 <div className="text-[15px] font-semibold text-[var(--ink)]">
@@ -1164,7 +1164,7 @@ export const PeritacionImportSheet: React.FC<{
                                         ? 'Part name…'
                                         : 'Nombre de la pieza…'
                                     }
-                                    className="w-full h-8 px-2.5 rounded-md border border-[var(--line)] bg-[var(--surface)] text-[13px] text-[var(--ink)] focus:border-[var(--accent)]"
+                                    className="w-full h-8 px-2.5 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] text-[13px] text-[var(--ink)] focus:border-[var(--accent)]"
                                   />
                                   {(dup || row.nota) && (
                                     <div className="mt-0.5 text-[11px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
@@ -1190,7 +1190,7 @@ export const PeritacionImportSheet: React.FC<{
                                       })
                                     }
                                     placeholder="—"
-                                    className="w-full h-8 px-2 rounded-md border border-[var(--line)] bg-[var(--surface)] text-[12px] font-data text-[var(--ink)]"
+                                    className="w-full h-8 px-2 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] text-[12px] font-data text-[var(--ink)]"
                                   />
                                 </td>
                                 <td className="py-2 px-2 align-middle">
@@ -1205,7 +1205,7 @@ export const PeritacionImportSheet: React.FC<{
                                       })
                                     }
                                     placeholder="0.00"
-                                    className="w-full h-8 px-2 rounded-md border border-[var(--line)] bg-[var(--surface)] text-[12px] font-data text-right text-[var(--ink)] tabular"
+                                    className="w-full h-8 px-2 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] text-[12px] font-data text-right text-[var(--ink)] tabular"
                                   />
                                 </td>
                                 <td className="py-2 pr-3 pl-1 align-middle text-right">

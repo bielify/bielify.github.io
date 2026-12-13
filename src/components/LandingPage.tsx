@@ -450,7 +450,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               ].map((item) => (
                 <div
                   key={item.num}
-                  className="rounded-[14px] bg-[#f4f4f5]/75 ring-1 ring-black/[0.06] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start"
+                  className="rounded-[16px] bg-[#f4f4f5]/75 ring-1 ring-black/[0.06] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start"
                 >
                   <div className="sm:col-span-5 flex items-center gap-2.5">
                     <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-white ring-1 ring-black/[0.08] font-data text-[11px] font-semibold text-[#111315] tabular shrink-0">
@@ -496,7 +496,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               const plan = PLANS.pro;
               const pricing = getPlanPrice('pro', 'monthly');
               return (
-                <section className="rounded-[14px] bg-white ring-1 ring-black/[0.09] shadow-[0_20px_50px_-24px_rgba(17,19,21,0.14)] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <section className="rounded-[16px] bg-white ring-1 ring-black/[0.09] shadow-[0_20px_50px_-24px_rgba(17,19,21,0.14)] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                   {/* Left: Price + CTAs */}
                   <div className="lg:col-span-5 space-y-6">
                     <div>
@@ -549,7 +549,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
 
                   {/* Right: Clean All-Inclusive Checklist Well */}
-                  <div className="lg:col-span-7 rounded-[10px] bg-[#f4f4f5]/80 ring-1 ring-black/[0.05] p-6 sm:p-7 space-y-4">
+                  <div className="lg:col-span-7 rounded-[8px] bg-[#f4f4f5]/80 ring-1 ring-black/[0.05] p-6 sm:p-7 space-y-4">
                     <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
                       {lang === 'en'
                         ? 'Everything included from day one'
@@ -642,7 +642,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             aria-hidden="true"
           />
 
-          <div className="relative z-10 w-full max-w-md bg-white rounded-[14px] ring-1 ring-black/[0.08] overflow-hidden shadow-2xl animate-fade-in">
+          <div className="relative z-10 w-full max-w-md bg-white rounded-[16px] ring-1 ring-black/[0.08] overflow-hidden shadow-2xl animate-fade-in">
             <div className="px-6 py-4 border-b border-black/[0.07] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="font-heading text-[18px] font-bold tracking-[0.04em] text-[#111315]">

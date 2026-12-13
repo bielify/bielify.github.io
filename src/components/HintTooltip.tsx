@@ -12,7 +12,7 @@ export const ContainerHoverHint: React.FC<{
 }> = ({ text, className = '' }) => {
   return (
     <div
-      className={`pointer-events-none flex items-center gap-1.5 text-[12px] text-[var(--accent-ink)] bg-[var(--accent-soft)] px-2.5 py-1 rounded-full opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 max-w-full ${className}`}
+      className={`pointer-events-none flex items-center gap-1.5 text-[12px] text-[var(--accent-ink)] bg-[var(--accent-soft)] px-2.5 py-1 rounded-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 min-w-0 max-w-full ${className}`}
       role="note"
     >
       <Info className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]" />
@@ -22,21 +22,21 @@ export const ContainerHoverHint: React.FC<{
 };
 
 /**
- * Zero-layout-shift hover hint tooltip for large containers (Inspections, Orders,
- * Work area, Calendar, Analytics). Invisible at rest so cards stay sharp and
- * uncluttered; smoothly floats cleanly above the card top edge on hover without
- * covering any card content or truncating text.
+ * Overlap-free, in-flow footer hint strip placed at the bottom of major
+ * containers (Inspections, Orders, Work area, Calendar, Analytics).
+ * Quiet at rest so cards stay calm; gently illuminates in accent tint when
+ * hovering the container — zero overlay on adjacent text, tabs, or dropdowns.
  */
 export const CardHoverTip: React.FC<{
   text: string;
   className?: string;
-}> = ({ text }) => {
+}> = ({ text, className = '' }) => {
   return (
     <div
-      role="tooltip"
-      className="pointer-events-none absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-30 max-w-[min(calc(100%-8px),640px)] w-max rounded-[10px] bg-[#111315]/95 text-white text-[12px] font-medium leading-snug px-3.5 py-2 shadow-[0_8px_24px_rgba(13,15,18,0.22)] flex items-center gap-2 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 backdrop-blur-xs whitespace-normal text-left"
+      role="note"
+      className={`px-5 py-2.5 border-t border-[var(--line-soft)] bg-[var(--surface-subtle)]/40 group-hover:bg-[var(--accent-soft)]/70 flex items-center gap-2 text-[12px] leading-snug text-[var(--faint)] group-hover:text-[var(--accent-ink)] transition-colors duration-200 ${className}`}
     >
-      <Info className="w-3.5 h-3.5 shrink-0 text-[#93c5fd]" />
+      <Info className="w-3.5 h-3.5 shrink-0 text-[var(--faint)] group-hover:text-[var(--accent)] transition-colors duration-200" />
       <span>{text}</span>
     </div>
   );
@@ -82,7 +82,7 @@ export const HintIcon: React.FC<{
       {open && (
         <span
           role="tooltip"
-          className={`absolute z-40 bottom-full mb-2 ${alignCls} w-64 max-w-[75vw] rounded-[10px] bg-[#111315] text-white text-[12px] font-normal leading-snug px-3 py-2 shadow-lg pointer-events-none animate-fade-in whitespace-normal text-left`}
+          className={`absolute z-40 bottom-full mb-2 ${alignCls} w-64 max-w-[75vw] rounded-[8px] bg-[#111315] text-white text-[12px] font-normal leading-snug px-3 py-2 shadow-lg pointer-events-none animate-fade-in whitespace-normal text-left`}
         >
           {text}
         </span>

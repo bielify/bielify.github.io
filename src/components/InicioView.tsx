@@ -574,8 +574,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
             </span>
             <h2 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-tight">
               {lang === 'en'
-                ? 'Welcome to your Today board'
-                : 'Bienvenido a tu tablero de Hoy'}
+                ? 'Welcome to your Home board'
+                : 'Bienvenido a tu pantalla de Inicio'}
             </h2>
             <p className="text-[14.5px] text-[var(--muted)] leading-relaxed">
               {lang === 'en'
@@ -591,7 +591,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 key={step.num}
                 type="button"
                 onClick={step.onClick}
-                className="group text-left rounded-[10px] bg-[var(--surface-subtle)]/75 hover:bg-[var(--surface-subtle)] p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer ring-1 ring-black/[0.04] hover:ring-black/[0.10]"
+                className="group text-left rounded-[8px] bg-[var(--surface-subtle)]/75 hover:bg-[var(--surface-subtle)] p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer ring-1 ring-black/[0.04] hover:ring-black/[0.10]"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
@@ -669,7 +669,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 className="tarjeta tarjeta-pulsable p-5 text-left flex flex-col justify-between gap-3 cursor-pointer group"
               >
                 <div className="space-y-2.5">
-                  <div className="w-9 h-9 rounded-[10px] bg-[var(--accent-soft)] grid place-items-center">
+                  <div className="w-9 h-9 rounded-[8px] bg-[var(--accent-soft)] grid place-items-center">
                     {g.icon}
                   </div>
                   <div className="text-[15px] font-semibold text-[var(--ink)] flex items-center justify-between gap-2">
@@ -782,8 +782,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
           nota={`${inspecciones.length} ${lang === 'en' ? 'active inspections' : 'inspecciones registradas'}`}
           pista={
             lang === 'en'
-              ? 'Vehicles with an open inspection or ordered parts. Click to open Inspections.'
-              : 'Coches con inspección abierta o piezas pedidas. Pulsa para abrir Inspecciones.'
+              ? 'Cars with open inspections or ordered parts. Click to open.'
+              : 'Coches con inspección abierta o piezas pedidas. Pulsa para abrir.'
           }
           onClick={() => onNavigate('inspecciones')}
         />
@@ -802,8 +802,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
           }
           pista={
             lang === 'en'
-              ? 'Tasks waiting on you right now: overdue deliveries (+5d), unquoted parts, or quotes ready to order.'
-              : 'Tareas urgentes pendientes: entregas con retraso (+5 días), piezas sin precio o listas para pedir.'
+              ? 'Overdue deliveries (+5d), unquoted parts, or quotes ready to order.'
+              : 'Retrasos (+5 días), piezas sin precio o presupuestos listos.'
           }
           onClick={() => onNavigate('pedidos')}
         />
@@ -817,8 +817,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
           }
           pista={
             lang === 'en'
-              ? 'Total real supplier cost (incl. 21% VAT) of parts already ordered and waiting for delivery.'
-              : 'Importe real (con IVA 21 %) de los recambios ya pedidos que aún no han llegado al taller.'
+              ? 'Real supplier cost (incl. 21% VAT) of parts currently in transit.'
+              : 'Importe real (con IVA 21 %) de piezas pedidas aún en camino.'
           }
           onClick={() => onNavigate('pedidos')}
         />
@@ -830,8 +830,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
           }`}
           pista={
             lang === 'en'
-              ? 'Active body & paint work orders assigned to technicians (blend counts as 0.5 panel).'
-              : 'Hojas activas de chapa y pintura asignadas a técnicos (difuminar cuenta 0,5 pieza).'
+              ? 'Active body & paint sheets (blend-only counts as 0.5 panel).'
+              : 'Hojas activas de chapa y pintura (difuminar cuenta 0,5 pieza).'
           }
           onClick={() => onNavigate('trabajos')}
         />
@@ -843,8 +843,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <div className="lg:col-span-8 space-y-6 min-w-0">
           {/* Action Queue: Needs Attention */}
           <section className="tarjeta group overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
                   {t.attention}
                 </h2>
@@ -908,8 +908,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
           {/* Vehicles in Workshop Pipeline Table */}
           <section className="tarjeta group overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] shrink-0">
                   {t.carsInShop}
                 </h2>

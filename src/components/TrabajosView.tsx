@@ -165,14 +165,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
             const bay = formatZoneLabel(h.ubicacion || loc?.ubicacion, lang);
             const keyTag = h.llave || loc?.llave || '';
             return (
-              <article key={h.id} className="tarjeta group">
-                <CardHoverTip
-                  text={
-                    lang === 'en'
-                      ? 'Click "View A4 sheet" to print or save a 1-page bay sheet. Blend-only panels automatically count as 0.5.'
-                      : 'Pulsa «Ver hoja A4» para imprimir o guardar el PDF de cabina. Los difuminados cuentan automáticamente como 0,5.'
-                  }
-                />
+              <article key={h.id} className="tarjeta group overflow-hidden">
                 <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 min-w-0 flex-1">
                     <span className="shrink-0">
@@ -316,6 +309,13 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     )}
                   </div>
                 )}
+                <CardHoverTip
+                  text={
+                    lang === 'en'
+                      ? 'Click "View sheet" to print or save a 1-page A4 bay sheet. Blend-only panels count as 0.5.'
+                      : 'Pulsa «Ver hoja» para imprimir o guardar el PDF A4 de cabina. Los difuminados cuentan como 0,5.'
+                  }
+                />
               </article>
             );
           })}

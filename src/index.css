@@ -151,18 +151,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tarjeta de la app: blanca, esquinas nítidas de 14 px, sombra flotante y líneas interiores con 16 px de margen.
+/* Tarjeta de la app: blanca, esquinas nítidas de 16 px (múltiplo de 4), sombra flotante y líneas interiores con 16 px de margen.
    En la capa «components» para que las utilidades de Tailwind puedan matizarla. */
 @layer components {
   .tarjeta {
     position: relative;
     background: var(--surface);
     border: 0;
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: var(--sombra-tarjeta);
   }
   .tarjeta.hoja-a4 {
-    border-radius: 10px;
+    border-radius: 8px;
   }
   .tarjeta-pulsable {
     transition: box-shadow 0.15s ease;
