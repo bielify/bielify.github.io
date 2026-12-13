@@ -573,7 +573,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             const isSelected =
                                               !isOrdered && chosenQuote?.id === qt.id;
 
-                                            const rowClasses = `w-full grid grid-cols-[minmax(0,1fr)_auto_minmax(108px,auto)] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-left transition-all ${
+                                            const rowClasses = `w-full grid grid-cols-[minmax(0,1fr)_auto_minmax(108px,auto)] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3.5 py-2.5 rounded-2xl text-left transition-all ${
                                               isOrdered
                                                 ? isBest
                                                   ? 'bg-[var(--surface)] shadow-[0_1px_8px_rgba(13,15,18,0.06)]'
@@ -757,7 +757,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                         <td colSpan={3} className="py-3">
                                           <form
                                             onSubmit={submitQuote}
-                                            className="p-3 rounded-[10px] bg-[var(--surface-subtle)]/70 shadow-[0_1px_6px_rgba(13,15,18,0.05)] space-y-2"
+                                            className="p-3 rounded-2xl bg-[var(--surface-subtle)]/70 shadow-[0_1px_6px_rgba(13,15,18,0.05)] space-y-2"
                                           >
                                             <div className="flex flex-wrap items-end gap-3">
                                               <label className="flex-1 min-w-[160px] text-[12px] text-[var(--muted)]">
@@ -844,7 +844,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           return (
                             <form
                               onSubmit={(e) => submitPart(e, insp.id)}
-                              className="w-full p-3 rounded-[10px] bg-[var(--surface-subtle)]/70 space-y-2.5"
+                              className="w-full p-3 rounded-2xl bg-[var(--surface-subtle)]/70 space-y-2.5"
                             >
                               <div className="flex flex-wrap items-center gap-2">
                                 <input

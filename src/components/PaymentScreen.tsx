@@ -165,7 +165,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                       key={id}
                       type="button"
                       onClick={() => setSelectedPlan(id)}
-                      className={`p-4 rounded-xl border text-left transition-colors ${
+                      className={`p-4 rounded-3xl border text-left transition-colors ${
                         active
                           ? 'border-[var(--accent)] bg-[var(--accent-soft)]/35'
                           : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--field-border)]'

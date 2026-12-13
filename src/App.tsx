@@ -947,7 +947,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+            className="fixed bottom-5 right-5 z-50 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
           >
             {toast}
           </div>
@@ -976,7 +976,7 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+            className="fixed bottom-5 right-5 z-50 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
           >
             {toast}
           </div>
@@ -1522,7 +1522,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex items-center justify-between gap-4 px-4 py-2.5 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+          className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex items-center justify-between gap-4 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
         >
           <span>{toast}</span>
           {toastAccion && (

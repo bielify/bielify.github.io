@@ -506,7 +506,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   return (
                     <div
                       key={mIdx}
-                      className="rounded-[10px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] p-3.5 flex flex-col gap-2"
+                      className="rounded-3xl bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] p-3.5 flex flex-col gap-2"
                     >
                       <button
                         type="button"
@@ -775,7 +775,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           key={c.id}
                           c={c}
                           {...tarjetaProps}
-                          className="rounded-[10px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.09)] px-4 py-3.5"
+                          className="rounded-3xl bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.09)] px-4 py-3.5"
                         />
                       ))}
                     </div>

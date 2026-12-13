@@ -163,24 +163,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         ];
 
   return (
-    <section className="bg-white pt-10 sm:pt-14 pb-16 sm:pb-24">
+    <section className="bg-white pt-14 sm:pt-20 pb-16 sm:pb-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Centered Cal.com-inspired Hero Copy */}
+        {/* Centered Pure-Typography Hero Copy */}
         <div className="max-w-[920px] mx-auto text-center">
-          {/* Compact Top Pill Badge */}
-          <div className="inline-flex items-center gap-2 min-h-8 py-1 pl-1.5 pr-3 rounded-xl border border-[#e4e6ea] bg-white text-[12px] sm:text-[12.5px] font-medium text-[#3e434b] leading-snug shadow-[0_1px_2px_rgba(13,15,18,0.03)] max-w-full">
-            <span className="inline-flex items-center h-5.5 px-2 rounded-lg bg-[#f3f4f6] text-[10px] font-bold tracking-[0.06em] uppercase text-[#0d0f12] shrink-0">
-              {lang === 'en' ? 'NEW' : 'NUEVO'}
-            </span>
-            <span className="text-left sm:text-center">
-              {lang === 'en'
-                ? 'Shop-floor companion · Works alongside your ERP'
-                : 'Capa operativa de taller · Compatible con tu ERP'}
-            </span>
-          </div>
-
-          {/* Crisp Pure-Typography Display Headline */}
-          <h1 className="mt-7 text-[40px] sm:text-[58px] lg:text-[72px] font-bold tracking-[-0.038em] leading-[1.05] text-[#111315] balance">
+          {/* Crisp Pure-Typography Display Headline (Outfit) */}
+          <h1 className="text-[42px] sm:text-[60px] lg:text-[74px] font-bold tracking-[-0.035em] leading-[1.05] text-[#111315] balance">
             {lang === 'en' ? (
               <>
                 Every car in your shop,
@@ -201,12 +189,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               : 'Inspecciones, comparativa real de recambistas, hojas A4 de carrocería y avisos por WhatsApp — sin cambiar tu programa de facturación ni tu gestoría.'}
           </p>
 
-          {/* Dual Large Rounded-XL CTA Buttons */}
+          {/* Dual Large Pill CTA Buttons */}
           <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <button
               type="button"
               onClick={onEnterApp}
-              className="inline-flex items-center justify-center gap-2.5 h-13 sm:h-14 px-7 rounded-xl bg-[#111315] hover:bg-[#23272e] text-white text-[15.5px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(13,15,18,0.12)] transition-all cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2.5 h-13 sm:h-14 px-8 rounded-full bg-[#111315] hover:bg-[#23272e] text-white text-[15.5px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(13,15,18,0.12)] transition-all cursor-pointer whitespace-nowrap"
             >
               <span>
                 {lang === 'en' ? 'Try interactive demo' : 'Probar demo interactiva'}
@@ -217,7 +205,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <button
               type="button"
               onClick={onOpenSignUp}
-              className="inline-flex items-center justify-center gap-2 h-13 sm:h-14 px-7 rounded-xl bg-white hover:bg-[#f7f8fa] text-[#111315] text-[15.5px] font-semibold border border-[#d9dce1] shadow-[0_1px_3px_rgba(13,15,18,0.05)] transition-all cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 h-13 sm:h-14 px-8 rounded-full bg-white hover:bg-[#f7f8fa] text-[#111315] text-[15.5px] font-semibold border border-[#d9dce1] shadow-[0_1px_3px_rgba(13,15,18,0.05)] transition-all cursor-pointer whitespace-nowrap"
             >
               <span>{lang === 'en' ? 'Create free account' : 'Crear cuenta de taller'}</span>
             </button>
@@ -233,7 +221,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
         {/* Interactive Product Preview Window (Cal.com Framed macOS Browser Aesthetic) */}
         <div className="mt-12 sm:mt-16 rounded-[28px] bg-gradient-to-b from-[#f1f2f4] via-[#eaedf0] to-[#e3e6ea] p-3 sm:p-6 lg:p-8 ring-1 ring-black/[0.06]">
-          <div className="rounded-[20px] bg-white ring-1 ring-black/[0.08] shadow-[0_20px_50px_rgba(13,15,18,0.10)] overflow-hidden">
+          <div className="rounded-3xl bg-white ring-1 ring-black/[0.08] shadow-[0_20px_50px_rgba(13,15,18,0.10)] overflow-hidden">
             {/* macOS Window Chrome */}
             <div className="h-11 px-4 bg-[#fafafa] border-b border-[#eceef2] flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -242,7 +230,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <span className="w-2.5 h-2.5 rounded-full bg-[#e5e7eb] ring-1 ring-black/[0.08]" />
               </div>
 
-              <div className="flex items-center gap-2 h-7 px-3.5 rounded-lg bg-white border border-[#e4e6ea] text-[12px] font-data text-[#69707b] max-w-[260px] w-full justify-center truncate">
+              <div className="flex items-center gap-2 h-7 px-3.5 rounded-full bg-white border border-[#e4e6ea] text-[12px] font-data text-[#69707b] max-w-[260px] w-full justify-center truncate">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#15803d] shrink-0" />
                 <span className="truncate">bielify.app / ficha / {activeVeh.plate}</span>
               </div>
@@ -333,7 +321,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     </div>
                     <div className="text-[12px] text-[#69707b]">{activeVeh.client}</div>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#f4f4f5] text-[12px] font-medium text-[#111315]">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f4f4f5] text-[12px] font-medium text-[#111315]">
                     <MapPin className="w-3.5 h-3.5 text-[#1d4ed8]" />
                     <span>{currentBayLabel}</span>
                     <span className="text-[#98a0ab]">·</span>
@@ -384,7 +372,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     {activeVeh.quotes.map((qt) => (
                       <div
                         key={qt.supplier}
-                        className={`px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 ${
+                        className={`px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 ${
                           qt.best
                             ? 'bg-white ring-1 ring-[#1d4ed8]/60 shadow-[0_2px_10px_rgba(29,78,216,0.08)]'
                             : 'bg-[#f4f4f5]/80'
@@ -452,7 +440,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         [activeVeh.plate]: !prev[activeVeh.plate],
                       }))
                     }
-                    className={`w-full h-9 px-3.5 rounded-xl text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    className={`w-full h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       isOrdered
                         ? 'bg-[#eefbf3] text-[#15803d] ring-1 ring-[#15803d]/25'
                         : 'bg-[#111315] hover:bg-[#23272e] text-white'
@@ -478,7 +466,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   <button
                     type="button"
                     onClick={onEnterApp}
-                    className="w-full h-9 px-3.5 rounded-xl bg-white hover:bg-[#f4f4f5] text-[#111315] text-[12px] font-semibold ring-1 ring-black/[0.08] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full h-9 px-4 rounded-full bg-white hover:bg-[#f4f4f5] text-[#111315] text-[12px] font-semibold ring-1 ring-black/[0.08] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-[#1d4ed8]" />
                     <span>

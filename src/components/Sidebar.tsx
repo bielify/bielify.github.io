@@ -168,7 +168,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }}
           className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0"
         >
-          <span className="font-plate text-[22px] font-bold tracking-wide text-[var(--ink)] leading-none">
+          <span className="font-heading text-[21px] font-bold tracking-[0.04em] text-[var(--ink)] leading-none">
             BIELIFY
           </span>
         </button>
@@ -271,7 +271,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onSelect('ajustes');
             onCloseMobile();
           }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-[var(--surface-hover)] transition-colors text-left"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full hover:bg-[var(--surface-hover)] transition-colors text-left"
         >
           <span className="w-7 h-7 rounded-md bg-[var(--surface-subtle)] border border-[var(--line)] text-[var(--ink)] text-[12px] font-semibold grid place-items-center shrink-0">
             {(operatorName || '?').trim().charAt(0).toUpperCase()}

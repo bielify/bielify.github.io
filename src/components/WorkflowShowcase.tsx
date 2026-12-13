@@ -590,9 +590,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
   lang,
   onOpenProPlan,
 }) => {
-  const reducedMotion = useReducedMotion();
   const [activeStep, setActiveStep] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   const steps = useMemo(
     () => [
@@ -627,22 +625,13 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
     []
   );
 
-  // Auto-advance the 3-step showcase like Cal.com (pauses while hovering)
-  useEffect(() => {
-    if (reducedMotion || paused) return;
-    const id = window.setInterval(() => {
-      setActiveStep((s) => (s + 1) % steps.length);
-    }, 5500);
-    return () => window.clearInterval(id);
-  }, [paused, reducedMotion, steps.length]);
-
   return (
     <div id="products" className="scroll-mt-20 bg-white">
-      {/* PART 1: CAL.COM-STYLE 3-STEP ANIMATED PROCESS SWITCHER */}
+      {/* PART 1: 3-STEP INTERACTIVE PROCESS SWITCHER */}
       <section className="border-t border-[#eff1f4] py-16 sm:py-24">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-[740px] space-y-3">
-            <span className="inline-flex items-center h-7 px-3 rounded-lg border border-[#e4e6ea] bg-white text-[12px] font-semibold text-[#3e434b]">
+            <span className="inline-flex items-center h-7 px-3.5 rounded-full border border-[#e4e6ea] bg-white text-[12px] font-semibold text-[#3e434b]">
               {lang === 'en' ? 'How Bielify works' : 'Cómo funciona Bielify'}
             </span>
             <h2 className="text-[30px] sm:text-[42px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.09] balance">
@@ -652,11 +641,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </h2>
           </div>
 
-          <div
-            className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-          >
+          <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             {/* Left Column: 3 Interactive Rounded-3xl Step Cards */}
             <div className="lg:col-span-5 flex flex-col justify-between gap-6">
               <div className="space-y-3">
@@ -673,25 +658,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           : 'bg-[#f4f4f5] hover:bg-[#eceef1]'
                       }`}
                     >
-                      {/* Cal.com top subtle progress bar on active step */}
-                      {isActive && (
-                        <div className="absolute top-0 left-6 right-6 h-[2.5px] bg-[#eceef2] rounded-full overflow-hidden">
-                          <div
-                            key={`${activeStep}-${paused ? 'p' : 'r'}`}
-                            className="h-full bg-[#111315] rounded-full"
-                            style={{
-                              width: paused || reducedMotion ? '45%' : '100%',
-                              animation:
-                                paused || reducedMotion
-                                  ? 'none'
-                                  : 'bielifyStepProgress 5.5s linear forwards',
-                            }}
-                          />
-                        </div>
-                      )}
-
                       <div
-                        className={`text-[17px] font-semibold tracking-[-0.015em] transition-colors ${
+                        className={`font-heading text-[17px] font-semibold tracking-[-0.015em] transition-colors ${
                           isActive ? 'text-[#111315]' : 'text-[#69707b]'
                         }`}
                       >
@@ -964,7 +932,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-[660px] space-y-3">
-              <span className="inline-flex items-center h-7 px-3 rounded-lg border border-[#e4e6ea] bg-white text-[12px] font-semibold text-[#3e434b]">
+              <span className="inline-flex items-center h-7 px-3.5 rounded-full border border-[#e4e6ea] bg-white text-[12px] font-semibold text-[#3e434b]">
                 {lang === 'en' ? 'Built for daily movement' : 'Diseñado para el movimiento diario'}
               </span>
               <h2 className="text-[30px] sm:text-[42px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.09] balance">
@@ -977,7 +945,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             <button
               type="button"
               onClick={onOpenProPlan}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl border border-[#e4e6ea] bg-white hover:bg-[#f7f8fa] text-[13.5px] font-semibold text-[#111315] transition-colors self-start sm:self-auto whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full border border-[#e4e6ea] bg-white hover:bg-[#f7f8fa] text-[13.5px] font-semibold text-[#111315] transition-colors self-start sm:self-auto whitespace-nowrap cursor-pointer"
             >
               <span>{lang === 'en' ? 'See Taller Pro' : 'Ver Taller Pro'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
