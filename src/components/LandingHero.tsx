@@ -179,51 +179,17 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             </span>
           </div>
 
-          {/* Crisp Display Headline with Static Inline Workshop Chips */}
-          <h1 className="mt-7 text-[38px] sm:text-[56px] lg:text-[68px] font-bold tracking-[-0.035em] leading-[1.08] text-[#111315] balance">
+          {/* Crisp Pure-Typography Display Headline */}
+          <h1 className="mt-7 text-[40px] sm:text-[58px] lg:text-[72px] font-bold tracking-[-0.038em] leading-[1.05] text-[#111315] balance">
             {lang === 'en' ? (
               <>
-                <span className="inline-flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-2">
-                  <span>Every</span>
-                  <span className="inline-flex items-center px-2.5 py-1.5 rounded-2xl bg-[#f4f4f5] border border-[#e4e6ea] shadow-[0_1px_2px_rgba(13,15,18,0.04)] align-middle translate-y-[-2px]">
-                    <Matricula valor="6612 HVB" tamano="lg" />
-                  </span>
-                  <span>in your shop,</span>
-                </span>
-                <br className="hidden sm:block" />
-                <span className="inline-flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-2 mt-1 sm:mt-1.5">
-                  <span>under</span>
-                  <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#f4f4f5] border border-[#e4e6ea] text-[15px] sm:text-[18px] font-semibold tracking-[-0.01em] text-[#111315] shadow-[0_1px_2px_rgba(13,15,18,0.04)] align-middle translate-y-[-2px]">
-                    <span className="w-2 h-2 rounded-full bg-[#15803d] shrink-0" aria-hidden="true" />
-                    <span>Paint booth</span>
-                    <span className="font-data text-[13px] sm:text-[14px] text-[#69707b] bg-white px-2 py-0.5 rounded-lg border border-[#e4e6ea]">
-                      #04
-                    </span>
-                  </span>
-                  <span>one clear view.</span>
-                </span>
+                Every car in your shop,
+                <br className="hidden sm:block" /> under one clear view.
               </>
             ) : (
               <>
-                <span className="inline-flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-2">
-                  <span>Cada</span>
-                  <span className="inline-flex items-center px-2.5 py-1.5 rounded-2xl bg-[#f4f4f5] border border-[#e4e6ea] shadow-[0_1px_2px_rgba(13,15,18,0.04)] align-middle translate-y-[-2px]">
-                    <Matricula valor="6612 HVB" tamano="lg" />
-                  </span>
-                  <span>en tu taller,</span>
-                </span>
-                <br className="hidden sm:block" />
-                <span className="inline-flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-2 mt-1 sm:mt-1.5">
-                  <span>bajo</span>
-                  <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#f4f4f5] border border-[#e4e6ea] text-[15px] sm:text-[18px] font-semibold tracking-[-0.01em] text-[#111315] shadow-[0_1px_2px_rgba(13,15,18,0.04)] align-middle translate-y-[-2px]">
-                    <span className="w-2 h-2 rounded-full bg-[#15803d] shrink-0" aria-hidden="true" />
-                    <span>Cabina</span>
-                    <span className="font-data text-[13px] sm:text-[14px] text-[#69707b] bg-white px-2 py-0.5 rounded-lg border border-[#e4e6ea]">
-                      #04
-                    </span>
-                  </span>
-                  <span>un solo control.</span>
-                </span>
+                Cada coche en tu taller,
+                <br className="hidden sm:block" /> bajo un solo control.
               </>
             )}
           </h1>
