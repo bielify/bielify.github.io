@@ -4,11 +4,8 @@ import {
   Check,
   CheckCircle2,
   ClipboardCheck,
-  Clock,
-  Coffee,
   FileText,
   KeyRound,
-  Layers,
   MapPin,
   MessageSquare,
   Package,
@@ -96,54 +93,27 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     return lang === 'en' ? 'Work area' : 'Área de trabajo';
   };
 
-  const realMetrics = [
+  const impactStats = [
     {
-      icon: Clock,
-      stat: lang === 'en' ? '15 min → < 1 min' : '15 min → < 1 min',
+      stat: lang === 'en' ? '30 min → 1 min' : '30 min → 1 min',
       label:
         lang === 'en'
-          ? 'Log a vehicle, client & parts'
-          : 'Anotar un coche, cliente y piezas',
-      detail:
-        lang === 'en'
-          ? 'No more handwriting 15 minutes per car on loose paper sheets.'
-          : 'Sin pasar 15 minutos apuntando cada coche y sus piezas en folios sueltos.',
+          ? 'Time reduced to log a car or locate any part'
+          : 'De 30 minutos buscando papeles a 1 minuto en pantalla',
     },
     {
-      icon: Search,
-      stat: lang === 'en' ? '10–15 min → 5 sec' : '10–15 min → 5 seg',
+      stat: lang === 'en' ? '15 cars · 1 screen' : '15 coches · 1 pantalla',
       label:
         lang === 'en'
-          ? 'Answer any call on the spot'
-          : 'Encontrar cualquier pieza al teléfono',
-      detail:
-        lang === 'en'
-          ? 'When a client or supplier calls, see part, price & status immediately.'
-          : 'Cuando llaman por un coche, ves pieza, precio y estado al instante.',
+          ? 'Every active vehicle with all its parts in one clear view'
+          : 'Todos los coches activos con sus piezas en una sola vista',
     },
     {
-      icon: Layers,
-      stat: lang === 'en' ? '10–15 cars' : '10–15 coches',
+      stat: lang === 'en' ? '12–20 parts / car' : '12–20 piezas / coche',
       label:
         lang === 'en'
-          ? 'Up to 20 parts per car, zero chaos'
-          : 'Hasta 20 piezas por coche, sin caos',
-      detail:
-        lang === 'en'
-          ? 'Manage 10–15 active cars with 3 to 20 parts each without losing a single one.'
-          : 'Lleva 10–15 coches activos con de 3 a 20 piezas cada uno sin perder ni una.',
-    },
-    {
-      icon: Coffee,
-      stat: lang === 'en' ? '30–40 min / day' : '30–40 min / día',
-      label:
-        lang === 'en'
-          ? 'Back to real work — and your coffee'
-          : 'Tiempo recuperado cada jornada',
-      detail:
-        lang === 'en'
-          ? 'Stop burning half an hour digging through folders and enjoy a calm desk.'
-          : 'Deja de perder media hora buscando papeles y tómate el café tranquilo.',
+          ? 'Quotes, suppliers, and delivery status grouped by plate'
+          : 'Precios, recambistas y entregas agrupados por matrícula',
     },
   ];
 
@@ -739,45 +709,16 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           </div>
         </div>
 
-        {/* Real Workshop Case Study Metrics Strip (Directly in Hero) */}
-        <div className="mt-12 sm:mt-16 space-y-6">
-          <div className="max-w-[760px] mx-auto text-center space-y-2">
-            <span className="inline-flex items-center h-6 px-3 rounded-full bg-[#eff4ff] text-[#1e40af] text-[11.5px] font-semibold">
-              {lang === 'en'
-                ? 'Real workshop case · Built from the reception desk'
-                : 'Caso real en taller · Nacido en recepción'}
-            </span>
-            <p className="text-[15px] sm:text-[16px] text-[#3e434b] leading-relaxed">
-              {lang === 'en'
-                ? 'When you juggle 10–15 cars at once with 3 to 20 parts each, digging through paper folders while a client waits on the phone steals your whole morning. Here is what changed from week one:'
-                : 'Cuando llevas 10–15 coches a la vez con de 3 a 20 piezas cada uno, buscar un papel con el cliente al teléfono te roba la mañana. Esto es lo que cambió desde la primera semana:'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {realMetrics.map((m) => {
-              const Icon = m.icon;
-              return (
-                <div
-                  key={m.stat}
-                  className="rounded-[16px] bg-white ring-1 ring-black/[0.08] shadow-[0_2px_12px_rgba(13,15,18,0.04)] p-5 flex flex-col justify-between gap-3"
-                >
-                  <div className="space-y-2.5">
-                    <div className="w-8 h-8 rounded-[8px] bg-[#eff4ff] text-[#1d4ed8] grid place-items-center">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="font-heading text-[22px] sm:text-[24px] font-bold tracking-[-0.025em] text-[#111315] leading-tight">
-                      {m.stat}
-                    </div>
-                    <div className="text-[13.5px] font-semibold text-[#111315] leading-snug">
-                      {m.label}
-                    </div>
-                  </div>
-                  <p className="text-[12.5px] text-[#69707b] leading-relaxed">{m.detail}</p>
-                </div>
-              );
-            })}
-          </div>
+        {/* Crisp 3-Metric Workshop Impact Bar */}
+        <div className="mt-10 sm:mt-14 rounded-[16px] bg-white ring-1 ring-black/[0.08] shadow-[0_2px_12px_rgba(13,15,18,0.04)] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/[0.07]">
+          {impactStats.map((item) => (
+            <div key={item.stat} className="px-6 py-5 sm:py-6 flex flex-col gap-1">
+              <div className="font-heading text-[24px] sm:text-[26px] font-bold tracking-[-0.03em] text-[#111315] leading-tight">
+                {item.stat}
+              </div>
+              <p className="text-[13.5px] text-[#525866] leading-snug">{item.label}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

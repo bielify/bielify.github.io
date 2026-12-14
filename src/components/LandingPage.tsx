@@ -10,6 +10,7 @@ import {
 } from '../data/plans';
 import { formatEur } from '../data/seedData';
 import { LandingHero } from './LandingHero';
+import { WorkshopHubSection } from './WorkshopHubSection';
 import { WorkflowShowcase } from './WorkflowShowcase';
 import {
   BillingCycle,
@@ -400,90 +401,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onScrollToProducts={() => scrollToSection('products')}
         />
 
+        {/* CONNECTED WORKSHOP HUB SECTION (Expanding Lines Around Bielify) */}
+        <WorkshopHubSection lang={lang} />
+
         {/* PRODUCTS SECTION — 3-Step Animated Switcher & 6-Card Animated Bento Grid */}
         <WorkflowShowcase
           lang={lang}
           onOpenProPlan={() => onOpenPayment('pro', billingCycle)}
         />
-
-        {/* ABOUT US SECTION — Real Reception-Desk Story */}
-        <section
-          id="about"
-          className="border-t border-black/[0.06] bg-white py-20 sm:py-28 scroll-mt-20"
-        >
-          <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="lg:col-span-5 space-y-4">
-              <span className="inline-flex items-center h-6 px-3 rounded-full bg-[#eff4ff] text-[11px] font-semibold tracking-[0.06em] uppercase text-[#1e40af]">
-                {lang === 'en' ? 'Why Bielify exists' : 'Por qué nació Bielify'}
-              </span>
-              <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.03em] text-[#111315] leading-[1.1] balance">
-                {lang === 'en'
-                  ? 'Born after the hardest week on paper at a real workshop desk.'
-                  : 'Nacido tras una semana imposible apuntando coches a papel en recepción.'}
-              </h2>
-              <p className="text-[15px] text-[#525866] leading-relaxed">
-                {lang === 'en'
-                  ? 'When you manage 10–15 active cars with 3 to 20 parts each on paper, every phone call turns into 10 minutes of stress searching through folders. Bielify was built to turn that chaos into one calm screen.'
-                  : 'Cuando llevas 10–15 coches activos con de 3 a 20 piezas cada uno en folios, cada llamada se convierte en 10 minutos de estrés buscando papeles. Bielify nació para convertir ese caos en una sola pantalla clara.'}
-              </p>
-            </div>
-
-            <div className="lg:col-span-7 space-y-3">
-              {[
-                {
-                  num: '01',
-                  title:
-                    lang === 'en'
-                      ? 'From 15 min on paper to under 1 min'
-                      : 'De 15 min en papel a menos de 1 min',
-                  body:
-                    lang === 'en'
-                      ? 'Log a vehicle, client, and all its parts in seconds — grouped cleanly by license plate so nothing gets buried on a loose sheet.'
-                      : 'Anota coche, cliente y todas sus piezas en segundos — agrupado por matrícula para que no se pierda nada en folios sueltos.',
-                },
-                {
-                  num: '02',
-                  title:
-                    lang === 'en'
-                      ? 'Answer any call in 5 seconds'
-                      : 'Responde cualquier llamada en 5 segundos',
-                  body:
-                    lang === 'en'
-                      ? 'No more searching 10 minutes to check if a headlight was ordered or what it costs. Type the plate or part and see price, supplier, and ETA live.'
-                      : 'Sin buscar 10 minutos para saber si un faro está pedido o cuánto cuesta. Escribe la matrícula o pieza y ves precio, recambista y estado al instante.',
-                },
-                {
-                  num: '03',
-                  title:
-                    lang === 'en'
-                      ? '30–40 calm minutes back every day'
-                      : '30–40 minutos de calma cada día',
-                  body:
-                    lang === 'en'
-                      ? 'Instead of spending half an hour chasing paper notes and delays, you see every car in front of you and actually have time to enjoy your coffee.'
-                      : 'En lugar de perder media hora persiguiendo notas y retrasos, tienes todo delante en pantalla y tiempo real para tomarte el café tranquilo.',
-                },
-              ].map((item) => (
-                <div
-                  key={item.num}
-                  className="rounded-[16px] bg-[#f4f4f5]/75 ring-1 ring-black/[0.06] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start"
-                >
-                  <div className="sm:col-span-5 flex items-center gap-2.5">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-[8px] bg-white ring-1 ring-black/[0.08] font-data text-[11px] font-semibold text-[#111315] tabular shrink-0">
-                      {item.num}
-                    </span>
-                    <span className="text-[15px] font-semibold text-[#111315] tracking-[-0.015em]">
-                      {item.title}
-                    </span>
-                  </div>
-                  <p className="sm:col-span-7 text-[14px] text-[#525866] leading-relaxed">
-                    {item.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </RevealBlock>
-        </section>
 
         {/* PRICING SECTION — Single Flat €20/month All-Inclusive Plan */}
         <section
