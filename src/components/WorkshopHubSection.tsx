@@ -45,45 +45,45 @@ const LEFT_NODES: HubNode[] = [
     labelEs: 'Aseguradoras',
     labelEn: 'Insurers',
     icon: ShieldCheck,
-    accent: '#60a5fa',
-    iconBg: 'bg-[#3b82f6]/15',
-    iconColor: 'text-[#60a5fa]',
+    accent: '#2563eb',
+    iconBg: 'bg-[#eff6ff]',
+    iconColor: 'text-[#2563eb]',
   },
   {
     id: 'suppliers',
     labelEs: 'Recambistas',
     labelEn: 'Suppliers',
     icon: Package,
-    accent: '#fbbf24',
-    iconBg: 'bg-[#f59e0b]/15',
-    iconColor: 'text-[#fbbf24]',
+    accent: '#d97706',
+    iconBg: 'bg-[#fffbeb]',
+    iconColor: 'text-[#d97706]',
   },
   {
     id: 'clients',
     labelEs: 'Clientes',
     labelEn: 'Clients',
     icon: MessageCircle,
-    accent: '#4ade80',
-    iconBg: 'bg-[#22c55e]/15',
-    iconColor: 'text-[#4ade80]',
+    accent: '#16a34a',
+    iconBg: 'bg-[#f0fdf4]',
+    iconColor: 'text-[#16a34a]',
   },
   {
     id: 'reception',
     labelEs: 'Recepción',
     labelEn: 'Reception',
     icon: KeyRound,
-    accent: '#a78bfa',
-    iconBg: 'bg-[#8b5cf6]/15',
-    iconColor: 'text-[#a78bfa]',
+    accent: '#7c3aed',
+    iconBg: 'bg-[#f5f3ff]',
+    iconColor: 'text-[#7c3aed]',
   },
   {
     id: 'vehicles',
     labelEs: 'Vehículos',
     labelEn: 'Vehicles',
     icon: Car,
-    accent: '#38bdf8',
-    iconBg: 'bg-[#0ea5e9]/15',
-    iconColor: 'text-[#38bdf8]',
+    accent: '#0284c7',
+    iconBg: 'bg-[#f0f9ff]',
+    iconColor: 'text-[#0284c7]',
   },
 ];
 
@@ -93,45 +93,45 @@ const RIGHT_NODES: HubNode[] = [
     labelEs: 'Inspecciones',
     labelEn: 'Inspections',
     icon: ClipboardCheck,
-    accent: '#60a5fa',
-    iconBg: 'bg-[#3b82f6]/15',
-    iconColor: 'text-[#60a5fa]',
+    accent: '#2563eb',
+    iconBg: 'bg-[#eff6ff]',
+    iconColor: 'text-[#2563eb]',
   },
   {
     id: 'orders',
     labelEs: 'Pedidos',
     labelEn: 'Orders',
     icon: Truck,
-    accent: '#fb923c',
-    iconBg: 'bg-[#f97316]/15',
-    iconColor: 'text-[#fb923c]',
+    accent: '#ea580c',
+    iconBg: 'bg-[#fff7ed]',
+    iconColor: 'text-[#ea580c]',
   },
   {
     id: 'workarea',
     labelEs: 'Área de trabajo',
     labelEn: 'Work area',
     icon: Wrench,
-    accent: '#818cf8',
-    iconBg: 'bg-[#6366f1]/15',
-    iconColor: 'text-[#818cf8]',
+    accent: '#4f46e5',
+    iconBg: 'bg-[#eef2ff]',
+    iconColor: 'text-[#4f46e5]',
   },
   {
     id: 'calendar',
     labelEs: 'Calendario',
     labelEn: 'Calendar',
     icon: Calendar,
-    accent: '#fb7185',
-    iconBg: 'bg-[#f43f5e]/15',
-    iconColor: 'text-[#fb7185]',
+    accent: '#e11d48',
+    iconBg: 'bg-[#fff1f2]',
+    iconColor: 'text-[#e11d48]',
   },
   {
     id: 'analytics',
     labelEs: 'Análisis',
     labelEn: 'Analytics',
     icon: BarChart3,
-    accent: '#2dd4bf',
-    iconBg: 'bg-[#14b8a6]/15',
-    iconColor: 'text-[#2dd4bf]',
+    accent: '#0d9488',
+    iconBg: 'bg-[#f0fdfa]',
+    iconColor: 'text-[#0d9488]',
   },
 ];
 
@@ -140,8 +140,8 @@ const HUB_CARDS: HubCard[] = [
     id: 'card-insurers',
     links: ['insurers', 'inspections'],
     icon: ShieldCheck,
-    iconBg: 'bg-[#3b82f6]/15',
-    iconColor: 'text-[#60a5fa]',
+    iconBg: 'bg-[#eff6ff]',
+    iconColor: 'text-[#2563eb]',
     titleEs: 'Aseguradoras y PDF',
     titleEn: 'Insurers & PDFs',
     descEs: 'Sube peritaciones de Audatex o GT Motive y crea la ficha al instante.',
@@ -151,8 +151,8 @@ const HUB_CARDS: HubCard[] = [
     id: 'card-suppliers',
     links: ['suppliers', 'orders'],
     icon: Package,
-    iconBg: 'bg-[#f59e0b]/15',
-    iconColor: 'text-[#fbbf24]',
+    iconBg: 'bg-[#fffbeb]',
+    iconColor: 'text-[#d97706]',
     titleEs: 'Recambistas y pedidos',
     titleEn: 'Suppliers & orders',
     descEs: 'Compara tarifas con descuento e IVA y controla cada pieza agrupada por coche.',
@@ -162,8 +162,8 @@ const HUB_CARDS: HubCard[] = [
     id: 'card-clients',
     links: ['clients', 'orders'],
     icon: MessageCircle,
-    iconBg: 'bg-[#22c55e]/15',
-    iconColor: 'text-[#4ade80]',
+    iconBg: 'bg-[#f0fdf4]',
+    iconColor: 'text-[#16a34a]',
     titleEs: 'Clientes y WhatsApp',
     titleEn: 'Clients & WhatsApp',
     descEs: 'Responde cualquier llamada en segundos y avisa al cliente en un clic.',
@@ -173,8 +173,8 @@ const HUB_CARDS: HubCard[] = [
     id: 'card-reception',
     links: ['reception', 'vehicles'],
     icon: KeyRound,
-    iconBg: 'bg-[#8b5cf6]/15',
-    iconColor: 'text-[#a78bfa]',
+    iconBg: 'bg-[#f5f3ff]',
+    iconColor: 'text-[#7c3aed]',
     titleEs: 'Recepción en 1 pantalla',
     titleEn: 'Reception in 1 screen',
     descEs: '15 coches activos con 12–20 piezas, ubicación de bahía y gancho de llave.',
@@ -184,8 +184,8 @@ const HUB_CARDS: HubCard[] = [
     id: 'card-workarea',
     links: ['workarea', 'vehicles'],
     icon: Wrench,
-    iconBg: 'bg-[#6366f1]/15',
-    iconColor: 'text-[#818cf8]',
+    iconBg: 'bg-[#eef2ff]',
+    iconColor: 'text-[#4f46e5]',
     titleEs: 'Chapa, pintura y hojas A4',
     titleEn: 'Bodywork & A4 sheets',
     descEs: 'Esquema de 18 zonas, difuminados de 0,5 pieza y orden limpia para cabina.',
@@ -195,8 +195,8 @@ const HUB_CARDS: HubCard[] = [
     id: 'card-control',
     links: ['calendar', 'analytics'],
     icon: BarChart3,
-    iconBg: 'bg-[#14b8a6]/15',
-    iconColor: 'text-[#2dd4bf]',
+    iconBg: 'bg-[#f0fdfa]',
+    iconColor: 'text-[#0d9488]',
     titleEs: 'Agenda y control real',
     titleEn: 'Schedule & real control',
     descEs: 'Calendario europeo 24 h, alertas de retraso (+5 días) y ahorro por pieza.',
@@ -218,15 +218,15 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
   return (
     <section
       id="about"
-      className="bg-[#0b0c0e] text-white py-20 sm:py-28 border-t border-white/[0.06] scroll-mt-16"
+      className="bg-white text-[#111315] py-20 sm:py-28 border-t border-black/[0.06] scroll-mt-16"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Left-Aligned Architectural Header (Cal.com Reference Pattern) */}
+        {/* Left-Aligned Architectural Header (Light Theme) */}
         <div className="max-w-[640px] space-y-4">
-          <span className="inline-flex items-center h-7 px-3 rounded-[8px] bg-white/[0.05] border border-white/[0.10] text-[12px] font-medium text-[#b4bac6]">
+          <span className="inline-flex items-center h-7 px-3 rounded-[8px] bg-[#f4f4f5] border border-black/[0.07] text-[12px] font-medium text-[#525866]">
             {lang === 'en' ? 'Connected workshop' : 'Ecosistema del taller'}
           </span>
-          <h2 className="text-[34px] sm:text-[48px] font-bold tracking-[-0.03em] leading-[1.06] text-white balance">
+          <h2 className="text-[34px] sm:text-[48px] font-bold tracking-[-0.03em] leading-[1.06] text-[#111315] balance">
             {lang === 'en' ? (
               <>
                 Everything in your shop,
@@ -241,19 +241,25 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
               </>
             )}
           </h2>
-          <p className="text-[16px] sm:text-[17.5px] text-[#8f96a3] leading-[1.55]">
+          <p className="text-[16px] sm:text-[17.5px] text-[#525866] leading-[1.55]">
             {lang === 'en'
               ? 'Insurers, parts suppliers, clients, technicians, and reception — every piece of your day flows through Bielify on one clear screen.'
               : 'Aseguradoras, recambistas, clientes, chapistas y recepción — todo el movimiento de tu taller se conecta en Bielify en una sola pantalla.'}
           </p>
         </div>
 
-        {/* Elevated Dark Hub Panel (Diagram + Hairline Divider + 3×2 Feature Grid) */}
-        <div className="rounded-[20px] bg-[#121417] border border-white/[0.08] shadow-[0_32px_90px_-30px_rgba(0,0,0,0.75)] overflow-hidden">
+        {/* Elevated Light Architectural Hub Panel (Diagram + Hairline Divider + 3×2 Grid) */}
+        <div className="rounded-[20px] bg-[#f8f9fb] border border-black/[0.08] shadow-[0_24px_70px_-30px_rgba(15,23,42,0.10)] overflow-hidden">
           {/* Desktop / Tablet Expanding-Lines Hub Diagram */}
           <div className="px-4 sm:px-10 pt-10 sm:pt-14 pb-10 sm:pb-12">
             {/* Desktop SVG + Nodes Stage */}
             <div className="hidden md:block relative max-w-[920px] mx-auto h-[340px]">
+              {/* Subtle Radial Ambient Halo behind Center Hub */}
+              <div
+                className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[260px] h-[260px] rounded-full bg-[radial-gradient(circle,rgba(37,99,235,0.08)_0%,rgba(248,249,251,0)_70%)]"
+                aria-hidden="true"
+              />
+
               {/* Cubic-Bézier Expanding Lines SVG */}
               <svg
                 viewBox="0 0 920 340"
@@ -262,15 +268,15 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                 aria-hidden="true"
               >
                 <defs>
-                  <linearGradient id="hubBeamLeft" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="rgba(255,255,255,0)" />
-                    <stop offset="50%" stopColor="rgba(147,197,253,0.75)" />
-                    <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                  <linearGradient id="hubBeamLightLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="rgba(37,99,235,0)" />
+                    <stop offset="50%" stopColor="rgba(37,99,235,0.55)" />
+                    <stop offset="100%" stopColor="rgba(37,99,235,0)" />
                   </linearGradient>
-                  <linearGradient id="hubBeamRight" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="rgba(255,255,255,0)" />
-                    <stop offset="50%" stopColor="rgba(147,197,253,0.75)" />
-                    <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+                  <linearGradient id="hubBeamLightRight" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="rgba(37,99,235,0)" />
+                    <stop offset="50%" stopColor="rgba(37,99,235,0.55)" />
+                    <stop offset="100%" stopColor="rgba(37,99,235,0)" />
                   </linearGradient>
                 </defs>
 
@@ -284,18 +290,24 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                     <g key={node.id}>
                       <path
                         d={d}
-                        stroke={lit ? node.accent : anyActive ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.14)'}
+                        stroke={
+                          lit
+                            ? node.accent
+                            : anyActive
+                            ? 'rgba(17,19,21,0.07)'
+                            : 'rgba(17,19,21,0.14)'
+                        }
                         strokeWidth={lit ? 2 : 1.25}
                         className="transition-all duration-300"
                       />
                       {(!anyActive || lit) && (
                         <path
                           d={d}
-                          stroke={lit ? node.accent : 'url(#hubBeamLeft)'}
-                          strokeWidth={lit ? 2.2 : 1.5}
+                          stroke={lit ? node.accent : 'url(#hubBeamLightLeft)'}
+                          strokeWidth={lit ? 2.25 : 1.6}
                           strokeLinecap="round"
                           strokeDasharray="24 260"
-                          strokeOpacity={lit ? 1 : 0.65}
+                          strokeOpacity={lit ? 0.95 : 0.7}
                         >
                           <animate
                             attributeName="stroke-dashoffset"
@@ -320,18 +332,24 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                     <g key={node.id}>
                       <path
                         d={d}
-                        stroke={lit ? node.accent : anyActive ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.14)'}
+                        stroke={
+                          lit
+                            ? node.accent
+                            : anyActive
+                            ? 'rgba(17,19,21,0.07)'
+                            : 'rgba(17,19,21,0.14)'
+                        }
                         strokeWidth={lit ? 2 : 1.25}
                         className="transition-all duration-300"
                       />
                       {(!anyActive || lit) && (
                         <path
                           d={d}
-                          stroke={lit ? node.accent : 'url(#hubBeamRight)'}
-                          strokeWidth={lit ? 2.2 : 1.5}
+                          stroke={lit ? node.accent : 'url(#hubBeamLightRight)'}
+                          strokeWidth={lit ? 2.25 : 1.6}
                           strokeLinecap="round"
                           strokeDasharray="24 260"
-                          strokeOpacity={lit ? 1 : 0.65}
+                          strokeOpacity={lit ? 0.95 : 0.7}
                         >
                           <animate
                             attributeName="stroke-dashoffset"
@@ -363,21 +381,21 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                       className="flex items-center justify-end gap-3 group cursor-pointer focus:outline-none"
                     >
                       <span
-                        className={`text-[12.5px] font-medium transition-colors ${
+                        className={`text-[12.5px] transition-colors ${
                           lit
-                            ? 'text-white'
+                            ? 'text-[#111315] font-semibold'
                             : anyActive
-                            ? 'text-[#5c6370]'
-                            : 'text-[#8f96a3] group-hover:text-white'
+                            ? 'text-[#98a0ab] font-medium'
+                            : 'text-[#525866] font-medium group-hover:text-[#111315]'
                         }`}
                       >
                         {lang === 'en' ? node.labelEn : node.labelEs}
                       </span>
                       <span
-                        className={`w-12 h-12 rounded-[12px] border grid place-items-center transition-all duration-200 shrink-0 ${
+                        className={`w-12 h-12 rounded-[12px] bg-white border grid place-items-center transition-all duration-200 shrink-0 ${
                           lit
-                            ? 'bg-[#1f232a] border-white/25 scale-105 shadow-[0_0_24px_rgba(96,165,250,0.22)]'
-                            : 'bg-[#17191e] border-white/[0.08] group-hover:border-white/20'
+                            ? 'border-black/20 scale-105 shadow-[0_8px_22px_rgba(15,23,42,0.12)]'
+                            : 'border-black/[0.08] shadow-[0_2px_8px_rgba(15,23,42,0.05)] group-hover:border-black/15'
                         }`}
                       >
                         <span
@@ -391,13 +409,13 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                 })}
               </div>
 
-              {/* Central Bielify Core Tile */}
+              {/* Central Bielify Core Tile (Crisp Elevated White on Light) */}
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-                <div className="w-[128px] h-[128px] rounded-[24px] bg-[#1a1d22] border border-white/[0.12] shadow-[0_0_60px_rgba(59,130,246,0.14),inset_0_1px_0_rgba(255,255,255,0.10)] flex flex-col items-center justify-center gap-1.5">
-                  <span className="font-heading text-[24px] font-bold tracking-[0.03em] text-white leading-none">
+                <div className="w-[128px] h-[128px] rounded-[24px] bg-white border border-black/[0.09] shadow-[0_14px_40px_-10px_rgba(15,23,42,0.14),0_2px_6px_rgba(15,23,42,0.05)] flex flex-col items-center justify-center gap-1.5">
+                  <span className="font-heading text-[24px] font-bold tracking-[0.03em] text-[#111315] leading-none">
                     BIELIFY
                   </span>
-                  <span className="text-[10.5px] font-medium tracking-[0.06em] uppercase text-[#8f96a3]">
+                  <span className="text-[10.5px] font-semibold tracking-[0.06em] uppercase text-[#69707b]">
                     {lang === 'en' ? '1 screen' : '1 pantalla'}
                   </span>
                 </div>
@@ -419,10 +437,10 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                       className="flex items-center justify-start gap-3 group cursor-pointer focus:outline-none"
                     >
                       <span
-                        className={`w-12 h-12 rounded-[12px] border grid place-items-center transition-all duration-200 shrink-0 ${
+                        className={`w-12 h-12 rounded-[12px] bg-white border grid place-items-center transition-all duration-200 shrink-0 ${
                           lit
-                            ? 'bg-[#1f232a] border-white/25 scale-105 shadow-[0_0_24px_rgba(96,165,250,0.22)]'
-                            : 'bg-[#17191e] border-white/[0.08] group-hover:border-white/20'
+                            ? 'border-black/20 scale-105 shadow-[0_8px_22px_rgba(15,23,42,0.12)]'
+                            : 'border-black/[0.08] shadow-[0_2px_8px_rgba(15,23,42,0.05)] group-hover:border-black/15'
                         }`}
                       >
                         <span
@@ -432,12 +450,12 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                         </span>
                       </span>
                       <span
-                        className={`text-[12.5px] font-medium transition-colors ${
+                        className={`text-[12.5px] transition-colors ${
                           lit
-                            ? 'text-white'
+                            ? 'text-[#111315] font-semibold'
                             : anyActive
-                            ? 'text-[#5c6370]'
-                            : 'text-[#8f96a3] group-hover:text-white'
+                            ? 'text-[#98a0ab] font-medium'
+                            : 'text-[#525866] font-medium group-hover:text-[#111315]'
                         }`}
                       >
                         {lang === 'en' ? node.labelEn : node.labelEs}
@@ -456,7 +474,7 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                   return (
                     <span
                       key={node.id}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[12px] bg-[#17191e] border border-white/[0.08] text-[11.5px] text-[#c4cad4]"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[12px] bg-white border border-black/[0.08] shadow-2xs text-[11.5px] font-medium text-[#3e434b]"
                     >
                       <span className={node.iconColor}>
                         <Icon className="w-3.5 h-3.5" />
@@ -468,16 +486,16 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
               </div>
 
               <div className="flex flex-col items-center">
-                <div className="w-px h-6 bg-gradient-to-b from-white/10 to-white/30" />
-                <div className="px-6 py-4 rounded-[20px] bg-[#1a1d22] border border-white/[0.12] shadow-[0_0_40px_rgba(59,130,246,0.16)] text-center">
-                  <div className="font-heading text-[20px] font-bold tracking-[0.03em] text-white leading-none">
+                <div className="w-px h-6 bg-gradient-to-b from-black/10 to-black/25" />
+                <div className="px-6 py-4 rounded-[20px] bg-white border border-black/[0.09] shadow-[0_10px_30px_-8px_rgba(15,23,42,0.12)] text-center">
+                  <div className="font-heading text-[20px] font-bold tracking-[0.03em] text-[#111315] leading-none">
                     BIELIFY
                   </div>
-                  <div className="text-[10px] font-medium tracking-[0.06em] uppercase text-[#8f96a3] mt-1">
+                  <div className="text-[10px] font-semibold tracking-[0.06em] uppercase text-[#69707b] mt-1">
                     {lang === 'en' ? 'Everything in 1 screen' : 'Todo en 1 pantalla'}
                   </div>
                 </div>
-                <div className="w-px h-6 bg-gradient-to-b from-white/30 to-white/10" />
+                <div className="w-px h-6 bg-gradient-to-b from-black/25 to-black/10" />
               </div>
 
               <div className="flex flex-wrap justify-center gap-2">
@@ -486,7 +504,7 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                   return (
                     <span
                       key={node.id}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[12px] bg-[#17191e] border border-white/[0.08] text-[11.5px] text-[#c4cad4]"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[12px] bg-white border border-black/[0.08] shadow-2xs text-[11.5px] font-medium text-[#3e434b]"
                     >
                       <span className={node.iconColor}>
                         <Icon className="w-3.5 h-3.5" />
@@ -499,10 +517,10 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
             </div>
           </div>
 
-          {/* Hairline Divider inside Dark Card */}
-          <div className="border-t border-white/[0.08] mx-5 sm:mx-10" />
+          {/* Hairline Divider inside Light Card */}
+          <div className="border-t border-black/[0.07] mx-5 sm:mx-10" />
 
-          {/* Structured 3×2 Connected Pillars Grid (Cal.com Reference Layout) */}
+          {/* Structured 3×2 Connected Pillars Grid (Light Theme) */}
           <div className="px-5 sm:px-10 py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7">
             {HUB_CARDS.map((card) => {
               const Icon = card.icon;
@@ -521,13 +539,13 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                     setActiveCardId(null);
                     setActiveIds([]);
                   }}
-                  className={`flex items-start gap-3.5 rounded-[12px] p-2.5 -m-2.5 transition-colors cursor-default ${
-                    lit ? 'bg-white/[0.04]' : 'hover:bg-white/[0.03]'
+                  className={`flex items-start gap-3.5 rounded-[12px] p-3 -m-3 transition-all duration-200 cursor-default ${
+                    lit
+                      ? 'bg-white shadow-[0_4px_16px_rgba(15,23,42,0.06)] ring-1 ring-black/[0.07]'
+                      : 'hover:bg-white/70'
                   }`}
                 >
-                  <span
-                    className={`w-9 h-9 rounded-[8px] border border-white/[0.09] bg-[#17191e] grid place-items-center shrink-0 mt-0.5`}
-                  >
+                  <span className="w-9 h-9 rounded-[8px] border border-black/[0.08] bg-white shadow-2xs grid place-items-center shrink-0 mt-0.5">
                     <span
                       className={`w-6 h-6 rounded-[6px] grid place-items-center ${card.iconBg} ${card.iconColor}`}
                     >
@@ -535,10 +553,10 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                     </span>
                   </span>
                   <div className="space-y-1 min-w-0">
-                    <h3 className="text-[14.5px] font-semibold text-white tracking-[-0.01em] leading-snug">
+                    <h3 className="text-[14.5px] font-semibold text-[#111315] tracking-[-0.01em] leading-snug">
                       {lang === 'en' ? card.titleEn : card.titleEs}
                     </h3>
-                    <p className="text-[13px] text-[#8f96a3] leading-relaxed">
+                    <p className="text-[13px] text-[#525866] leading-relaxed">
                       {lang === 'en' ? card.descEn : card.descEs}
                     </p>
                   </div>
