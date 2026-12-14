@@ -42,9 +42,9 @@ export const TopBar: React.FC<TopBarProps> = ({
               type="button"
               onClick={onHome}
               title={lang === 'en' ? 'Go to Home' : 'Ir a Inicio'}
-              className="hidden sm:inline font-heading font-semibold tracking-[-0.015em] text-[var(--muted)] hover:text-[var(--ink)] hover:underline underline-offset-4 transition-colors cursor-pointer"
+              className="hidden sm:inline font-logo text-[13.5px] tracking-[0.02em] text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
-              Bielify
+              BIELIFY
             </button>
             <span className="hidden sm:inline text-[var(--faint)]" aria-hidden="true">
               /

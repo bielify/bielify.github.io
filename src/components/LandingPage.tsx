@@ -221,7 +221,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center text-left whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="font-heading text-[21px] font-bold tracking-[0.02em] text-[#111315] leading-none">
+            <span className="font-logo text-[21px] tracking-[0.01em] text-[#111315] leading-none">
               BIELIFY
             </span>
           </button>
@@ -521,7 +521,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <footer className="border-t border-black/[0.07] bg-white">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="font-heading text-[18px] font-bold tracking-[0.02em] text-[#111315]">
+            <span className="font-logo text-[18px] tracking-[0.01em] text-[#111315]">
               BIELIFY
             </span>
             <span className="text-[12px] text-[#69707b]">
@@ -586,7 +586,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="relative z-10 w-full max-w-md bg-white rounded-[16px] ring-1 ring-black/[0.08] overflow-hidden shadow-2xl animate-fade-in">
             <div className="px-6 py-4 border-b border-black/[0.07] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="font-heading text-[18px] font-bold tracking-[0.02em] text-[#111315]">
+                <span className="font-logo text-[18px] tracking-[0.01em] text-[#111315]">
                   BIELIFY
                 </span>
                 <span className="text-black/20" aria-hidden="true">

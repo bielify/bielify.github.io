@@ -238,7 +238,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               <aside className="md:col-span-3 lg:col-span-3 bg-white border-b md:border-b-0 md:border-r border-[#e4e6ea] p-3.5 sm:p-4 flex flex-col justify-between gap-4">
                 <div className="space-y-4">
                   <div className="px-2 pt-0.5 flex items-center justify-between">
-                    <span className="font-heading text-[18px] font-bold tracking-[0.02em] text-[#0d0f12] leading-none">
+                    <span className="font-logo text-[18px] tracking-[0.01em] text-[#0d0f12] leading-none">
                       BIELIFY
                     </span>
                     <span className="md:hidden text-[11px] text-[#69707b]">
@@ -298,7 +298,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 {/* Real TopBar inside preview */}
                 <div className="h-12 px-4 sm:px-5 bg-white border-b border-[#e4e6ea] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 text-[13px] whitespace-nowrap">
-                    <span className="font-heading font-semibold text-[#69707b]">Bielify</span>
+                    <span className="font-logo text-[12.5px] tracking-[0.02em] text-[#69707b]">BIELIFY</span>
                     <span className="text-[#98a0ab]">/</span>
                     <span className="font-semibold text-[#0d0f12]">{tabLabel(activeTab)}</span>
                   </div>

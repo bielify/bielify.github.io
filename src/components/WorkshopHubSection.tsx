@@ -543,7 +543,7 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
               {/* Central Bielify Core Tile */}
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
                 <div className="w-[128px] h-[128px] rounded-[24px] bg-white border border-black/[0.09] shadow-[0_14px_40px_-10px_rgba(15,23,42,0.14),0_2px_6px_rgba(15,23,42,0.05)] flex flex-col items-center justify-center gap-1.5">
-                  <span className="font-heading text-[24px] font-bold tracking-[0.03em] text-[#111315] leading-none">
+                  <span className="font-logo text-[23px] tracking-[0.01em] text-[#111315] leading-none">
                     BIELIFY
                   </span>
                   <span className="text-[10.5px] font-semibold tracking-[0.06em] uppercase text-[#69707b]">
@@ -613,7 +613,7 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
               <div className="flex flex-col items-center">
                 <div className="w-px h-6 bg-gradient-to-b from-black/10 to-black/25" />
                 <div className="px-6 py-4 rounded-[20px] bg-white border border-black/[0.09] shadow-[0_10px_30px_-8px_rgba(15,23,42,0.12)] text-center">
-                  <div className="font-heading text-[20px] font-bold tracking-[0.03em] text-[#111315] leading-none">
+                  <div className="font-logo text-[20px] tracking-[0.01em] text-[#111315] leading-none">
                     BIELIFY
                   </div>
                   <div className="text-[10px] font-semibold tracking-[0.06em] uppercase text-[#69707b] mt-1">
