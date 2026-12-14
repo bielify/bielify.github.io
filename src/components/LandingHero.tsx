@@ -408,15 +408,17 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                                   </div>
                                 </div>
                               </div>
-                              <span className="px-2 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] text-[10.5px] font-semibold whitespace-nowrap shrink-0">
-                                ✓ {lang === 'en' ? 'Best price' : 'Mejor precio'}
-                              </span>
-                              <div className="text-right shrink-0">
-                                <div className="font-data text-[13px] font-semibold text-[#0d0f12] tabular">
-                                  431,97 €
-                                </div>
-                                <div className="font-data text-[10.5px] text-[#69707b] tabular">
-                                  357,00 € {lang === 'en' ? 'net' : 'sin IVA'}
+                              <div className="flex items-center justify-end gap-2.5 shrink-0">
+                                <span className="px-2 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                                  ✓ {lang === 'en' ? 'Best price' : 'Mejor precio'}
+                                </span>
+                                <div className="text-right shrink-0 min-w-[82px]">
+                                  <div className="font-data text-[13px] font-semibold text-[#0d0f12] tabular">
+                                    431,97 €
+                                  </div>
+                                  <div className="font-data text-[10.5px] text-[#69707b] tabular">
+                                    357,00 € {lang === 'en' ? 'net' : 'sin IVA'}
+                                  </div>
                                 </div>
                               </div>
                             </button>
@@ -452,15 +454,17 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                                   </div>
                                 </div>
                               </div>
-                              <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap shrink-0">
-                                +66,36 €
-                              </span>
-                              <div className="text-right shrink-0">
-                                <div className="font-data text-[12.5px] font-medium text-[#3e434b] tabular">
-                                  498,33 €
-                                </div>
-                                <div className="font-data text-[10.5px] text-[#98a0ab] tabular">
-                                  411,84 € {lang === 'en' ? 'net' : 'sin IVA'}
+                              <div className="flex items-center justify-end gap-2.5 shrink-0">
+                                <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap shrink-0">
+                                  +66,36 €
+                                </span>
+                                <div className="text-right shrink-0 min-w-[82px]">
+                                  <div className="font-data text-[12.5px] font-medium text-[#3e434b] tabular">
+                                    498,33 €
+                                  </div>
+                                  <div className="font-data text-[10.5px] text-[#98a0ab] tabular">
+                                    411,84 € {lang === 'en' ? 'net' : 'sin IVA'}
+                                  </div>
                                 </div>
                               </div>
                             </button>

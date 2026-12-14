@@ -80,29 +80,70 @@ const SheetFrame: React.FC<{
 const inputCls =
   'mt-1 w-full h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]';
 
-/* ==================== 1. NUEVA INSPECCIÓN ==================== */
+/* ==================== 1. NUEVA / EDITAR INSPECCIÓN ==================== */
 export const NewInspectionSheet: React.FC<{
   lang: Lang;
   operatorName: string;
   proveedores: Proveedor[];
+  initialInsp?: Inspeccion | null;
   prefill?: { matricula?: string; marca?: string; cliente?: string };
   onClose: () => void;
   onSubmit: (insp: Inspeccion) => void;
   onOpenImportPdf?: () => void;
-}> = ({ lang, operatorName, proveedores, prefill, onClose, onSubmit, onOpenImportPdf }) => {
-  const [matricula, setMatricula] = useState(prefill?.matricula || '');
-  const [marca, setMarca] = useState(prefill?.marca || '');
-  const [cliente, setCliente] = useState(prefill?.cliente || '');
-  const [bastidor, setBastidor] = useState('');
+}> = ({
+  lang,
+  operatorName,
+  proveedores,
+  initialInsp = null,
+  prefill,
+  onClose,
+  onSubmit,
+  onOpenImportPdf,
+}) => {
+  const isEditing = Boolean(initialInsp);
+  const [matricula, setMatricula] = useState(
+    initialInsp?.matricula || prefill?.matricula || ''
+  );
+  const [marca, setMarca] = useState(initialInsp?.marca || prefill?.marca || '');
+  const [cliente, setCliente] = useState(
+    initialInsp
+      ? initialInsp.cliente === '—'
+        ? ''
+        : initialInsp.cliente
+      : prefill?.cliente || ''
+  );
+  const [bastidor, setBastidor] = useState(initialInsp?.bastidor || '');
+  const [compania, setCompania] = useState(initialInsp?.seguro?.compania || '');
+  const [numeroSiniestro, setNumeroSiniestro] = useState(
+    initialInsp?.seguro?.numeroSiniestro || ''
+  );
+  const [perito, setPerito] = useState(initialInsp?.seguro?.perito || '');
+
   const [partRows, setPartRows] = useState<
     {
+      existingId?: string;
       nombre: string;
       referencia: string;
       proveedor: string;
       precio: string;
       descuento: string;
+      isOrdered?: boolean;
+      existingQuotesCount?: number;
     }[]
-  >([{ nombre: '', referencia: '', proveedor: '', precio: '', descuento: '' }]);
+  >(() =>
+    initialInsp && initialInsp.piezas.length > 0
+      ? initialInsp.piezas.map((pz) => ({
+          existingId: pz.id,
+          nombre: pz.nombre,
+          referencia: pz.referencia || '',
+          proveedor: '',
+          precio: '',
+          descuento: '',
+          isOrdered: pz.estado === 'pedido',
+          existingQuotesCount: pz.precios.length,
+        }))
+      : [{ nombre: '', referencia: '', proveedor: '', precio: '', descuento: '' }]
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,35 +151,67 @@ export const NewInspectionSheet: React.FC<{
     if (!matricula.trim() || validParts.length === 0) return;
 
     const now = Date.now();
+    const existingById = new Map(
+      (initialInsp?.piezas || []).map((pz) => [pz.id, pz])
+    );
+
+    const hasSeguro = Boolean(
+      compania.trim() || numeroSiniestro.trim() || perito.trim() || initialInsp?.seguro
+    );
+    const nextSeguro = hasSeguro
+      ? {
+          ...(initialInsp?.seguro || {}),
+          compania: compania.trim(),
+          numeroSiniestro: numeroSiniestro.trim() || undefined,
+          perito: perito.trim() || undefined,
+        }
+      : undefined;
+
     onSubmit({
-      id: `insp_${now}`,
+      ...(initialInsp || {}),
+      id: initialInsp?.id || `insp_${now}`,
       matricula: matricula.trim().toUpperCase(),
       marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
       cliente: cliente.trim() || '—',
       bastidor: bastidor.trim().toUpperCase(),
-      creada: isoDaysAgo(0),
-      anotadoPor: operatorName || 'Taller',
+      creada: initialInsp?.creada || isoDaysAgo(0),
+      anotadoPor: initialInsp?.anotadoPor || operatorName || 'Taller',
+      seguro: nextSeguro && (nextSeguro.compania || nextSeguro.numeroSiniestro || nextSeguro.perito)
+        ? nextSeguro
+        : undefined,
       piezas: validParts.map((p, idx) => {
+        const prev = p.existingId ? existingById.get(p.existingId) : undefined;
         const parsedPrice = parseFloat(p.precio);
         const parsedDisc = Math.min(90, Math.max(0, parseFloat(p.descuento) || 0));
         const hasBudget = !Number.isNaN(parsedPrice) && parsedPrice > 0;
+        const addedQuote = hasBudget
+          ? [
+              {
+                id: `q_${now}_${idx}`,
+                proveedor:
+                  p.proveedor.trim() ||
+                  (lang === 'en' ? 'Budget quote' : 'Presupuesto'),
+                precio: parsedPrice,
+                descuento: parsedDisc,
+              },
+            ]
+          : [];
+
+        if (prev) {
+          return {
+            ...prev,
+            nombre: p.nombre.trim(),
+            referencia: p.referencia.trim() || undefined,
+            precios: [...prev.precios, ...addedQuote],
+          };
+        }
+
         return {
           id: `pz_${now}_${idx}`,
           nombre: p.nombre.trim(),
           referencia: p.referencia.trim() || undefined,
           estado: 'pendiente',
-          precios: hasBudget
-            ? [
-                {
-                  id: `q_${now}_${idx}`,
-                  proveedor:
-                    p.proveedor.trim() ||
-                    (lang === 'en' ? 'Budget quote' : 'Presupuesto'),
-                  precio: parsedPrice,
-                  descuento: parsedDisc,
-                },
-              ]
-            : [],
+          precios: addedQuote,
         };
       }),
     });
@@ -147,16 +220,28 @@ export const NewInspectionSheet: React.FC<{
 
   return (
     <SheetFrame
-      title={lang === 'en' ? 'New inspection' : 'Nueva inspección'}
+      title={
+        isEditing
+          ? lang === 'en'
+            ? 'Edit inspection'
+            : 'Editar inspección'
+          : lang === 'en'
+          ? 'New inspection'
+          : 'Nueva inspección'
+      }
       subtitle={
-        lang === 'en'
+        isEditing
+          ? lang === 'en'
+            ? 'Update vehicle, client, insurance, or parts without losing saved quotes.'
+            : 'Modifica vehículo, cliente, seguro o piezas sin perder los precios guardados.'
+          : lang === 'en'
           ? 'Log vehicle details and parts detected by the mechanic.'
           : 'Anota el vehículo y las piezas detectadas en la revisión.'
       }
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {onOpenImportPdf && (
+        {!isEditing && onOpenImportPdf && (
           <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-[var(--ink)]">
@@ -204,12 +289,12 @@ export const NewInspectionSheet: React.FC<{
             />
           </label>
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'Client / Insurer' : 'Cliente / aseguradora'}
+            {lang === 'en' ? 'Client name' : 'Nombre del cliente'}
             <input
               type="text"
               value={cliente}
               onChange={(e) => setCliente(e.target.value)}
-              placeholder="Ej. Mapfre · Ana Gómez"
+              placeholder={lang === 'en' ? 'e.g. Ana Gómez' : 'Ej. Ana Gómez'}
               className={inputCls}
             />
           </label>
@@ -222,6 +307,40 @@ export const NewInspectionSheet: React.FC<{
               onChange={(e) => setBastidor(e.target.value)}
               placeholder="VSSZZZ..."
               className={`${inputCls} font-data uppercase text-[13px]`}
+            />
+          </label>
+        </div>
+
+        {/* Insurance / Appraisal Details (Optional) */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          <label className="text-[12.5px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Insurer (optional)' : 'Aseguradora (opcional)'}
+            <input
+              type="text"
+              value={compania}
+              onChange={(e) => setCompania(e.target.value)}
+              placeholder="Mapfre, Mutua…"
+              className={inputCls}
+            />
+          </label>
+          <label className="text-[12.5px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Claim #' : 'N.º siniestro'}
+            <input
+              type="text"
+              value={numeroSiniestro}
+              onChange={(e) => setNumeroSiniestro(e.target.value)}
+              placeholder="SIN-2026…"
+              className={`${inputCls} font-data text-[13px]`}
+            />
+          </label>
+          <label className="text-[12.5px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Adjuster' : 'Perito'}
+            <input
+              type="text"
+              value={perito}
+              onChange={(e) => setPerito(e.target.value)}
+              placeholder={lang === 'en' ? 'Optional' : 'Opcional'}
+              className={inputCls}
             />
           </label>
         </div>
@@ -244,7 +363,7 @@ export const NewInspectionSheet: React.FC<{
 
             return (
               <div
-                key={idx}
+                key={row.existingId || idx}
                 className="p-3 rounded-[8px] bg-[var(--surface-subtle)]/75 space-y-2"
               >
                 <div className="flex items-center gap-2">
@@ -273,7 +392,7 @@ export const NewInspectionSheet: React.FC<{
                     placeholder="Ref."
                     className="w-28 sm:w-32 h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
                   />
-                  {partRows.length > 1 && (
+                  {partRows.length > 1 && !row.isOrdered && (
                     <button
                       type="button"
                       onClick={() =>
@@ -287,77 +406,95 @@ export const NewInspectionSheet: React.FC<{
                   )}
                 </div>
 
-                <div className="space-y-1.5 pt-0.5">
-                  <div className="text-[11px] font-medium text-[var(--muted)]">
-                    {lang === 'en'
-                      ? 'Budget quote (optional)'
-                      : 'Presupuesto (opcional)'}
+                {row.existingId ? (
+                  <div className="text-[11px] text-[var(--muted)] flex items-center justify-between gap-2">
+                    <span>
+                      {row.isOrdered
+                        ? lang === 'en'
+                          ? 'Already ordered (quotes & status preserved)'
+                          : 'Ya en Pedidos (estado y precios conservados)'
+                        : (row.existingQuotesCount || 0) > 0
+                        ? lang === 'en'
+                          ? `${row.existingQuotesCount} saved quote(s) preserved — edit quotes directly in the inspection row.`
+                          : `${row.existingQuotesCount} precio(s) guardado(s) — puedes editar precios directamente en la pieza.`
+                        : lang === 'en'
+                        ? 'No quotes yet'
+                        : 'Sin precios todavía'}
+                    </span>
                   </div>
-                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                    <input
-                      type="text"
-                      value={row.proveedor}
-                      onChange={(e) =>
-                        setPartRows((prev) =>
-                          prev.map((r, i) =>
-                            i === idx ? { ...r, proveedor: e.target.value } : r
-                          )
-                        )
-                      }
-                      list="prov-list-new-insp"
-                      placeholder={
-                        lang === 'en'
-                          ? 'Supplier (optional)'
-                          : 'Proveedor (opcional)'
-                      }
-                      className="flex-1 min-w-[140px] h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
-                    />
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={row.precio}
-                      onChange={(e) =>
-                        setPartRows((prev) =>
-                          prev.map((r, i) =>
-                            i === idx ? { ...r, precio: e.target.value } : r
-                          )
-                        )
-                      }
-                      placeholder={lang === 'en' ? 'Price (€)' : 'PVP (€)'}
-                      className="w-24 sm:w-28 h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
-                    />
-                    <input
-                      type="number"
-                      min="0"
-                      max="90"
-                      value={row.descuento}
-                      onChange={(e) =>
-                        setPartRows((prev) =>
-                          prev.map((r, i) =>
-                            i === idx ? { ...r, descuento: e.target.value } : r
-                          )
-                        )
-                      }
-                      placeholder={lang === 'en' ? 'Disc. %' : 'Dto. %'}
-                      className="w-20 h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
-                    />
-                  </div>
-                  {hasBudget && (
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-data tabular text-[var(--muted)] pt-0.5">
-                      <span>
-                        {lang === 'en' ? 'Estimated total' : 'Total estimado'}
-                      </span>
-                      <span>
-                        <strong className="font-semibold text-[var(--ink)]">
-                          {formatEur(budgetVat)}
-                        </strong>{' '}
-                        · {formatEur(budgetNet)}{' '}
-                        {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
-                      </span>
+                ) : (
+                  <div className="space-y-1.5 pt-0.5">
+                    <div className="text-[11px] font-medium text-[var(--muted)]">
+                      {lang === 'en'
+                        ? 'Budget quote (optional)'
+                        : 'Presupuesto (opcional)'}
                     </div>
-                  )}
-                </div>
+                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={row.proveedor}
+                        onChange={(e) =>
+                          setPartRows((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, proveedor: e.target.value } : r
+                            )
+                          )
+                        }
+                        list="prov-list-new-insp"
+                        placeholder={
+                          lang === 'en'
+                            ? 'Supplier (optional)'
+                            : 'Proveedor (opcional)'
+                        }
+                        className="flex-1 min-w-[140px] h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                      />
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={row.precio}
+                        onChange={(e) =>
+                          setPartRows((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, precio: e.target.value } : r
+                            )
+                          )
+                        }
+                        placeholder={lang === 'en' ? 'Price (€)' : 'PVP (€)'}
+                        className="w-24 sm:w-28 h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        max="90"
+                        value={row.descuento}
+                        onChange={(e) =>
+                          setPartRows((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, descuento: e.target.value } : r
+                            )
+                          )
+                        }
+                        placeholder={lang === 'en' ? 'Disc. %' : 'Dto. %'}
+                        className="w-20 h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                      />
+                    </div>
+                    {hasBudget && (
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-data tabular text-[var(--muted)] pt-0.5">
+                        <span>
+                          {lang === 'en' ? 'Estimated total' : 'Total estimado'}
+                        </span>
+                        <span>
+                          <strong className="font-semibold text-[var(--ink)]">
+                            {formatEur(budgetVat)}
+                          </strong>{' '}
+                          · {formatEur(budgetNet)}{' '}
+                          {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
@@ -394,7 +531,13 @@ export const NewInspectionSheet: React.FC<{
             type="submit"
             className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
           >
-            {lang === 'en' ? 'Save inspection' : 'Guardar inspección'}
+            {isEditing
+              ? lang === 'en'
+                ? 'Save changes'
+                : 'Guardar cambios'
+              : lang === 'en'
+              ? 'Save inspection'
+              : 'Guardar inspección'}
           </button>
         </div>
       </form>

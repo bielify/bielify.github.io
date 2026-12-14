@@ -71,7 +71,7 @@ interface VehiculoSheetProps {
   onClose: () => void;
   onSaveUbicacion: (
     plate: string,
-    data: { ubicacion: string; llave: string; telefonoCliente?: string }
+    data: { ubicacion: string; llave: string; cliente?: string; telefonoCliente?: string }
   ) => void;
   onNavigate: (section: NavSection, plate?: string) => void;
   onCreateInspection: (prefill: {
@@ -168,23 +168,6 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     );
   }, [vehInspecciones, vehHojas, vehCitas, vehPedidos, lang]);
 
-  const cliente = useMemo(() => {
-    const fromInsp = vehInspecciones.find((i) => i.cliente && i.cliente !== '—')?.cliente;
-    if (fromInsp) return fromInsp;
-    const fromCita = vehCitas.find((c) => c.cliente && c.cliente !== '—')?.cliente;
-    return fromCita || '—';
-  }, [vehInspecciones, vehCitas]);
-
-  const bastidor = useMemo(
-    () => vehInspecciones.find((i) => Boolean(i.bastidor))?.bastidor || '',
-    [vehInspecciones]
-  );
-
-  const seguro = useMemo(
-    () => vehInspecciones.find((i) => Boolean(i.seguro?.compania))?.seguro,
-    [vehInspecciones]
-  );
-
   const savedUbicacion = useMemo(() => {
     const direct = ubicaciones[normPlate];
     if (direct) return direct;
@@ -202,10 +185,30 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     return undefined;
   }, [ubicaciones, normPlate, vehHojas, vehCitas]);
 
+  const cliente = useMemo(() => {
+    const fromLoc = savedUbicacion?.cliente?.trim();
+    if (fromLoc && fromLoc !== '—') return fromLoc;
+    const fromInsp = vehInspecciones.find((i) => i.cliente && i.cliente !== '—')?.cliente;
+    if (fromInsp) return fromInsp;
+    const fromCita = vehCitas.find((c) => c.cliente && c.cliente !== '—')?.cliente;
+    return fromCita || '—';
+  }, [savedUbicacion, vehInspecciones, vehCitas]);
+
+  const bastidor = useMemo(
+    () => vehInspecciones.find((i) => Boolean(i.bastidor))?.bastidor || '',
+    [vehInspecciones]
+  );
+
+  const seguro = useMemo(
+    () => vehInspecciones.find((i) => Boolean(i.seguro?.compania))?.seguro,
+    [vehInspecciones]
+  );
+
   const [ubicacionInput, setUbicacionInput] = useState(
     formatZoneLabel(savedUbicacion?.ubicacion, lang)
   );
   const [llaveInput, setLlaveInput] = useState(savedUbicacion?.llave || '');
+  const [clienteInput, setClienteInput] = useState(cliente !== '—' ? cliente : '');
   const [phoneInput, setPhoneInput] = useState(
     savedUbicacion?.telefonoCliente || vehCitas.find((c) => c.telefono)?.telefono || ''
   );
@@ -213,10 +216,11 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
   useEffect(() => {
     setUbicacionInput(formatZoneLabel(savedUbicacion?.ubicacion, lang));
     setLlaveInput(savedUbicacion?.llave || '');
+    setClienteInput(cliente !== '—' ? cliente : '');
     setPhoneInput(
       savedUbicacion?.telefonoCliente || vehCitas.find((c) => c.telefono)?.telefono || ''
     );
-  }, [normPlate, savedUbicacion, vehCitas, lang]);
+  }, [normPlate, savedUbicacion, cliente, vehCitas, lang]);
 
   // Keep current normalized comparison to enable Save button cleanly
   const isLocDirty = useMemo(() => {
@@ -224,14 +228,21 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     const prevBay = canonicalizeZone(savedUbicacion?.ubicacion || '');
     const nextKey = llaveInput.trim();
     const prevKey = (savedUbicacion?.llave || '').trim();
+    const nextClient = clienteInput.trim();
+    const prevClient = (cliente !== '—' ? cliente : '').trim();
     const nextPhone = phoneInput.trim();
     const prevPhone = (
       savedUbicacion?.telefonoCliente ||
       vehCitas.find((c) => c.telefono)?.telefono ||
       ''
     ).trim();
-    return nextBay !== prevBay || nextKey !== prevKey || nextPhone !== prevPhone;
-  }, [ubicacionInput, llaveInput, phoneInput, savedUbicacion, vehCitas]);
+    return (
+      nextBay !== prevBay ||
+      nextKey !== prevKey ||
+      nextClient !== prevClient ||
+      nextPhone !== prevPhone
+    );
+  }, [ubicacionInput, llaveInput, clienteInput, phoneInput, savedUbicacion, cliente, vehCitas]);
 
   const commitUbicacion = (overrideBayCanonical?: string) => {
     const bayCanonical =
@@ -241,6 +252,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     onSaveUbicacion(normPlate, {
       ubicacion: bayCanonical,
       llave: llaveInput.trim(),
+      cliente: clienteInput.trim() || undefined,
       telefonoCliente: phoneInput.trim() || undefined,
     });
   };
@@ -250,8 +262,8 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     commitUbicacion();
     onToast(
       lang === 'en'
-        ? `Location & key updated for ${normPlate}.`
-        : `Ubicación y llave guardadas para ${normPlate}.`
+        ? `Vehicle & client details saved for ${normPlate}.`
+        : `Datos del vehículo y cliente guardados para ${normPlate}.`
     );
   };
 
@@ -654,18 +666,18 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-          {/* Location & Key Quick Editor */}
+          {/* Client, Location & Key Quick Editor */}
           <form
             onSubmit={handleLocSubmit}
-            className="p-4 rounded-[8px] bg-[var(--surface-subtle)]/75 space-y-3"
+            className="p-4 rounded-[12px] bg-[var(--surface-subtle)]/75 space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
                 <MapPin className="w-3.5 h-3.5 text-[var(--accent)]" />
                 <span>
                   {lang === 'en'
-                    ? 'Workshop bay & key tag'
-                    : 'Ubicación en taller y llave'}
+                    ? 'Client, workshop bay & key'
+                    : 'Cliente, ubicación y llave'}
                 </span>
               </div>
               {savedUbicacion?.updatedAt && (
@@ -676,7 +688,29 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <label className="sm:col-span-7 text-[12px] font-medium text-[var(--ink-secondary)]">
+                {lang === 'en' ? 'Client name' : 'Nombre del cliente'}
+                <input
+                  type="text"
+                  value={clienteInput}
+                  onChange={(e) => setClienteInput(e.target.value)}
+                  placeholder={lang === 'en' ? 'e.g. Alejandro Ruiz' : 'Ej. Alejandro Ruiz'}
+                  className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                />
+              </label>
+
               <label className="sm:col-span-5 text-[12px] font-medium text-[var(--ink-secondary)]">
+                {lang === 'en' ? 'Client phone' : 'Teléfono cliente'}
+                <input
+                  type="tel"
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  placeholder="+34 600..."
+                  className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                />
+              </label>
+
+              <label className="sm:col-span-7 text-[12px] font-medium text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Zone / Bay' : 'Ubicación'}
                 <input
                   type="text"
@@ -693,7 +727,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                 </datalist>
               </label>
 
-              <label className="sm:col-span-2 text-[12px] font-medium text-[var(--ink-secondary)]">
+              <label className="sm:col-span-3 text-[12px] font-medium text-[var(--ink-secondary)]">
                 <span className="inline-flex items-center gap-1">
                   <KeyRound className="w-3 h-3 text-[var(--muted)]" />
                   <span>{lang === 'en' ? 'Key #' : 'Llave #'}</span>
@@ -707,24 +741,13 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                 />
               </label>
 
-              <label className="sm:col-span-3 text-[12px] font-medium text-[var(--ink-secondary)]">
-                {lang === 'en' ? 'Client phone' : 'Teléfono cliente'}
-                <input
-                  type="tel"
-                  value={phoneInput}
-                  onChange={(e) => setPhoneInput(e.target.value)}
-                  placeholder="+34 600..."
-                  className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
-                />
-              </label>
-
               <div className="sm:col-span-2 flex items-end">
                 <button
                   type="submit"
                   disabled={!isLocDirty}
                   className={`w-full h-8 px-3 rounded-full text-[12px] font-semibold transition-colors ${
                     isLocDirty
-                      ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)]'
+                      ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)] cursor-pointer'
                       : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--faint)] cursor-default'
                   }`}
                 >

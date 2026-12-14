@@ -159,22 +159,24 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             </div>
           </div>
 
-          <span
-            className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap transition-opacity duration-300 ${
-              phase >= 1
-                ? 'opacity-100 bg-[#eefbf3] text-[#15803d]'
-                : 'opacity-45 bg-[#f3f4f6] text-[#69707b]'
-            }`}
-          >
-            {lang === 'en' ? '✓ Best price' : '✓ Mejor precio'}
-          </span>
+          <div className="flex items-center justify-end gap-2.5 shrink-0">
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap transition-opacity duration-300 ${
+                phase >= 1
+                  ? 'opacity-100 bg-[#eefbf3] text-[#15803d]'
+                  : 'opacity-45 bg-[#f3f4f6] text-[#69707b]'
+              }`}
+            >
+              {lang === 'en' ? '✓ Best price' : '✓ Mejor precio'}
+            </span>
 
-          <div className="text-right shrink-0">
-            <div className="font-data text-[13px] font-semibold text-[#0d0f12] tabular">
-              431,97 €
-            </div>
-            <div className="font-data text-[10.5px] text-[#69707b] tabular">
-              357,00 € {lang === 'en' ? 'net' : 'sin IVA'}
+            <div className="text-right shrink-0 min-w-[82px]">
+              <div className="font-data text-[13px] font-semibold text-[#0d0f12] tabular">
+                431,97 €
+              </div>
+              <div className="font-data text-[10.5px] text-[#69707b] tabular">
+                357,00 € {lang === 'en' ? 'net' : 'sin IVA'}
+              </div>
             </div>
           </div>
         </div>
@@ -190,15 +192,17 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               <div className="text-[10.5px] font-data text-[#98a0ab]">-12% dto.</div>
             </div>
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
-            +66,36 €
-          </span>
-          <div className="text-right shrink-0">
-            <div className="font-data text-[12.5px] font-medium text-[#3e434b] tabular">
-              498,33 €
-            </div>
-            <div className="font-data text-[10.5px] text-[#98a0ab] tabular">
-              411,84 € {lang === 'en' ? 'net' : 'sin IVA'}
+          <div className="flex items-center justify-end gap-2.5 shrink-0">
+            <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
+              +66,36 €
+            </span>
+            <div className="text-right shrink-0 min-w-[82px]">
+              <div className="font-data text-[12.5px] font-medium text-[#3e434b] tabular">
+                498,33 €
+              </div>
+              <div className="font-data text-[10.5px] text-[#98a0ab] tabular">
+                411,84 € {lang === 'en' ? 'net' : 'sin IVA'}
+              </div>
             </div>
           </div>
         </div>
@@ -892,12 +896,14 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                             <div className="text-[11px] text-[#69707b] font-data">-15% dto.</div>
                           </div>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] text-[10.5px] font-semibold shrink-0">
-                          ✓ {lang === 'en' ? 'Best price' : 'Mejor precio'}
-                        </span>
-                        <div className="text-right font-data tabular shrink-0">
-                          <div className="text-[13.5px] font-semibold text-[#0d0f12]">431,97 €</div>
-                          <div className="text-[10.5px] text-[#69707b]">357,00 € sin IVA</div>
+                        <div className="flex items-center justify-end gap-2.5 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] text-[10.5px] font-semibold shrink-0">
+                            ✓ {lang === 'en' ? 'Best price' : 'Mejor precio'}
+                          </span>
+                          <div className="text-right font-data tabular shrink-0 min-w-[84px]">
+                            <div className="text-[13.5px] font-semibold text-[#0d0f12]">431,97 €</div>
+                            <div className="text-[10.5px] text-[#69707b]">357,00 € sin IVA</div>
+                          </div>
                         </div>
                       </div>
 
@@ -911,10 +917,12 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                             <div className="text-[11px] text-[#98a0ab] font-data">-12% dto.</div>
                           </div>
                         </div>
-                        <span className="font-data text-[11px] text-[#69707b] shrink-0">+66,36 €</span>
-                        <div className="text-right font-data tabular shrink-0">
-                          <div className="text-[13px] font-medium text-[#3e434b]">498,33 €</div>
-                          <div className="text-[10.5px] text-[#98a0ab]">411,84 € sin IVA</div>
+                        <div className="flex items-center justify-end gap-2.5 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full bg-[#eef0f3] font-data text-[10.5px] text-[#69707b] shrink-0">+66,36 €</span>
+                          <div className="text-right font-data tabular shrink-0 min-w-[84px]">
+                            <div className="text-[13px] font-medium text-[#3e434b]">498,33 €</div>
+                            <div className="text-[10.5px] text-[#98a0ab]">411,84 € sin IVA</div>
+                          </div>
                         </div>
                       </div>
                     </div>

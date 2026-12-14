@@ -65,6 +65,7 @@ export interface UbicacionVehiculo {
   matricula: string;
   ubicacion: string;
   llave: string;
+  cliente?: string;
   telefonoCliente?: string;
   updatedAt: string; // YYYY-MM-DD
 }

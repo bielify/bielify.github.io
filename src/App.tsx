@@ -271,7 +271,11 @@ export default function App() {
   // Active slide-over sheet state
   const [sheet, setSheet] = useState<
     | null
-    | { type: 'insp'; prefill?: { matricula?: string; marca?: string; cliente?: string } }
+    | {
+        type: 'insp';
+        editing?: Inspeccion | null;
+        prefill?: { matricula?: string; marca?: string; cliente?: string };
+      }
     | { type: 'import-pdf' }
     | { type: 'order' }
     | {
@@ -577,7 +581,7 @@ export default function App() {
 
   const handleSaveUbicacion = (
     plate: string,
-    data: { ubicacion: string; llave: string; telefonoCliente?: string }
+    data: { ubicacion: string; llave: string; cliente?: string; telefonoCliente?: string }
   ) => {
     const normPlate = normalizePlate(plate);
     setUbicaciones((prev) => ({
@@ -586,6 +590,7 @@ export default function App() {
         matricula: normPlate,
         ubicacion: data.ubicacion,
         llave: data.llave,
+        cliente: data.cliente,
         telefonoCliente: data.telefonoCliente,
         updatedAt: isoDaysAgo(0),
       },
@@ -602,6 +607,31 @@ export default function App() {
       const updatedById = new Map(touched.map((h) => [h.id, h]));
       setHojas((prev) => prev.map((h) => updatedById.get(h.id) || h));
       touched.forEach((h) => runCloud(saveHojaCloud(h)));
+    }
+
+    if (data.cliente !== undefined) {
+      const nextClient = data.cliente.trim() || '—';
+      const touchedInsps = inspecciones
+        .filter((i) => normalizePlate(i.matricula) === normPlate && i.cliente !== nextClient)
+        .map((i) => ({ ...i, cliente: nextClient }));
+      if (touchedInsps.length > 0) {
+        const byId = new Map(touchedInsps.map((i) => [i.id, i]));
+        setInspecciones((prev) => prev.map((i) => byId.get(i.id) || i));
+        touchedInsps.forEach((i) => runCloud(saveInspeccionCloud(i)));
+      }
+
+      const touchedCitas = citas
+        .filter((c) => normalizePlate(c.matricula) === normPlate && c.cliente !== nextClient)
+        .map((c) => ({
+          ...c,
+          cliente: nextClient,
+          telefono: data.telefonoCliente || c.telefono,
+        }));
+      if (touchedCitas.length > 0) {
+        const byId = new Map(touchedCitas.map((c) => [c.id, c]));
+        setCitas((prev) => prev.map((c) => byId.get(c.id) || c));
+        touchedCitas.forEach((c) => runCloud(saveCitaCloud(c)));
+      }
     }
   };
 
@@ -776,6 +806,34 @@ export default function App() {
     );
     runCloud(saveInspeccionCloud(updatedInsp));
     showToast(lang === 'en' ? 'Part added to inspection.' : 'Pieza añadida a la inspección.');
+  };
+
+  const handleUpdatePart = (inspId: string, updatedPart: PiezaInspeccion) => {
+    const target = inspecciones.find((i) => i.id === inspId);
+    if (!target) return;
+    const updatedInsp: Inspeccion = {
+      ...target,
+      piezas: target.piezas.map((pz) => (pz.id === updatedPart.id ? updatedPart : pz)),
+    };
+    setInspecciones((prev) =>
+      prev.map((i) => (i.id === inspId ? updatedInsp : i))
+    );
+    runCloud(saveInspeccionCloud(updatedInsp));
+    showToast(lang === 'en' ? 'Part updated.' : 'Pieza actualizada.');
+  };
+
+  const handleDeletePart = (inspId: string, piezaId: string) => {
+    const target = inspecciones.find((i) => i.id === inspId);
+    if (!target) return;
+    const updatedInsp: Inspeccion = {
+      ...target,
+      piezas: target.piezas.filter((pz) => pz.id !== piezaId),
+    };
+    setInspecciones((prev) =>
+      prev.map((i) => (i.id === inspId ? updatedInsp : i))
+    );
+    runCloud(saveInspeccionCloud(updatedInsp));
+    showToast(lang === 'en' ? 'Part removed.' : 'Pieza eliminada.');
   };
 
   const handleConfirmPeritacion = (payload: PeritacionImportConfirmPayload) => {
@@ -1109,11 +1167,14 @@ export default function App() {
               onAddQuote={handleAddQuote}
               onOrderPart={handleOrderPart}
               onAddPartToInsp={handleAddPartToInsp}
+              onEditInsp={(insp) => setSheet({ type: 'insp', editing: insp })}
+              onUpdatePart={handleUpdatePart}
+              onDeletePart={handleDeletePart}
               onDeleteInsp={(id) =>
                 eliminarConDeshacer(inspecciones, id, setInspecciones, deleteInspeccionCloud, saveInspeccionCloud,
                   lang === 'en' ? 'Inspection removed.' : 'Inspección eliminada.')
               }
-              onOpenNewInsp={() => setSheet({ type: 'insp' })}
+              onOpenNewInsp={() => setSheet({ type: 'insp', editing: null })}
               onOpenImportPdf={handleRequestPdfImport}
               onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
             />
@@ -1382,6 +1443,7 @@ export default function App() {
           lang={lang}
           operatorName={operatorName}
           proveedores={proveedores}
+          initialInsp={sheet.editing}
           prefill={sheet.prefill}
           onClose={() => setSheet(null)}
           onOpenImportPdf={() => {
@@ -1389,13 +1451,20 @@ export default function App() {
             handleRequestPdfImport();
           }}
           onSubmit={(insp) => {
-            setInspecciones((prev) => [insp, ...prev]);
+            const exists = inspecciones.some((i) => i.id === insp.id);
+            setInspecciones((prev) =>
+              exists ? prev.map((i) => (i.id === insp.id ? insp : i)) : [insp, ...prev]
+            );
             runCloud(saveInspeccionCloud(insp));
             setDossierPlate(null);
             cambiarSeccion('inspecciones');
             setFocusedPlate(insp.matricula);
             showToast(
-              lang === 'en'
+              exists
+                ? lang === 'en'
+                  ? `Inspection updated for ${insp.matricula}.`
+                  : `Inspección actualizada para ${insp.matricula}.`
+                : lang === 'en'
                 ? `Inspection logged for ${insp.matricula}.`
                 : `Inspección creada para ${insp.matricula}.`
             );

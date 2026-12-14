@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Edit3,
   File as FileIcon,
   FileUp,
   KeyRound,
@@ -53,6 +54,9 @@ interface InspeccionesViewProps {
     referencia?: string,
     initialQuote?: Omit<CotizacionProveedor, 'id'>
   ) => void;
+  onEditInsp: (insp: Inspeccion) => void;
+  onUpdatePart: (inspId: string, updatedPart: PiezaInspeccion) => void;
+  onDeletePart: (inspId: string, piezaId: string) => void;
   onDeleteInsp: (inspId: string) => void;
   onOpenNewInsp: () => void;
   onOpenImportPdf: () => void;
@@ -73,6 +77,9 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   onAddQuote,
   onOrderPart,
   onAddPartToInsp,
+  onEditInsp,
+  onUpdatePart,
+  onDeletePart,
   onDeleteInsp,
   onOpenNewInsp,
   onOpenImportPdf,
@@ -124,6 +131,64 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   const [qProv, setQProv] = useState(proveedores[0]?.nombre || '');
   const [qPrice, setQPrice] = useState('');
   const [qDisc, setQDisc] = useState('');
+
+  // Inline part editor state (edit part name, ref, adjuster price, note, and supplier quotes)
+  const [editingPart, setEditingPart] = useState<{
+    inspId: string;
+    pieza: PiezaInspeccion;
+    nombre: string;
+    referencia: string;
+    precioPerito: string;
+    nota: string;
+    quotes: { id: string; proveedor: string; precio: string; descuento: string }[];
+  } | null>(null);
+
+  const openEditPart = (inspId: string, pz: PiezaInspeccion) => {
+    setQuoteTarget(null);
+    setEditingPart({
+      inspId,
+      pieza: pz,
+      nombre: pz.nombre,
+      referencia: pz.referencia || '',
+      precioPerito: typeof pz.precioPerito === 'number' && pz.precioPerito > 0 ? String(pz.precioPerito) : '',
+      nota: pz.nota || '',
+      quotes: pz.precios.map((qt) => ({
+        id: qt.id,
+        proveedor: qt.proveedor,
+        precio: String(qt.precio),
+        descuento: String(qt.descuento || 0),
+      })),
+    });
+  };
+
+  const submitEditPart = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPart || !editingPart.nombre.trim()) return;
+    const peritoNum = parseFloat(editingPart.precioPerito);
+    const cleanedQuotes: CotizacionProveedor[] = editingPart.quotes
+      .map((qt) => {
+        const p = parseFloat(qt.precio);
+        const d = Math.min(90, Math.max(0, parseFloat(qt.descuento) || 0));
+        if (!qt.proveedor.trim() || Number.isNaN(p) || p <= 0) return null;
+        return {
+          id: qt.id,
+          proveedor: qt.proveedor.trim(),
+          precio: p,
+          descuento: d,
+        };
+      })
+      .filter((x): x is CotizacionProveedor => x !== null);
+
+    onUpdatePart(editingPart.inspId, {
+      ...editingPart.pieza,
+      nombre: editingPart.nombre.trim(),
+      referencia: editingPart.referencia.trim() || undefined,
+      precioPerito: !Number.isNaN(peritoNum) && peritoNum > 0 ? peritoNum : undefined,
+      nota: editingPart.nota.trim() || undefined,
+      precios: cleanedQuotes,
+    });
+    setEditingPart(null);
+  };
 
   // Inline add part state
   const [addingPartFor, setAddingPartFor] = useState<string | null>(null);
@@ -464,10 +529,26 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
+                          onEditInsp(insp);
+                        }}
+                        onKeyDown={(e) => e.stopPropagation()}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
+                        title={lang === 'en' ? 'Edit inspection' : 'Editar inspección'}
+                      >
+                        <Edit3 className="w-3 h-3 text-[var(--muted)]" />
+                        <span className="hidden sm:inline">
+                          {lang === 'en' ? 'Edit' : 'Editar'}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
                           onOpenVehicle(insp.matricula);
                         }}
                         onKeyDown={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
                         title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
                       >
                         <FileIcon className="w-3 h-3 text-[var(--accent)]" />
@@ -493,7 +574,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                   ? 'Supplier quotes (incl. VAT)'
                                   : 'Precios de proveedor (con IVA)'}
                               </th>
-                              <th className="py-2 pl-4 font-medium text-right whitespace-nowrap w-[175px]">
+                              <th className="py-2 pl-4 font-medium text-right whitespace-nowrap w-[195px]">
                                 {lang === 'en' ? 'Action' : 'Acción'}
                               </th>
                             </tr>
@@ -522,13 +603,35 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                               const isQuoteOpen =
                                 quoteTarget?.inspId === insp.id &&
                                 quoteTarget?.piezaId === pz.id;
+                              const isPartEditing =
+                                editingPart?.inspId === insp.id &&
+                                editingPart?.pieza.id === pz.id;
 
                               return (
                                 <React.Fragment key={pz.id}>
                                   <tr>
                                     <td className="py-3.5 pr-4 align-top">
-                                      <div className="text-[14px] font-semibold text-[var(--ink)]">
-                                        {pz.nombre}
+                                      <div className="flex items-start gap-1.5">
+                                        <div className="text-[14px] font-semibold text-[var(--ink)]">
+                                          {pz.nombre}
+                                        </div>
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            isPartEditing
+                                              ? setEditingPart(null)
+                                              : openEditPart(insp.id, pz)
+                                          }
+                                          className={`p-1 rounded-full transition-colors shrink-0 cursor-pointer ${
+                                            isPartEditing
+                                              ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                                              : 'text-[var(--faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]'
+                                          }`}
+                                          title={lang === 'en' ? 'Edit part' : 'Editar pieza'}
+                                          aria-label={lang === 'en' ? 'Edit part' : 'Editar pieza'}
+                                        >
+                                          <Edit3 className="w-3.5 h-3.5" />
+                                        </button>
                                       </div>
                                       <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
                                         {pz.referencia && (
@@ -581,14 +684,14 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             const isSelected =
                                               !isOrdered && chosenQuote?.id === qt.id;
 
-                                            const rowClasses = `w-full grid grid-cols-[minmax(0,1fr)_auto_minmax(108px,auto)] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3.5 py-2.5 rounded-[8px] text-left transition-all ${
+                                            const rowClasses = `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[8px] text-left transition-all ${
                                               isOrdered
                                                 ? isBest
                                                   ? 'bg-[var(--surface)] shadow-[0_1px_8px_rgba(13,15,18,0.06)]'
                                                   : 'bg-[var(--surface-subtle)]/55 opacity-75'
                                                 : isSelected
-                                                ? 'bg-[var(--surface)] ring-1 ring-[var(--accent)]/80 shadow-[0_2px_12px_rgba(29,78,216,0.10)]'
-                                                : 'bg-[var(--surface-subtle)]/70 hover:bg-[var(--surface)] hover:shadow-[0_2px_10px_rgba(13,15,18,0.06)]'
+                                                ? 'bg-[var(--surface)] ring-1 ring-[var(--accent)]/80 shadow-[0_2px_12px_rgba(29,78,216,0.10)] cursor-pointer'
+                                                : 'bg-[var(--surface-subtle)]/70 hover:bg-[var(--surface)] hover:shadow-[0_2px_10px_rgba(13,15,18,0.06)] cursor-pointer'
                                             }`;
 
                                             const rowBody = (
@@ -627,7 +730,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                   </div>
                                                 </div>
 
-                                                <div className="flex items-center justify-center shrink-0">
+                                                <div className="flex items-center justify-end gap-2.5 sm:gap-3 shrink-0">
                                                   {isBest ? (
                                                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] text-[11px] font-semibold whitespace-nowrap">
                                                       <Check className="w-3 h-3" strokeWidth={2.5} />
@@ -649,21 +752,21 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                       +{formatEur(deltaVat)}
                                                     </span>
                                                   )}
-                                                </div>
 
-                                                <div className="text-right shrink-0 justify-self-end whitespace-nowrap">
-                                                  <div
-                                                    className={`font-data text-[15px] tabular leading-tight whitespace-nowrap ${
-                                                      isBest || isSelected
-                                                        ? 'font-semibold text-[var(--ink)]'
-                                                        : 'font-medium text-[var(--ink-secondary)]'
-                                                    }`}
-                                                  >
-                                                    {formatEur(qtVat)}
-                                                  </div>
-                                                  <div className="font-data text-[11px] text-[var(--muted)] tabular leading-tight mt-0.5 whitespace-nowrap">
-                                                    {formatEur(qtNet)}{' '}
-                                                    {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                                                  <div className="text-right shrink-0 whitespace-nowrap min-w-[96px]">
+                                                    <div
+                                                      className={`font-data text-[15px] tabular leading-tight whitespace-nowrap ${
+                                                        isBest || isSelected
+                                                          ? 'font-semibold text-[var(--ink)]'
+                                                          : 'font-medium text-[var(--ink-secondary)]'
+                                                      }`}
+                                                    >
+                                                      {formatEur(qtVat)}
+                                                    </div>
+                                                    <div className="font-data text-[11px] text-[var(--muted)] tabular leading-tight mt-0.5 whitespace-nowrap">
+                                                      {formatEur(qtNet)}{' '}
+                                                      {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                                                    </div>
                                                   </div>
                                                 </div>
                                               </>
@@ -711,6 +814,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             <button
                                               type="button"
                                               onClick={() => {
+                                                setEditingPart(null);
                                                 setQuoteTarget(
                                                   isQuoteOpen
                                                     ? null
@@ -719,7 +823,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 setQPrice('');
                                                 setQDisc('');
                                               }}
-                                              className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors"
+                                              className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
                                             >
                                               {lang === 'en' ? '+ Quote' : '+ Precio'}
                                             </button>
@@ -734,7 +838,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 } ${chosenQuote.proveedor} (${formatEur(
                                                   chosenVat
                                                 )})`}
-                                                className="px-3 py-1.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                                                className="px-3 py-1.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] transition-colors cursor-pointer"
                                               >
                                                 {lang === 'en' ? 'Order' : 'Pedir'}
                                               </button>
@@ -752,6 +856,228 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                       )}
                                     </td>
                                   </tr>
+
+                                  {/* Inline Part & Quotes Editor */}
+                                  {isPartEditing && editingPart && (
+                                    <tr>
+                                      <td colSpan={3} className="py-3">
+                                        <form
+                                          onSubmit={submitEditPart}
+                                          className="p-3.5 rounded-[12px] bg-[var(--surface-subtle)]/80 ring-1 ring-black/[0.06] space-y-3"
+                                        >
+                                          <div className="flex items-center justify-between gap-2">
+                                            <span className="text-[12px] font-semibold text-[var(--ink)]">
+                                              {lang === 'en' ? 'Edit part & quotes' : 'Editar pieza y precios'}
+                                            </span>
+                                            {!isOrdered && insp.piezas.length > 1 && (
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  onDeletePart(insp.id, pz.id);
+                                                  setEditingPart(null);
+                                                }}
+                                                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--st-late)] hover:underline cursor-pointer"
+                                              >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                                <span>
+                                                  {lang === 'en' ? 'Delete part' : 'Eliminar pieza'}
+                                                </span>
+                                              </button>
+                                            )}
+                                          </div>
+
+                                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                            <label className="sm:col-span-5 text-[11.5px] text-[var(--muted)]">
+                                              {lang === 'en' ? 'Part name' : 'Nombre de la pieza'}
+                                              <input
+                                                type="text"
+                                                required
+                                                value={editingPart.nombre}
+                                                onChange={(e) =>
+                                                  setEditingPart((prev) =>
+                                                    prev ? { ...prev, nombre: e.target.value } : prev
+                                                  )
+                                                }
+                                                className="mt-1 w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                                              />
+                                            </label>
+                                            <label className="sm:col-span-3 text-[11.5px] text-[var(--muted)]">
+                                              {lang === 'en' ? 'OEM Ref.' : 'Referencia'}
+                                              <input
+                                                type="text"
+                                                value={editingPart.referencia}
+                                                onChange={(e) =>
+                                                  setEditingPart((prev) =>
+                                                    prev ? { ...prev, referencia: e.target.value } : prev
+                                                  )
+                                                }
+                                                className="mt-1 w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)]"
+                                              />
+                                            </label>
+                                            <label className="sm:col-span-2 text-[11.5px] text-[var(--muted)]">
+                                              {lang === 'en' ? 'Adjuster (€)' : 'Perito (€)'}
+                                              <input
+                                                type="number"
+                                                step="0.01"
+                                                min="0"
+                                                value={editingPart.precioPerito}
+                                                onChange={(e) =>
+                                                  setEditingPart((prev) =>
+                                                    prev
+                                                      ? { ...prev, precioPerito: e.target.value }
+                                                      : prev
+                                                  )
+                                                }
+                                                className="mt-1 w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)]"
+                                              />
+                                            </label>
+                                            <label className="sm:col-span-2 text-[11.5px] text-[var(--muted)]">
+                                              {lang === 'en' ? 'Note' : 'Nota'}
+                                              <input
+                                                type="text"
+                                                value={editingPart.nota}
+                                                onChange={(e) =>
+                                                  setEditingPart((prev) =>
+                                                    prev ? { ...prev, nota: e.target.value } : prev
+                                                  )
+                                                }
+                                                className="mt-1 w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                                              />
+                                            </label>
+                                          </div>
+
+                                          {editingPart.quotes.length > 0 && (
+                                            <div className="space-y-2 pt-1">
+                                              <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
+                                                {lang === 'en'
+                                                  ? 'Saved supplier quotes'
+                                                  : 'Precios de proveedor guardados'}
+                                              </div>
+                                              {editingPart.quotes.map((qt, qIdx) => (
+                                                <div
+                                                  key={qt.id}
+                                                  className="flex flex-wrap sm:flex-nowrap items-center gap-2"
+                                                >
+                                                  <input
+                                                    type="text"
+                                                    value={qt.proveedor}
+                                                    list="prov-list-insp"
+                                                    onChange={(e) =>
+                                                      setEditingPart((prev) =>
+                                                        prev
+                                                          ? {
+                                                              ...prev,
+                                                              quotes: prev.quotes.map((item, i) =>
+                                                                i === qIdx
+                                                                  ? {
+                                                                      ...item,
+                                                                      proveedor: e.target.value,
+                                                                    }
+                                                                  : item
+                                                              ),
+                                                            }
+                                                          : prev
+                                                      )
+                                                    }
+                                                    placeholder={
+                                                      lang === 'en' ? 'Supplier' : 'Proveedor'
+                                                    }
+                                                    className="flex-1 min-w-[150px] h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                                                  />
+                                                  <input
+                                                    type="number"
+                                                    step="0.01"
+                                                    min="0.01"
+                                                    value={qt.precio}
+                                                    onChange={(e) =>
+                                                      setEditingPart((prev) =>
+                                                        prev
+                                                          ? {
+                                                              ...prev,
+                                                              quotes: prev.quotes.map((item, i) =>
+                                                                i === qIdx
+                                                                  ? { ...item, precio: e.target.value }
+                                                                  : item
+                                                              ),
+                                                            }
+                                                          : prev
+                                                      )
+                                                    }
+                                                    placeholder="PVP (€)"
+                                                    className="w-28 h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)]"
+                                                  />
+                                                  <input
+                                                    type="number"
+                                                    min="0"
+                                                    max="90"
+                                                    value={qt.descuento}
+                                                    onChange={(e) =>
+                                                      setEditingPart((prev) =>
+                                                        prev
+                                                          ? {
+                                                              ...prev,
+                                                              quotes: prev.quotes.map((item, i) =>
+                                                                i === qIdx
+                                                                  ? {
+                                                                      ...item,
+                                                                      descuento: e.target.value,
+                                                                    }
+                                                                  : item
+                                                              ),
+                                                            }
+                                                          : prev
+                                                      )
+                                                    }
+                                                    placeholder="Dto. %"
+                                                    className="w-20 h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)]"
+                                                  />
+                                                  <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                      setEditingPart((prev) =>
+                                                        prev
+                                                          ? {
+                                                              ...prev,
+                                                              quotes: prev.quotes.filter(
+                                                                (_, i) => i !== qIdx
+                                                              ),
+                                                            }
+                                                          : prev
+                                                      )
+                                                    }
+                                                    className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] cursor-pointer"
+                                                    title={
+                                                      lang === 'en'
+                                                        ? 'Remove quote'
+                                                        : 'Eliminar precio'
+                                                    }
+                                                  >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                  </button>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          )}
+
+                                          <div className="flex items-center justify-end gap-2 pt-1">
+                                            <button
+                                              type="button"
+                                              onClick={() => setEditingPart(null)}
+                                              className="h-8 px-3 rounded-full text-[12px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                                            >
+                                              {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                                            </button>
+                                            <button
+                                              type="submit"
+                                              className="h-8 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] cursor-pointer"
+                                            >
+                                              {lang === 'en' ? 'Save part' : 'Guardar pieza'}
+                                            </button>
+                                          </div>
+                                        </form>
+                                      </td>
+                                    </tr>
+                                  )}
 
                                   {/* Inline Supplier Quote Form */}
                                   {isQuoteOpen && (() => {

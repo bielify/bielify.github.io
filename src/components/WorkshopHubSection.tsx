@@ -1,38 +1,205 @@
 import React, { useState } from 'react';
-import {
-  BarChart3,
-  Calendar,
-  Car,
-  ClipboardCheck,
-  KeyRound,
-  MessageCircle,
-  Package,
-  ShieldCheck,
-  Truck,
-  Wrench,
-} from 'lucide-react';
 import { Lang } from '../types/bielify';
 
 interface WorkshopHubSectionProps {
   lang: Lang;
 }
 
+/* ==================== REAL-WORLD WORKSHOP TOOL & APP MARKS ==================== */
+
+const AudatexMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <rect width="28" height="28" rx="7" fill="url(#audatexGrad)" />
+    <path
+      d="M14 5.5L21.5 21.5H17.9L16.35 17.95H11.65L10.1 21.5H6.5L14 5.5ZM15.2 15.1L14 12.15L12.8 15.1H15.2Z"
+      fill="#FFFFFF"
+    />
+    <defs>
+      <linearGradient id="audatexGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#1D4ED8" />
+        <stop offset="1" stopColor="#0F2C7A" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
+const GtMotiveMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <rect width="28" height="28" rx="7" fill="url(#gtmGrad)" />
+    <text
+      x="14"
+      y="18.2"
+      textAnchor="middle"
+      fill="#FFFFFF"
+      fontFamily="Outfit, system-ui, sans-serif"
+      fontWeight="800"
+      fontSize="12.5"
+      letterSpacing="-0.4"
+    >
+      GT
+    </text>
+    <defs>
+      <linearGradient id="gtmGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#F97316" />
+        <stop offset="1" stopColor="#C2410C" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
+const WhatsAppMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <rect width="28" height="28" rx="7" fill="#25D366" />
+    <path
+      d="M14.1 6.5C10.05 6.5 6.75 9.75 6.75 13.78C6.75 15.16 7.14 16.45 7.82 17.56L6.8 21.5L10.85 20.49C11.9 21.05 13.09 21.37 14.35 21.37H14.36C18.4 21.37 21.7 18.12 21.7 14.09C21.7 10.06 18.15 6.5 14.1 6.5Z"
+      fill="#FFFFFF"
+    />
+    <path
+      d="M17.35 15.9C17.16 15.8 16.22 15.35 16.05 15.28C15.88 15.22 15.75 15.19 15.62 15.38C15.5 15.56 15.14 15.99 15.03 16.12C14.92 16.24 14.81 16.26 14.62 16.17C14.43 16.07 13.82 15.88 13.1 15.24C12.54 14.74 12.16 14.13 12.05 13.94C11.94 13.75 12.04 13.65 12.13 13.56C12.22 13.47 12.32 13.34 12.42 13.23C12.51 13.12 12.55 13.04 12.61 12.91C12.67 12.79 12.64 12.68 12.59 12.58C12.55 12.49 12.17 11.56 12.01 11.18C11.86 10.82 11.7 10.87 11.58 10.86H11.21C11.08 10.86 10.88 10.91 10.71 11.1C10.54 11.28 10.05 11.74 10.05 12.67C10.05 13.6 10.73 14.5 10.82 14.62C10.91 14.75 12.15 16.65 14.04 17.46C14.49 17.65 14.84 17.77 15.11 17.85C15.56 17.99 15.97 17.97 16.29 17.93C16.65 17.87 17.4 17.48 17.56 17.04C17.72 16.6 17.72 16.22 17.67 16.14C17.62 16.06 17.53 16 17.35 15.9Z"
+      fill="#25D366"
+    />
+  </svg>
+);
+
+const PdfDocumentMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <path
+      d="M6.5 3.5H16.8L22 8.7V23C22 24.1 21.1 25 20 25H8C6.9 25 6 24.1 6 23V5.5C6 4.4 6.5 3.5 6.5 3.5Z"
+      fill="#FFFFFF"
+      stroke="#E2E8F0"
+      strokeWidth="1.2"
+    />
+    <path d="M16.5 3.5V9H22L16.5 3.5Z" fill="#FCA5A5" />
+    <rect x="4" y="13.5" width="20" height="8.5" rx="2.5" fill="#DC2626" />
+    <text
+      x="14"
+      y="19.6"
+      textAnchor="middle"
+      fill="#FFFFFF"
+      fontFamily="Outfit, system-ui, sans-serif"
+      fontWeight="700"
+      fontSize="7"
+      letterSpacing="0.4"
+    >
+      PDF
+    </text>
+  </svg>
+);
+
+const SpanishPlateMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <rect
+      x="1.5"
+      y="7"
+      width="25"
+      height="14"
+      rx="3"
+      fill="#FFFFFF"
+      stroke="#1E293B"
+      strokeWidth="1.5"
+    />
+    <path d="M2.25 10C2.25 8.76 3.26 7.75 4.5 7.75H7.2V20.25H4.5C3.26 20.25 2.25 19.24 2.25 18V10Z" fill="#1D4ED8" />
+    <circle cx="4.75" cy="11.2" r="1.25" stroke="#FACC15" strokeWidth="0.7" strokeDasharray="0.9 0.9" />
+    <text
+      x="4.75"
+      y="17.8"
+      textAnchor="middle"
+      fill="#FFFFFF"
+      fontFamily="Outfit, system-ui, sans-serif"
+      fontWeight="700"
+      fontSize="4.6"
+    >
+      E
+    </text>
+    <rect x="9.6" y="11.5" width="7.2" height="2.2" rx="1" fill="#0F172A" />
+    <rect x="18.2" y="11.5" width="5.6" height="2.2" rx="1" fill="#0F172A" />
+    <rect x="9.6" y="15.1" width="14.2" height="1.5" rx="0.75" fill="#94A3B8" />
+  </svg>
+);
+
+const InspectionsAppMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <rect width="28" height="28" rx="7" fill="#EFF6FF" />
+    <rect x="6" y="6" width="16" height="17" rx="3" fill="#2563EB" />
+    <rect x="10" y="4" width="8" height="4" rx="1.5" fill="#1E3A8A" />
+    <rect x="9" y="11.5" width="7" height="1.8" rx="0.9" fill="#BFDBFE" />
+    <rect x="9" y="15.2" width="5.5" height="1.8" rx="0.9" fill="#BFDBFE" />
+    <rect x="15.5" y="15.5" width="8.5" height="8.5" rx="2.8" fill="#16A34A" stroke="#FFFFFF" strokeWidth="1.4" />
+    <path d="M17.8 19.7L19.2 21.1L21.9 18.2" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const OrdersBoxMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <path d="M14 4L23.5 9.2L14 14.4L4.5 9.2L14 4Z" fill="#FBBF24" />
+    <path d="M4.5 9.2L14 14.4V24.5L4.5 19.3V9.2Z" fill="#D97706" />
+    <path d="M23.5 9.2L14 14.4V24.5L23.5 19.3V9.2Z" fill="#F59E0B" />
+    <path d="M9.4 6.5L18.9 11.7L16.3 13.1L6.8 7.9L9.4 6.5Z" fill="#FEF3C7" />
+  </svg>
+);
+
+const BodyworkBlueprintMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <rect width="28" height="28" rx="7" fill="url(#bpGrad)" />
+    <path
+      d="M7 11.5C7 9.8 8.3 8.6 10.1 8.4L14 8L17.9 8.4C19.7 8.6 21 9.8 21 11.5V16.8C21 18.5 19.6 19.8 17.8 19.9L14 20.2L10.2 19.9C8.4 19.8 7 18.5 7 16.8V11.5Z"
+      fill="#FFFFFF"
+      fillOpacity="0.16"
+      stroke="#FFFFFF"
+      strokeWidth="1.4"
+    />
+    <rect x="9.6" y="10.8" width="8.8" height="6.4" rx="2" fill="#93C5FD" fillOpacity="0.45" stroke="#FFFFFF" strokeWidth="1.1" />
+    <path d="M7.2 11.5H10V16.8H7.2" fill="#38BDF8" fillOpacity="0.7" />
+    <defs>
+      <linearGradient id="bpGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#4F46E5" />
+        <stop offset="1" stopColor="#312E81" />
+      </linearGradient>
+    </defs>
+  </svg>
+);
+
+const CalendarAppMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <rect x="2.5" y="3.5" width="23" height="21.5" rx="5.5" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.2" />
+    <path d="M2.5 9C2.5 5.96 4.96 3.5 8 3.5H20C23.04 3.5 25.5 5.96 25.5 9V10.5H2.5V9Z" fill="#E11D48" />
+    <text
+      x="14"
+      y="20.6"
+      textAnchor="middle"
+      fill="#0F172A"
+      fontFamily="Outfit, system-ui, sans-serif"
+      fontWeight="800"
+      fontSize="10.5"
+    >
+      24
+    </text>
+  </svg>
+);
+
+const AnalyticsAppMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+    <rect width="28" height="28" rx="7" fill="#0F766E" />
+    <rect x="6" y="15.5" width="4" height="7" rx="1.4" fill="#99F6E4" />
+    <rect x="12" y="11" width="4" height="11.5" rx="1.4" fill="#5EEAD4" />
+    <rect x="18" y="6.5" width="4" height="16" rx="1.4" fill="#FFFFFF" />
+  </svg>
+);
+
+/* ==================== NODE & CARD CONFIGURATION ==================== */
+
 interface HubNode {
   id: string;
   labelEs: string;
   labelEn: string;
-  icon: React.ComponentType<{ className?: string }>;
+  mark: React.ComponentType<{ className?: string }>;
   accent: string;
-  iconBg: string;
-  iconColor: string;
 }
 
 interface HubCard {
   id: string;
   links: string[];
-  icon: React.ComponentType<{ className?: string }>;
-  iconBg: string;
-  iconColor: string;
+  mark: React.ComponentType<{ className?: string }>;
   titleEs: string;
   titleEn: string;
   descEs: string;
@@ -41,49 +208,39 @@ interface HubCard {
 
 const LEFT_NODES: HubNode[] = [
   {
-    id: 'insurers',
-    labelEs: 'Aseguradoras',
-    labelEn: 'Insurers',
-    icon: ShieldCheck,
+    id: 'audatex',
+    labelEs: 'Audatex',
+    labelEn: 'Audatex',
+    mark: AudatexMark,
     accent: '#2563eb',
-    iconBg: 'bg-[#eff6ff]',
-    iconColor: 'text-[#2563eb]',
   },
   {
-    id: 'suppliers',
-    labelEs: 'Recambistas',
-    labelEn: 'Suppliers',
-    icon: Package,
-    accent: '#d97706',
-    iconBg: 'bg-[#fffbeb]',
-    iconColor: 'text-[#d97706]',
+    id: 'gtmotive',
+    labelEs: 'GT Motive',
+    labelEn: 'GT Motive',
+    mark: GtMotiveMark,
+    accent: '#ea580c',
   },
   {
-    id: 'clients',
-    labelEs: 'Clientes',
-    labelEn: 'Clients',
-    icon: MessageCircle,
+    id: 'whatsapp',
+    labelEs: 'WhatsApp',
+    labelEn: 'WhatsApp',
+    mark: WhatsAppMark,
     accent: '#16a34a',
-    iconBg: 'bg-[#f0fdf4]',
-    iconColor: 'text-[#16a34a]',
   },
   {
-    id: 'reception',
-    labelEs: 'Recepción',
-    labelEn: 'Reception',
-    icon: KeyRound,
-    accent: '#7c3aed',
-    iconBg: 'bg-[#f5f3ff]',
-    iconColor: 'text-[#7c3aed]',
+    id: 'pdf',
+    labelEs: 'Peritaciones PDF',
+    labelEn: 'PDF Appraisals',
+    mark: PdfDocumentMark,
+    accent: '#dc2626',
   },
   {
-    id: 'vehicles',
-    labelEs: 'Vehículos',
-    labelEn: 'Vehicles',
-    icon: Car,
-    accent: '#0284c7',
-    iconBg: 'bg-[#f0f9ff]',
-    iconColor: 'text-[#0284c7]',
+    id: 'plates',
+    labelEs: 'Matrículas ES',
+    labelEn: 'Plates & Fleet',
+    mark: SpanishPlateMark,
+    accent: '#1d4ed8',
   },
 ];
 
@@ -92,115 +249,93 @@ const RIGHT_NODES: HubNode[] = [
     id: 'inspections',
     labelEs: 'Inspecciones',
     labelEn: 'Inspections',
-    icon: ClipboardCheck,
+    mark: InspectionsAppMark,
     accent: '#2563eb',
-    iconBg: 'bg-[#eff6ff]',
-    iconColor: 'text-[#2563eb]',
   },
   {
     id: 'orders',
     labelEs: 'Pedidos',
-    labelEn: 'Orders',
-    icon: Truck,
-    accent: '#ea580c',
-    iconBg: 'bg-[#fff7ed]',
-    iconColor: 'text-[#ea580c]',
+    labelEn: 'Parts Orders',
+    mark: OrdersBoxMark,
+    accent: '#d97706',
   },
   {
     id: 'workarea',
     labelEs: 'Área de trabajo',
     labelEn: 'Work area',
-    icon: Wrench,
+    mark: BodyworkBlueprintMark,
     accent: '#4f46e5',
-    iconBg: 'bg-[#eef2ff]',
-    iconColor: 'text-[#4f46e5]',
   },
   {
     id: 'calendar',
-    labelEs: 'Calendario',
-    labelEn: 'Calendar',
-    icon: Calendar,
+    labelEs: 'Calendario 24 h',
+    labelEn: '24h Calendar',
+    mark: CalendarAppMark,
     accent: '#e11d48',
-    iconBg: 'bg-[#fff1f2]',
-    iconColor: 'text-[#e11d48]',
   },
   {
     id: 'analytics',
-    labelEs: 'Análisis',
-    labelEn: 'Analytics',
-    icon: BarChart3,
+    labelEs: 'Análisis €',
+    labelEn: 'Savings & KPIs',
+    mark: AnalyticsAppMark,
     accent: '#0d9488',
-    iconBg: 'bg-[#f0fdfa]',
-    iconColor: 'text-[#0d9488]',
   },
 ];
 
 const HUB_CARDS: HubCard[] = [
   {
-    id: 'card-insurers',
-    links: ['insurers', 'inspections'],
-    icon: ShieldCheck,
-    iconBg: 'bg-[#eff6ff]',
-    iconColor: 'text-[#2563eb]',
-    titleEs: 'Aseguradoras y PDF',
-    titleEn: 'Insurers & PDFs',
-    descEs: 'Sube peritaciones de Audatex o GT Motive y crea la ficha al instante.',
-    descEn: 'Upload Audatex or GT Motive appraisals and build the car dossier in seconds.',
+    id: 'card-appraisals',
+    links: ['audatex', 'gtmotive', 'pdf', 'inspections'],
+    mark: AudatexMark,
+    titleEs: 'Audatex, GT Motive y PDF',
+    titleEn: 'Audatex, GT Motive & PDFs',
+    descEs: 'Sube la peritación en PDF y crea la ficha del coche y sus piezas en segundos.',
+    descEn: 'Drop an appraisal PDF and build the vehicle dossier and full parts list in seconds.',
   },
   {
-    id: 'card-suppliers',
-    links: ['suppliers', 'orders'],
-    icon: Package,
-    iconBg: 'bg-[#fffbeb]',
-    iconColor: 'text-[#d97706]',
+    id: 'card-orders',
+    links: ['plates', 'orders'],
+    mark: OrdersBoxMark,
     titleEs: 'Recambistas y pedidos',
-    titleEn: 'Suppliers & orders',
-    descEs: 'Compara tarifas con descuento e IVA y controla cada pieza agrupada por coche.',
+    titleEn: 'Suppliers & parts orders',
+    descEs: 'Compara tarifas con descuento e IVA y controla cada pieza agrupada por matrícula.',
     descEn: 'Compare net + VAT supplier quotes and track every ordered part grouped by plate.',
   },
   {
-    id: 'card-clients',
-    links: ['clients', 'orders'],
-    icon: MessageCircle,
-    iconBg: 'bg-[#f0fdf4]',
-    iconColor: 'text-[#16a34a]',
-    titleEs: 'Clientes y WhatsApp',
-    titleEn: 'Clients & WhatsApp',
-    descEs: 'Responde cualquier llamada en segundos y avisa al cliente en un clic.',
-    descEn: 'Answer any client call on the spot and send ready-for-pickup updates in 1 click.',
+    id: 'card-whatsapp',
+    links: ['whatsapp', 'orders'],
+    mark: WhatsAppMark,
+    titleEs: 'WhatsApp a clientes y recambios',
+    titleEn: 'Client & supplier WhatsApp',
+    descEs: 'Reclama retrasos de +5 días o avisa al cliente cuando el coche está listo en 1 clic.',
+    descEn: 'Chase +5-day supplier delays or send pickup messages to clients in 1 click.',
   },
   {
-    id: 'card-reception',
-    links: ['reception', 'vehicles'],
-    icon: KeyRound,
-    iconBg: 'bg-[#f5f3ff]',
-    iconColor: 'text-[#7c3aed]',
-    titleEs: 'Recepción en 1 pantalla',
-    titleEn: 'Reception in 1 screen',
-    descEs: '15 coches activos con 12–20 piezas, ubicación de bahía y gancho de llave.',
-    descEn: '15 active cars with 12–20 parts each, live bay location, and key-hook number.',
+    id: 'card-plates',
+    links: ['plates', 'inspections'],
+    mark: SpanishPlateMark,
+    titleEs: '15 coches en una pantalla',
+    titleEn: '15 cars in one screen',
+    descEs: 'Matrícula, cliente, ubicación de bahía, llave y hasta 20 piezas sin buscar papeles.',
+    descEn: 'Plate, client, bay location, key tag, and up to 20 parts with zero paper hunting.',
   },
   {
     id: 'card-workarea',
-    links: ['workarea', 'vehicles'],
-    icon: Wrench,
-    iconBg: 'bg-[#eef2ff]',
-    iconColor: 'text-[#4f46e5]',
+    links: ['workarea', 'plates'],
+    mark: BodyworkBlueprintMark,
     titleEs: 'Chapa, pintura y hojas A4',
     titleEn: 'Bodywork & A4 sheets',
     descEs: 'Esquema de 18 zonas, difuminados de 0,5 pieza y orden limpia para cabina.',
     descEn: '18-zone car schematic, 0.5-panel blends, and clean 1-page printable sheets.',
   },
   {
-    id: 'card-control',
+    id: 'card-calendar',
     links: ['calendar', 'analytics'],
-    icon: BarChart3,
-    iconBg: 'bg-[#f0fdfa]',
-    iconColor: 'text-[#0d9488]',
-    titleEs: 'Agenda y control real',
-    titleEn: 'Schedule & real control',
-    descEs: 'Calendario europeo 24 h, alertas de retraso (+5 días) y ahorro por pieza.',
-    descEn: '24h European calendar, automatic +5-day delay alerts, and real savings per part.',
+    mark: CalendarAppMark,
+    titleEs: 'Calendario 24 h y ahorro real',
+    titleEn: '24h calendar & real savings',
+    descEs: 'Citas en horario europeo, carga por técnico y ahorro exacto medido por pieza.',
+    descEn: 'European 24h scheduling, technician workload, and exact savings measured per part.',
   },
 ];
 
@@ -243,8 +378,8 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
           </h2>
           <p className="text-[16px] sm:text-[17.5px] text-[#525866] leading-[1.55]">
             {lang === 'en'
-              ? 'Insurers, parts suppliers, clients, technicians, and reception — every piece of your day flows through Bielify on one clear screen.'
-              : 'Aseguradoras, recambistas, clientes, chapistas y recepción — todo el movimiento de tu taller se conecta en Bielify en una sola pantalla.'}
+              ? 'Audatex, GT Motive, WhatsApp, appraisals, orders, and bodywork — every tool your workshop already uses flows through Bielify on one clear screen.'
+              : 'Audatex, GT Motive, WhatsApp, peritaciones, pedidos y carrocería — las herramientas que tu taller ya usa, conectadas en Bielify en una sola pantalla.'}
           </p>
         </div>
 
@@ -284,7 +419,7 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                 {LEFT_NODES.map((node, i) => {
                   const y1 = ROW_Y[i];
                   const y2 = HUB_ENTRY_Y[i];
-                  const d = `M 184 ${y1} C 288 ${y1}, 306 ${y2}, 396 ${y2}`;
+                  const d = `M 196 ${y1} C 294 ${y1}, 312 ${y2}, 396 ${y2}`;
                   const lit = isHighlighted(node.id);
                   return (
                     <g key={node.id}>
@@ -326,7 +461,7 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                 {RIGHT_NODES.map((node, i) => {
                   const y1 = HUB_ENTRY_Y[i];
                   const y2 = ROW_Y[i];
-                  const d = `M 524 ${y1} C 614 ${y1}, 632 ${y2}, 736 ${y2}`;
+                  const d = `M 524 ${y1} C 608 ${y1}, 626 ${y2}, 724 ${y2}`;
                   const lit = isHighlighted(node.id);
                   return (
                     <g key={node.id}>
@@ -365,10 +500,10 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                 })}
               </svg>
 
-              {/* Left 5 Interactive Node Tiles */}
-              <div className="absolute left-0 top-0 bottom-0 w-[184px] flex flex-col justify-between py-[10px]">
+              {/* Left 5 Interactive Real-Tool App Tiles */}
+              <div className="absolute left-0 top-0 bottom-0 w-[196px] flex flex-col justify-between py-[10px]">
                 {LEFT_NODES.map((node) => {
-                  const Icon = node.icon;
+                  const Mark = node.mark;
                   const lit = isHighlighted(node.id);
                   return (
                     <button
@@ -381,7 +516,7 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                       className="flex items-center justify-end gap-3 group cursor-pointer focus:outline-none"
                     >
                       <span
-                        className={`text-[12.5px] transition-colors ${
+                        className={`text-[12.5px] transition-colors whitespace-nowrap ${
                           lit
                             ? 'text-[#111315] font-semibold'
                             : anyActive
@@ -398,18 +533,14 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                             : 'border-black/[0.08] shadow-[0_2px_8px_rgba(15,23,42,0.05)] group-hover:border-black/15'
                         }`}
                       >
-                        <span
-                          className={`w-7 h-7 rounded-[8px] grid place-items-center ${node.iconBg} ${node.iconColor}`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </span>
+                        <Mark className="w-7 h-7" />
                       </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Central Bielify Core Tile (Crisp Elevated White on Light) */}
+              {/* Central Bielify Core Tile */}
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
                 <div className="w-[128px] h-[128px] rounded-[24px] bg-white border border-black/[0.09] shadow-[0_14px_40px_-10px_rgba(15,23,42,0.14),0_2px_6px_rgba(15,23,42,0.05)] flex flex-col items-center justify-center gap-1.5">
                   <span className="font-heading text-[24px] font-bold tracking-[0.03em] text-[#111315] leading-none">
@@ -421,10 +552,10 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                 </div>
               </div>
 
-              {/* Right 5 Interactive Node Tiles */}
-              <div className="absolute right-0 top-0 bottom-0 w-[184px] flex flex-col justify-between py-[10px]">
+              {/* Right 5 Interactive Module App Tiles */}
+              <div className="absolute right-0 top-0 bottom-0 w-[196px] flex flex-col justify-between py-[10px]">
                 {RIGHT_NODES.map((node) => {
-                  const Icon = node.icon;
+                  const Mark = node.mark;
                   const lit = isHighlighted(node.id);
                   return (
                     <button
@@ -443,14 +574,10 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                             : 'border-black/[0.08] shadow-[0_2px_8px_rgba(15,23,42,0.05)] group-hover:border-black/15'
                         }`}
                       >
-                        <span
-                          className={`w-7 h-7 rounded-[8px] grid place-items-center ${node.iconBg} ${node.iconColor}`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </span>
+                        <Mark className="w-7 h-7" />
                       </span>
                       <span
-                        className={`text-[12.5px] transition-colors ${
+                        className={`text-[12.5px] transition-colors whitespace-nowrap ${
                           lit
                             ? 'text-[#111315] font-semibold'
                             : anyActive
@@ -470,15 +597,13 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
             <div className="md:hidden space-y-5">
               <div className="flex flex-wrap justify-center gap-2">
                 {LEFT_NODES.map((node) => {
-                  const Icon = node.icon;
+                  const Mark = node.mark;
                   return (
                     <span
                       key={node.id}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[12px] bg-white border border-black/[0.08] shadow-2xs text-[11.5px] font-medium text-[#3e434b]"
+                      className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[12px] bg-white border border-black/[0.08] shadow-2xs text-[11.5px] font-medium text-[#3e434b]"
                     >
-                      <span className={node.iconColor}>
-                        <Icon className="w-3.5 h-3.5" />
-                      </span>
+                      <Mark className="w-4 h-4 shrink-0" />
                       <span>{lang === 'en' ? node.labelEn : node.labelEs}</span>
                     </span>
                   );
@@ -500,15 +625,13 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
 
               <div className="flex flex-wrap justify-center gap-2">
                 {RIGHT_NODES.map((node) => {
-                  const Icon = node.icon;
+                  const Mark = node.mark;
                   return (
                     <span
                       key={node.id}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[12px] bg-white border border-black/[0.08] shadow-2xs text-[11.5px] font-medium text-[#3e434b]"
+                      className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-[12px] bg-white border border-black/[0.08] shadow-2xs text-[11.5px] font-medium text-[#3e434b]"
                     >
-                      <span className={node.iconColor}>
-                        <Icon className="w-3.5 h-3.5" />
-                      </span>
+                      <Mark className="w-4 h-4 shrink-0" />
                       <span>{lang === 'en' ? node.labelEn : node.labelEs}</span>
                     </span>
                   );
@@ -520,10 +643,10 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
           {/* Hairline Divider inside Light Card */}
           <div className="border-t border-black/[0.07] mx-5 sm:mx-10" />
 
-          {/* Structured 3×2 Connected Pillars Grid (Light Theme) */}
+          {/* Structured 3×2 Connected Pillars Grid (Light Theme, Authentic App Marks) */}
           <div className="px-5 sm:px-10 py-8 sm:py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7">
             {HUB_CARDS.map((card) => {
-              const Icon = card.icon;
+              const Mark = card.mark;
               const lit =
                 activeCardId !== null
                   ? activeCardId === card.id
@@ -546,11 +669,7 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                   }`}
                 >
                   <span className="w-9 h-9 rounded-[8px] border border-black/[0.08] bg-white shadow-2xs grid place-items-center shrink-0 mt-0.5">
-                    <span
-                      className={`w-6 h-6 rounded-[6px] grid place-items-center ${card.iconBg} ${card.iconColor}`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </span>
+                    <Mark className="w-6 h-6" />
                   </span>
                   <div className="space-y-1 min-w-0">
                     <h3 className="text-[14.5px] font-semibold text-[#111315] tracking-[-0.01em] leading-snug">
