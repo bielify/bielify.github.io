@@ -22,8 +22,8 @@ export const ANNUAL_DISCOUNT_RATE = 0;
 
 export const SINGLE_PLAN_FEATURES: PlanFeatureItem[] = [
   {
-    labelEs: 'Tablero diario «Hoy», ubicaciones y control de llaves',
-    labelEn: 'Daily "Today" board, bay locations & key tracking',
+    labelEs: 'Inicio rápido, ubicaciones y control de llaves',
+    labelEn: 'Home dashboard, bay locations & key tracking',
     included: true,
   },
   {
@@ -52,8 +52,8 @@ export const SINGLE_PLAN_FEATURES: PlanFeatureItem[] = [
     included: true,
   },
   {
-    labelEs: 'Calendario europeo 24 h, análisis completo y exportación CSV para ERP',
-    labelEn: '24h European calendar, full analytics & ERP billing CSV export',
+    labelEs: 'Calendario europeo 24 h, búsqueda instantánea y análisis completo',
+    labelEn: '24h European calendar, instant search & full analytics',
     included: true,
   },
   {

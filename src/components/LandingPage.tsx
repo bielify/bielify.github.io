@@ -293,14 +293,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => openAuth('signin')}
-              className="px-4 py-2 rounded-full text-[13px] font-semibold text-[#111315] hover:bg-black/[0.05] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex px-4 py-2 rounded-full text-[13px] font-semibold text-[#111315] hover:bg-black/[0.05] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {navCopy.signIn}
             </button>
             <button
               type="button"
               onClick={() => openAuth('signup')}
-              className="px-4.5 py-2 rounded-full bg-[#111315] text-white text-[13px] font-semibold hover:bg-[#23262b] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_1px_2px_rgba(17,19,21,0.18)]"
+              className="px-3.5 sm:px-4.5 py-2 rounded-full bg-[#111315] text-white text-[13px] font-semibold hover:bg-[#23262b] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_1px_2px_rgba(17,19,21,0.18)]"
             >
               {navCopy.signUp}
             </button>
@@ -348,6 +348,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[#374151] hover:bg-[#f4f4f5]"
             >
               {navCopy.payment}
+            </button>
+            <button
+              type="button"
+              onClick={() => openAuth('signin')}
+              className="sm:hidden w-full text-left px-3.5 py-2 rounded-full text-[14px] font-semibold text-[#111315] hover:bg-[#f4f4f5]"
+            >
+              {navCopy.signIn}
             </button>
             <div className="sm:hidden pt-2 mt-1 border-t border-black/[0.06] flex items-center justify-between px-3 py-1.5">
               <span className="text-[12px] font-medium text-[#69707b]">
@@ -399,25 +406,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onOpenProPlan={() => onOpenPayment('pro', billingCycle)}
         />
 
-        {/* ABOUT US SECTION */}
+        {/* ABOUT US SECTION — Real Reception-Desk Story */}
         <section
           id="about"
           className="border-t border-black/[0.06] bg-white py-20 sm:py-28 scroll-mt-20"
         >
           <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <span className="inline-flex items-center h-6 px-3 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.07] text-[11px] font-semibold tracking-[0.06em] uppercase text-[#525866]">
-                {lang === 'en' ? 'About Us' : 'Nosotros'}
+              <span className="inline-flex items-center h-6 px-3 rounded-full bg-[#eff4ff] text-[11px] font-semibold tracking-[0.06em] uppercase text-[#1e40af]">
+                {lang === 'en' ? 'Why Bielify exists' : 'Por qué nació Bielify'}
               </span>
               <h2 className="text-[30px] sm:text-[38px] font-semibold tracking-[-0.03em] text-[#111315] leading-[1.1] balance">
                 {lang === 'en'
-                  ? 'Built from the workshop counter, not from a generic ERP.'
-                  : 'Nacido en el mostrador de un taller, no en un ERP genérico.'}
+                  ? 'Born after the hardest week on paper at a real workshop desk.'
+                  : 'Nacido tras una semana imposible apuntando coches a papel en recepción.'}
               </h2>
               <p className="text-[15px] text-[#525866] leading-relaxed">
                 {lang === 'en'
-                  ? 'Bielify runs right beside your existing billing software. It replaces paper notes, scattered WhatsApps, and manual Audatex re-typing with one clear shop-floor control layer.'
-                  : 'Bielify trabaja al lado de tu programa de facturación actual. Sustituye notas en papel, WhatsApps sueltos y peritaciones tecleadas a mano por una sola capa visual de control en nave.'}
+                  ? 'When you manage 10–15 active cars with 3 to 20 parts each on paper, every phone call turns into 10 minutes of stress searching through folders. Bielify was built to turn that chaos into one calm screen.'
+                  : 'Cuando llevas 10–15 coches activos con de 3 a 20 piezas cada uno en folios, cada llamada se convierte en 10 minutos de estrés buscando papeles. Bielify nació para convertir ese caos en una sola pantalla clara.'}
               </p>
             </div>
 
@@ -425,27 +432,36 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               {[
                 {
                   num: '01',
-                  title: lang === 'en' ? 'Speed at the desk' : 'Rapidez en oficina',
+                  title:
+                    lang === 'en'
+                      ? 'From 15 min on paper to under 1 min'
+                      : 'De 15 min en papel a menos de 1 min',
                   body:
                     lang === 'en'
-                      ? 'Search any vehicle by license plate, track bay and key tag in one glance, and convert an inspection into a supplier order in a single click.'
-                      : 'Busca cualquier coche por matrícula, localiza nave y llavero en un segundo y convierte una inspección en pedido con un clic.',
+                      ? 'Log a vehicle, client, and all its parts in seconds — grouped cleanly by license plate so nothing gets buried on a loose sheet.'
+                      : 'Anota coche, cliente y todas sus piezas en segundos — agrupado por matrícula para que no se pierda nada en folios sueltos.',
                 },
                 {
                   num: '02',
-                  title: lang === 'en' ? 'Real supplier margins' : 'Precios reales de recambista',
+                  title:
+                    lang === 'en'
+                      ? 'Answer any call in 5 seconds'
+                      : 'Responde cualquier llamada en 5 segundos',
                   body:
                     lang === 'en'
-                      ? 'Insurance adjuster prices stay separated as reference while your real supplier quotes, discounts, and 21% VAT totals drive every order.'
-                      : 'Los importes orientativos del perito se guardan aparte como referencia, mientras tus presupuestos reales de recambistas y sus descuentos marcan el coste.',
+                      ? 'No more searching 10 minutes to check if a headlight was ordered or what it costs. Type the plate or part and see price, supplier, and ETA live.'
+                      : 'Sin buscar 10 minutos para saber si un faro está pedido o cuánto cuesta. Escribe la matrícula o pieza y ves precio, recambista y estado al instante.',
                 },
                 {
                   num: '03',
-                  title: lang === 'en' ? 'Keeps your ERP intact' : 'Compatible con tu ERP',
+                  title:
+                    lang === 'en'
+                      ? '30–40 calm minutes back every day'
+                      : '30–40 minutos de calma cada día',
                   body:
                     lang === 'en'
-                      ? 'Keep GestFuturo, Excel, or your accountant for VeriFactu invoicing. Export clean billing packs per vehicle whenever a repair is ready to close.'
-                      : 'Mantén GestFuturo, Excel o tu gestoría para facturar. Exporta el resumen limpio de piezas y horas por coche cuando toque cerrar la orden.',
+                      ? 'Instead of spending half an hour chasing paper notes and delays, you see every car in front of you and actually have time to enjoy your coffee.'
+                      : 'En lugar de perder media hora persiguiendo notas y retrasos, tienes todo delante en pantalla y tiempo real para tomarte el café tranquilo.',
                 },
               ].map((item) => (
                 <div
@@ -453,7 +469,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="rounded-[16px] bg-[#f4f4f5]/75 ring-1 ring-black/[0.06] p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 items-start"
                 >
                   <div className="sm:col-span-5 flex items-center gap-2.5">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-white ring-1 ring-black/[0.08] font-data text-[11px] font-semibold text-[#111315] tabular shrink-0">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-[8px] bg-white ring-1 ring-black/[0.08] font-data text-[11px] font-semibold text-[#111315] tabular shrink-0">
                       {item.num}
                     </span>
                     <span className="text-[15px] font-semibold text-[#111315] tracking-[-0.015em]">
