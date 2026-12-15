@@ -943,6 +943,36 @@ export function createSingleExampleCar(): {
         },
         piezas: [
           {
+            id: 'p_ex_0',
+            nombre: 'Paragolpes delantero',
+            referencia: '5FF807217GRU',
+            estado: 'pendiente',
+            precioPerito: 365,
+            precios: [
+              {
+                id: 'qt_ex_0a',
+                proveedor: 'Recambios Levante',
+                precio: 345,
+                descuento: 20,
+                plazo: '24 h',
+              },
+              {
+                id: 'qt_ex_0b',
+                proveedor: 'AutoParts Iberia',
+                precio: 350,
+                descuento: 14,
+                plazo: '24 h',
+              },
+              {
+                id: 'qt_ex_0c',
+                proveedor: 'Recambios Oficial VAG',
+                precio: 350,
+                descuento: 10,
+                plazo: '48 h',
+              },
+            ],
+          },
+          {
             id: 'p_ex_1',
             nombre: 'Faro delantero derecho Full LED',
             referencia: '5FF941008B',

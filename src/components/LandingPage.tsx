@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Check,
   Menu,
+  MessageCircle,
   X,
 } from 'lucide-react';
 import {
@@ -192,23 +194,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }
   };
 
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+    lang === 'en'
+      ? 'Hi, I run a car workshop and would like to see a 10-minute Bielify demo / activate my 30-day free trial.'
+      : 'Hola, tengo un taller y quiero ver una demo de 10 minutos de Bielify o activar mi mes gratis.'
+  )}`;
+
   const navCopy =
     lang === 'en'
       ? {
-          about: 'About Us',
-          products: 'Products',
+          features: 'Features',
           pricing: 'Pricing',
-          payment: 'Subscribe',
+          contact: 'Contact',
+          whatsapp: 'WhatsApp us',
           signIn: 'Sign In',
-          signUp: 'Sign Up',
+          startFree: 'Start free',
         }
       : {
-          about: 'Nosotros',
-          products: 'Productos',
+          features: 'Funciones',
           pricing: 'Precios',
-          payment: 'Contratar',
+          contact: 'Contacto',
+          whatsapp: 'Escríbenos por WhatsApp',
           signIn: 'Iniciar sesión',
-          signUp: 'Crear cuenta',
+          startFree: 'Empieza gratis',
         };
 
   return (
@@ -227,7 +235,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </span>
           </button>
 
-          {/* Center: 4 Navigation Links */}
+          {/* Center: 3 Clean Navigation Links (Funciones · Precios · Contacto) */}
           <nav
             className="hidden md:flex items-center gap-1"
             aria-label={lang === 'en' ? 'Primary navigation' : 'Navegación principal'}
@@ -237,14 +245,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => scrollToSection('about')}
               className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[#525866] hover:text-[#111315] hover:bg-black/[0.04] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {navCopy.about}
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('products')}
-              className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[#525866] hover:text-[#111315] hover:bg-black/[0.04] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {navCopy.products}
+              {navCopy.features}
             </button>
             <button
               type="button"
@@ -255,17 +256,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onOpenPayment(currentPlan, billingCycle)}
+              onClick={() => scrollToSection('contact')}
               className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[#525866] hover:text-[#111315] hover:bg-black/[0.04] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {navCopy.payment}
+              {navCopy.contact}
             </button>
           </nav>
 
-          {/* Right: Language switch + Sign In & Sign Up */}
+          {/* Right: Language switch + WhatsApp Contact + Sign In + Empieza gratis */}
           <div className="flex items-center gap-2 shrink-0">
             <div
-              className="hidden sm:inline-flex items-center gap-0.5 mr-1 p-0.5 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.06] text-[11.5px] font-medium text-[#69707b]"
+              className="hidden sm:inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.06] text-[11.5px] font-medium text-[#69707b]"
               role="group"
               aria-label={lang === 'en' ? 'Language' : 'Idioma'}
             >
@@ -292,10 +293,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 EN
               </button>
             </div>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-semibold text-[#15803d] bg-[#eefbf3] hover:bg-[#dcfce7] transition-colors whitespace-nowrap shrink-0"
+            >
+              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{navCopy.whatsapp}</span>
+            </a>
+
             <button
               type="button"
               onClick={() => openAuth('signin')}
-              className="hidden sm:inline-flex px-4 py-2 rounded-full text-[13px] font-semibold text-[#111315] hover:bg-black/[0.05] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex px-3.5 py-2 rounded-full text-[13px] font-semibold text-[#525866] hover:text-[#111315] hover:bg-black/[0.04] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {navCopy.signIn}
             </button>
@@ -304,7 +316,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => openAuth('signup')}
               className="px-3.5 sm:px-4.5 py-2 rounded-full bg-[#111315] text-white text-[13px] font-semibold hover:bg-[#23262b] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_1px_2px_rgba(17,19,21,0.18)]"
             >
-              {navCopy.signUp}
+              {navCopy.startFree}
             </button>
             <button
               type="button"
@@ -325,14 +337,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => scrollToSection('about')}
               className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[#374151] hover:bg-[#f4f4f5]"
             >
-              {navCopy.about}
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('products')}
-              className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[#374151] hover:bg-[#f4f4f5]"
-            >
-              {navCopy.products}
+              {navCopy.features}
             </button>
             <button
               type="button"
@@ -343,14 +348,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => {
-                setMobileNavOpen(false);
-                onOpenPayment(currentPlan, billingCycle);
-              }}
+              onClick={() => scrollToSection('contact')}
               className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[#374151] hover:bg-[#f4f4f5]"
             >
-              {navCopy.payment}
+              {navCopy.contact}
             </button>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileNavOpen(false)}
+              className="flex items-center gap-2 w-full px-3.5 py-2 rounded-full text-[14px] font-semibold text-[#15803d] hover:bg-[#eefbf3]"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>{navCopy.whatsapp}</span>
+            </a>
             <button
               type="button"
               onClick={() => openAuth('signin')}
@@ -394,7 +406,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </header>
 
       <main className="flex-1">
-        {/* HERO SECTION */}
+        {/* HERO SECTION — 2-Column First Screen (Headline Left | 3-Supplier Proof Card Right) */}
         <LandingHero
           lang={lang}
           onEnterApp={onEnterApp}
@@ -402,8 +414,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onScrollToProducts={() => scrollToSection('products')}
         />
 
-        {/* KEY ARGUMENTS & FULL CAR CYCLE (Replaces WorkshopHubSection) */}
-        <KeyArgumentsSection lang={lang} />
+        {/* FULL CAR CYCLE + MOVED LIVE INTERFACE + ACCOUNTING & PAYROLL */}
+        <KeyArgumentsSection lang={lang} onEnterApp={onEnterApp} />
 
         {/* PRODUCTS SECTION — 3-Step Animated Switcher & 6-Card Animated Bento Grid */}
         <WorkflowShowcase
@@ -621,6 +633,51 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </RevealBlock>
         </section>
+
+        {/* CONTACT / WHATSAPP DEMO SECTION */}
+        <section
+          id="contact"
+          className="border-t border-black/[0.06] bg-[#fafafa] py-16 sm:py-20 scroll-mt-16"
+        >
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="rounded-[20px] bg-white ring-1 ring-black/[0.08] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-xl">
+                <h2 className="font-heading text-[24px] sm:text-[30px] font-bold tracking-[-0.025em] text-[#111315] leading-tight">
+                  {lang === 'en'
+                    ? 'Want to see it with a real car from your bay?'
+                    : '¿Quieres verlo con un coche real de tu taller?'}
+                </h2>
+                <p className="text-[14.5px] text-[#525866] leading-relaxed">
+                  {lang === 'en'
+                    ? 'Message us on WhatsApp for a 10-minute walkthrough — we help you enter your first cars and set everything up.'
+                    : 'Escríbenos por WhatsApp para una demo de 10 minutos — te ayudamos a meter tus primeros coches y dejarlo todo listo.'}
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-[#15803d] hover:bg-[#166534] text-white text-[14.5px] font-semibold transition-colors whitespace-nowrap"
+                >
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span>{navCopy.whatsapp}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => openAuth('signup')}
+                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-[#111315] hover:bg-[#23262b] text-white text-[14.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <span>
+                    {lang === 'en' ? 'Start 30 days free' : 'Empieza gratis 30 días'}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* QUIET FOOTER */}
@@ -641,14 +698,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => scrollToSection('about')}
               className="hover:text-[#111315] transition-colors cursor-pointer"
             >
-              {navCopy.about}
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('products')}
-              className="hover:text-[#111315] transition-colors cursor-pointer"
-            >
-              {navCopy.products}
+              {navCopy.features}
             </button>
             <button
               type="button"
@@ -659,11 +709,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => onOpenPayment(currentPlan, billingCycle)}
+              onClick={() => scrollToSection('contact')}
               className="hover:text-[#111315] transition-colors cursor-pointer"
             >
-              {navCopy.payment}
+              {navCopy.contact}
             </button>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#15803d] hover:underline"
+            >
+              {navCopy.whatsapp}
+            </a>
             <button
               type="button"
               onClick={() => onChangeLang(lang === 'es' ? 'en' : 'es')}
@@ -702,7 +760,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   id="bielify-auth-title"
                   className="text-[14px] font-semibold text-[#111315]"
                 >
-                  {authModal === 'signin' ? navCopy.signIn : navCopy.signUp}
+                  {authModal === 'signin' ? navCopy.signIn : navCopy.startFree}
                 </h2>
               </div>
 
@@ -745,7 +803,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       : 'text-[#69707b] hover:text-[#111315] font-medium'
                   }`}
                 >
-                  {navCopy.signUp}
+                  {navCopy.startFree}
                 </button>
               </div>
 
