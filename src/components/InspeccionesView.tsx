@@ -33,7 +33,7 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
-import { CardHoverTip } from './HintTooltip';
+import { InlineTipView } from '../tipkit';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 
@@ -359,6 +359,9 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
           </div>
         }
       />
+
+      <InlineTipView tipId="inspecciones.pdf_import" onAction={onOpenImportPdf} />
+      <InlineTipView tipId="inspecciones.compare_quotes" />
 
       {/* Main Flat Inspections List */}
       <section className="tarjeta group overflow-hidden">
@@ -1301,15 +1304,6 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
               );
             })}
           </div>
-        )}
-        {filtered.length > 0 && (
-          <CardHoverTip
-            text={
-              lang === 'en'
-                ? 'Click a vehicle to compare supplier quotes with VAT, "Order" to move it to Orders, or "Dossier" for bay & WhatsApp.'
-                : 'Pulsa un coche para comparar precios con IVA, «Pedir» para pasarlo a Pedidos o «Ficha» para zona y WhatsApp.'
-            }
-          />
         )}
       </section>
     </div>

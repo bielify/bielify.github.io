@@ -39,7 +39,7 @@ import {
   formatZoneLabel,
   normalizePlate,
 } from '../utils/companion';
-import { CardHoverTip } from './HintTooltip';
+import { InlineTipView, useOptionalTipKit } from '../tipkit';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
@@ -146,6 +146,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   onToast,
 }) => {
   const t = COPY[lang];
+  const tipkit = useOptionalTipKit();
   const [filter, setFilter] = useState<OrderFilter>('pendientes');
   const [viewMode] = useState<ViewMode>('vehicle');
 
@@ -468,7 +469,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         <>
           <button
             type="button"
-            onClick={() => setClaimOrder(p)}
+            onClick={() => {
+              tipkit?.invalidateTip('pedidos.receive_and_claim', 'actionPerformed');
+              setClaimOrder(p);
+            }}
             className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors"
             title={lang === 'en' ? 'Follow up with supplier' : 'Reclamar al proveedor'}
           >
@@ -1151,6 +1155,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         />
       </RejillaDatos>
 
+      <InlineTipView tipId="pedidos.receive_and_claim" />
+
       {/* Main Orders Content: Collapsible Month Archive (Recibidos / Todos) OR Direct List */}
       {filtered.length === 0 ? (
         <section className="tarjeta px-6 py-12 text-center">
@@ -1257,13 +1263,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       : renderGroupedByVehicle(bucket.orders, bucket.key)}
                   </div>
                 )}
-                <CardHoverTip
-                  text={
-                    lang === 'en'
-                      ? 'Click the month header above to expand or collapse archived orders.'
-                      : 'Pulsa la cabecera del mes arriba para abrir o plegar el archivo de pedidos.'
-                  }
-                />
               </section>
             );
           })}
@@ -1273,13 +1272,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           {viewMode === 'table'
             ? renderFlatTable(filtered)
             : renderGroupedByVehicle(filtered, filter)}
-          <CardHoverTip
-            text={
-              lang === 'en'
-                ? 'Click a car row to see ordered parts, tap "Received" when delivered, or send WhatsApp on delays over 5 days.'
-                : 'Pulsa un coche para ver sus piezas pedidas, marca «Recibido» al llegar o usa WhatsApp si supera 5 días.'
-            }
-          />
         </section>
       )}
 

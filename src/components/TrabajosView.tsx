@@ -22,7 +22,7 @@ import {
 } from '../data/seedData';
 import { HojaTrabajo, Lang, UbicacionVehiculo } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
-import { CardHoverTip } from './HintTooltip';
+import { InlineTipView, useOptionalTipKit } from '../tipkit';
 import { HojaTrabajoModal } from './HojaTrabajoModal';
 import { Matricula } from './Matricula';
 
@@ -50,6 +50,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
   onDeleteHoja,
 }) => {
   const t = COPY[lang];
+  const tipkit = useOptionalTipKit();
   const [filter, setFilter] = useState<'abierta' | 'terminada'>('abierta');
   const [previewHoja, setPreviewHoja] = useState<HojaTrabajo | null>(null);
   const q = searchQuery.trim().toLowerCase();
@@ -126,6 +127,8 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
             </div>
         }
       />
+
+      <InlineTipView tipId="trabajos.a4_sheet" />
 
       {/* Work Orders List */}
       {filtered.length === 0 ? (
@@ -236,7 +239,10 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setPreviewHoja(mergeHojaLoc(h))}
+                      onClick={() => {
+                        tipkit?.invalidateTip('trabajos.a4_sheet', 'actionPerformed');
+                        setPreviewHoja(mergeHojaLoc(h));
+                      }}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
                     >
                       <FileText className="w-3.5 h-3.5" />
@@ -309,13 +315,6 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     )}
                   </div>
                 )}
-                <CardHoverTip
-                  text={
-                    lang === 'en'
-                      ? 'Click "View sheet" to print or save a 1-page A4 bay sheet. Blend-only panels count as 0.5.'
-                      : 'Pulsa «Ver hoja» para imprimir o guardar el PDF A4 de cabina. Los difuminados cuentan como 0,5.'
-                  }
-                />
               </article>
             );
           })}

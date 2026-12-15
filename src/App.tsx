@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { AjustesView } from './components/AjustesView';
 import { AnalisisView, buildAnalyticsCsv } from './components/AnalisisView';
@@ -13,6 +13,7 @@ import {
   PeritacionImportSheet,
 } from './components/PeritacionImportSheet';
 import { HintsProvider } from './components/HintTooltip';
+import { TipKitHandle, TipKitProvider, TipLiveContext } from './tipkit';
 import { InteractiveTour } from './components/InteractiveTour';
 import {
   AppointmentSheet,
@@ -502,6 +503,36 @@ export default function App() {
     };
   }, [inspecciones, pedidos, hojas]);
 
+  const tipKitRef = useRef<TipKitHandle | null>(null);
+
+  const openVehicleDossier = (plate: string) => {
+    tipKitRef.current?.invalidateTip('inicio.dossier', 'actionPerformed');
+    setDossierPlate(normalizePlate(plate));
+  };
+
+  const tipLiveContext = useMemo<TipLiveContext>(() => {
+    const activePlates = new Set<string>();
+    inspecciones.forEach((i) => activePlates.add(normalizePlate(i.matricula)));
+    pedidos.forEach((p) => {
+      if (p.estado === 'pedido') activePlates.add(normalizePlate(p.matricula));
+    });
+    hojas.forEach((h) => {
+      if (h.estado === 'abierta') activePlates.add(normalizePlate(h.matricula));
+    });
+    const unquotedCount = inspecciones.reduce(
+      (sum, i) =>
+        sum + i.piezas.filter((p) => p.estado === 'pendiente' && p.precios.length === 0).length,
+      0
+    );
+    return {
+      activeVehiclesCount: activePlates.size,
+      attentionCount: unquotedCount + counts.pedidosRetraso + counts.inspecciones,
+      inspectionsCount: inspecciones.length,
+      pendingOrdersCount: counts.pedidosPendientes,
+      workOrdersCount: hojas.length,
+    };
+  }, [inspecciones, pedidos, hojas, counts]);
+
   const cycleTheme = () => {
     const next: ThemeId = theme === 'stone' ? 'carbon' : 'stone';
     setTheme(next);
@@ -696,11 +727,13 @@ export default function App() {
   };
 
   const handleRequestPdfImport = () => {
+    tipKitRef.current?.invalidateTip('inspecciones.pdf_import', 'actionPerformed');
     setSheet({ type: 'import-pdf' });
   };
 
   // Análisis → CSV del resumen (incluido en el plan único de 20 €/mes)
   const exportarAnalisis = () => {
+    tipKitRef.current?.invalidateTip('analisis.erp_export', 'actionPerformed');
     const csv = buildAnalyticsCsv(pedidos, hojas, lang);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -745,6 +778,7 @@ export default function App() {
     pieza: PiezaInspeccion,
     quote: CotizacionProveedor
   ) => {
+    tipKitRef.current?.invalidateTip('inspecciones.compare_quotes', 'actionPerformed');
     const newOrder: Pedido = {
       id: `ped_${Date.now()}`,
       matricula: insp.matricula,
@@ -1080,6 +1114,13 @@ export default function App() {
 
   return (
     <HintsProvider showHints={showHints}>
+      <TipKitProvider
+        enabled={showHints}
+        lang={lang}
+        liveContext={tipLiveContext}
+        activeSection={active}
+        apiRef={tipKitRef}
+      >
       <div className="min-h-screen flex bg-[var(--bg)] text-[var(--ink)]">
       <Sidebar
         active={active}
@@ -1143,7 +1184,7 @@ export default function App() {
               density={density}
               lang={lang}
               onNavigate={handleNavigate}
-              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
+              onOpenVehicle={openVehicleDossier}
               onEditCita={(cita) => setSheet({ type: 'cita', editing: cita })}
               onLoadExampleCar={canSyncCloud() ? undefined : handleLoadExampleCar}
               onClearDemo={canSyncCloud() ? undefined : handleClearDemo}
@@ -1176,7 +1217,7 @@ export default function App() {
               }
               onOpenNewInsp={() => setSheet({ type: 'insp', editing: null })}
               onOpenImportPdf={handleRequestPdfImport}
-              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
+              onOpenVehicle={openVehicleDossier}
             />
           )}
 
@@ -1189,6 +1230,7 @@ export default function App() {
               density={density}
               lang={lang}
               onMarkReceived={(id) => {
+                tipKitRef.current?.invalidateTip('pedidos.receive_and_claim', 'actionPerformed');
                 const target = pedidos.find((p) => p.id === id);
                 if (!target) return;
                 const updated: Pedido = {
@@ -1221,7 +1263,7 @@ export default function App() {
                   lang === 'en' ? 'Order deleted.' : 'Pedido eliminado.')
               }
               onOpenNewOrder={() => setSheet({ type: 'order' })}
-              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
+              onOpenVehicle={openVehicleDossier}
               onToast={showToast}
             />
           )}
@@ -1234,7 +1276,7 @@ export default function App() {
               lang={lang}
               onOpenNewHoja={() => setSheet({ type: 'hoja', editing: null })}
               onEditHoja={(h) => setSheet({ type: 'hoja', editing: h })}
-              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
+              onOpenVehicle={openVehicleDossier}
               onToggleComplete={(id) => {
                 const target = hojas.find((h) => h.id === id);
                 if (!target) return;
@@ -1268,7 +1310,8 @@ export default function App() {
                 setSheet({ type: 'cita', defaultDate, defaultHora, editing: null })
               }
               onEditCita={(cita) => setSheet({ type: 'cita', editing: cita })}
-              onCreateInspectionFromCita={(cita) =>
+              onCreateInspectionFromCita={(cita) => {
+                tipKitRef.current?.invalidateTip('calendario.to_inspection', 'actionPerformed');
                 setSheet({
                   type: 'insp',
                   prefill: {
@@ -1276,9 +1319,9 @@ export default function App() {
                     marca: cita.marca,
                     cliente: cita.cliente !== '—' ? cita.cliente : '',
                   },
-                })
-              }
-              onOpenVehicle={(p) => setDossierPlate(normalizePlate(p))}
+                });
+              }}
+              onOpenVehicle={openVehicleDossier}
               onDeleteCita={(id) =>
                 eliminarConDeshacer(citas, id, setCitas, deleteCitaCloud, saveCitaCloud,
                   lang === 'en' ? 'Appointment removed.' : 'Cita eliminada.')
@@ -1386,6 +1429,13 @@ export default function App() {
               onSignOut={handleSignOut}
               showHints={showHints}
               onChangeShowHints={handleSetShowHints}
+              onResetTips={() =>
+                showToast(
+                  lang === 'en'
+                    ? 'Contextual tips reset. They will appear as you visit each section.'
+                    : 'Consejos restablecidos. Volverán a mostrarse al visitar cada sección.'
+                )
+              }
             />
           )}
 
@@ -1551,6 +1601,7 @@ export default function App() {
           prefill={sheet.prefill}
           onClose={() => setSheet(null)}
           onSubmit={(cita) => {
+            tipKitRef.current?.invalidateTip('calendario.to_inspection', 'actionPerformed');
             const exists = citas.some((c) => c.id === cita.id);
             setCitas((prev) =>
               exists ? prev.map((c) => (c.id === cita.id ? cita : c)) : [...prev, cita]
@@ -1572,6 +1623,7 @@ export default function App() {
               lang === 'en' ? 'Appointment removed.' : 'Cita eliminada.')
           }
           onCreateInspection={(cita) => {
+            tipKitRef.current?.invalidateTip('calendario.to_inspection', 'actionPerformed');
             setDossierPlate(null);
             setSheet({
               type: 'insp',
@@ -1620,6 +1672,7 @@ export default function App() {
         </div>
       )}
       </div>
+      </TipKitProvider>
     </HintsProvider>
   );
 }

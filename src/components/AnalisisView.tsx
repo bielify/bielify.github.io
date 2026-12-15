@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
-import { CardHoverTip } from './HintTooltip';
+import { InlineTipView } from '../tipkit';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
   AlertTriangle,
@@ -682,6 +682,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         />
       </RejillaDatos>
 
+      <InlineTipView tipId="analisis.erp_export" onAction={onExport} />
+
       {/* SECTION 1 & 2: Detailed Total Parts Spent + Monthly Spend & Discount Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Detailed Parts Spend Accounting Breakdown (5 cols) */}
@@ -777,13 +779,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </span>
             </div>
           </div>
-          <CardHoverTip
-            text={
-              lang === 'en'
-                ? 'Based on real supplier orders & discounts — use CSV above for your accountant.'
-                : 'Calculado con tus pedidos y descuentos reales — usa CSV arriba para tu gestoría.'
-            }
-          />
         </section>
 
         {/* Monthly Parts Spend Trend Table (7 cols) */}
@@ -860,13 +855,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </table>
             </div>
           )}
-          <CardHoverTip
-            text={
-              lang === 'en'
-                ? 'Use the Year and Month filters above to isolate any period.'
-                : 'Usa los filtros de Año y Mes arriba para aislar cualquier periodo.'
-            }
-          />
         </section>
       </div>
 
@@ -1075,13 +1063,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             </table>
           </div>
         ))}
-        <CardHoverTip
-          text={
-            lang === 'en'
-              ? 'Click the header above to expand or collapse · Compare real average discounts and delivery speed per supplier.'
-              : 'Pulsa la cabecera arriba para desplegar o plegar · Compara qué proveedor te da mejor descuento real y plazo.'
-          }
-        />
       </section>
 
       {/* SECTION 4: Statistics for Each Car Part (Collapsible) */}
@@ -1254,13 +1235,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             </table>
           </div>
         ))}
-        <CardHoverTip
-          text={
-            lang === 'en'
-              ? 'Click the header above to expand or collapse · See which supplier gives you the lowest price on each recurring part.'
-              : 'Pulsa la cabecera arriba para desplegar o plegar · Mira qué recambista te sale más barato en cada pieza.'
-          }
-        />
       </section>
 
       {/* SECTION 5: Bodywork by Workers (Collapsible) */}
@@ -1476,13 +1450,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         )}
           </>
         )}
-        <CardHoverTip
-          text={
-            lang === 'en'
-              ? 'Click the header above to expand or collapse · Tracks panels completed per technician (blend counts as 0.5).'
-              : 'Pulsa la cabecera arriba para desplegar o plegar · Mide piezas reales por chapista y pintor (difuminado = 0,5).'
-          }
-        />
       </section>
     </div>
   );

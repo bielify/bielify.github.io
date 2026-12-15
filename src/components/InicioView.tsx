@@ -46,7 +46,7 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
-import { CardHoverTip } from './HintTooltip';
+import { InlineTipView, useOptionalTipKit } from '../tipkit';
 import { Matricula } from './Matricula';
 
 interface InicioViewProps {
@@ -115,6 +115,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
   onToggleHints,
 }) => {
   const t = COPY[lang];
+  const tipkit = useOptionalTipKit();
   const q = searchQuery.trim().toLowerCase();
   const [hintDismissed, setHintDismissed] = useState(false);
 
@@ -881,6 +882,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Primary Column (8 cols) */}
         <div className="lg:col-span-8 space-y-6 min-w-0">
+          <InlineTipView tipId="inicio.attention" />
+
           {/* Action Queue: Needs Attention */}
           <section className="tarjeta group overflow-hidden">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
@@ -906,7 +909,10 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => onNavigate(item.target, item.plate)}
+                    onClick={() => {
+                      tipkit?.invalidateTip('inicio.attention', 'actionPerformed');
+                      onNavigate(item.target, item.plate);
+                    }}
                     className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors group/row`}
                   >
                     {/* Matrícula primero (columna fija para que los textos queden alineados) y luego el texto */}
@@ -934,14 +940,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 ))}
               </div>
             )}
-            <CardHoverTip
-              text={
-                lang === 'en'
-                  ? 'Click any row to jump straight to that vehicle’s quote, part order, or overdue claim.'
-                  : 'Pulsa cualquier fila para ir directo a pedir precio, pedir pieza o reclamar retraso.'
-              }
-            />
           </section>
+
+          <InlineTipView tipId="inicio.dossier" />
 
           {/* Vehicles in Workshop Pipeline Table */}
           <section className="tarjeta group overflow-hidden">
@@ -1089,13 +1090,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 </table>
               </div>
             )}
-            <CardHoverTip
-              text={
-                lang === 'en'
-                  ? 'Click any vehicle to open its unified dossier (bay, key, WhatsApp & CSV export).'
-                  : 'Pulsa cualquier coche para abrir su ficha completa (ubicación, llave, WhatsApp y CSV).'
-              }
-            />
           </section>
         </div>
 
@@ -1151,13 +1145,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 ))
               )}
             </div>
-            <CardHoverTip
-              text={
-                lang === 'en'
-                  ? 'Click an appointment to edit it or start an inspection when the car arrives.'
-                  : 'Pulsa una cita para editarla o crear la inspección cuando llegue el coche.'
-              }
-            />
           </section>
 
           {/* Active Bodywork Summary */}
@@ -1216,13 +1203,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 })
               )}
             </div>
-            <CardHoverTip
-              text={
-                lang === 'en'
-                  ? 'Click a sheet to open it in Work area or print the 1-page A4 bay PDF.'
-                  : 'Pulsa una hoja para abrirla en Área de trabajo o imprimir el PDF A4.'
-              }
-            />
           </section>
 
           {/* Recent Activity Feed */}
@@ -1253,13 +1233,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 </button>
               ))}
             </div>
-            <CardHoverTip
-              text={
-                lang === 'en'
-                  ? 'Click any recent update to jump directly to that vehicle.'
-                  : 'Pulsa cualquier movimiento reciente para ir directo al coche.'
-              }
-            />
           </section>
         </aside>
       </div>

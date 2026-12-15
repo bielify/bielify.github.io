@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
-import { LogOut } from 'lucide-react';
+import { LogOut, RotateCcw } from 'lucide-react';
 import { COPY } from '../data/seedData';
 import { BackupSnapshot, DensityMode, Lang, ThemeId } from '../types/bielify';
+import { useOptionalTipKit } from '../tipkit';
 
 interface AjustesViewProps {
   theme: ThemeId;
@@ -24,6 +25,7 @@ interface AjustesViewProps {
   onSignOut?: () => void;
   showHints?: boolean;
   onChangeShowHints?: (show: boolean) => void;
+  onResetTips?: () => void;
 }
 
 export const AjustesView: React.FC<AjustesViewProps> = ({
@@ -36,8 +38,10 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   onSignOut,
   showHints = true,
   onChangeShowHints,
+  onResetTips,
 }) => {
   const t = COPY[lang];
+  const tipkit = useOptionalTipKit();
   const [nameInput, setNameInput] = useState(operatorName);
 
   const saveName = (e: React.FormEvent) => {
@@ -125,39 +129,61 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
 
         {onChangeShowHints && (
           <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="text-[14px] font-medium text-[var(--ink)]">
-                {lang === 'en' ? 'Helpful hints' : 'Consejos de ayuda'}
+                {lang === 'en' ? 'Contextual tips' : 'Consejos contextuales'}
               </div>
               <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en'
-                  ? 'Show quick explanations at the bottom of cards and metrics.'
-                  : 'Muestra explicaciones rápidas en el pie de cada tarjeta y cifra.'}
+                  ? 'Show inline tips that disappear automatically once you use each feature.'
+                  : 'Muestra consejos integrados que desaparecen automáticamente al usar cada función.'}
               </div>
+              {tipkit && tipkit.stats.learnedOrDismissed > 0 && (
+                <div className="text-[12px] text-[var(--faint)] mt-1">
+                  {lang === 'en'
+                    ? `${tipkit.stats.learnedOrDismissed} of ${tipkit.stats.total} tips completed or dismissed`
+                    : `${tipkit.stats.learnedOrDismissed} de ${tipkit.stats.total} consejos vistos o descartados`}
+                </div>
+              )}
             </div>
-            <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
-              <button
-                type="button"
-                onClick={() => onChangeShowHints(true)}
-                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
-                  showHints
-                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {lang === 'en' ? 'On' : 'Activados'}
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeShowHints(false)}
-                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
-                  !showHints
-                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {lang === 'en' ? 'Off' : 'Desactivados'}
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {tipkit && tipkit.stats.learnedOrDismissed > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    tipkit.resetDatastore();
+                    onResetTips?.();
+                  }}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Reset tips' : 'Restablecer'}</span>
+                </button>
+              )}
+              <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
+                <button
+                  type="button"
+                  onClick={() => onChangeShowHints(true)}
+                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                    showHints
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {lang === 'en' ? 'On' : 'Activados'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeShowHints(false)}
+                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                    !showHints
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {lang === 'en' ? 'Off' : 'Desactivados'}
+                </button>
+              </div>
             </div>
           </div>
         )}

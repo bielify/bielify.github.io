@@ -13,7 +13,7 @@ import {
 import { COPY, isoDaysAgo } from '../data/seedData';
 import { CitaCalendario, Lang } from '../types/bielify';
 import { buildAppointmentWaMessage, buildWhatsAppUrl } from '../utils/companion';
-import { CardHoverTip } from './HintTooltip';
+import { InlineTipView } from '../tipkit';
 import { Matricula } from './Matricula';
 
 interface CalendarioViewProps {
@@ -451,6 +451,8 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
         accion={{ etiqueta: t.cta.calendario, onClick: () => onOpenNewCita(selectedDate) }}
       />
 
+      <InlineTipView tipId="calendario.to_inspection" />
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section
           className={`${
@@ -817,14 +819,6 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
               })}
             </div>
           )}
-
-          <CardHoverTip
-            text={
-              lang === 'en'
-                ? 'Click any day or time slot to schedule a car drop-off, or switch Year / Month / Week / Day above.'
-                : 'Pulsa cualquier día o franja para añadir una cita, o cambia entre Año, Mes, Semana y Día arriba.'
-            }
-          />
         </section>
 
         {/* Agenda del día seleccionado: solo en «Mes» (en Semana y Día el calendario ya enseña las citas) */}
@@ -880,13 +874,6 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                 ))}
               </div>
             )}
-            <CardHoverTip
-              text={
-                lang === 'en'
-                  ? 'Click "Create inspection" when the vehicle arrives, or tap any card to reschedule.'
-                  : 'Pulsa «Crear inspección» cuando llegue el coche al taller, o toca una cita para editarla.'
-              }
-            />
           </aside>
         )}
       </div>
