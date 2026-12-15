@@ -132,24 +132,36 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Centered Pure-Typography Hero Copy */}
         <div className="max-w-[920px] mx-auto text-center">
-          <h1 className="text-[42px] sm:text-[60px] lg:text-[74px] font-bold tracking-[-0.035em] leading-[1.05] text-[#111315] balance">
+          <h1 className="text-[40px] sm:text-[58px] lg:text-[70px] font-bold tracking-[-0.035em] leading-[1.06] text-[#111315] balance">
             {lang === 'en' ? (
               <>
-                Every car in your shop,
-                <br className="hidden sm:block" /> under one clear view.
+                Save on one part.
+                <br className="hidden sm:block" /> The month is already paid for.
               </>
             ) : (
               <>
-                Cada coche en tu taller,
-                <br className="hidden sm:block" /> bajo un solo control.
+                Ahorra en una sola pieza.
+                <br className="hidden sm:block" /> El mes ya está pagado.
               </>
             )}
           </h1>
 
-          <p className="mt-6 max-w-[680px] mx-auto text-[16px] sm:text-[18.5px] text-[#69707b] leading-[1.55] font-normal">
-            {lang === 'en'
-              ? 'Save on one part and the month of software has already paid for itself. Compare supplier quotes, manage work orders, and keep your existing invoicing software.'
-              : 'Ahorra en una sola pieza y el mes de software ya está pagado. Compara precios de recambistas, controla las órdenes de trabajo y mantén tu programa de facturación.'}
+          <p className="mt-6 max-w-[700px] mx-auto text-[16px] sm:text-[18.5px] text-[#525866] leading-[1.55] font-normal">
+            {lang === 'en' ? (
+              <>
+                <strong className="font-semibold text-[#111315]">
+                  “Save on one part and the month of software has already paid for itself.”
+                </strong>{' '}
+                Every car in the shop, supplier prices, and work orders for your staff — all in one place.
+              </>
+            ) : (
+              <>
+                <strong className="font-semibold text-[#111315]">
+                  «Ahorra en una sola pieza y el mes de software ya está pagado.»
+                </strong>{' '}
+                Cada coche en el taller, precios de proveedores y órdenes de trabajo para tu equipo — todo en un mismo sitio.
+              </>
+            )}
           </p>
 
           {/* Dual Large Pill CTA Buttons */}
@@ -181,8 +193,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           {/* Quiet Reassurance Line */}
           <p className="mt-4 text-[12.5px] text-[#69707b]">
             {lang === 'en'
-              ? 'Works alongside your accounting software · 30-day free Pro trial · Basic €19 / Pro €39'
-              : 'Funciona junto a tu programa de facturación · 30 días gratis en Pro · Basic 19 € / Pro 39 €'}
+              ? 'Replaces notebooks, Excel & calls “from memory” · Works alongside your accounting software · Basic €19 / Pro €39'
+              : 'Sustituye libretas, Excel y avisos «de memoria» · Funciona junto a tu facturación · Basic 19 € / Pro 39 €'}
           </p>
         </div>
 
@@ -811,52 +823,6 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </div>
             ))}
           </div>
-        </div>
-
-        {/* 3 Core Positioning Arguments from Workshop Sales Playbook */}
-        <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            {
-              title:
-                lang === 'en'
-                  ? 'Save on one part — pay for the month'
-                  : 'Ahorra en una pieza — paga el mes',
-              body:
-                lang === 'en'
-                  ? 'Enter 3+ supplier prices for the same part and see the best discount immediately. Your first order covers the subscription.'
-                  : 'Introduce varios precios para la misma pieza y detecta al instante el mejor descuento. El primer pedido ya amortiza la cuota.',
-            },
-            {
-              title:
-                lang === 'en'
-                  ? 'Every car in the bay, zero guesswork'
-                  : 'Cada coche en el taller, sin memoria ni folios',
-              body:
-                lang === 'en'
-                  ? 'Intake inspection, damage diagram, parts, technician work order, and completion — all inside one vehicle record.'
-                  : 'Recepción, esquema de daños, recambios, orden para el técnico y entrega — todo unido en la ficha del coche.',
-            },
-            {
-              title:
-                lang === 'en'
-                  ? 'Works alongside your accounting'
-                  : 'Funciona junto a tu facturación actual',
-              body:
-                lang === 'en'
-                  ? 'Nothing to change — keep the invoicing software you already use and bring clear daily order to how you handle cars.'
-                  : 'No cambies tu programa de facturas — Bielify ordena el día a día del taller y exporta resúmenes listos para tu gestoría.',
-            },
-          ].map((arg) => (
-            <div
-              key={arg.title}
-              className="rounded-[16px] bg-white ring-1 ring-black/[0.08] px-5 py-5 space-y-1.5"
-            >
-              <h3 className="font-heading text-[16px] font-semibold tracking-[-0.02em] text-[#111315] leading-snug">
-                {arg.title}
-              </h3>
-              <p className="text-[13.5px] text-[#525866] leading-relaxed">{arg.body}</p>
-            </div>
-          ))}
         </div>
       </div>
     </section>

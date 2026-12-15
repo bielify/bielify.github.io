@@ -649,13 +649,13 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                             ? '✓ Sent to Orders'
                             : '✓ Pasado a Pedidos'
                           : lang === 'en'
-                          ? '2 quotes compared'
-                          : '2 precios comparados'}
+                          ? '3 quotes compared'
+                          : '3 precios comparados'}
                       </span>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="p-3 rounded-[8px] bg-white ring-1 ring-[#1d4ed8] shadow-[0_3px_12px_rgba(29,78,216,0.10)] flex items-center justify-between gap-2">
+                      <div className="p-2.5 rounded-[8px] bg-white ring-1 ring-[#1d4ed8] shadow-[0_3px_12px_rgba(29,78,216,0.10)] flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="w-3.5 h-3.5 rounded-full border-2 border-[#1d4ed8] bg-[#1d4ed8] shadow-[inset_0_0_0_2px_white] shrink-0" />
                           <div className="min-w-0">
@@ -676,11 +676,30 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-[8px] bg-[#f7f8fa] flex items-center justify-between gap-2 opacity-80">
+                      <div className="p-2.5 rounded-[8px] bg-[#f7f8fa] flex items-center justify-between gap-2 opacity-85">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="w-3.5 h-3.5 rounded-full border-2 border-[#d0d5dd] bg-white shrink-0" />
                           <div className="min-w-0">
-                            <div className="text-[13px] font-medium text-[#3e434b] truncate">
+                            <div className="text-[12.5px] font-medium text-[#3e434b] truncate">
+                              AutoParts Iberia
+                            </div>
+                            <div className="text-[11px] text-[#98a0ab] font-data">-10% dto.</div>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-end gap-2.5 shrink-0">
+                          <span className="px-2 py-0.5 rounded-full bg-[#eef0f3] font-data text-[10.5px] text-[#69707b] shrink-0">+33,88 €</span>
+                          <div className="text-right font-data tabular shrink-0 min-w-[84px]">
+                            <div className="text-[12.5px] font-medium text-[#3e434b]">465,85 €</div>
+                            <div className="text-[10.5px] text-[#98a0ab]">385,00 € sin IVA</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-2.5 rounded-[8px] bg-[#f7f8fa] flex items-center justify-between gap-2 opacity-75">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="w-3.5 h-3.5 rounded-full border-2 border-[#d0d5dd] bg-white shrink-0" />
+                          <div className="min-w-0">
+                            <div className="text-[12.5px] font-medium text-[#3e434b] truncate">
                               Recambios Oficial VAG
                             </div>
                             <div className="text-[11px] text-[#98a0ab] font-data">-12% dto.</div>
@@ -689,7 +708,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                         <div className="flex items-center justify-end gap-2.5 shrink-0">
                           <span className="px-2 py-0.5 rounded-full bg-[#eef0f3] font-data text-[10.5px] text-[#69707b] shrink-0">+66,36 €</span>
                           <div className="text-right font-data tabular shrink-0 min-w-[84px]">
-                            <div className="text-[13px] font-medium text-[#3e434b]">498,33 €</div>
+                            <div className="text-[12.5px] font-medium text-[#3e434b]">498,33 €</div>
                             <div className="text-[10.5px] text-[#98a0ab]">411,84 € sin IVA</div>
                           </div>
                         </div>
@@ -880,12 +899,14 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               </StageWell>
               <div className="px-4 pt-5 pb-4 space-y-1">
                 <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#111315]">
-                  {lang === 'en' ? 'Team panel balance' : 'Reparto por técnico'}
+                  {lang === 'en'
+                    ? 'Staff performance & automatic payroll'
+                    : 'Rendimiento y nómina automática'}
                 </h3>
                 <p className="text-[14px] text-[#69707b] leading-relaxed">
                   {lang === 'en'
-                    ? 'Track open bodywork panels per technician, counting blend-only panels accurately as 0.5.'
-                    : 'Controla las piezas asignadas a cada chapista o pintor, contando los difuminados como 0,5 pieza.'}
+                    ? 'See completed panels per technician (blend = 0.5), calculate piecework payroll automatically, and export CSV for your accountant.'
+                    : 'Controla las piezas completadas por técnico (difuminar = 0,5), calcula la nómina por pieza y exporta el CSV para tu gestoría.'}
                 </p>
               </div>
             </article>

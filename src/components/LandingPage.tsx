@@ -11,7 +11,7 @@ import {
 } from '../data/plans';
 import { formatEur } from '../data/seedData';
 import { LandingHero } from './LandingHero';
-import { WorkshopHubSection } from './WorkshopHubSection';
+import { KeyArgumentsSection } from './KeyArgumentsSection';
 import { WorkflowShowcase } from './WorkflowShowcase';
 import {
   BillingCycle,
@@ -402,8 +402,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onScrollToProducts={() => scrollToSection('products')}
         />
 
-        {/* CONNECTED WORKSHOP HUB SECTION (Expanding Lines Around Bielify) */}
-        <WorkshopHubSection lang={lang} />
+        {/* KEY ARGUMENTS & FULL CAR CYCLE (Replaces WorkshopHubSection) */}
+        <KeyArgumentsSection lang={lang} />
 
         {/* PRODUCTS SECTION — 3-Step Animated Switcher & 6-Card Animated Bento Grid */}
         <WorkflowShowcase
