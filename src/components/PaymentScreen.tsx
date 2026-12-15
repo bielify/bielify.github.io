@@ -80,7 +80,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="font-logo text-[21px] tracking-[0.01em] text-[var(--ink)] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+            className="font-logo text-[26px] sm:text-[28px] tracking-[-0.025em] text-[var(--ink)] leading-none whitespace-nowrap shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
           >
             BIELIFY
           </button>

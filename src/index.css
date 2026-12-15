@@ -121,12 +121,6 @@
     font-family: 'Outfit', 'DM Sans', system-ui, -apple-system, sans-serif;
   }
 
-  .font-logo {
-    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
@@ -135,6 +129,13 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+}
+
+.font-logo {
+  font-family: 'Montserrat', 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
 }
 
 .font-heading {

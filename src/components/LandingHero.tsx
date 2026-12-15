@@ -101,8 +101,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 : 'Compara proveedores en cada coche. Con ahorrar en una pieza, el mes ya está pagado.'}
             </p>
 
-            {/* Primary CTA (with small helper underneath) + Lighter Secondary Text Link */}
-            <div className="pt-1 flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
+            {/* Primary CTA (with small helper underneath) + Secondary CTA Button */}
+            <div className="pt-1 flex flex-col sm:flex-row sm:items-start gap-3">
               <div className="flex flex-col items-stretch sm:items-start gap-2">
                 <button
                   type="button"
@@ -124,13 +124,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               <button
                 type="button"
                 onClick={onEnterApp}
-                className="inline-flex items-center justify-center sm:justify-start gap-1.5 sm:h-13 py-1 text-[14.5px] font-semibold text-[#3e434b] hover:text-[#111315] transition-colors cursor-pointer whitespace-nowrap group"
+                className="inline-flex items-center justify-center gap-2 h-13 px-6 rounded-full bg-white hover:bg-[#f7f8fa] text-[#111315] text-[14.5px] font-semibold border border-[#d9dce1] hover:border-[#b8bec7] shadow-[0_1px_2px_rgba(13,15,18,0.04)] transition-all cursor-pointer whitespace-nowrap"
               >
-                <span className="underline underline-offset-4 decoration-[#d0d5dd] group-hover:decoration-[#111315] transition-colors">
-                  {lang === 'en' ? 'View live demo' : 'Ver demo sin registro'}
-                </span>
-                <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
-                  →
+                <span>
+                  {lang === 'en' ? 'Try demo (no sign-up)' : 'Ver demo sin registro'}
                 </span>
               </button>
             </div>
