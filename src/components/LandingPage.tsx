@@ -410,16 +410,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onOpenProPlan={() => onOpenPayment('pro', billingCycle)}
         />
 
-        {/* PRICING SECTION — Single Flat €20/month All-Inclusive Plan */}
+        {/* PRICING SECTION — Single Flat €19/month All-Inclusive Plan */}
         <section
           id="pricing"
           className="border-t border-black/[0.06] bg-white py-20 sm:py-28 scroll-mt-20"
         >
           <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="space-y-3 max-w-2xl">
-              <span className="inline-flex items-center h-6 px-3 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.07] text-[11px] font-semibold tracking-[0.06em] uppercase text-[#525866]">
-                {lang === 'en' ? 'Pricing' : 'Precio único'}
-              </span>
               <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.08] balance">
                 {lang === 'en'
                   ? 'Try the demo free. One flat price when you are ready.'
@@ -432,7 +429,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </p>
             </div>
 
-            {/* Single Heroic Rounded-3xl Plan Card */}
+            {/* Single Heroic Plan Card */}
             {(() => {
               const plan = PLANS.pro;
               const pricing = getPlanPrice('pro', 'monthly');
@@ -441,10 +438,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   {/* Left: Price + CTAs */}
                   <div className="lg:col-span-5 space-y-6">
                     <div>
-                      <span className="inline-flex items-center h-6 px-3 rounded-full bg-[#111315] text-white text-[10.5px] font-semibold tracking-[0.06em] uppercase">
-                        {lang === 'en' ? 'All features included' : 'Todo incluido · Sin límites'}
-                      </span>
-                      <h3 className="text-[26px] font-bold tracking-[-0.025em] text-[#111315] mt-3">
+                      <h3 className="text-[26px] font-bold tracking-[-0.025em] text-[#111315]">
                         {lang === 'en' ? plan.nameEn : plan.nameEs}
                       </h3>
                       <p className="text-[14px] text-[#525866] mt-1.5 leading-relaxed">

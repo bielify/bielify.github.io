@@ -433,10 +433,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
       {/* PART 1: 3-STEP INTERACTIVE PROCESS SWITCHER */}
       <section className="border-t border-[#eff1f4] py-16 sm:py-24">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-[740px] space-y-3">
-            <span className="inline-flex items-center h-7 px-3.5 rounded-full border border-[#e4e6ea] bg-white text-[12px] font-semibold text-[#3e434b]">
-              {lang === 'en' ? 'How Bielify works' : 'Cómo funciona Bielify'}
-            </span>
+          <div className="max-w-[740px]">
             <h2 className="text-[30px] sm:text-[42px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.09] balance">
               {lang === 'en'
                 ? 'From loose paperwork to one clear screen — 5× faster in three steps.'
@@ -794,10 +791,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
       <section className="border-t border-[#eff1f4] py-16 sm:py-24">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="max-w-[660px] space-y-3">
-              <span className="inline-flex items-center h-7 px-3.5 rounded-full border border-[#e4e6ea] bg-white text-[12px] font-semibold text-[#3e434b]">
-                {lang === 'en' ? 'Built for daily movement' : 'Diseñado para el movimiento diario'}
-              </span>
+            <div className="max-w-[660px]">
               <h2 className="text-[30px] sm:text-[42px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.09] balance">
                 {lang === 'en'
                   ? 'One platform for every job on the shop floor.'
@@ -810,7 +804,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               onClick={onOpenProPlan}
               className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full border border-[#e4e6ea] bg-white hover:bg-[#f7f8fa] text-[13.5px] font-semibold text-[#111315] transition-colors self-start sm:self-auto whitespace-nowrap cursor-pointer"
             >
-              <span>{lang === 'en' ? 'One plan · €20/mo' : 'Plan único · 20 €/mes'}</span>
+              <span>{lang === 'en' ? 'One plan · €19/mo' : 'Plan único · 19 €/mes'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

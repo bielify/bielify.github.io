@@ -17,7 +17,7 @@ export interface PlanDefinition {
   features: PlanFeatureItem[];
 }
 
-export const SINGLE_PLAN_MONTHLY_EUR = 20;
+export const SINGLE_PLAN_MONTHLY_EUR = 19;
 export const ANNUAL_DISCOUNT_RATE = 0;
 
 export const SINGLE_PLAN_FEATURES: PlanFeatureItem[] = [

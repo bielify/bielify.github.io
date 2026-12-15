@@ -229,7 +229,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           </span>
           <span className="font-data text-[12px] font-semibold text-[var(--accent)] tabular shrink-0">
-            {lang === 'en' ? '€20/mo' : '20 €/mes'}
+            {lang === 'en' ? '€19/mo' : '19 €/mes'}
           </span>
         </button>
 

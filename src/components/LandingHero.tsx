@@ -94,7 +94,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
   const proofMetrics = [
     {
-      value: '100+',
+      value: '100 +',
       title: lang === 'en' ? 'Client inspections' : 'Inspecciones reales',
       detail:
         lang === 'en'
@@ -102,7 +102,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           : 'Coches reales de clientes gestionados',
     },
     {
-      value: '240+',
+      value: '240 +',
       title: lang === 'en' ? 'Parts ordered' : 'Piezas pedidas',
       detail:
         lang === 'en'
@@ -110,7 +110,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           : 'Presupuestadas y controladas por matrícula',
     },
     {
-      value: lang === 'en' ? '€50,000+' : '50.000+ €',
+      value: '50000 + €',
       title: lang === 'en' ? 'Net parts volume' : 'Volumen neto gestionado',
       detail:
         lang === 'en'
@@ -118,7 +118,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           : 'Compras netas de recambio sin IVA',
     },
     {
-      value: '20%',
+      value: '20 %',
       title: lang === 'en' ? 'Supplier discounts' : 'Descuento medio',
       detail:
         lang === 'en'
@@ -177,8 +177,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           {/* Quiet Reassurance Line */}
           <p className="mt-4 text-[12.5px] text-[#69707b]">
             {lang === 'en'
-              ? 'Free interactive demo · One flat €20/mo plan · Works in browser on Mac, Windows, tablet & mobile'
-              : 'Demo gratis sin tarjeta · Un solo plan de 20 €/mes · Funciona en Mac, PC, tablet y móvil'}
+              ? 'Free interactive demo · One flat €19/mo plan · Works in browser on Mac, Windows, tablet & mobile'
+              : 'Demo gratis sin tarjeta · Un solo plan de 19 €/mes · Funciona en Mac, PC, tablet y móvil'}
           </p>
         </div>
 
@@ -717,7 +717,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         {/* Proven in a Real Workshop — 6-Month Analytics & Speed Proof */}
         <div className="mt-10 sm:mt-14 rounded-[16px] bg-white ring-1 ring-black/[0.08] shadow-[0_2px_14px_rgba(13,15,18,0.04)] overflow-hidden">
           {/* Top Key Statement Strip */}
-          <div className="px-6 py-5 sm:px-7 sm:py-6 bg-[#f8f9fb] border-b border-black/[0.07] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="px-6 py-5 sm:px-7 sm:py-6 bg-[#f8f9fb] border-b border-black/[0.07]">
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#15803d]" aria-hidden="true" />
@@ -732,14 +732,6 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   ? '5× faster from paperwork to screen — every active car in one clear view.'
                   : '5× más rápido del papel a la pantalla — todos tus coches en una sola vista.'}
               </h2>
-            </div>
-
-            <div className="inline-flex items-center gap-2 self-start lg:self-center px-3.5 py-1.5 rounded-full bg-white ring-1 ring-black/[0.07] text-[12px] font-medium text-[#3e434b] shrink-0">
-              <span>
-                {lang === 'en'
-                  ? 'Real daily shop analytics'
-                  : 'Analítica real de uso diario'}
-              </span>
             </div>
           </div>
 

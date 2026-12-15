@@ -368,9 +368,6 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Left-Aligned Architectural Header (Light Theme) */}
         <div className="max-w-[640px] space-y-4">
-          <span className="inline-flex items-center h-7 px-3 rounded-[8px] bg-[#f4f4f5] border border-black/[0.07] text-[12px] font-medium text-[#525866]">
-            {lang === 'en' ? 'Connected workshop' : 'Ecosistema del taller'}
-          </span>
           <h2 className="text-[34px] sm:text-[48px] font-bold tracking-[-0.03em] leading-[1.06] text-[#111315] balance">
             {lang === 'en' ? (
               <>
