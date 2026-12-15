@@ -12,7 +12,6 @@ import {
   Search,
   Wrench,
 } from 'lucide-react';
-import desktopBackdrop from '../assets/desktop-backdrop.webp';
 import { Lang } from '../types/bielify';
 import { Matricula } from './Matricula';
 
@@ -93,27 +92,38 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     return lang === 'en' ? 'Work area' : 'Área de trabajo';
   };
 
-  const impactStats = [
+  const proofMetrics = [
     {
-      stat: lang === 'en' ? '30 min → 1 min' : '30 min → 1 min',
-      label:
+      value: '100+',
+      title: lang === 'en' ? 'Client inspections' : 'Inspecciones reales',
+      detail:
         lang === 'en'
-          ? 'Time reduced to log a car or locate any part'
-          : 'De 30 minutos buscando papeles a 1 minuto en pantalla',
+          ? 'Real client cars logged & tracked'
+          : 'Coches reales de clientes gestionados',
     },
     {
-      stat: lang === 'en' ? '15 cars · 1 screen' : '15 coches · 1 pantalla',
-      label:
+      value: '240+',
+      title: lang === 'en' ? 'Parts ordered' : 'Piezas pedidas',
+      detail:
         lang === 'en'
-          ? 'Every active vehicle with all its parts in one clear view'
-          : 'Todos los coches activos con sus piezas en una sola vista',
+          ? 'Quoted, ordered & tracked by plate'
+          : 'Presupuestadas y controladas por matrícula',
     },
     {
-      stat: lang === 'en' ? '12–20 parts / car' : '12–20 piezas / coche',
-      label:
+      value: lang === 'en' ? '€50,000+' : '50.000+ €',
+      title: lang === 'en' ? 'Net parts volume' : 'Volumen neto gestionado',
+      detail:
         lang === 'en'
-          ? 'Quotes, suppliers, and delivery status grouped by plate'
-          : 'Precios, recambistas y entregas agrupados por matrícula',
+          ? 'Tracked across workshop suppliers'
+          : 'Compras netas de recambio sin IVA',
+    },
+    {
+      value: '20%',
+      title: lang === 'en' ? 'Supplier discounts' : 'Descuento medio',
+      detail:
+        lang === 'en'
+          ? 'Captured comparing live quotes'
+          : 'Conseguido comparando recambistas',
     },
   ];
 
@@ -138,8 +148,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
           <p className="mt-6 max-w-[650px] mx-auto text-[16px] sm:text-[18.5px] text-[#69707b] leading-[1.55] font-normal">
             {lang === 'en'
-              ? 'Log a vehicle in under a minute, compare real supplier quotes with VAT, track every ordered part, and print clean A4 bodywork sheets — without paper chaos.'
-              : 'Anota un coche en menos de un minuto, compara precios reales de recambistas con IVA, controla cada pedido e imprime hojas A4 de chapa — sin perder tiempo entre papeles.'}
+              ? 'Move from loose paperwork to one clear screen — 5× faster. Compare real supplier quotes with VAT, track every ordered part, and keep every active car in sight.'
+              : 'Pasa del papel suelto a una sola pantalla — 5× más rápido. Compara precios reales de recambistas con IVA, controla cada pedido y ten cada coche activo a la vista.'}
           </p>
 
           {/* Dual Large Pill CTA Buttons */}
@@ -172,19 +182,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           </p>
         </div>
 
-        {/* Aesthetic Studio Desktop Backdrop with Real Bielify Interactive App Window */}
-        <div
-          className="mt-12 sm:mt-16 rounded-[20px] p-3 sm:p-6 lg:p-8 ring-1 ring-black/[0.08] relative overflow-hidden bg-cover bg-center shadow-[0_24px_70px_-24px_rgba(15,23,42,0.18)]"
-          style={{ backgroundImage: `url(${desktopBackdrop})` }}
-        >
-          {/* Subtle studio glass glaze to keep crisp contrast */}
-          <div
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-black/[0.06]"
-            aria-hidden="true"
-          />
-
+        {/* Clean Soft-Gray Frame with Animated Live Bielify App Window */}
+        <div className="mt-12 sm:mt-16 rounded-[20px] p-3 sm:p-5 lg:p-6 bg-[#f3f4f6] ring-1 ring-black/[0.06] overflow-hidden">
           {/* Framed Live Bielify Window (1:1 faithful to the real app UI) */}
-          <div className="relative z-10 rounded-[16px] bg-[#fafafa] ring-1 ring-black/[0.10] shadow-[0_28px_70px_rgba(13,15,18,0.20)] overflow-hidden">
+          <div className="relative z-10 rounded-[16px] bg-[#fafafa] ring-1 ring-black/[0.08] shadow-[0_18px_48px_-16px_rgba(13,15,18,0.14)] overflow-hidden">
             {/* macOS Window Chrome */}
             <div className="h-11 px-4 bg-white/95 backdrop-blur-xs border-b border-[#e4e6ea] flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -713,16 +714,52 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           </div>
         </div>
 
-        {/* Crisp 3-Metric Workshop Impact Bar */}
-        <div className="mt-10 sm:mt-14 rounded-[16px] bg-white ring-1 ring-black/[0.08] shadow-[0_2px_12px_rgba(13,15,18,0.04)] grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/[0.07]">
-          {impactStats.map((item) => (
-            <div key={item.stat} className="px-6 py-5 sm:py-6 flex flex-col gap-1">
-              <div className="font-heading text-[24px] sm:text-[26px] font-bold tracking-[-0.03em] text-[#111315] leading-tight">
-                {item.stat}
+        {/* Proven in a Real Workshop — 6-Month Analytics & Speed Proof */}
+        <div className="mt-10 sm:mt-14 rounded-[16px] bg-white ring-1 ring-black/[0.08] shadow-[0_2px_14px_rgba(13,15,18,0.04)] overflow-hidden">
+          {/* Top Key Statement Strip */}
+          <div className="px-6 py-5 sm:px-7 sm:py-6 bg-[#f8f9fb] border-b border-black/[0.07] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#15803d]" aria-hidden="true" />
+                <span>
+                  {lang === 'en'
+                    ? '6 months tested in a real workshop'
+                    : '6 meses probado en un taller real'}
+                </span>
               </div>
-              <p className="text-[13.5px] text-[#525866] leading-snug">{item.label}</p>
+              <h2 className="font-heading text-[20px] sm:text-[23px] font-bold tracking-[-0.025em] text-[#111315] leading-snug">
+                {lang === 'en'
+                  ? '5× faster from paperwork to screen — every active car in one clear view.'
+                  : '5× más rápido del papel a la pantalla — todos tus coches en una sola vista.'}
+              </h2>
             </div>
-          ))}
+
+            <div className="inline-flex items-center gap-2 self-start lg:self-center px-3.5 py-1.5 rounded-full bg-white ring-1 ring-black/[0.07] text-[12px] font-medium text-[#3e434b] shrink-0">
+              <span>
+                {lang === 'en'
+                  ? 'Real daily shop analytics'
+                  : 'Analítica real de uso diario'}
+              </span>
+            </div>
+          </div>
+
+          {/* 4-Column Real Proof Analytics (hairline grid, clean on 2x2 mobile & 4x1 desktop) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-black/[0.07]">
+            {proofMetrics.map((item) => (
+              <div
+                key={item.value}
+                className="bg-white px-5 py-5 sm:px-6 sm:py-6 flex flex-col gap-1"
+              >
+                <div className="font-heading text-[28px] sm:text-[32px] font-bold tracking-[-0.035em] text-[#111315] tabular leading-none">
+                  {item.value}
+                </div>
+                <div className="mt-1 text-[13.5px] font-semibold text-[#111315] leading-snug">
+                  {item.title}
+                </div>
+                <p className="text-[12.5px] text-[#69707b] leading-snug">{item.detail}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

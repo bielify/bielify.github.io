@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
   Check,
   FileText,
@@ -12,9 +11,7 @@ import {
   ShoppingCart,
   Wrench,
 } from 'lucide-react';
-import desktopBackdrop from '../assets/desktop-backdrop.webp';
 import { Lang } from '../types/bielify';
-import { DIB, ZONAS_DIBUJO } from './dibujoCoche';
 import { Matricula } from './Matricula';
 
 interface WorkflowShowcaseProps {
@@ -50,52 +47,19 @@ function useCycleStep(count: number, intervalMs: number, paused = false): number
   return step;
 }
 
-/* ==================== AESTHETIC STUDIO BACKDROP WELL ==================== */
-const BackdropWell: React.FC<{
-  position?: string;
-  tint?: string;
+/* ==================== CLEAN SOFT-GRAY INTERFACE STAGE WELL ==================== */
+const StageWell: React.FC<{
   className?: string;
   children: React.ReactNode;
-}> = ({
-  position = 'center',
-  tint = 'from-white/30 via-white/10 to-[#1d4ed8]/[0.06]',
-  className = '',
-  children,
-}) => (
+}> = ({ className = '', children }) => (
   <div
-    className={`relative rounded-[12px] overflow-hidden ring-1 ring-black/[0.06] bg-cover ${className}`}
-    style={{
-      backgroundImage: `url(${desktopBackdrop})`,
-      backgroundPosition: position,
-    }}
+    className={`relative rounded-[12px] overflow-hidden bg-[#f3f4f6] ring-1 ring-black/[0.05] ${className}`}
   >
-    <div
-      className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${tint}`}
-      aria-hidden="true"
-    />
     <div className="relative z-10 w-full h-full flex items-center justify-center">
       {children}
     </div>
   </div>
 );
-
-/* ==================== SVG HELPERS FOR REAL 18-ZONE SCHEMATIC ==================== */
-function inTopViewBox(pts: { x: number; y: number }[]): boolean {
-  return (
-    pts.length > 1 &&
-    pts.every((p) => p.x >= 195 && p.x <= 810 && p.y >= 220 && p.y <= 480)
-  );
-}
-
-function toSvgPath(pts: { x: number; y: number }[], closed: boolean): string {
-  return (
-    'M' +
-    pts
-      .map((p) => `${Math.round(p.x * 10) / 10} ${Math.round(p.y * 10) / 10}`)
-      .join('L') +
-    (closed ? 'Z' : '')
-  );
-}
 
 /* ==================== BENTO CARD 1: SUPPLIER QUOTE COMPARISON ==================== */
 const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
@@ -345,219 +309,7 @@ const AnimatedTeamVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   );
 };
 
-/* ==================== BENTO CARD 4: WHATSAPP & +5D DELAY WORKFLOW ==================== */
-const AnimatedWorkflowNodesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
-  const phase = useCycleStep(3, 2300);
-
-  return (
-    <div className="w-full max-w-[400px] flex flex-col items-center">
-      {/* Node 1: Trigger */}
-      <div
-        className={`w-full rounded-[12px] bg-white/95 backdrop-blur-xs p-3.5 transition-all duration-300 ${
-          phase === 0
-            ? 'ring-1 ring-[#c8231c]/45 shadow-[0_10px_28px_rgba(200,35,28,0.12)]'
-            : 'ring-1 ring-black/[0.08] shadow-[0_8px_22px_rgba(13,15,18,0.08)]'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-7 h-7 rounded-[8px] bg-[#0d0f12] text-white grid place-items-center shrink-0">
-              <AlertTriangle className="w-3.5 h-3.5" />
-            </span>
-            <span className="text-[13px] font-semibold text-[#0d0f12] truncate">
-              {lang === 'en' ? 'Part overdue > 5 days' : 'Pedido con retraso (+5 días)'}
-            </span>
-          </div>
-          <span className="font-data text-[11px] font-semibold text-[#c8231c] bg-[#fef2f2] px-2 py-0.5 rounded-full shrink-0">
-            7d
-          </span>
-        </div>
-        <div className="mt-1.5 pl-9.5 text-[12px] text-[#69707b] truncate">
-          9043 LMN · AutoParts Iberia · {lang === 'en' ? 'Water pump' : 'Bomba de agua'}
-        </div>
-      </div>
-
-      {/* Vertical Connector */}
-      <div className="h-5 w-px bg-[#111315]/20 relative">
-        <span
-          className={`absolute left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#1d4ed8] transition-all duration-500 ${
-            phase === 1 ? 'top-3 opacity-100' : 'top-0 opacity-0'
-          }`}
-        />
-      </div>
-
-      {/* Node 2: Action */}
-      <div
-        className={`w-full rounded-[12px] bg-white/95 backdrop-blur-xs p-3.5 transition-all duration-300 ${
-          phase >= 1
-            ? 'ring-1 ring-[#15803d]/35 shadow-[0_12px_30px_rgba(13,15,18,0.10)]'
-            : 'ring-1 ring-black/[0.08] shadow-[0_8px_22px_rgba(13,15,18,0.08)]'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-7 h-7 rounded-[8px] bg-[#15803d] text-white grid place-items-center shrink-0">
-              <MessageSquare className="w-3.5 h-3.5" />
-            </span>
-            <span className="text-[13px] font-semibold text-[#0d0f12] truncate">
-              {lang === 'en' ? 'Open WhatsApp follow-up' : 'Reclamar o avisar por WhatsApp'}
-            </span>
-          </div>
-          <span
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all duration-300 ${
-              phase === 2
-                ? 'bg-[#eefbf3] text-[#15803d]'
-                : 'bg-[#f3f4f6] text-[#69707b]'
-            }`}
-          >
-            {phase === 2
-              ? lang === 'en'
-                ? '✓ Ready in 1 click'
-                : '✓ Listo en 1 clic'
-              : lang === 'en'
-              ? 'Template filled'
-              : 'Plantilla lista'}
-          </span>
-        </div>
-        <p className="mt-2 pl-9.5 text-[12px] text-[#69707b] leading-snug">
-          {lang === 'en'
-            ? '“Hi AutoParts Iberia, checking ETA for electric water pump (9043 LMN)...”'
-            : '“Hola AutoParts Iberia, consultamos por la bomba de agua del 9043 LMN...”'}
-        </p>
-      </div>
-    </div>
-  );
-};
-
-/* ==================== BENTO CARD 5: LIVE 18-ZONE SCHEMATIC & 0.5 BLEND ==================== */
-const AnimatedBodyworkVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
-  const step = useCycleStep(3, 2200);
-
-  const litSet = useMemo(() => {
-    const s = new Set<string>(['aleta-del-izq']);
-    if (step >= 1) s.add('paragolpes-del');
-    if (step >= 2) s.add('puerta-del-izq');
-    return s;
-  }, [step]);
-
-  const { panels, glassLines } = useMemo(() => {
-    const outPanels: { key: string; id: string; d: string }[] = [];
-    for (const id of ZONAS_DIBUJO) {
-      const z = DIB.zonas[id];
-      z.formas.forEach((f, idx) => {
-        if (inTopViewBox(f)) {
-          outPanels.push({ key: `${id}-${idx}`, id, d: toSvgPath(f, true) });
-        }
-      });
-    }
-    const outGlass: { key: string; d: string }[] = [];
-    DIB.deco.forEach((d, idx) => {
-      if ('pts' in d && inTopViewBox(d.pts)) {
-        outGlass.push({ key: `g-${idx}`, d: toSvgPath(d.pts, d.cerrado) });
-      }
-    });
-    return { panels: outPanels, glassLines: outGlass };
-  }, []);
-
-  const rows = [
-    {
-      nameEs: 'Aleta del. izquierda',
-      nameEn: 'Front left fender',
-      opEs: 'SUST · PINT',
-      opEn: 'REPL · PAINT',
-    },
-    {
-      nameEs: 'Paragolpes delantero',
-      nameEn: 'Front bumper',
-      opEs: 'REP · PINT',
-      opEn: 'REP · PAINT',
-    },
-    {
-      nameEs: 'Puerta del. izquierda',
-      nameEn: 'Front left door',
-      opEs: 'DIFUM · 0,5',
-      opEn: 'BLEND · 0.5',
-    },
-  ];
-
-  const runningTotal = step === 0 ? '1' : step === 1 ? '2' : lang === 'en' ? '2.5' : '2,5';
-
-  return (
-    <div className="w-full max-w-[540px] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-      <div className="sm:col-span-6 rounded-[12px] bg-white/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_12px_30px_rgba(13,15,18,0.10)] p-3.5">
-        <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#69707b] mb-2">
-          <span>{lang === 'en' ? '18-zone schematic' : 'Esquema 18 zonas'}</span>
-          <span className="font-data text-[#1d4ed8] tabular">
-            {runningTotal} {lang === 'en' ? 'panels' : 'piezas'}
-          </span>
-        </div>
-        <svg viewBox="194 218 616 264" className="w-full h-auto block" aria-hidden="true">
-          {panels.map((p) => {
-            const lit = litSet.has(p.id);
-            return (
-              <path
-                key={p.key}
-                d={p.d}
-                fill={lit ? 'rgba(29, 78, 216, 0.16)' : '#ffffff'}
-                stroke={lit ? '#1d4ed8' : '#111315'}
-                strokeWidth={lit ? '1.6' : '0.95'}
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-                style={{ transition: 'fill 260ms ease, stroke 260ms ease' }}
-              />
-            );
-          })}
-          {glassLines.map((g) => (
-            <path
-              key={g.key}
-              d={g.d}
-              fill="#f3f4f6"
-              stroke="#98a0ab"
-              strokeWidth="0.85"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-        </svg>
-      </div>
-
-      <div className="sm:col-span-6 rounded-[12px] bg-white/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_12px_30px_rgba(13,15,18,0.10)] p-3.5 space-y-2">
-        <div className="flex items-center justify-between pb-1.5 border-b border-[#eff1f4]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#69707b]">
-            {lang === 'en' ? 'A4 Bay sheet' : 'Hoja A4 imprimible'}
-          </span>
-          <span className="font-data text-[11px] text-[#0d0f12] font-semibold">
-            6612 HVB
-          </span>
-        </div>
-        <div className="space-y-1.5">
-          {rows.map((r, idx) => {
-            const visible = idx <= step;
-            return (
-              <div
-                key={r.nameEs}
-                className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[8px] text-[11.5px] transition-all duration-300 ${
-                  visible
-                    ? 'bg-[#f7f8fa] opacity-100 translate-y-0'
-                    : 'bg-transparent opacity-30'
-                }`}
-              >
-                <span className="font-medium text-[#0d0f12] truncate">
-                  {idx + 1}. {lang === 'en' ? r.nameEn : r.nameEs}
-                </span>
-                <span className="font-data text-[10.5px] font-semibold text-[#1e40af] whitespace-nowrap shrink-0">
-                  {lang === 'en' ? r.opEn : r.opEs}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-/* ==================== BENTO CARD 6: 5-SECOND INSTANT SEARCH (REPLACES ERP CARD) ==================== */
+/* ==================== BENTO CARD 4: 5-SECOND INSTANT SEARCH ==================== */
 const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   const queries = useMemo(
     () => [
@@ -599,9 +351,9 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   const current = queries[idx];
 
   return (
-    <div className="w-full max-w-[285px] rounded-[12px] bg-white/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_12px_32px_rgba(13,15,18,0.10)] p-4 space-y-3">
+    <div className="w-full max-w-[420px] rounded-[12px] bg-white ring-1 ring-black/[0.08] shadow-[0_10px_28px_rgba(13,15,18,0.08)] p-4 space-y-3">
       {/* Real TopBar pill search bar */}
-      <div className="h-9 px-3 rounded-full bg-[#f3f4f6] ring-1 ring-[#1d4ed8]/30 flex items-center gap-2">
+      <div className="h-9 px-3.5 rounded-full bg-[#f3f4f6] ring-1 ring-[#1d4ed8]/30 flex items-center gap-2">
         <Search className="w-3.5 h-3.5 text-[#1d4ed8] shrink-0" />
         <span className="text-[12.5px] font-medium text-[#0d0f12] truncate">
           {current.q}
@@ -614,19 +366,19 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
       {/* Instant Matched Card */}
       <div
         key={idx}
-        className="rounded-[8px] bg-[#f7f8fa] ring-1 ring-black/[0.06] p-3 space-y-2 animate-fade-in"
+        className="rounded-[8px] bg-[#f7f8fa] ring-1 ring-black/[0.06] p-3.5 space-y-2 animate-fade-in"
       >
         <div className="flex items-center justify-between gap-2">
           <Matricula valor={current.plate} tamano="sm" />
-          <span className="px-2 py-0.5 rounded-full bg-[#eff4ff] text-[#1e40af] text-[10.5px] font-semibold whitespace-nowrap">
+          <span className="px-2.5 py-0.5 rounded-full bg-[#eff4ff] text-[#1e40af] text-[10.5px] font-semibold whitespace-nowrap">
             {lang === 'en' ? current.badgeEn : current.badgeEs}
           </span>
         </div>
-        <div>
-          <div className="text-[12.5px] font-semibold text-[#0d0f12] truncate">
+        <div className="flex items-baseline justify-between gap-3">
+          <div className="text-[13px] font-semibold text-[#0d0f12] truncate">
             {lang === 'en' ? current.titleEn : current.titleEs}
           </div>
-          <div className="text-[11px] font-data text-[#69707b] mt-0.5 truncate">
+          <div className="text-[11.5px] font-data text-[#69707b] shrink-0">
             {lang === 'en' ? current.metaEn : current.metaEs}
           </div>
         </div>
@@ -687,8 +439,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </span>
             <h2 className="text-[30px] sm:text-[42px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.09] balance">
               {lang === 'en'
-                ? 'Logging and finding parts used to cost half an hour. Now it takes three clear steps.'
-                : 'Anotar y buscar piezas robaba media hora cada día. Ahora son tres pasos claros.'}
+                ? 'From loose paperwork to one clear screen — 5× faster in three steps.'
+                : 'Del papel suelto a una sola pantalla — 5× más rápido en tres pasos.'}
             </h2>
           </div>
 
@@ -737,19 +489,11 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               </div>
             </div>
 
-            {/* Right Column: Aesthetic Studio Desktop Stage */}
-            <div
-              className="lg:col-span-7 rounded-[16px] ring-1 ring-black/[0.08] p-5 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[430px] relative overflow-hidden bg-cover bg-center"
-              style={{ backgroundImage: `url(${desktopBackdrop})` }}
-            >
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/30 via-white/10 to-[#1d4ed8]/[0.08]"
-                aria-hidden="true"
-              />
-
+            {/* Right Column: Clean Soft-Gray Stage */}
+            <div className="lg:col-span-7 rounded-[16px] bg-[#f3f4f6] ring-1 ring-black/[0.06] p-5 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[430px] relative overflow-hidden">
               {/* Subtle top stage tag */}
               <div className="relative z-10 flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[#3e434b]">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs ring-1 ring-black/[0.07] text-[#0d0f12] shadow-xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white ring-1 ring-black/[0.07] text-[#0d0f12] shadow-2xs">
                   <span className="font-data text-[#1d4ed8]">0{activeStep + 1}</span>
                   <span>
                     {activeStep === 0
@@ -765,7 +509,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                       : 'Hoja A4 y WhatsApp'}
                   </span>
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-white/80 backdrop-blur-xs font-data text-[11px] text-[#3e434b]">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/90 ring-1 ring-black/[0.05] font-data text-[11px] text-[#525866]">
                   {lang === 'en' ? 'Real UI' : 'Interfaz real'}
                 </span>
               </div>
@@ -1046,7 +790,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
         </div>
       </section>
 
-      {/* PART 2: ASYMMETRIC ANIMATED BENTO GRID ([2+1], [1+2], [2+1]) */}
+      {/* PART 2: FOCUSED 4-CARD ANIMATED BENTO GRID ([2+1], [1+2]) */}
       <section className="border-t border-[#eff1f4] py-16 sm:py-24">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -1071,17 +815,13 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </button>
           </div>
 
-          {/* 3-Column Bento Grid — Aesthetic Studio Backdrops, Zero Flat Gray, Zero ERP Card */}
+          {/* Balanced 4-Card Bento Grid — Clean Soft-Gray Stages */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {/* Row 1, Left (col-span-2): Supplier Quote Comparison */}
             <article className="lg:col-span-2 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <BackdropWell
-                position="left center"
-                tint="from-white/30 via-transparent to-[#1d4ed8]/[0.08]"
-                className="p-5 sm:p-6 min-h-[260px]"
-              >
+              <StageWell className="p-5 sm:p-6 min-h-[260px]">
                 <AnimatedQuotesVisual lang={lang} />
-              </BackdropWell>
+              </StageWell>
               <div className="px-4 pt-5 pb-4 space-y-1">
                 <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#111315]">
                   {lang === 'en' ? 'Live supplier comparison' : 'Comparativa real de recambistas'}
@@ -1096,13 +836,9 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
 
             {/* Row 1, Right (col-span-1): Bay Location & Key Tag */}
             <article className="lg:col-span-1 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <BackdropWell
-                position="right top"
-                tint="from-[#eff4ff]/45 via-white/15 to-[#0d0f12]/[0.05]"
-                className="p-5 sm:p-6 min-h-[260px]"
-              >
+              <StageWell className="p-5 sm:p-6 min-h-[260px]">
                 <AnimatedBayVisual lang={lang} />
-              </BackdropWell>
+              </StageWell>
               <div className="px-4 pt-5 pb-4 space-y-1">
                 <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#111315]">
                   {lang === 'en' ? 'Bay & key location' : 'Ubicación y llaves'}
@@ -1117,13 +853,9 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
 
             {/* Row 2, Left (col-span-1): Technician Load */}
             <article className="lg:col-span-1 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <BackdropWell
-                position="center bottom"
-                tint="from-white/35 via-[#f3f4f6]/15 to-[#1d4ed8]/[0.08]"
-                className="p-5 sm:p-6 min-h-[260px]"
-              >
+              <StageWell className="p-5 sm:p-6 min-h-[260px]">
                 <AnimatedTeamVisual lang={lang} />
-              </BackdropWell>
+              </StageWell>
               <div className="px-4 pt-5 pb-4 space-y-1">
                 <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#111315]">
                   {lang === 'en' ? 'Team panel balance' : 'Reparto por técnico'}
@@ -1136,57 +868,11 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               </div>
             </article>
 
-            {/* Row 2, Right (col-span-2): Automated WhatsApp & Delay Alerts */}
+            {/* Row 2, Right (col-span-2): 5-Second Instant Search */}
             <article className="lg:col-span-2 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <BackdropWell
-                position="right center"
-                tint="from-white/25 via-transparent to-[#15803d]/[0.07]"
-                className="p-5 sm:p-6 min-h-[260px]"
-              >
-                <AnimatedWorkflowNodesVisual lang={lang} />
-              </BackdropWell>
-              <div className="px-4 pt-5 pb-4 space-y-1">
-                <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#111315]">
-                  {lang === 'en' ? 'Delay alerts & WhatsApp updates' : 'Alertas de retraso y WhatsApp'}
-                </h3>
-                <p className="text-[14px] text-[#69707b] leading-relaxed">
-                  {lang === 'en'
-                    ? 'Parts waiting over 5 days flag automatically, with pre-filled WhatsApp messages for suppliers and clients.'
-                    : 'Detecta automáticamente pedidos con más de 5 días y abre WhatsApp con el mensaje ya redactado para proveedor o cliente.'}
-                </p>
-              </div>
-            </article>
-
-            {/* Row 3, Left (col-span-2): Live 18-Zone Bodywork Schematic */}
-            <article className="lg:col-span-2 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <BackdropWell
-                position="center"
-                tint="from-white/30 via-white/10 to-[#1d4ed8]/[0.08]"
-                className="p-5 sm:p-6 min-h-[260px]"
-              >
-                <AnimatedBodyworkVisual lang={lang} />
-              </BackdropWell>
-              <div className="px-4 pt-5 pb-4 space-y-1">
-                <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#111315]">
-                  {lang === 'en' ? '18-zone bodywork & A4 sheets' : 'Esquema de 18 zonas y hoja A4'}
-                </h3>
-                <p className="text-[14px] text-[#69707b] leading-relaxed">
-                  {lang === 'en'
-                    ? 'Mark repair, replace, paint, blend, or polish directly on the schematic and print a clean single-page A4 sheet.'
-                    : 'Marca reparar, sustituir, pintar, difuminar o pulir sobre el dibujo del coche e imprime una hoja A4 limpia para el taller.'}
-                </p>
-              </div>
-            </article>
-
-            {/* Row 3, Right (col-span-1): 5-Second Instant Search (replaces ERP card) */}
-            <article className="lg:col-span-1 rounded-[16px] bg-white ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <BackdropWell
-                position="left bottom"
-                tint="from-[#eff4ff]/35 via-white/15 to-[#1d4ed8]/[0.09]"
-                className="p-5 sm:p-6 min-h-[260px]"
-              >
+              <StageWell className="p-5 sm:p-6 min-h-[260px]">
                 <AnimatedInstantSearchVisual lang={lang} />
-              </BackdropWell>
+              </StageWell>
               <div className="px-4 pt-5 pb-4 space-y-1">
                 <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#111315]">
                   {lang === 'en' ? 'Find any part in 5 seconds' : 'Encuentra cualquier pieza en 5 seg'}
