@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
+import bielaSketch from '../assets/biela-sketch.webp';
 import { Lang } from '../types/bielify';
 
 interface WorkshopHubSectionProps {
@@ -7,45 +8,51 @@ interface WorkshopHubSectionProps {
 
 /* ==================== REAL-WORLD WORKSHOP TOOL & APP MARKS ==================== */
 
-const AudatexMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
-    <rect width="28" height="28" rx="7" fill="url(#audatexGrad)" />
-    <path
-      d="M14 5.5L21.5 21.5H17.9L16.35 17.95H11.65L10.1 21.5H6.5L14 5.5ZM15.2 15.1L14 12.15L12.8 15.1H15.2Z"
-      fill="#FFFFFF"
-    />
-    <defs>
-      <linearGradient id="audatexGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#1D4ED8" />
-        <stop offset="1" stopColor="#0F2C7A" />
-      </linearGradient>
-    </defs>
-  </svg>
-);
+const AudatexMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => {
+  const gradId = useId();
+  return (
+    <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+      <rect width="28" height="28" rx="7" fill={`url(#${gradId})`} />
+      <path
+        d="M14 5.5L21.5 21.5H17.9L16.35 17.95H11.65L10.1 21.5H6.5L14 5.5ZM15.2 15.1L14 12.15L12.8 15.1H15.2Z"
+        fill="#FFFFFF"
+      />
+      <defs>
+        <linearGradient id={gradId} x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#1D4ED8" />
+          <stop offset="1" stopColor="#0F2C7A" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+};
 
-const GtMotiveMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
-    <rect width="28" height="28" rx="7" fill="url(#gtmGrad)" />
-    <text
-      x="14"
-      y="18.2"
-      textAnchor="middle"
-      fill="#FFFFFF"
-      fontFamily="Outfit, system-ui, sans-serif"
-      fontWeight="800"
-      fontSize="12.5"
-      letterSpacing="-0.4"
-    >
-      GT
-    </text>
-    <defs>
-      <linearGradient id="gtmGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#F97316" />
-        <stop offset="1" stopColor="#C2410C" />
-      </linearGradient>
-    </defs>
-  </svg>
-);
+const GtMotiveMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => {
+  const gradId = useId();
+  return (
+    <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+      <rect width="28" height="28" rx="7" fill={`url(#${gradId})`} />
+      <text
+        x="14"
+        y="18.2"
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontFamily="Outfit, system-ui, sans-serif"
+        fontWeight="800"
+        fontSize="12.5"
+        letterSpacing="-0.4"
+      >
+        GT
+      </text>
+      <defs>
+        <linearGradient id={gradId} x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#F97316" />
+          <stop offset="1" stopColor="#C2410C" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+};
 
 const WhatsAppMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
   <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
@@ -138,26 +145,29 @@ const OrdersBoxMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7'
   </svg>
 );
 
-const BodyworkBlueprintMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
-  <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
-    <rect width="28" height="28" rx="7" fill="url(#bpGrad)" />
-    <path
-      d="M7 11.5C7 9.8 8.3 8.6 10.1 8.4L14 8L17.9 8.4C19.7 8.6 21 9.8 21 11.5V16.8C21 18.5 19.6 19.8 17.8 19.9L14 20.2L10.2 19.9C8.4 19.8 7 18.5 7 16.8V11.5Z"
-      fill="#FFFFFF"
-      fillOpacity="0.16"
-      stroke="#FFFFFF"
-      strokeWidth="1.4"
-    />
-    <rect x="9.6" y="10.8" width="8.8" height="6.4" rx="2" fill="#93C5FD" fillOpacity="0.45" stroke="#FFFFFF" strokeWidth="1.1" />
-    <path d="M7.2 11.5H10V16.8H7.2" fill="#38BDF8" fillOpacity="0.7" />
-    <defs>
-      <linearGradient id="bpGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#4F46E5" />
-        <stop offset="1" stopColor="#312E81" />
-      </linearGradient>
-    </defs>
-  </svg>
-);
+const BodyworkBlueprintMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => {
+  const gradId = useId();
+  return (
+    <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
+      <rect width="28" height="28" rx="7" fill={`url(#${gradId})`} />
+      <path
+        d="M7 11.5C7 9.8 8.3 8.6 10.1 8.4L14 8L17.9 8.4C19.7 8.6 21 9.8 21 11.5V16.8C21 18.5 19.6 19.8 17.8 19.9L14 20.2L10.2 19.9C8.4 19.8 7 18.5 7 16.8V11.5Z"
+        fill="#FFFFFF"
+        fillOpacity="0.16"
+        stroke="#FFFFFF"
+        strokeWidth="1.4"
+      />
+      <rect x="9.6" y="10.8" width="8.8" height="6.4" rx="2" fill="#93C5FD" fillOpacity="0.45" stroke="#FFFFFF" strokeWidth="1.1" />
+      <path d="M7.2 11.5H10V16.8H7.2" fill="#38BDF8" fillOpacity="0.7" />
+      <defs>
+        <linearGradient id={gradId} x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#4F46E5" />
+          <stop offset="1" stopColor="#312E81" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+};
 
 const CalendarAppMark: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (
   <svg viewBox="0 0 28 28" className={className} fill="none" aria-hidden="true">
@@ -540,15 +550,17 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
                 })}
               </div>
 
-              {/* Central Bielify Core Tile */}
+              {/* Central Bielify Core Tile — Option 3 Technical Biela Sketch */}
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-                <div className="w-[128px] h-[128px] rounded-[24px] bg-white border border-black/[0.09] shadow-[0_14px_40px_-10px_rgba(15,23,42,0.14),0_2px_6px_rgba(15,23,42,0.05)] flex flex-col items-center justify-center gap-1.5">
-                  <span className="font-logo text-[23px] tracking-[0.01em] text-[#111315] leading-none">
-                    BIELIFY
-                  </span>
-                  <span className="text-[10.5px] font-semibold tracking-[0.06em] uppercase text-[#69707b]">
-                    {lang === 'en' ? '1 screen' : '1 pantalla'}
-                  </span>
+                <div
+                  className="w-[128px] h-[128px] rounded-[24px] bg-white border border-black/[0.09] shadow-[0_14px_40px_-10px_rgba(15,23,42,0.14),0_2px_6px_rgba(15,23,42,0.05)] p-2.5 grid place-items-center overflow-hidden"
+                  title="BIELIFY"
+                >
+                  <img
+                    src={bielaSketch}
+                    alt="BIELIFY"
+                    className="w-full h-full object-contain select-none pointer-events-none"
+                  />
                 </div>
               </div>
 
@@ -612,13 +624,15 @@ export const WorkshopHubSection: React.FC<WorkshopHubSectionProps> = ({ lang }) 
 
               <div className="flex flex-col items-center">
                 <div className="w-px h-6 bg-gradient-to-b from-black/10 to-black/25" />
-                <div className="px-6 py-4 rounded-[20px] bg-white border border-black/[0.09] shadow-[0_10px_30px_-8px_rgba(15,23,42,0.12)] text-center">
-                  <div className="font-logo text-[20px] tracking-[0.01em] text-[#111315] leading-none">
-                    BIELIFY
-                  </div>
-                  <div className="text-[10px] font-semibold tracking-[0.06em] uppercase text-[#69707b] mt-1">
-                    {lang === 'en' ? 'Everything in 1 screen' : 'Todo en 1 pantalla'}
-                  </div>
+                <div
+                  className="w-[96px] h-[96px] rounded-[20px] bg-white border border-black/[0.09] shadow-[0_10px_30px_-8px_rgba(15,23,42,0.12)] p-2 grid place-items-center overflow-hidden"
+                  title="BIELIFY"
+                >
+                  <img
+                    src={bielaSketch}
+                    alt="BIELIFY"
+                    className="w-full h-full object-contain select-none pointer-events-none"
+                  />
                 </div>
                 <div className="w-px h-6 bg-gradient-to-b from-black/25 to-black/10" />
               </div>
