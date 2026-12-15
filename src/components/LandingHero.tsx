@@ -37,7 +37,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   const [tick, setTick] = useState(0);
 
   // Interactive states inside the live mini-app (can be clicked manually or triggered by auto-demo)
-  const [selectedQuote, setSelectedQuote] = useState<0 | 1>(0);
+  const [selectedQuote, setSelectedQuote] = useState<0 | 1 | 2>(0);
   const [partOrdered, setPartOrdered] = useState(false);
   const [orderReceived, setOrderReceived] = useState(false);
   const [sheetPreviewLit, setSheetPreviewLit] = useState(false);
@@ -60,7 +60,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     if (userPaused) return;
     if (tick === 0) {
       setActiveTab('inspecciones');
-      setSelectedQuote(1);
+      setSelectedQuote(2);
       setPartOrdered(false);
     } else if (tick === 1) {
       setActiveTab('inspecciones');
@@ -146,39 +146,43 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             )}
           </h1>
 
-          <p className="mt-6 max-w-[650px] mx-auto text-[16px] sm:text-[18.5px] text-[#69707b] leading-[1.55] font-normal">
+          <p className="mt-6 max-w-[680px] mx-auto text-[16px] sm:text-[18.5px] text-[#69707b] leading-[1.55] font-normal">
             {lang === 'en'
-              ? 'Move from loose paperwork to one clear screen — 5× faster. Compare real supplier quotes with VAT, track every ordered part, and keep every active car in sight.'
-              : 'Pasa del papel suelto a una sola pantalla — 5× más rápido. Compara precios reales de recambistas con IVA, controla cada pedido y ten cada coche activo a la vista.'}
+              ? 'Save on one part and the month of software has already paid for itself. Compare supplier quotes, manage work orders, and keep your existing invoicing software.'
+              : 'Ahorra en una sola pieza y el mes de software ya está pagado. Compara precios de recambistas, controla las órdenes de trabajo y mantén tu programa de facturación.'}
           </p>
 
           {/* Dual Large Pill CTA Buttons */}
           <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <button
               type="button"
-              onClick={onEnterApp}
+              onClick={onOpenSignUp}
               className="inline-flex items-center justify-center gap-2.5 h-13 sm:h-14 px-8 rounded-full bg-[#111315] hover:bg-[#23272e] text-white text-[15.5px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(13,15,18,0.12)] transition-all cursor-pointer whitespace-nowrap"
             >
               <span>
-                {lang === 'en' ? 'Try interactive demo' : 'Probar demo interactiva'}
+                {lang === 'en'
+                  ? "Free month + we'll help you set it up"
+                  : 'Mes gratis + te ayudamos a configurarlo'}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
             <button
               type="button"
-              onClick={onOpenSignUp}
+              onClick={onEnterApp}
               className="inline-flex items-center justify-center gap-2 h-13 sm:h-14 px-8 rounded-full bg-white hover:bg-[#f7f8fa] text-[#111315] text-[15.5px] font-semibold border border-[#d9dce1] shadow-[0_1px_3px_rgba(13,15,18,0.05)] transition-all cursor-pointer whitespace-nowrap"
             >
-              <span>{lang === 'en' ? 'Create workshop account' : 'Crear cuenta de taller'}</span>
+              <span>
+                {lang === 'en' ? 'Try live demo (no sign-up)' : 'Probar demo sin registro'}
+              </span>
             </button>
           </div>
 
           {/* Quiet Reassurance Line */}
           <p className="mt-4 text-[12.5px] text-[#69707b]">
             {lang === 'en'
-              ? 'Free interactive demo · One flat €19/mo plan · Works in browser on Mac, Windows, tablet & mobile'
-              : 'Demo gratis sin tarjeta · Un solo plan de 19 €/mes · Funciona en Mac, PC, tablet y móvil'}
+              ? 'Works alongside your accounting software · 30-day free Pro trial · Basic €19 / Pro €39'
+              : 'Funciona junto a tu programa de facturación · 30 días gratis en Pro · Basic 19 € / Pro 39 €'}
           </p>
         </div>
 
@@ -377,8 +381,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                             </div>
                           </div>
 
-                          <div className="lg:col-span-6 space-y-2">
-                            {/* Quote 1 */}
+                          <div className="lg:col-span-6 space-y-1.5">
+                            {/* Quote 1 — Best Price */}
                             <button
                               type="button"
                               onClick={() => {
@@ -386,10 +390,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                                 setSelectedQuote(0);
                                 setPartOrdered(false);
                               }}
-                              className={`w-full px-3 py-2.5 rounded-[8px] flex items-center justify-between gap-2 text-left transition-all duration-200 cursor-pointer ${
+                              className={`w-full px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 text-left transition-all duration-200 cursor-pointer ${
                                 selectedQuote === 0
                                   ? 'bg-white ring-1 ring-[#1d4ed8] shadow-[0_2px_10px_rgba(29,78,216,0.10)]'
-                                  : 'bg-[#f7f8fa] ring-1 ring-black/[0.05] hover:bg-[#f3f4f6]'
+                                  : 'bg-white ring-1 ring-black/[0.06] hover:bg-[#f7f8fa]'
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
@@ -424,7 +428,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                               </div>
                             </button>
 
-                            {/* Quote 2 */}
+                            {/* Quote 2 — Mid */}
                             <button
                               type="button"
                               onClick={() => {
@@ -435,13 +439,59 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                               className={`w-full px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 text-left transition-all duration-200 cursor-pointer ${
                                 selectedQuote === 1
                                   ? 'bg-white ring-1 ring-[#1d4ed8] shadow-[0_2px_10px_rgba(29,78,216,0.10)]'
-                                  : 'bg-[#f7f8fa] ring-1 ring-black/[0.04] hover:bg-[#f3f4f6]'
+                                  : 'bg-white ring-1 ring-black/[0.06] hover:bg-[#f7f8fa]'
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 <span
                                   className={`w-3.5 h-3.5 rounded-full border-2 shrink-0 transition-colors ${
                                     selectedQuote === 1
+                                      ? 'border-[#1d4ed8] bg-[#1d4ed8] shadow-[inset_0_0_0_2px_white]'
+                                      : 'border-[#d0d5dd] bg-white'
+                                  }`}
+                                />
+                                <div className="min-w-0">
+                                  <div className="text-[12.5px] font-medium text-[#3e434b] truncate">
+                                    AutoParts Iberia
+                                  </div>
+                                  <div className="text-[10.5px] text-[#98a0ab] font-data">
+                                    -13,5% dto.
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex items-center justify-end gap-2.5 shrink-0">
+                                <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap shrink-0">
+                                  +33,88 €
+                                </span>
+                                <div className="text-right shrink-0 min-w-[82px]">
+                                  <div className="font-data text-[12.5px] font-medium text-[#3e434b] tabular">
+                                    465,85 €
+                                  </div>
+                                  <div className="font-data text-[10.5px] text-[#98a0ab] tabular">
+                                    385,00 € {lang === 'en' ? 'net' : 'sin IVA'}
+                                  </div>
+                                </div>
+                              </div>
+                            </button>
+
+                            {/* Quote 3 — Highest */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUserPaused(true);
+                                setSelectedQuote(2);
+                                setPartOrdered(false);
+                              }}
+                              className={`w-full px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 text-left transition-all duration-200 cursor-pointer ${
+                                selectedQuote === 2
+                                  ? 'bg-white ring-1 ring-[#1d4ed8] shadow-[0_2px_10px_rgba(29,78,216,0.10)]'
+                                  : 'bg-white ring-1 ring-black/[0.06] hover:bg-[#f7f8fa]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span
+                                  className={`w-3.5 h-3.5 rounded-full border-2 shrink-0 transition-colors ${
+                                    selectedQuote === 2
                                       ? 'border-[#1d4ed8] bg-[#1d4ed8] shadow-[inset_0_0_0_2px_white]'
                                       : 'border-[#d0d5dd] bg-white'
                                   }`}
@@ -494,7 +544,16 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                               )}
                             </button>
                             <span className="font-data text-[10.5px] text-[#69707b] tabular">
-                              {selectedQuote === 0 ? '431,97 €' : '498,33 €'}
+                              {selectedQuote === 0
+                                ? '431,97 €'
+                                : selectedQuote === 1
+                                ? '465,85 €'
+                                : '498,33 €'}
+                            </span>
+                            <span className="text-[10.5px] font-medium text-[#15803d] text-right leading-tight">
+                              {lang === 'en'
+                                ? 'Saves €66.36 — pays for 3+ months'
+                                : 'Ahorras 66,36 € — paga 3+ meses'}
                             </span>
                           </div>
                         </div>
@@ -752,6 +811,52 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </div>
             ))}
           </div>
+        </div>
+
+        {/* 3 Core Positioning Arguments from Workshop Sales Playbook */}
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            {
+              title:
+                lang === 'en'
+                  ? 'Save on one part — pay for the month'
+                  : 'Ahorra en una pieza — paga el mes',
+              body:
+                lang === 'en'
+                  ? 'Enter 3+ supplier prices for the same part and see the best discount immediately. Your first order covers the subscription.'
+                  : 'Introduce varios precios para la misma pieza y detecta al instante el mejor descuento. El primer pedido ya amortiza la cuota.',
+            },
+            {
+              title:
+                lang === 'en'
+                  ? 'Every car in the bay, zero guesswork'
+                  : 'Cada coche en el taller, sin memoria ni folios',
+              body:
+                lang === 'en'
+                  ? 'Intake inspection, damage diagram, parts, technician work order, and completion — all inside one vehicle record.'
+                  : 'Recepción, esquema de daños, recambios, orden para el técnico y entrega — todo unido en la ficha del coche.',
+            },
+            {
+              title:
+                lang === 'en'
+                  ? 'Works alongside your accounting'
+                  : 'Funciona junto a tu facturación actual',
+              body:
+                lang === 'en'
+                  ? 'Nothing to change — keep the invoicing software you already use and bring clear daily order to how you handle cars.'
+                  : 'No cambies tu programa de facturas — Bielify ordena el día a día del taller y exporta resúmenes listos para tu gestoría.',
+            },
+          ].map((arg) => (
+            <div
+              key={arg.title}
+              className="rounded-[16px] bg-white ring-1 ring-black/[0.08] px-5 py-5 space-y-1.5"
+            >
+              <h3 className="font-heading text-[16px] font-semibold tracking-[-0.02em] text-[#111315] leading-snug">
+                {arg.title}
+              </h3>
+              <p className="text-[13.5px] text-[#525866] leading-relaxed">{arg.body}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

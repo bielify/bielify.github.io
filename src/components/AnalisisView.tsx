@@ -24,6 +24,8 @@ import {
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido } from '../types/bielify';
 import { Matricula } from './Matricula';
 import { PiezasPorMes } from './PiezasPorMes';
+import { PayrollSection } from './PayrollSection';
+import { SupplierSavingsCard } from './SupplierSavingsCard';
 
 interface AnalisisViewProps {
   pedidos: Pedido[];
@@ -859,6 +861,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         </section>
       </div>
 
+      {/* SECTION 2B: Best-Price Supplier Win Rate & Subscription ROI */}
+      <SupplierSavingsCard
+        inspecciones={inspecciones}
+        pedidos={scopedPedidos}
+        lang={lang}
+      />
+
       {/* SECTION 3: Detailed Statistics for Each Supplier (Collapsible) */}
       <section className="tarjeta group overflow-hidden">
         <button
@@ -1237,6 +1246,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           </div>
         ))}
       </section>
+
+      {/* SECTION 4B: Automatic Technician Payroll Calculation & Accountant Export */}
+      <PayrollSection hojas={hojas} lang={lang} />
 
       {/* SECTION 5: Bodywork by Workers (Collapsible) */}
       <section className="tarjeta group overflow-hidden">

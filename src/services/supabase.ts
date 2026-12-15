@@ -445,6 +445,7 @@ function inspToRow(insp: Inspeccion): Record<string, any> {
     fecha_matriculacion: insp.fechaMatriculacion || null,
     creada: insp.creada || null,
     seguro: insp.seguro || null,
+    fotos: insp.fotos && insp.fotos.length > 0 ? insp.fotos : null,
     piezas: insp.piezas || [],
     updated_at: new Date().toISOString(),
   };
@@ -473,6 +474,19 @@ function rowToInsp(r: any): Inspeccion {
     seguro = undefined;
   }
 
+  let fotos: Inspeccion['fotos'];
+  try {
+    const rawFotos =
+      typeof r.fotos === 'string' ? JSON.parse(r.fotos) : r.fotos;
+    if (Array.isArray(rawFotos) && rawFotos.length > 0) {
+      fotos = rawFotos.filter(
+        (f: any) => f && typeof f.dataUrl === 'string' && f.dataUrl.length > 0
+      );
+    }
+  } catch {
+    fotos = undefined;
+  }
+
   return {
     id: String(r.id),
     matricula: r.matricula || '',
@@ -483,6 +497,7 @@ function rowToInsp(r: any): Inspeccion {
     fechaMatriculacion: r.fecha_matriculacion || undefined,
     creada: r.creada || new Date().toISOString().slice(0, 10),
     seguro,
+    fotos,
     piezas: rawPiezas.map((p, idx) => normalizePiezaInsp(p, idx)),
   };
 }

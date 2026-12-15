@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, Check, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, Check, CreditCard, ShieldCheck, Tag } from 'lucide-react';
 import { getPlanPrice, PLANS } from '../data/plans';
 import { formatEur } from '../data/seedData';
 import {
@@ -18,16 +18,59 @@ interface PaymentScreenProps {
   account: WorkshopAccount;
   returnTarget: 'landing' | 'app';
   onBack: () => void;
+  onEnterApp?: () => void;
+  onActivatePlan?: (plan: PlanId, cycle: BillingCycle, promoCode?: string) => void;
 }
+
+const VALID_MEETING_CODES = ['TALLER30', 'VISITA', 'FUNDADOR', 'BIELIFY30', 'DEMO'];
 
 export const PaymentScreen: React.FC<PaymentScreenProps> = ({
   lang,
   onChangeLang,
+  initialPlan,
+  initialCycle,
+  account,
   returnTarget,
   onBack,
+  onEnterApp,
+  onActivatePlan,
 }) => {
-  const planDef = PLANS.pro;
-  const pricing = getPlanPrice('pro', 'monthly');
+  const [selectedPlan, setSelectedPlan] = useState<PlanId>(initialPlan || 'pro');
+  const [cycle, setCycle] = useState<BillingCycle>(initialCycle || 'monthly');
+  const [showPromo, setShowPromo] = useState(false);
+  const [promoCode, setPromoCode] = useState('');
+  const [cardHolder, setCardHolder] = useState(account.workshopName || '');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvc, setCardCvc] = useState('');
+  const [activated, setActivated] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const normalizedPromo = promoCode.trim().toUpperCase();
+  const isPromoValid = normalizedPromo.length >= 4 && (VALID_MEETING_CODES.includes(normalizedPromo) || normalizedPromo.startsWith('TALLER') || normalizedPromo.startsWith('BIELIFY'));
+
+  const selectedDef = PLANS[selectedPlan];
+  const selectedPricing = getPlanPrice(selectedPlan, cycle);
+
+  const handleStartTrial = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (!isPromoValid) {
+      const digits = cardNumber.replace(/\D/g, '');
+      if (digits.length < 12) {
+        setErrorMsg(
+          lang === 'en'
+            ? 'Enter a valid card number to start your free 30-day trial, or enter a meeting/promo code (e.g. VISITA or TALLER30).'
+            : 'Introduce un número de tarjeta válido para empezar tus 30 días gratis, o usa un código de visita/promo (ej. VISITA o TALLER30).'
+        );
+        return;
+      }
+    }
+
+    setActivated(true);
+    onActivatePlan?.(selectedPlan, cycle, isPromoValid ? normalizedPromo : undefined);
+  };
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
@@ -89,131 +132,401 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-10 sm:py-14">
-        <div className="mb-8">
-          <h1 className="text-[28px] sm:text-[36px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-tight">
-            {lang === 'en' ? 'One simple subscription' : 'Una única suscripción'}
-          </h1>
-          <p className="text-[14.5px] text-[var(--muted)] mt-1.5 max-w-2xl">
-            {lang === 'en'
-              ? 'Test everything in the free demo first. When you are ready, one flat monthly plan includes every feature with no limits.'
-              : 'Prueba todo primero en la demo gratuita. Cuando quieras usarlo en tu taller, una sola cuota mensual incluye todas las funciones sin límites.'}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Included features & billing notice */}
-          <div className="lg:col-span-7 space-y-6">
-            <section className="tarjeta p-6 sm:p-7 space-y-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className="inline-flex items-center h-6 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[10.5px] font-semibold tracking-[0.06em] uppercase">
-                    {lang === 'en' ? 'All features included' : 'Todo incluido'}
-                  </span>
-                  <h2 className="text-[22px] font-bold text-[var(--ink)] mt-3">
-                    {lang === 'en' ? planDef.nameEn : planDef.nameEs}
-                  </h2>
-                  <p className="text-[13.5px] text-[var(--muted)] mt-1">
-                    {lang === 'en' ? planDef.audienceEn : planDef.audienceEs}
-                  </p>
-                </div>
-              </div>
-
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--line-soft)]">
-                {planDef.features.map((feat) => (
-                  <li
-                    key={feat.labelEn}
-                    className="flex items-start gap-2.5 text-[13.5px] text-[var(--ink-secondary)]"
-                  >
-                    <span className="w-5 h-5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] grid place-items-center shrink-0 mt-0.5">
-                      <Check className="w-3 h-3" strokeWidth={2.5} />
-                    </span>
-                    <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            {/* Online payment notice */}
-            <section role="note" className="tarjeta p-6 space-y-3">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-[var(--accent)] shrink-0" />
-                <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? 'Online payment: coming soon' : 'Pago online: muy pronto'}
-                </h2>
-              </div>
-              <p className="text-[14px] text-[var(--muted)] leading-relaxed">
-                {lang === 'en'
-                  ? 'You can’t subscribe online yet. We’re finishing the connection with a secure payment provider. Until then, Bielify won’t ask you for card or bank details and won’t charge you anything.'
-                  : 'Todavía no se puede contratar online. Estamos terminando la conexión con un proveedor de pagos seguro. Hasta entonces, Bielify no te pedirá datos de tarjeta ni de banco y no te cobrará nada.'}
-              </p>
-            </section>
+      <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+          <div>
+            <h1 className="text-[28px] sm:text-[36px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-tight">
+              {lang === 'en'
+                ? 'Start your free month on Pro'
+                : 'Empieza tu mes gratis en Pro'}
+            </h1>
+            <p className="text-[14.5px] text-[var(--muted)] mt-1.5 max-w-2xl">
+              {lang === 'en'
+                ? 'Your first 30 days include full Pro features with guided setup. At the end of the trial, pick your plan — if you do nothing, you move to Basic (€19/mo) automatically.'
+                : 'Los primeros 30 días incluyen todas las funciones Pro con ayuda para arrancar. Al terminar el mes eliges plan — si no eliges, pasas a Basic (19 €/mes) automáticamente.'}
+            </p>
           </div>
 
-          {/* Right Column: Flat €20 Summary */}
-          <aside className="lg:col-span-5 lg:sticky lg:top-24 tarjeta p-6 sm:p-7 space-y-5">
-            <div>
-              <div className="text-[12px] text-[var(--muted)]">
-                {lang === 'en' ? 'Monthly summary' : 'Resumen mensual'}
-              </div>
-              <div className="mt-1 flex items-baseline justify-between gap-2">
-                <h2 className="text-[18px] font-bold text-[var(--ink)]">
-                  Bielify · {lang === 'en' ? planDef.nameEn : planDef.nameEs}
-                </h2>
-                <span className="text-[12px] text-[var(--muted)]">
-                  {lang === 'en' ? 'Monthly' : 'Mensual'}
-                </span>
-              </div>
-            </div>
-
-            <div className="py-4 border-y border-[var(--line)] space-y-2.5 text-[13.5px]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--muted)]">
-                  {lang === 'en' ? 'Base monthly fee' : 'Cuota mensual base'}
-                </span>
-                <span className="font-data font-medium text-[var(--ink)] tabular">
-                  {formatEur(pricing.subtotal)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[var(--muted)]">
-                  {lang === 'en' ? 'VAT (21%)' : 'IVA (21 %)'}
-                </span>
-                <span className="font-data font-medium text-[var(--ink)] tabular">
-                  {formatEur(pricing.vat)}
-                </span>
-              </div>
-              <div className="pt-2.5 border-t border-[var(--line-soft)] flex items-baseline justify-between gap-2">
-                <span className="font-semibold text-[var(--ink)]">
-                  {lang === 'en' ? 'Total per month' : 'Total al mes'}
-                </span>
-                <span className="font-data text-[24px] font-bold text-[var(--ink)] tabular">
-                  {formatEur(pricing.total)}
-                </span>
-              </div>
-            </div>
-
+          {/* Monthly / Yearly (2 months free) Toggle */}
+          <div
+            className="inline-flex items-center p-1 rounded-full bg-[var(--surface)] border border-[var(--line)] self-start sm:self-auto shrink-0"
+            role="group"
+            aria-label={lang === 'en' ? 'Billing cycle' : 'Ciclo de facturación'}
+          >
             <button
               type="button"
-              onClick={onBack}
-              className="w-full h-11 px-5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[14px] font-semibold transition-colors cursor-pointer"
+              onClick={() => setCycle('monthly')}
+              className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
+                cycle === 'monthly'
+                  ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                  : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+              }`}
             >
-              {returnTarget === 'app'
-                ? lang === 'en'
-                  ? 'Continue testing in demo'
-                  : 'Seguir probando en la demo'
-                : lang === 'en'
-                ? 'Back to landing page'
-                : 'Volver a la portada'}
+              {lang === 'en' ? 'Monthly' : 'Mensual'}
             </button>
-
-            <p className="text-[12px] text-[var(--muted)] text-center leading-relaxed">
-              {lang === 'en'
-                ? 'No lock-in contract · Cancel anytime · Unlimited cars & team users'
-                : 'Sin permanencia · Cancela cuando quieras · Coches y usuarios ilimitados'}
-            </p>
-          </aside>
+            <button
+              type="button"
+              onClick={() => setCycle('annual')}
+              className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+                cycle === 'annual'
+                  ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                  : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+              }`}
+            >
+              <span>{lang === 'en' ? 'Yearly' : 'Anual'}</span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                  cycle === 'annual'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-[var(--st-ok-bg)] text-[var(--st-ok)]'
+                }`}
+              >
+                {lang === 'en' ? '2 months free' : '2 meses gratis'}
+              </span>
+            </button>
+          </div>
         </div>
+
+        {/* Two Plan Cards (Basic €19 & Pro €39 — each includes 30-day free trial) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {(['starter', 'pro'] as PlanId[]).map((planKey) => {
+            const def = PLANS[planKey];
+            const pr = getPlanPrice(planKey, cycle);
+            const active = selectedPlan === planKey;
+
+            return (
+              <div
+                key={planKey}
+                onClick={() => setSelectedPlan(planKey)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedPlan(planKey);
+                  }
+                }}
+                className={`tarjeta p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all cursor-pointer ${
+                  active
+                    ? 'ring-2 ring-[var(--brand)] shadow-[0_14px_38px_-14px_rgba(13,15,18,0.16)]'
+                    : 'ring-1 ring-black/[0.08] hover:ring-black/[0.16]'
+                }`}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-[22px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                        {lang === 'en' ? def.nameEn : def.nameEs}
+                      </h2>
+                      <p className="text-[13.5px] text-[var(--muted)] mt-1">
+                        {lang === 'en' ? def.audienceEn : def.audienceEs}
+                      </p>
+                    </div>
+                    <span
+                      className={`w-5 h-5 rounded-full border-2 grid place-items-center shrink-0 mt-1 ${
+                        active
+                          ? 'border-[var(--brand)] bg-[var(--brand)] text-white'
+                          : 'border-[var(--field-border)] bg-[var(--surface)]'
+                      }`}
+                    >
+                      {active && <Check className="w-3 h-3" strokeWidth={3} />}
+                    </span>
+                  </div>
+
+                  <div className="pb-4 border-b border-[var(--line-soft)]">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-data text-[36px] font-bold tracking-[-0.03em] text-[var(--ink)] tabular leading-none">
+                        {formatEur(pr.effectiveMonthly)}
+                      </span>
+                      <span className="text-[13px] text-[var(--muted)]">
+                        {lang === 'en' ? '/ mo excl. VAT' : '/ mes + IVA'}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 text-[12px] text-[var(--muted)] font-data tabular">
+                      {cycle === 'annual'
+                        ? lang === 'en'
+                          ? `${formatEur(pr.subtotal)}/yr billed annually · Save ${formatEur(pr.annualSavings)}`
+                          : `${formatEur(pr.subtotal)}/año facturado anual · Ahorras ${formatEur(pr.annualSavings)}`
+                        : lang === 'en'
+                        ? `Total with 21% VAT: ${formatEur(pr.total)}/mo after free month`
+                        : `Total con IVA 21 %: ${formatEur(pr.total)}/mes tras el mes gratis`}
+                    </div>
+                  </div>
+
+                  <ul className="space-y-2.5">
+                    {def.features.map((feat) => (
+                      <li
+                        key={feat.labelEn}
+                        className="flex items-start gap-2.5 text-[13.5px] text-[var(--ink-secondary)] leading-snug"
+                      >
+                        <span className="w-4.5 h-4.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] grid place-items-center shrink-0 mt-0.5">
+                          <Check className="w-3 h-3" strokeWidth={2.5} />
+                        </span>
+                        <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedPlan(planKey);
+                    document
+                      .getElementById('bielify-trial-checkout')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className={`w-full h-11 px-5 rounded-full text-[14px] font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)]'
+                      : 'border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
+                  }`}
+                >
+                  {lang === 'en' ? 'Start free month' : 'Empezar mes gratis'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Trial Activation & Card / Meeting Promo Code Form */}
+        <section
+          id="bielify-trial-checkout"
+          className="tarjeta p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+        >
+          {activated ? (
+            <div className="lg:col-span-12 py-6 text-center max-w-lg mx-auto space-y-4">
+              <div className="w-12 h-12 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] grid place-items-center mx-auto">
+                <Check className="w-6 h-6" strokeWidth={2.5} />
+              </div>
+              <h2 className="text-[22px] font-bold text-[var(--ink)]">
+                {lang === 'en'
+                  ? 'Your 30-day free Pro trial is active!'
+                  : '¡Tu mes gratis en Pro ya está activo!'}
+              </h2>
+              <p className="text-[14px] text-[var(--muted)] leading-relaxed">
+                {isPromoValid
+                  ? lang === 'en'
+                    ? `Partner/meeting code ${normalizedPromo} applied — no card required today. We will remind you before the trial ends.`
+                    : `Código presencial ${normalizedPromo} aplicado — sin tarjeta hoy. Te avisaremos antes de que termine el mes gratis.`
+                  : lang === 'en'
+                  ? `€0.00 charged today. Selected plan after trial: ${selectedDef.nameEn} (${formatEur(selectedPricing.effectiveMonthly)}/mo + VAT). We’ll send a reminder email before your trial ends.`
+                  : `0,00 € cobrados hoy. Plan elegido tras el mes gratis: ${selectedDef.nameEs} (${formatEur(selectedPricing.effectiveMonthly)}/mes + IVA). Te enviaremos un recordatorio por email antes de finalizar.`}
+              </p>
+              <button
+                type="button"
+                onClick={onEnterApp || onBack}
+                className="inline-flex items-center justify-center h-11 px-7 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[14px] font-semibold cursor-pointer"
+              >
+                {lang === 'en' ? 'Enter my workshop' : 'Entrar a mi taller'}
+              </button>
+            </div>
+          ) : (
+            <>
+              <form onSubmit={handleStartTrial} className="lg:col-span-7 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-[18px] font-bold text-[var(--ink)]">
+                      {lang === 'en'
+                        ? 'Activate 30-day free trial'
+                        : 'Activar 30 días gratis'}
+                    </h2>
+                    <p className="text-[13px] text-[var(--muted)] mt-0.5">
+                      {lang === 'en'
+                        ? '€0.00 charged today. Reminder email sent before your free month ends.'
+                        : '0,00 € hoy. Te enviamos un aviso por correo antes de que acabe el mes gratis.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowPromo((v) => !v)}
+                    className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+                  >
+                    <Tag className="w-3.5 h-3.5" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Have a promo or meeting code?'
+                        : '¿Tienes código de visita o promo?'}
+                    </span>
+                  </button>
+                </div>
+
+                {showPromo && (
+                  <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2">
+                    <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
+                      {lang === 'en'
+                        ? 'Face-to-face meeting or founding shop code (no card needed)'
+                        : 'Código de visita presencial o taller fundador (sin tarjeta)'}
+                      <input
+                        type="text"
+                        value={promoCode}
+                        onChange={(e) => setPromoCode(e.target.value)}
+                        placeholder="VISITA / TALLER30 / FUNDADOR"
+                        className="mt-1.5 w-full h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] font-data uppercase text-[var(--ink)]"
+                      />
+                    </label>
+                    {isPromoValid && (
+                      <div className="text-[12px] font-medium text-[var(--st-ok)] flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5" />
+                        <span>
+                          {lang === 'en'
+                            ? `Code ${normalizedPromo} accepted — start your free month without a card.`
+                            : `Código ${normalizedPromo} válido — empieza tu mes gratis sin introducir tarjeta.`}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!isPromoValid && (
+                  <div className="space-y-3.5">
+                    <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+                      {lang === 'en' ? 'Cardholder / Workshop name' : 'Titular o nombre del taller'}
+                      <input
+                        type="text"
+                        value={cardHolder}
+                        onChange={(e) => setCardHolder(e.target.value)}
+                        placeholder={lang === 'en' ? 'Bielify Auto Workshop' : 'Talleres Bielify SL'}
+                        className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
+                      />
+                    </label>
+
+                    <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+                      {lang === 'en' ? 'Card number' : 'Número de tarjeta'}
+                      <div className="relative mt-1">
+                        <CreditCard className="w-4 h-4 text-[var(--faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={cardNumber}
+                          onChange={(e) => setCardNumber(e.target.value)}
+                          placeholder="4532 •••• •••• 1234"
+                          className="w-full h-10 pl-9 pr-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
+                        />
+                      </div>
+                    </label>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+                        {lang === 'en' ? 'Expiry' : 'Caducidad'}
+                        <input
+                          type="text"
+                          value={cardExpiry}
+                          onChange={(e) => setCardExpiry(e.target.value)}
+                          placeholder="MM / AA"
+                          className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
+                        />
+                      </label>
+                      <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+                        CVC
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={4}
+                          value={cardCvc}
+                          onChange={(e) => setCardCvc(e.target.value)}
+                          placeholder="123"
+                          className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                {errorMsg && (
+                  <p className="text-[13px] font-medium text-[var(--st-late)]">{errorMsg}</p>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full h-11 px-6 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[14px] font-semibold transition-colors cursor-pointer"
+                >
+                  {isPromoValid
+                    ? lang === 'en'
+                      ? 'Start free month (no card)'
+                      : 'Empezar mes gratis (sin tarjeta)'
+                    : lang === 'en'
+                    ? 'Start free month · €0.00 today'
+                    : 'Empezar mes gratis · 0,00 € hoy'}
+                </button>
+              </form>
+
+              {/* Right Column: Clear Summary */}
+              <aside className="lg:col-span-5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] p-5 space-y-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <div>
+                    <div className="text-[12px] text-[var(--muted)]">
+                      {lang === 'en' ? 'Selected plan after trial' : 'Plan tras el mes gratis'}
+                    </div>
+                    <h3 className="text-[18px] font-bold text-[var(--ink)] mt-0.5">
+                      Bielify {lang === 'en' ? selectedDef.nameEn : selectedDef.nameEs}
+                    </h3>
+                  </div>
+                  <span className="text-[12px] font-medium text-[var(--muted)]">
+                    {cycle === 'annual'
+                      ? lang === 'en'
+                        ? 'Yearly (2 mos free)'
+                        : 'Anual (2 meses gratis)'
+                      : lang === 'en'
+                      ? 'Monthly'
+                      : 'Mensual'}
+                  </span>
+                </div>
+
+                <div className="py-3.5 border-y border-[var(--line-soft)] space-y-2 text-[13px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[var(--muted)]">
+                      {lang === 'en' ? 'First 30 days (full Pro)' : 'Primeros 30 días (Pro completo)'}
+                    </span>
+                    <span className="font-data font-semibold text-[var(--st-ok)] tabular">
+                      0,00 €
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[var(--muted)]">
+                      {cycle === 'annual'
+                        ? lang === 'en'
+                          ? 'Then yearly base (excl. VAT)'
+                          : 'Después base anual (+ IVA)'
+                        : lang === 'en'
+                        ? 'Then monthly base (excl. VAT)'
+                        : 'Después base mensual (+ IVA)'}
+                    </span>
+                    <span className="font-data font-medium text-[var(--ink)] tabular">
+                      {formatEur(selectedPricing.subtotal)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[var(--muted)]">
+                      {lang === 'en' ? 'VAT (21%)' : 'IVA (21 %)'}
+                    </span>
+                    <span className="font-data font-medium text-[var(--ink)] tabular">
+                      {formatEur(selectedPricing.vat)}
+                    </span>
+                  </div>
+                  <div className="pt-2 border-t border-[var(--line-soft)] flex items-baseline justify-between gap-2">
+                    <span className="font-semibold text-[var(--ink)]">
+                      {lang === 'en' ? 'Due today' : 'Total hoy'}
+                    </span>
+                    <span className="font-data text-[22px] font-bold text-[var(--ink)] tabular">
+                      0,00 €
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2 text-[12px] text-[var(--muted)] leading-relaxed">
+                  <ShieldCheck className="w-4 h-4 text-[var(--st-ok)] shrink-0 mt-0.5" />
+                  <span>
+                    {lang === 'en'
+                      ? 'Month 1 runs with all Pro features (payroll, analytics, photos & WhatsApp/SMS). Cancel or switch anytime — defaults to Basic €19 if unchanged.'
+                      : 'El mes 1 incluye todo Pro (nómina, analítica, fotos y avisos). Cancela o cambia cuando quieras — si no eliges, pasas a Basic 19 €.'}
+                  </span>
+                </div>
+              </aside>
+            </>
+          )}
+        </section>
       </main>
     </div>
   );

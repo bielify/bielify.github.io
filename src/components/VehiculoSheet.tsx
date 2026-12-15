@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Calendar,
+  Camera,
   CheckCircle2,
   ClipboardCheck,
   Clock,
@@ -17,6 +18,7 @@ import {
   Phone,
   Plus,
   ShoppingCart,
+  Smartphone,
   Wrench,
   X,
 } from 'lucide-react';
@@ -35,6 +37,7 @@ import {
 } from '../data/seedData';
 import {
   CitaCalendario,
+  FotoVehiculo,
   HojaTrabajo,
   Inspeccion,
   Lang,
@@ -45,11 +48,13 @@ import {
 import {
   buildAppointmentWaMessage,
   buildClientWhatsAppTemplates,
+  buildSmsUrl,
   buildVehicleErpCsv,
   buildVehicleErpSummaryText,
   buildWhatsAppUrl,
   canonicalizeZone,
   ClientWaTemplateId,
+  compressIntakePhoto,
   downloadTextFile,
   formatZoneLabel,
   normalizePlate,
@@ -93,6 +98,7 @@ interface VehiculoSheetProps {
   }) => void;
   onEditHoja: (hoja: HojaTrabajo) => void;
   onEditCita: (cita: CitaCalendario) => void;
+  onUpdateInspPhotos?: (inspId: string, fotos: FotoVehiculo[]) => void;
   onToast: (msg: string) => void;
 }
 
@@ -129,11 +135,13 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
   onCreateAppointment,
   onEditHoja,
   onEditCita,
+  onUpdateInspPhotos,
   onToast,
 }) => {
   const normPlate = useMemo(() => normalizePlate(plate), [plate]);
   const [tab, setTab] = useState<DossierTab>('historial');
   const [previewHoja, setPreviewHoja] = useState<HojaTrabajo | null>(null);
+  const [lightboxPhoto, setLightboxPhoto] = useState<FotoVehiculo | null>(null);
 
   const vehInspecciones = useMemo(
     () => inspecciones.filter((i) => normalizePlate(i.matricula) === normPlate),
@@ -669,7 +677,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           {/* Client, Location & Key Quick Editor */}
           <form
             onSubmit={handleLocSubmit}
-            className="p-4 rounded-[12px] bg-[var(--surface-subtle)]/75 space-y-3"
+            className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
@@ -786,26 +794,26 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             </div>
           </form>
 
-          {/* Companion Action Strip: Client WhatsApp + Billing/ERP Handoff */}
+          {/* Companion Action Strip: Client WhatsApp / SMS + Billing/ERP Handoff */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setWaOpen((v) => !v)}
               aria-expanded={waOpen}
-              className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[12.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 waOpen
                   ? 'bg-[var(--brand)] text-[var(--on-brand)]'
-                  : 'border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[var(--ink)]'
+                  : 'border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
               }`}
             >
               <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
-              <span>{lang === 'en' ? 'Client WhatsApp' : 'WhatsApp cliente'}</span>
+              <span>{lang === 'en' ? 'WhatsApp / SMS' : 'Avisar cliente (WA / SMS)'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportErpCsv}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>
@@ -818,21 +826,21 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             <button
               type="button"
               onClick={handleCopyErpSummary}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Copy ERP summary' : 'Copiar resumen ERP'}</span>
             </button>
           </div>
 
-          {/* Collapsible Client WhatsApp Templates Composer */}
+          {/* Collapsible Client WhatsApp & SMS Templates Composer */}
           {waOpen && (
-            <div className="p-4 rounded-[8px] bg-[var(--surface-subtle)]/75 space-y-3 animate-fade-in">
+            <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-3 animate-fade-in">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold text-[var(--ink)]">
+                <span className="text-[12.5px] font-semibold text-[var(--ink)]">
                   {lang === 'en'
-                    ? '1-click client WhatsApp templates'
-                    : 'Plantillas rápidas de WhatsApp para el cliente'}
+                    ? '1-click client notifications (WhatsApp or SMS)'
+                    : 'Avisos rápidos al cliente (WhatsApp o SMS)'}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[12px] font-data text-[var(--muted)]">
                   <Phone className="w-3 h-3" />
@@ -840,8 +848,8 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                     {phoneInput.trim()
                       ? phoneInput.trim()
                       : lang === 'en'
-                      ? 'No phone saved (select contact in WhatsApp)'
-                      : 'Sin teléfono guardado (elegir contacto en WhatsApp)'}
+                      ? 'No phone saved (select contact)'
+                      : 'Sin teléfono guardado (elegir contacto)'}
                   </span>
                 </span>
               </div>
@@ -854,7 +862,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                       key={tpl.id}
                       type="button"
                       onClick={() => setWaTemplate(tpl.id)}
-                      className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
+                      className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
                         active
                           ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                           : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]'
@@ -870,7 +878,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                 rows={3}
                 value={waDraft}
                 onChange={(e) => setWaDraft(e.target.value)}
-                className="w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] leading-relaxed"
+                className="w-full p-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] leading-relaxed"
               />
 
               <div className="flex flex-wrap items-center justify-end gap-2">
@@ -882,11 +890,18 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                       lang === 'en' ? 'Message copied to clipboard.' : 'Mensaje copiado.'
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] transition-colors"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Copy text' : 'Copiar mensaje'}</span>
                 </button>
+                <a
+                  href={buildSmsUrl(phoneInput, waDraft)}
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] transition-colors"
+                >
+                  <Smartphone className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <span>{lang === 'en' ? 'Send SMS' : 'Enviar SMS'}</span>
+                </a>
                 <a
                   href={buildWhatsAppUrl(phoneInput, waDraft)}
                   target="_blank"
@@ -902,7 +917,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
           {/* 3-Stat Summary Row */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-3 rounded-[8px] bg-[var(--surface-subtle)]/55">
+            <div className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--line)]">
               <div className="text-[11.5px] text-[var(--muted)]">
                 {lang === 'en' ? 'Ordered parts' : 'Total recambios'}
               </div>
@@ -922,7 +937,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-[8px] bg-[var(--surface-subtle)]/55">
+            <div className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--line)]">
               <div className="text-[11.5px] text-[var(--muted)]">
                 {lang === 'en' ? 'Bodywork' : 'Carrocería'}
               </div>
@@ -944,7 +959,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-[8px] bg-[var(--surface-subtle)]/55">
+            <div className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--line)]">
               <div className="text-[11.5px] text-[var(--muted)]">
                 {lang === 'en' ? 'Vehicle records' : 'Actividad ficha'}
               </div>
@@ -966,6 +981,111 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Intake Damage Photos Gallery */}
+          {(() => {
+            const primaryInsp = vehInspecciones[0];
+            const allPhotos = vehInspecciones.flatMap((insp) =>
+              (insp.fotos || []).map((f) => ({ inspId: insp.id, foto: f }))
+            );
+            if (!primaryInsp && allPhotos.length === 0) return null;
+            return (
+              <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
+                    <Camera className="w-3.5 h-3.5 text-[var(--accent)]" />
+                    <span>
+                      {lang === 'en'
+                        ? `Intake damage photos (${allPhotos.length})`
+                        : `Fotos de daños al recibir (${allPhotos.length})`}
+                    </span>
+                  </div>
+                  {primaryInsp && onUpdateInspPhotos && (
+                    <label className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer">
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{lang === 'en' ? 'Add photo' : 'Añadir foto'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        capture="environment"
+                        onChange={async (e) => {
+                          const files = Array.from(e.target.files || []);
+                          if (files.length === 0) return;
+                          try {
+                            const added: FotoVehiculo[] = [];
+                            for (const file of files.slice(0, 8)) {
+                              const dataUrl = await compressIntakePhoto(file);
+                              added.push({
+                                id: `ph_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                                dataUrl,
+                                nota:
+                                  file.name.replace(/\.[^.]+$/, '').slice(0, 40) || undefined,
+                                fecha: isoDaysAgo(0),
+                              });
+                            }
+                            onUpdateInspPhotos(primaryInsp.id, [
+                              ...(primaryInsp.fotos || []),
+                              ...added,
+                            ]);
+                          } finally {
+                            e.target.value = '';
+                          }
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                  )}
+                </div>
+
+                {allPhotos.length === 0 ? (
+                  <p className="text-[12px] text-[var(--muted)]">
+                    {lang === 'en'
+                      ? 'No intake photos yet. Add damage photos when receiving the vehicle to avoid disputes.'
+                      : 'Aún no hay fotos de recepción. Añade fotos de daños al entrar el coche para evitar malentendidos.'}
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    {allPhotos.map(({ inspId, foto }) => (
+                      <div
+                        key={foto.id}
+                        className="relative group aspect-4/3 rounded-[8px] overflow-hidden border border-[var(--line)] bg-[var(--surface)]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setLightboxPhoto(foto)}
+                          className="w-full h-full block cursor-zoom-in"
+                        >
+                          <img
+                            src={foto.dataUrl}
+                            alt={foto.nota || normPlate}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                        {onUpdateInspPhotos && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const target = vehInspecciones.find((i) => i.id === inspId);
+                              if (!target) return;
+                              onUpdateInspPhotos(
+                                inspId,
+                                (target.fotos || []).filter((item) => item.id !== foto.id)
+                              );
+                            }}
+                            aria-label={lang === 'en' ? 'Remove photo' : 'Eliminar foto'}
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Segmented Dossier Tabs */}
           <div className="space-y-3">
@@ -1457,6 +1577,46 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           lang={lang}
           onClose={() => setPreviewHoja(null)}
         />
+      )}
+
+      {/* Intake Photo Lightbox */}
+      {lightboxPhoto && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4 no-print"
+          onClick={() => setLightboxPhoto(null)}
+        >
+          <div
+            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[16px] overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-[var(--line)] flex items-center justify-between gap-2">
+              <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
+                {lightboxPhoto.nota ||
+                  (lang === 'en' ? 'Intake damage photo' : 'Foto de daño en recepción')}
+                {lightboxPhoto.fecha ? (
+                  <span className="ml-2 text-[12px] font-normal text-[var(--muted)]">
+                    · {formatShortDate(lightboxPhoto.fecha, lang)}
+                  </span>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxPhoto(null)}
+                className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="bg-black/95 flex items-center justify-center max-h-[75vh] overflow-hidden">
+              <img
+                src={lightboxPhoto.dataUrl}
+                alt={lightboxPhoto.nota || normPlate}
+                className="max-h-[75vh] w-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

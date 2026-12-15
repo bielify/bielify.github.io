@@ -94,14 +94,14 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
                 ? 'Best quote picked'
                 : 'Mejor oferta elegida'
               : lang === 'en'
-              ? 'Comparing 2 quotes'
-              : 'Comparando 2 tarifas'}
+              ? 'Comparing 3 quotes'
+              : 'Comparando 3 tarifas'}
           </span>
         </div>
 
-        {/* Quote Row 1 (Exact InspeccionesView style) */}
+        {/* Quote Row 1 (Best price) */}
         <div
-          className={`px-3 py-2.5 rounded-[8px] flex items-center justify-between gap-2 transition-all duration-300 ${
+          className={`px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 transition-all duration-300 ${
             phase >= 1
               ? 'bg-white ring-1 ring-[#1d4ed8] shadow-[0_3px_12px_rgba(29,78,216,0.12)]'
               : 'bg-[#f7f8fa] ring-1 ring-black/[0.05]'
@@ -123,7 +123,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 shrink-0">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             <span
               className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap transition-opacity duration-300 ${
                 phase >= 1
@@ -134,7 +134,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               {lang === 'en' ? '✓ Best price' : '✓ Mejor precio'}
             </span>
 
-            <div className="text-right shrink-0 min-w-[82px]">
+            <div className="text-right shrink-0 min-w-[78px]">
               <div className="font-data text-[13px] font-semibold text-[#0d0f12] tabular">
                 431,97 €
               </div>
@@ -146,22 +146,48 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         </div>
 
         {/* Quote Row 2 */}
-        <div className="px-3 py-2 rounded-[8px] bg-[#f7f8fa] ring-1 ring-black/[0.04] flex items-center justify-between gap-2 opacity-80">
+        <div className="px-3 py-1.5 rounded-[8px] bg-[#f7f8fa] ring-1 ring-black/[0.04] flex items-center justify-between gap-2 opacity-85">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-3.5 h-3.5 rounded-full border-2 border-[#d0d5dd] bg-white shrink-0" />
             <div className="min-w-0">
-              <div className="text-[12.5px] font-medium text-[#3e434b] truncate">
+              <div className="text-[12px] font-medium text-[#3e434b] truncate">
+                AutoParts Iberia
+              </div>
+              <div className="text-[10.5px] font-data text-[#98a0ab]">-10% dto.</div>
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 shrink-0">
+            <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
+              +33,88 €
+            </span>
+            <div className="text-right shrink-0 min-w-[78px]">
+              <div className="font-data text-[12px] font-medium text-[#3e434b] tabular">
+                465,85 €
+              </div>
+              <div className="font-data text-[10.5px] text-[#98a0ab] tabular">
+                385,00 € {lang === 'en' ? 'net' : 'sin IVA'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Quote Row 3 */}
+        <div className="px-3 py-1.5 rounded-[8px] bg-[#f7f8fa] ring-1 ring-black/[0.04] flex items-center justify-between gap-2 opacity-75">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-3.5 h-3.5 rounded-full border-2 border-[#d0d5dd] bg-white shrink-0" />
+            <div className="min-w-0">
+              <div className="text-[12px] font-medium text-[#3e434b] truncate">
                 Recambios Oficial VAG
               </div>
               <div className="text-[10.5px] font-data text-[#98a0ab]">-12% dto.</div>
             </div>
           </div>
-          <div className="flex items-center justify-end gap-2.5 shrink-0">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
               +66,36 €
             </span>
-            <div className="text-right shrink-0 min-w-[82px]">
-              <div className="font-data text-[12.5px] font-medium text-[#3e434b] tabular">
+            <div className="text-right shrink-0 min-w-[78px]">
+              <div className="font-data text-[12px] font-medium text-[#3e434b] tabular">
                 498,33 €
               </div>
               <div className="font-data text-[10.5px] text-[#98a0ab] tabular">
@@ -173,8 +199,10 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 
         {/* Action row inside card */}
         <div className="pt-1 flex items-center justify-between gap-2">
-          <span className="text-[11.5px] font-data text-[#69707b] tabular">
-            {lang === 'en' ? 'Saving: €66.36 on this part' : 'Ahorro real: 66,36 € en esta pieza'}
+          <span className="text-[11.5px] font-data text-[#15803d] font-medium tabular">
+            {lang === 'en'
+              ? 'Saves €66.36 — pays for 3+ months'
+              : 'Ahorra 66,36 € — paga más de 3 meses'}
           </span>
           <span
             className={`inline-flex items-center gap-1.5 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
@@ -804,7 +832,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               onClick={onOpenProPlan}
               className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full border border-[#e4e6ea] bg-white hover:bg-[#f7f8fa] text-[13.5px] font-semibold text-[#111315] transition-colors self-start sm:self-auto whitespace-nowrap cursor-pointer"
             >
-              <span>{lang === 'en' ? 'One plan · €19/mo' : 'Plan único · 19 €/mes'}</span>
+              <span>{lang === 'en' ? 'From €19/mo · Free month' : 'Desde 19 €/mes · Mes gratis'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

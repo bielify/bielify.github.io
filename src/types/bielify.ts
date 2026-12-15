@@ -81,6 +81,13 @@ export interface PiezaInspeccion {
   nota?: string;
 }
 
+export interface FotoVehiculo {
+  id: string;
+  dataUrl: string;
+  nota?: string;
+  fecha: string; // YYYY-MM-DD
+}
+
 export interface Inspeccion {
   id: string;
   matricula: string;
@@ -92,6 +99,7 @@ export interface Inspeccion {
   anotadoPor?: string;
   seguro?: DatosSeguro;
   piezas: PiezaInspeccion[];
+  fotos?: FotoVehiculo[];
 }
 
 export interface PeritacionPiezaExtraida {

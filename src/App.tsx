@@ -709,6 +709,18 @@ export default function App() {
     }
   };
 
+  const handleUpdateInspPhotos = (inspId: string, fotos: Inspeccion['fotos']) => {
+    const target = inspecciones.find((i) => i.id === inspId);
+    if (!target) return;
+    const nextFotos = fotos && fotos.length > 0 ? fotos : undefined;
+    const updated: Inspeccion = { ...target, fotos: nextFotos };
+    setInspecciones((prev) => prev.map((i) => (i.id === inspId ? updated : i)));
+    runCloud(saveInspeccionCloud(updated));
+    showToast(
+      lang === 'en' ? 'Intake photos updated.' : 'Fotos de recepción actualizadas.'
+    );
+  };
+
   const handleCreateBackup = () => {
     const etiqueta =
       lang === 'en'
@@ -1137,8 +1149,25 @@ export default function App() {
           currentPlan={plan}
           account={account}
           returnTarget={paymentContext.returnTarget}
+          onActivatePlan={(nextPlan, nextCycle, promo) => {
+            setPlan(nextPlan);
+            setBillingCycle(nextCycle);
+            showToast(
+              promo
+                ? lang === 'en'
+                  ? `30-day free Pro trial activated with code ${promo}.`
+                  : `Mes gratis en Pro activado con código ${promo}.`
+                : lang === 'en'
+                ? '30-day free Pro trial activated.'
+                : 'Mes gratis en Pro activado.'
+            );
+          }}
           onBack={() => {
             setSurface(paymentContext.returnTarget);
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }}
+          onEnterApp={() => {
+            setSurface('app');
             window.scrollTo({ top: 0, behavior: 'auto' });
           }}
         />
@@ -1252,6 +1281,7 @@ export default function App() {
               onOrderPart={handleOrderPart}
               onAddPartToInsp={handleAddPartToInsp}
               onEditInsp={(insp) => setSheet({ type: 'insp', editing: insp })}
+              onUpdateInspPhotos={handleUpdateInspPhotos}
               onUpdatePart={handleUpdatePart}
               onDeletePart={handleDeletePart}
               onDeleteInsp={(id) =>
@@ -1526,6 +1556,7 @@ export default function App() {
           }}
           onEditHoja={(h) => setSheet({ type: 'hoja', editing: h })}
           onEditCita={(cita) => setSheet({ type: 'cita', editing: cita })}
+          onUpdateInspPhotos={handleUpdateInspPhotos}
           onToast={showToast}
         />
       )}

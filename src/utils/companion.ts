@@ -650,3 +650,50 @@ export function downloadTextFile(filename: string, content: string, mime: string
   a.click();
   URL.revokeObjectURL(url);
 }
+
+/** Build an SMS deep-link (`sms:+34...?body=...`) for 1-click customer notifications. */
+export function buildSmsUrl(rawPhone: string | undefined, message: string): string {
+  const digits = (rawPhone || '').replace(/[^\d+]/g, '');
+  const normalized = digits.startsWith('+')
+    ? digits
+    : digits.length === 9
+    ? `+34${digits}`
+    : digits;
+  const body = encodeURIComponent(message);
+  return normalized ? `sms:${normalized}?&body=${body}` : `sms:?&body=${body}`;
+}
+
+/** Compress an uploaded intake damage photo to a lightweight JPEG data URL (~40-70 KB). */
+export function compressIntakePhoto(file: File, maxDim = 960, quality = 0.78): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read photo file'));
+    reader.onload = () => {
+      const src = String(reader.result || '');
+      const img = new Image();
+      img.onerror = () => resolve(src);
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(src);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        } catch {
+          resolve(src);
+        }
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+

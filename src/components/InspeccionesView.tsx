@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -14,12 +15,14 @@ import {
   ShoppingCart,
   Tag,
   Trash2,
+  X,
 } from 'lucide-react';
 import {
   COPY,
   formatEur,
   formatPct,
   formatShortDate,
+  isoDaysAgo,
   netPrice,
   parseDecimalInput,
   parseDiscountPct,
@@ -28,6 +31,7 @@ import {
 import {
   CotizacionProveedor,
   DensityMode,
+  FotoVehiculo,
   Inspeccion,
   Lang,
   PiezaInspeccion,
@@ -35,7 +39,7 @@ import {
   Proveedor,
   UbicacionVehiculo,
 } from '../types/bielify';
-import { formatZoneLabel, normalizePlate } from '../utils/companion';
+import { compressIntakePhoto, formatZoneLabel, normalizePlate } from '../utils/companion';
 import { InlineTipView } from '../tipkit';
 import { Matricula } from './Matricula';
 import { SupplierAutocomplete } from './SupplierAutocomplete';
@@ -59,6 +63,7 @@ interface InspeccionesViewProps {
     initialQuote?: Omit<CotizacionProveedor, 'id'>
   ) => void;
   onEditInsp: (insp: Inspeccion) => void;
+  onUpdateInspPhotos?: (inspId: string, fotos: FotoVehiculo[]) => void;
   onUpdatePart: (inspId: string, updatedPart: PiezaInspeccion) => void;
   onDeletePart: (inspId: string, piezaId: string) => void;
   onDeleteInsp: (inspId: string) => void;
@@ -82,6 +87,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   onOrderPart,
   onAddPartToInsp,
   onEditInsp,
+  onUpdateInspPhotos,
   onUpdatePart,
   onDeletePart,
   onDeleteInsp,
@@ -91,6 +97,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 }) => {
   const t = COPY[lang];
   const [filter, setFilter] = useState<InspFilter>('activas');
+  const [lightboxPhoto, setLightboxPhoto] = useState<FotoVehiculo | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
     const set = new Set<string>();
     if (focusedPlate) {
@@ -1195,6 +1202,106 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         </table>
                       </div>
 
+                      {/* Intake Damage Photos Strip */}
+                      {(onUpdateInspPhotos || (insp.fotos && insp.fotos.length > 0)) && (
+                        <div className="pt-2.5 border-t border-[var(--line-soft)] space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--muted)]">
+                              <Camera className="w-3.5 h-3.5 text-[var(--accent)]" />
+                              <span>
+                                {lang === 'en'
+                                  ? `Intake damage photos (${insp.fotos?.length || 0})`
+                                  : `Fotos de daños al recibir (${insp.fotos?.length || 0})`}
+                              </span>
+                            </span>
+                            {onUpdateInspPhotos && (
+                              <label className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer">
+                                <Plus className="w-3 h-3" />
+                                <span>
+                                  {lang === 'en' ? 'Add photo' : 'Añadir foto'}
+                                </span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  multiple
+                                  capture="environment"
+                                  onChange={async (e) => {
+                                    const files = Array.from(e.target.files || []);
+                                    if (files.length === 0) return;
+                                    try {
+                                      const added: FotoVehiculo[] = [];
+                                      for (const file of files.slice(0, 8)) {
+                                        const dataUrl = await compressIntakePhoto(file);
+                                        added.push({
+                                          id: `ph_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                                          dataUrl,
+                                          nota:
+                                            file.name.replace(/\.[^.]+$/, '').slice(0, 40) ||
+                                            undefined,
+                                          fecha: isoDaysAgo(0),
+                                        });
+                                      }
+                                      onUpdateInspPhotos(insp.id, [
+                                        ...(insp.fotos || []),
+                                        ...added,
+                                      ]);
+                                    } finally {
+                                      e.target.value = '';
+                                    }
+                                  }}
+                                  className="sr-only"
+                                />
+                              </label>
+                            )}
+                          </div>
+
+                          {insp.fotos && insp.fotos.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              {insp.fotos.map((f) => (
+                                <div
+                                  key={f.id}
+                                  className="relative group w-20 h-16 rounded-[8px] overflow-hidden border border-[var(--line)] bg-[var(--surface)] shrink-0"
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setLightboxPhoto(f)}
+                                    className="w-full h-full block cursor-zoom-in"
+                                    title={
+                                      lang === 'en'
+                                        ? 'View full size'
+                                        : 'Ver a tamaño completo'
+                                    }
+                                  >
+                                    <img
+                                      src={f.dataUrl}
+                                      alt={f.nota || insp.matricula}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </button>
+                                  {onUpdateInspPhotos && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onUpdateInspPhotos(
+                                          insp.id,
+                                          (insp.fotos || []).filter((item) => item.id !== f.id)
+                                        )
+                                      }
+                                      aria-label={
+                                        lang === 'en' ? 'Remove photo' : 'Eliminar foto'
+                                      }
+                                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                    >
+                                      <X className="w-3 h-3" />
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {/* Inspection Row Footer: Add Part or Delete */}
                       <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line-soft)]">
                         {addingPartFor === insp.id ? (() => {
@@ -1330,6 +1437,46 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
           </div>
         )}
       </section>
+
+      {/* Photo Lightbox */}
+      {lightboxPhoto && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 no-print"
+          onClick={() => setLightboxPhoto(null)}
+        >
+          <div
+            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[16px] overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-[var(--line)] flex items-center justify-between gap-2">
+              <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
+                {lightboxPhoto.nota ||
+                  (lang === 'en' ? 'Intake damage photo' : 'Foto de daño en recepción')}
+                {lightboxPhoto.fecha ? (
+                  <span className="ml-2 text-[12px] font-normal text-[var(--muted)]">
+                    · {formatShortDate(lightboxPhoto.fecha, lang)}
+                  </span>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxPhoto(null)}
+                className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+                aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="bg-black/95 flex items-center justify-center max-h-[75vh] overflow-hidden">
+              <img
+                src={lightboxPhoto.dataUrl}
+                alt={lightboxPhoto.nota || 'Photo'}
+                className="max-h-[75vh] w-auto object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

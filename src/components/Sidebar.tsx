@@ -225,11 +225,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <span className="flex items-center gap-2.5 min-w-0">
             <CreditCard className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span className="truncate font-medium">
-              {lang === 'en' ? 'Workshop plan' : 'Plan único'}
+              {plan === 'starter'
+                ? lang === 'en'
+                  ? 'Basic plan'
+                  : 'Plan Básico'
+                : lang === 'en'
+                ? 'Pro plan'
+                : 'Plan Pro'}
             </span>
           </span>
           <span className="font-data text-[12px] font-semibold text-[var(--accent)] tabular shrink-0">
-            {lang === 'en' ? '€19/mo' : '19 €/mes'}
+            {plan === 'starter'
+              ? lang === 'en'
+                ? '€19/mo'
+                : '19 €/mes'
+              : lang === 'en'
+              ? '€39/mo'
+              : '39 €/mes'}
           </span>
         </button>
 

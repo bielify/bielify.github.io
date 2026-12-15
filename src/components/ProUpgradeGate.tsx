@@ -31,26 +31,26 @@ export const ProUpgradeGate: React.FC<ProUpgradeGateProps> = ({
   const subtitle =
     feature === 'analytics'
       ? lang === 'en'
-        ? 'Your current Starter plan covers daily inspections, parts orders, bodywork sheets, and calendar. Upgrade to Pro to unlock full cost, discount, supplier, and worker analytics.'
-        : 'Tu plan actual Taller Base cubre inspecciones, pedidos, hojas de trabajo y calendario. Pasa a Taller Pro para desbloquear el análisis completo de gastos, descuentos, proveedores y operarios.'
+        ? 'Your current Basic plan covers inspections, supplier quotes, parts orders, bodywork sheets, and calendar. Upgrade to Pro to unlock automatic technician payroll, supplier savings stats, and full analytics.'
+        : 'Tu plan actual Básico cubre inspecciones, comparación de precios, pedidos, hojas de trabajo y calendario. Pasa a Pro para desbloquear cálculo automático de nóminas, ahorro por proveedor y análisis completo.'
       : lang === 'en'
       ? 'Upgrade to Pro to automatically extract vehicle data, insurer claims, OEM part numbers, and bodywork sheets directly from Audatex, GT Motive, or SilverDAT PDFs.'
-      : 'Pasa a Taller Pro para extraer automáticamente matrícula, datos del seguro, recambios con referencia OEM y hojas de chapa desde PDFs de Audatex, GT Motive o SilverDAT.';
+      : 'Pasa a Pro para extraer automáticamente matrícula, datos del seguro, recambios con referencia OEM y hojas de chapa desde PDFs de Audatex, GT Motive o SilverDAT.';
 
   const highlights =
     lang === 'en'
       ? [
-          'Total parts spend breakdown (list price, net base, 21% VAT)',
-          'Effective supplier discount tracking & per-supplier statistics',
-          'Per-car-part purchase history & average unit cost',
-          'Bodywork completed and active workload by technician',
+          'Automatic monthly technician payroll by work type + 1-click accountant CSV export',
+          'Supplier best-price win rate, discount savings, and subscription ROI tracker',
+          'Unlimited technicians, per-part purchase history & full VAT breakdown',
+          'Customer WhatsApp & SMS ready notifications + intake damage photos',
           'AI insurance appraisal PDF import + CSV summary export',
         ]
       : [
-          'Desglose completo de gasto en recambios (PVP, base neta e IVA 21%)',
-          'Descuento efectivo por proveedor y estadísticas detalladas por recambista',
-          'Histórico de compra y coste medio por tipo de pieza',
-          'Carga y volumen de chapa y pintura por trabajador',
+          'Cálculo automático de nóminas de técnicos por trabajo + exportación CSV para gestoría',
+          'Estadísticas de proveedor con mejor precio y dinero ahorrado al mes',
+          'Técnicos ilimitados, histórico por pieza y desglose completo con IVA',
+          'Avisos al cliente por WhatsApp y SMS + fotos de daños al recibir el coche',
           'Importación automática de peritaciones PDF + exportación CSV',
         ];
 
@@ -62,8 +62,8 @@ export const ProUpgradeGate: React.FC<ProUpgradeGateProps> = ({
             <Lock className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span>
               {lang === 'en'
-                ? 'Current plan: Starter (€19/mo) · Pro feature'
-                : 'Plan actual: Taller Base (19 €/mes) · Función Pro'}
+                ? 'Current plan: Basic (€19/mo) · Pro feature'
+                : 'Plan actual: Básico (19 €/mes) · Función Pro'}
             </span>
           </div>
           <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight balance">

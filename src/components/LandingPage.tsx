@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import {
   getPlanPrice,
+  PLAN_COMPARISON_ROWS,
   PLANS,
 } from '../data/plans';
 import { formatEur } from '../data/seedData';
@@ -410,103 +411,214 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onOpenProPlan={() => onOpenPayment('pro', billingCycle)}
         />
 
-        {/* PRICING SECTION — Single Flat €19/month All-Inclusive Plan */}
+        {/* PRICING SECTION — Basic €19 & Pro €39 + Yearly (2 Months Free) */}
         <section
           id="pricing"
           className="border-t border-black/[0.06] bg-white py-20 sm:py-28 scroll-mt-20"
         >
           <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="space-y-3 max-w-2xl">
-              <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.08] balance">
-                {lang === 'en'
-                  ? 'Try the demo free. One flat price when you are ready.'
-                  : 'Prueba la demo gratis. Una sola tarifa cuando decidas usarlo.'}
-              </h2>
-              <p className="text-[15.5px] text-[#525866] leading-relaxed">
-                {lang === 'en'
-                  ? 'No hidden tiers, no locked features, no per-seat fees. Every workshop tool is included in one monthly plan.'
-                  : 'Sin niveles escondidos, sin funciones bloqueadas ni costes por usuario. Todo Bielify incluido en una sola suscripción mensual.'}
-              </p>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="space-y-3 max-w-2xl">
+                <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.08] balance">
+                  {lang === 'en'
+                    ? 'Transparent plans. First month free on Pro.'
+                    : 'Precios claros. Primer mes gratis con todo Pro.'}
+                </h2>
+                <p className="text-[15.5px] text-[#525866] leading-relaxed">
+                  {lang === 'en'
+                    ? 'Supplier price comparison is included in Basic because one saved part pays for the month. Start with 30 days on Pro — if you do not upgrade, you automatically move to Basic (€19/mo).'
+                    : 'La comparativa de proveedores viene en Basic porque ahorrar en una sola pieza paga el mes. Empieza 30 días con todo Pro — si no cambias, pasas a Basic (19 €/mes) automáticamente.'}
+                </p>
+              </div>
+
+              {/* Monthly / Yearly (2 months free) Toggle */}
+              <div
+                className="inline-flex items-center p-1 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.07] self-start lg:self-auto shrink-0"
+                role="group"
+                aria-label={lang === 'en' ? 'Billing cycle' : 'Ciclo de facturación'}
+              >
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle('monthly')}
+                  className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
+                    billingCycle === 'monthly'
+                      ? 'bg-[#111315] text-white font-semibold'
+                      : 'text-[#525866] hover:text-[#111315] font-medium'
+                  }`}
+                >
+                  {lang === 'en' ? 'Monthly' : 'Mensual'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBillingCycle('annual')}
+                  className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+                    billingCycle === 'annual'
+                      ? 'bg-[#111315] text-white font-semibold'
+                      : 'text-[#525866] hover:text-[#111315] font-medium'
+                  }`}
+                >
+                  <span>{lang === 'en' ? 'Yearly' : 'Anual'}</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                      billingCycle === 'annual'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[#e8f5ee] text-[#15803d]'
+                    }`}
+                  >
+                    {lang === 'en' ? '2 months free' : '2 meses gratis'}
+                  </span>
+                </button>
+              </div>
             </div>
 
-            {/* Single Heroic Plan Card */}
-            {(() => {
-              const plan = PLANS.pro;
-              const pricing = getPlanPrice('pro', 'monthly');
-              return (
-                <section className="rounded-[16px] bg-white ring-1 ring-black/[0.09] shadow-[0_20px_50px_-24px_rgba(17,19,21,0.14)] p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                  {/* Left: Price + CTAs */}
-                  <div className="lg:col-span-5 space-y-6">
-                    <div>
-                      <h3 className="text-[26px] font-bold tracking-[-0.025em] text-[#111315]">
-                        {lang === 'en' ? plan.nameEn : plan.nameEs}
-                      </h3>
-                      <p className="text-[14px] text-[#525866] mt-1.5 leading-relaxed">
-                        {lang === 'en' ? plan.audienceEn : plan.audienceEs}
+            {/* Two Plan Cards: Basic €19 & Pro €39 (each includes 30-day free trial) */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              {(['starter', 'pro'] as PlanId[]).map((planKey) => {
+                const plan = PLANS[planKey];
+                const pricing = getPlanPrice(planKey, billingCycle);
+                const isPro = planKey === 'pro';
+
+                return (
+                  <section
+                    key={planKey}
+                    className={`rounded-[16px] bg-white p-7 sm:p-8 flex flex-col justify-between gap-7 transition-all ${
+                      isPro
+                        ? 'ring-2 ring-[#111315] shadow-[0_20px_50px_-24px_rgba(17,19,21,0.18)]'
+                        : 'ring-1 ring-black/[0.09] shadow-[0_12px_36px_-22px_rgba(17,19,21,0.10)]'
+                    }`}
+                  >
+                    <div className="space-y-6">
+                      <div>
+                        <div className="flex items-baseline justify-between gap-3">
+                          <h3 className="text-[26px] font-bold tracking-[-0.025em] text-[#111315]">
+                            {lang === 'en' ? plan.nameEn : plan.nameEs}
+                          </h3>
+                          <span className="text-[12.5px] font-medium text-[#525866]">
+                            {isPro
+                              ? lang === 'en'
+                                ? 'Shop with a team'
+                                : 'Taller con equipo'
+                              : lang === 'en'
+                              ? 'Small shop · 1–3 techs'
+                              : 'Taller pequeño · 1–3 técnicos'}
+                          </span>
+                        </div>
+                        <p className="text-[14px] text-[#525866] mt-1.5 leading-relaxed">
+                          {lang === 'en' ? plan.audienceEn : plan.audienceEs}
+                        </p>
+                      </div>
+
+                      <div className="pb-6 border-b border-black/[0.08]">
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-data text-[44px] font-bold tracking-[-0.035em] text-[#111315] tabular leading-none">
+                            {formatEur(pricing.effectiveMonthly)}
+                          </span>
+                          <span className="text-[14px] text-[#69707b]">
+                            {lang === 'en' ? '/ month excl. VAT' : '/ mes + IVA'}
+                          </span>
+                        </div>
+                        <div className="text-[12.5px] text-[#69707b] mt-2 font-data tabular">
+                          {billingCycle === 'annual'
+                            ? lang === 'en'
+                              ? `Billed yearly (${formatEur(pricing.subtotal)} + VAT) · Save ${formatEur(pricing.annualSavings)} (2 months free)`
+                              : `Pago anual (${formatEur(pricing.subtotal)} + IVA) · Ahorras ${formatEur(pricing.annualSavings)} (2 meses gratis)`
+                            : lang === 'en'
+                            ? `Total with 21% VAT: ${formatEur(pricing.total)}/mo · 30-day free trial included`
+                            : `Total con IVA 21 %: ${formatEur(pricing.total)}/mes · Incluye 30 días gratis`}
+                        </div>
+                      </div>
+
+                      <ul className="space-y-3">
+                        {plan.features.map((feat) => (
+                          <li
+                            key={feat.labelEn}
+                            className="flex items-start gap-2.5 text-[13.5px] text-[#272b33] leading-snug"
+                          >
+                            <span className="w-5 h-5 rounded-full bg-[#e8f5ee] text-[#15803d] grid place-items-center shrink-0 mt-0.5">
+                              <Check className="w-3 h-3" strokeWidth={2.5} />
+                            </span>
+                            <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onOpenPayment(planKey, billingCycle)}
+                        className={`w-full inline-flex items-center justify-center px-6 h-12 rounded-full text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          isPro
+                            ? 'bg-[#111315] text-white hover:bg-[#23262b] shadow-[0_1px_2px_rgba(17,19,21,0.18)]'
+                            : 'bg-white ring-1 ring-black/[0.14] text-[#111315] hover:bg-[#f7f8fa]'
+                        }`}
+                      >
+                        {lang === 'en' ? 'Start free month' : 'Empezar mes gratis'}
+                      </button>
+                      <p className="text-[11.5px] text-[#69707b] text-center">
+                        {lang === 'en'
+                          ? 'Month 1 runs with full Pro features + setup help.'
+                          : 'Mes 1 con todo Pro + ayuda para meter tus primeros coches.'}
                       </p>
                     </div>
+                  </section>
+                );
+              })}
+            </div>
 
-                    <div className="pb-6 border-b border-black/[0.08]">
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-data text-[48px] font-bold tracking-[-0.035em] text-[#111315] tabular leading-none">
-                          {formatEur(pricing.effectiveMonthly)}
-                        </span>
-                        <span className="text-[14px] text-[#69707b]">
-                          {lang === 'en' ? '/ month excl. VAT' : '/ mes + IVA'}
-                        </span>
-                      </div>
-                      <div className="text-[12.5px] text-[#69707b] mt-2 font-data tabular">
-                        {lang === 'en'
-                          ? `Total with 21% VAT: ${formatEur(pricing.total)}/mo · Cancel anytime`
-                          : `Total con IVA 21 %: ${formatEur(pricing.total)}/mes · Sin permanencia`}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5">
-                      <button
-                        type="button"
-                        onClick={onEnterApp}
-                        className="w-full inline-flex items-center justify-center px-6 h-12 rounded-full bg-[#111315] text-white text-[14px] font-semibold hover:bg-[#23262b] shadow-[0_1px_2px_rgba(17,19,21,0.18)] transition-colors whitespace-nowrap cursor-pointer"
-                      >
-                        {lang === 'en' ? 'Try free interactive demo' : 'Probar demo gratis'}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onOpenPayment('pro', 'monthly')}
-                        className="w-full inline-flex items-center justify-center px-6 h-12 rounded-full bg-white ring-1 ring-black/[0.12] text-[#111315] text-[14px] font-semibold hover:bg-[#f9fafb] transition-colors whitespace-nowrap cursor-pointer"
-                      >
-                        {lang === 'en'
-                          ? `Subscribe · ${formatEur(pricing.effectiveMonthly)}/mo`
-                          : `Suscribirse · ${formatEur(pricing.effectiveMonthly)}/mes`}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Right: Clean All-Inclusive Checklist Well */}
-                  <div className="lg:col-span-7 rounded-[8px] bg-[#f4f4f5]/80 ring-1 ring-black/[0.05] p-6 sm:p-7 space-y-4">
-                    <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
-                      {lang === 'en'
-                        ? 'Everything included from day one'
-                        : 'Todo lo que incluye desde el primer día'}
-                    </div>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      {plan.features.map((feat) => (
-                        <li
-                          key={feat.labelEn}
-                          className="flex items-start gap-2.5 text-[13.5px] text-[#272b33] leading-snug"
+            {/* Clean Side-by-Side Comparison Table */}
+            <div className="rounded-[16px] bg-white ring-1 ring-black/[0.08] overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-black/[0.07] bg-[#f8f9fb] text-[12.5px] font-semibold text-[#525866]">
+                      <th className="py-3.5 px-5 sm:px-6">
+                        {lang === 'en' ? 'Feature' : 'Función'}
+                      </th>
+                      <th className="py-3.5 px-4 sm:px-6 w-48">
+                        Basic — 19 €
+                      </th>
+                      <th className="py-3.5 px-4 sm:px-6 w-56 text-[#111315]">
+                        Pro — 39 €
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.06] text-[13.5px]">
+                    {PLAN_COMPARISON_ROWS.map((row) => (
+                      <tr key={row.featureEn}>
+                        <td className="py-3 px-5 sm:px-6 font-medium text-[#111315]">
+                          {lang === 'en' ? row.featureEn : row.featureEs}
+                        </td>
+                        <td
+                          className={`py-3 px-4 sm:px-6 ${
+                            row.starterIncluded ? 'text-[#272b33]' : 'text-[#98a0ab]'
+                          }`}
                         >
-                          <span className="w-5 h-5 rounded-full bg-[#e8f5ee] text-[#15803d] grid place-items-center shrink-0 mt-0.5">
-                            <Check className="w-3 h-3" strokeWidth={2.5} />
-                          </span>
-                          <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </section>
-              );
-            })()}
+                          {row.starterEs === 'Incluido' ? (
+                            <span className="inline-flex items-center gap-1.5 text-[#15803d] font-medium">
+                              <Check className="w-4 h-4" strokeWidth={2.5} />
+                              <span>{lang === 'en' ? 'Included' : 'Incluido'}</span>
+                            </span>
+                          ) : (
+                            <span>{lang === 'en' ? row.starterEn : row.starterEs}</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 sm:px-6 text-[#111315] font-medium">
+                          {row.proEs === 'Incluido' ? (
+                            <span className="inline-flex items-center gap-1.5 text-[#15803d] font-medium">
+                              <Check className="w-4 h-4" strokeWidth={2.5} />
+                              <span>{lang === 'en' ? 'Included' : 'Incluido'}</span>
+                            </span>
+                          ) : (
+                            <span>{lang === 'en' ? row.proEn : row.proEs}</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </RevealBlock>
         </section>
       </main>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ClipboardCheck, FileUp, Plus, Trash2, X } from 'lucide-react';
+import { Camera, ClipboardCheck, FileUp, Plus, Trash2, X } from 'lucide-react';
 import { useSalidaSegura } from './salidaSegura';
 import {
   BODY_PANELS,
@@ -22,6 +22,7 @@ import { SupplierAutocomplete } from './SupplierAutocomplete';
 import {
   AccionCarroceria,
   CitaCalendario,
+  FotoVehiculo,
   HojaTrabajo,
   Inspeccion,
   Lang,
@@ -32,6 +33,7 @@ import {
 } from '../types/bielify';
 import {
   canonicalizeZone,
+  compressIntakePhoto,
   formatZoneLabel,
   normalizePlate,
   WORKSHOP_ZONES,
@@ -164,6 +166,33 @@ export const NewInspectionSheet: React.FC<{
       : [{ nombre: '', referencia: '', quotes: [makeBlankQuote()] }]
   );
 
+  const [fotos, setFotos] = useState<FotoVehiculo[]>(initialInsp?.fotos || []);
+  const [photoBusy, setPhotoBusy] = useState(false);
+
+  const handlePhotoFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setPhotoBusy(true);
+    try {
+      const next: FotoVehiculo[] = [];
+      for (const file of files.slice(0, 8)) {
+        const dataUrl = await compressIntakePhoto(file);
+        next.push({
+          id: `ph_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          dataUrl,
+          nota: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || undefined,
+          fecha: isoDaysAgo(0),
+        });
+      }
+      setFotos((prev) => [...prev, ...next]);
+    } catch {
+      // Ignore unreadable non-image files
+    } finally {
+      setPhotoBusy(false);
+      e.target.value = '';
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const validParts = partRows.filter((r) => r.nombre.trim());
@@ -198,6 +227,7 @@ export const NewInspectionSheet: React.FC<{
       seguro: nextSeguro && (nextSeguro.compania || nextSeguro.numeroSiniestro || nextSeguro.perito)
         ? nextSeguro
         : undefined,
+      fotos: fotos.length > 0 ? fotos : undefined,
       piezas: validParts.map((p, idx) => {
         const prev = p.existingId ? existingById.get(p.existingId) : undefined;
         const prevQuotesById = new Map((prev?.precios || []).map((q) => [q.id, q]));
@@ -586,6 +616,71 @@ export const NewInspectionSheet: React.FC<{
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}</span>
           </button>
+        </div>
+
+        {/* Intake Damage Photos (Optional) */}
+        <div className="pt-2 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                {lang === 'en'
+                  ? 'Damage photos at intake (optional)'
+                  : 'Fotos de daños al recibir (opcional)'}
+              </div>
+              <div className="text-[11.5px] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'Attach scratches or impact photos to document the car condition on arrival.'
+                  : 'Documenta arañazos o golpes al recibir el coche para evitar malentendidos.'}
+              </div>
+            </div>
+            <label className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] cursor-pointer shrink-0 transition-colors">
+              <Camera className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span>
+                {photoBusy
+                  ? lang === 'en'
+                    ? 'Compressing…'
+                    : 'Procesando…'
+                  : lang === 'en'
+                  ? 'Add photos'
+                  : 'Añadir fotos'}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                capture="environment"
+                onChange={handlePhotoFiles}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          {fotos.length > 0 && (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+              {fotos.map((f) => (
+                <div
+                  key={f.id}
+                  className="relative group rounded-[8px] overflow-hidden border border-[var(--line)] bg-[var(--surface)] aspect-4/3"
+                >
+                  <img
+                    src={f.dataUrl}
+                    alt={f.nota || 'Daño'}
+                    className="w-full h-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFotos((prev) => prev.filter((item) => item.id !== f.id))
+                    }
+                    aria-label={lang === 'en' ? 'Remove photo' : 'Eliminar foto'}
+                    className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center opacity-90 hover:opacity-100 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="pt-4 border-t border-[var(--line)] flex justify-end gap-2">
