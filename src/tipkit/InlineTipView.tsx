@@ -58,17 +58,24 @@ export const InlineTipView: React.FC<InlineTipViewProps> = ({
   const tipkit = useOptionalTipKit();
   const isVisible = tipkit ? tipkit.shouldShowTip(tipId) : false;
 
-  // Keep mounted briefly during collapse animation so layout reflows smoothly
+  // Keep mounted briefly during collapse animation so layout reflows smoothly;
+  // once open settles, allow overflow:visible so rounded card shadows never clip into a rectangle.
   const [rendered, setRendered] = useState(isVisible);
   const [open, setOpen] = useState(isVisible);
+  const [settledOpen, setSettledOpen] = useState(isVisible);
 
   useEffect(() => {
     if (isVisible) {
       setRendered(true);
       tipkit?.markDisplayed(tipId);
       const raf = window.requestAnimationFrame(() => setOpen(true));
-      return () => window.cancelAnimationFrame(raf);
+      const settleTimer = window.setTimeout(() => setSettledOpen(true), 250);
+      return () => {
+        window.cancelAnimationFrame(raf);
+        window.clearTimeout(settleTimer);
+      };
     }
+    setSettledOpen(false);
     setOpen(false);
     const timer = window.setTimeout(() => setRendered(false), 240);
     return () => window.clearTimeout(timer);
@@ -88,24 +95,20 @@ export const InlineTipView: React.FC<InlineTipViewProps> = ({
 
   return (
     <div
-      className={`no-print tipkit-collapse ${open ? 'tipkit-open' : ''} ${className}`}
+      className={`no-print tipkit-collapse ${open ? 'tipkit-open' : ''} ${
+        settledOpen ? 'tipkit-settled' : ''
+      } ${className}`}
       aria-hidden={!open}
     >
       <div className="tipkit-collapse-inner">
         <aside
           role="note"
           aria-label={title}
-          className="relative overflow-hidden rounded-[16px] bg-[var(--surface)] border border-[var(--accent)]/25 shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4"
+          className="relative rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4"
         >
-          {/* Subtle left accent hairline */}
-          <span
-            aria-hidden="true"
-            className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-[var(--accent)]"
-          />
-
-          <div className="flex items-start gap-3.5 pl-1">
+          <div className="flex items-start gap-3.5">
             {/* Feature icon tile */}
-            <div className="w-9 h-9 rounded-[11px] bg-[var(--accent-soft)] flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-9 h-9 rounded-[12px] bg-[var(--accent-soft)] flex items-center justify-center shrink-0 mt-0.5">
               {renderTipIcon(tip.icon)}
             </div>
 

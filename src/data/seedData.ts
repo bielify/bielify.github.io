@@ -36,6 +36,33 @@ export function daysSince(iso?: string): number {
   return Math.max(0, Math.round((now.getTime() - dt.getTime()) / 86400000));
 }
 
+export function parseDecimalInput(raw: string | number | undefined | null): number {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+  const cleaned = String(raw ?? '')
+    .trim()
+    .replace(/\s+/g, '')
+    .replace(',', '.');
+  if (!cleaned) return NaN;
+  return parseFloat(cleaned);
+}
+
+export function parseDiscountPct(raw: string | number | undefined | null): number {
+  const n = parseDecimalInput(raw);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  const clamped = Math.min(100, Math.max(0, n));
+  return Math.round(clamped * 10000) / 10000;
+}
+
+export function formatPct(value: number, lang: Lang = 'es'): string {
+  const n = Number(value) || 0;
+  return (
+    new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'es-ES', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(n) + '%'
+  );
+}
+
 export function netPrice(price: number, discount: number): number {
   const p = Number(price) || 0;
   const d = Math.min(100, Math.max(0, Number(discount) || 0));

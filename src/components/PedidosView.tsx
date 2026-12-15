@@ -23,6 +23,7 @@ import {
   COPY,
   daysSince,
   formatEur,
+  formatPct,
   formatShortDate,
   netPrice,
   withVat,
@@ -625,7 +626,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     {p.descuento > 0 && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-data text-[11px]">-{p.descuento}%</span>
+                        <span className="font-data text-[11px]">-{formatPct(p.descuento, lang)}</span>
                       </>
                     )}
                   </div>
@@ -822,7 +823,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                                   <>
                                     <span aria-hidden="true">·</span>
                                     <span className="font-data text-[11px]">
-                                      -{p.descuento}%
+                                      -{formatPct(p.descuento, lang)}
                                     </span>
                                   </>
                                 )}

@@ -14,6 +14,7 @@ import {
   daysSince,
   formatEur,
   formatPanelCount,
+  formatPct,
   formatShortDate,
   IVA_RATE,
   netPrice,
@@ -1045,7 +1046,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                     </span>
                                   </div>
                                   <div className="flex items-center gap-3 font-data tabular">
-                                    <span className="text-[var(--st-ok)]">-{o.descuento}%</span>
+                                    <span className="text-[var(--st-ok)]">-{formatPct(o.descuento, lang)}</span>
                                     <span className="font-semibold text-[var(--ink)]">
                                       {formatEur(withVat(netPrice(o.precio, o.descuento)))}
                                     </span>

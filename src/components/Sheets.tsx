@@ -12,10 +12,13 @@ import {
   isoDaysAhead,
   netPrice,
   panelUnitLabel,
+  parseDecimalInput,
+  parseDiscountPct,
   sumPanels,
   toggleBodyworkAction,
   withVat,
 } from '../data/seedData';
+import { SupplierAutocomplete } from './SupplierAutocomplete';
 import {
   AccionCarroceria,
   CitaCalendario,
@@ -119,30 +122,46 @@ export const NewInspectionSheet: React.FC<{
   );
   const [perito, setPerito] = useState(initialInsp?.seguro?.perito || '');
 
-  const [partRows, setPartRows] = useState<
-    {
-      existingId?: string;
-      nombre: string;
-      referencia: string;
-      proveedor: string;
-      precio: string;
-      descuento: string;
-      isOrdered?: boolean;
-      existingQuotesCount?: number;
-    }[]
-  >(() =>
+  type EditableQuoteRow = {
+    id: string;
+    proveedor: string;
+    precio: string;
+    descuento: string;
+  };
+
+  type EditablePartRow = {
+    existingId?: string;
+    nombre: string;
+    referencia: string;
+    isOrdered?: boolean;
+    quotes: EditableQuoteRow[];
+  };
+
+  const makeBlankQuote = (): EditableQuoteRow => ({
+    id: `q_new_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    proveedor: '',
+    precio: '',
+    descuento: '',
+  });
+
+  const [partRows, setPartRows] = useState<EditablePartRow[]>(() =>
     initialInsp && initialInsp.piezas.length > 0
       ? initialInsp.piezas.map((pz) => ({
           existingId: pz.id,
           nombre: pz.nombre,
           referencia: pz.referencia || '',
-          proveedor: '',
-          precio: '',
-          descuento: '',
           isOrdered: pz.estado === 'pedido',
-          existingQuotesCount: pz.precios.length,
+          quotes:
+            pz.precios.length > 0
+              ? pz.precios.map((qt) => ({
+                  id: qt.id,
+                  proveedor: qt.proveedor,
+                  precio: String(qt.precio),
+                  descuento: qt.descuento ? String(qt.descuento) : '',
+                }))
+              : [makeBlankQuote()],
         }))
-      : [{ nombre: '', referencia: '', proveedor: '', precio: '', descuento: '' }]
+      : [{ nombre: '', referencia: '', quotes: [makeBlankQuote()] }]
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -181,28 +200,32 @@ export const NewInspectionSheet: React.FC<{
         : undefined,
       piezas: validParts.map((p, idx) => {
         const prev = p.existingId ? existingById.get(p.existingId) : undefined;
-        const parsedPrice = parseFloat(p.precio);
-        const parsedDisc = Math.min(90, Math.max(0, parseFloat(p.descuento) || 0));
-        const hasBudget = !Number.isNaN(parsedPrice) && parsedPrice > 0;
-        const addedQuote = hasBudget
-          ? [
-              {
-                id: `q_${now}_${idx}`,
-                proveedor:
-                  p.proveedor.trim() ||
-                  (lang === 'en' ? 'Budget quote' : 'Presupuesto'),
-                precio: parsedPrice,
-                descuento: parsedDisc,
-              },
-            ]
-          : [];
+        const prevQuotesById = new Map((prev?.precios || []).map((q) => [q.id, q]));
+
+        const nextQuotes = p.quotes
+          .map((qt, qIdx) => {
+            const parsedPrice = parseDecimalInput(qt.precio);
+            if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) return null;
+            const parsedDisc = parseDiscountPct(qt.descuento);
+            const existingQt = prevQuotesById.get(qt.id);
+            return {
+              ...(existingQt || {}),
+              id: existingQt?.id || `q_${now}_${idx}_${qIdx}`,
+              proveedor:
+                qt.proveedor.trim() ||
+                (lang === 'en' ? 'Budget quote' : 'Presupuesto'),
+              precio: parsedPrice,
+              descuento: parsedDisc,
+            };
+          })
+          .filter((q): q is NonNullable<typeof q> => q !== null);
 
         if (prev) {
           return {
             ...prev,
             nombre: p.nombre.trim(),
             referencia: p.referencia.trim() || undefined,
-            precios: [...prev.precios, ...addedQuote],
+            precios: nextQuotes,
           };
         }
 
@@ -211,7 +234,7 @@ export const NewInspectionSheet: React.FC<{
           nombre: p.nombre.trim(),
           referencia: p.referencia.trim() || undefined,
           estado: 'pendiente',
-          precios: addedQuote,
+          precios: nextQuotes,
         };
       }),
     });
@@ -232,8 +255,8 @@ export const NewInspectionSheet: React.FC<{
       subtitle={
         isEditing
           ? lang === 'en'
-            ? 'Update vehicle, client, insurance, or parts without losing saved quotes.'
-            : 'Modifica vehículo, cliente, seguro o piezas sin perder los precios guardados.'
+            ? 'Update vehicle, client, insurance, parts, and supplier prices.'
+            : 'Modifica vehículo, cliente, seguro, piezas y precios de recambistas.'
           : lang === 'en'
           ? 'Log vehicle details and parts detected by the mechanic.'
           : 'Anota el vehículo y las piezas detectadas en la revisión.'
@@ -242,7 +265,7 @@ export const NewInspectionSheet: React.FC<{
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {!isEditing && onOpenImportPdf && (
-          <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-[var(--ink)]">
                 {lang === 'en'
@@ -258,7 +281,7 @@ export const NewInspectionSheet: React.FC<{
             <button
               type="button"
               onClick={onOpenImportPdf}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <FileUp className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>{lang === 'en' ? 'Import PDF' : 'Importar PDF'}</span>
@@ -345,159 +368,207 @@ export const NewInspectionSheet: React.FC<{
           </label>
         </div>
 
-        <div className="pt-2 space-y-2.5">
+        <div className="pt-2 space-y-3">
           <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Needed parts' : 'Piezas necesarias'} *
           </div>
-          <datalist id="prov-list-new-insp">
-            {proveedores.map((pr) => (
-              <option key={pr.nombre} value={pr.nombre} />
-            ))}
-          </datalist>
-          {partRows.map((row, idx) => {
-            const parsedPrice = parseFloat(row.precio);
-            const parsedDisc = Math.min(90, Math.max(0, parseFloat(row.descuento) || 0));
-            const hasBudget = !Number.isNaN(parsedPrice) && parsedPrice > 0;
-            const budgetNet = hasBudget ? netPrice(parsedPrice, parsedDisc) : 0;
-            const budgetVat = hasBudget ? withVat(budgetNet) : 0;
 
-            return (
-              <div
-                key={row.existingId || idx}
-                className="p-3 rounded-[8px] bg-[var(--surface-subtle)]/75 space-y-2"
-              >
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    required={idx === 0}
-                    value={row.nombre}
-                    onChange={(e) =>
-                      setPartRows((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, nombre: e.target.value } : r))
+          {partRows.map((row, idx) => (
+            <div
+              key={row.existingId || idx}
+              className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2.5"
+            >
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  required={idx === 0}
+                  value={row.nombre}
+                  onChange={(e) =>
+                    setPartRows((prev) =>
+                      prev.map((r, i) => (i === idx ? { ...r, nombre: e.target.value } : r))
+                    )
+                  }
+                  placeholder={lang === 'en' ? 'Part name…' : 'Nombre de la pieza…'}
+                  className="flex-1 min-w-0 h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                />
+                <input
+                  type="text"
+                  value={row.referencia}
+                  onChange={(e) =>
+                    setPartRows((prev) =>
+                      prev.map((r, i) =>
+                        i === idx ? { ...r, referencia: e.target.value } : r
                       )
+                    )
+                  }
+                  placeholder="Ref."
+                  className="w-28 sm:w-32 h-9 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                />
+                {partRows.length > 1 && !row.isOrdered && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPartRows((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    placeholder={lang === 'en' ? 'Part name…' : 'Nombre de la pieza…'}
-                    className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
-                  />
-                  <input
-                    type="text"
-                    value={row.referencia}
-                    onChange={(e) =>
+                    aria-label={lang === 'en' ? 'Remove part' : 'Eliminar pieza'}
+                    className="p-2 text-[var(--faint)] hover:text-[var(--st-late)] cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              {/* Editable Supplier Quotes for This Part */}
+              <div className="space-y-2 pt-0.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-medium text-[var(--muted)]">
+                    {row.isOrdered
+                      ? lang === 'en'
+                        ? 'Prices (already in Parts Orders)'
+                        : 'Precios (ya en Pedidos)'
+                      : lang === 'en'
+                      ? 'Supplier prices (optional)'
+                      : 'Precios de recambista (opcional)'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
                       setPartRows((prev) =>
                         prev.map((r, i) =>
-                          i === idx ? { ...r, referencia: e.target.value } : r
+                          i === idx
+                            ? { ...r, quotes: [...r.quotes, makeBlankQuote()] }
+                            : r
                         )
                       )
                     }
-                    placeholder="Ref."
-                    className="w-28 sm:w-32 h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
-                  />
-                  {partRows.length > 1 && !row.isOrdered && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPartRows((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      aria-label={lang === 'en' ? 'Remove part' : 'Eliminar pieza'}
-                      className="p-2 text-[var(--faint)] hover:text-[var(--st-late)]"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
+                    className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>{lang === 'en' ? 'Add price' : 'Añadir precio'}</span>
+                  </button>
                 </div>
 
-                {row.existingId ? (
-                  <div className="text-[11px] text-[var(--muted)] flex items-center justify-between gap-2">
-                    <span>
-                      {row.isOrdered
-                        ? lang === 'en'
-                          ? 'Already ordered (quotes & status preserved)'
-                          : 'Ya en Pedidos (estado y precios conservados)'
-                        : (row.existingQuotesCount || 0) > 0
-                        ? lang === 'en'
-                          ? `${row.existingQuotesCount} saved quote(s) preserved — edit quotes directly in the inspection row.`
-                          : `${row.existingQuotesCount} precio(s) guardado(s) — puedes editar precios directamente en la pieza.`
-                        : lang === 'en'
-                        ? 'No quotes yet'
-                        : 'Sin precios todavía'}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="space-y-1.5 pt-0.5">
-                    <div className="text-[11px] font-medium text-[var(--muted)]">
-                      {lang === 'en'
-                        ? 'Budget quote (optional)'
-                        : 'Presupuesto (opcional)'}
-                    </div>
-                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                      <input
-                        type="text"
-                        value={row.proveedor}
-                        onChange={(e) =>
-                          setPartRows((prev) =>
-                            prev.map((r, i) =>
-                              i === idx ? { ...r, proveedor: e.target.value } : r
+                {row.quotes.map((qt, qIdx) => {
+                  const parsedPrice = parseDecimalInput(qt.precio);
+                  const parsedDisc = parseDiscountPct(qt.descuento);
+                  const hasBudget = Number.isFinite(parsedPrice) && parsedPrice > 0;
+                  const budgetNet = hasBudget ? netPrice(parsedPrice, parsedDisc) : 0;
+                  const budgetVat = hasBudget ? withVat(budgetNet) : 0;
+
+                  return (
+                    <div key={qt.id} className="space-y-1">
+                      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                        <SupplierAutocomplete
+                          value={qt.proveedor}
+                          onChange={(next) =>
+                            setPartRows((prev) =>
+                              prev.map((r, i) =>
+                                i === idx
+                                  ? {
+                                      ...r,
+                                      quotes: r.quotes.map((item, qi) =>
+                                        qi === qIdx ? { ...item, proveedor: next } : item
+                                      ),
+                                    }
+                                  : r
+                              )
                             )
-                          )
-                        }
-                        list="prov-list-new-insp"
-                        placeholder={
-                          lang === 'en'
-                            ? 'Supplier (optional)'
-                            : 'Proveedor (opcional)'
-                        }
-                        className="flex-1 min-w-[140px] h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
-                      />
-                      <input
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={row.precio}
-                        onChange={(e) =>
-                          setPartRows((prev) =>
-                            prev.map((r, i) =>
-                              i === idx ? { ...r, precio: e.target.value } : r
+                          }
+                          proveedores={proveedores}
+                          lang={lang}
+                          placeholder={
+                            lang === 'en' ? 'Supplier (optional)' : 'Proveedor (opcional)'
+                          }
+                          className="flex-1 min-w-[140px]"
+                          inputClassName="w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                        />
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={qt.precio}
+                          onChange={(e) =>
+                            setPartRows((prev) =>
+                              prev.map((r, i) =>
+                                i === idx
+                                  ? {
+                                      ...r,
+                                      quotes: r.quotes.map((item, qi) =>
+                                        qi === qIdx ? { ...item, precio: e.target.value } : item
+                                      ),
+                                    }
+                                  : r
+                              )
                             )
-                          )
-                        }
-                        placeholder={lang === 'en' ? 'Price (€)' : 'PVP (€)'}
-                        className="w-24 sm:w-28 h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
-                      />
-                      <input
-                        type="number"
-                        min="0"
-                        max="90"
-                        value={row.descuento}
-                        onChange={(e) =>
-                          setPartRows((prev) =>
-                            prev.map((r, i) =>
-                              i === idx ? { ...r, descuento: e.target.value } : r
+                          }
+                          placeholder={lang === 'en' ? 'Price (€)' : 'PVP (€)'}
+                          className="w-24 sm:w-28 h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                        />
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={qt.descuento}
+                          onChange={(e) =>
+                            setPartRows((prev) =>
+                              prev.map((r, i) =>
+                                i === idx
+                                  ? {
+                                      ...r,
+                                      quotes: r.quotes.map((item, qi) =>
+                                        qi === qIdx
+                                          ? { ...item, descuento: e.target.value }
+                                          : item
+                                      ),
+                                    }
+                                  : r
+                              )
                             )
-                          )
-                        }
-                        placeholder={lang === 'en' ? 'Disc. %' : 'Dto. %'}
-                        className="w-20 h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
-                      />
-                    </div>
-                    {hasBudget && (
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-data tabular text-[var(--muted)] pt-0.5">
-                        <span>
-                          {lang === 'en' ? 'Estimated total' : 'Total estimado'}
-                        </span>
-                        <span>
-                          <strong className="font-semibold text-[var(--ink)]">
-                            {formatEur(budgetVat)}
-                          </strong>{' '}
-                          · {formatEur(budgetNet)}{' '}
-                          {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
-                        </span>
+                          }
+                          placeholder={lang === 'en' ? 'Disc. %' : 'Dto. %'}
+                          className="w-20 h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                        />
+                        {row.quotes.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPartRows((prev) =>
+                                prev.map((r, i) =>
+                                  i === idx
+                                    ? {
+                                        ...r,
+                                        quotes: r.quotes.filter((_, qi) => qi !== qIdx),
+                                      }
+                                    : r
+                                )
+                              )
+                            }
+                            aria-label={lang === 'en' ? 'Remove price' : 'Eliminar precio'}
+                            className="p-1.5 text-[var(--faint)] hover:text-[var(--st-late)] cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
-                    )}
-                  </div>
-                )}
+                      {hasBudget && (
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-data tabular text-[var(--muted)] px-0.5">
+                          <span>
+                            {lang === 'en' ? 'Total with VAT' : 'Total con IVA'}
+                          </span>
+                          <span>
+                            <strong className="font-semibold text-[var(--ink)]">
+                              {formatEur(budgetVat)}
+                            </strong>{' '}
+                            · {formatEur(budgetNet)}{' '}
+                            {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            );
-          })}
+            </div>
+          ))}
+
           <button
             type="button"
             onClick={() =>
@@ -506,13 +577,11 @@ export const NewInspectionSheet: React.FC<{
                 {
                   nombre: '',
                   referencia: '',
-                  proveedor: '',
-                  precio: '',
-                  descuento: '',
+                  quotes: [makeBlankQuote()],
                 },
               ])
             }
-            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--accent-ink)] hover:underline"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}</span>
@@ -562,8 +631,8 @@ export const NewOrderSheet: React.FC<{
   const [descuento, setDescuento] = useState('15');
   const [fechaPedido, setFechaPedido] = useState(isoDaysAgo(0));
 
-  const parsedPrice = parseFloat(precio) || 0;
-  const parsedDisc = parseFloat(descuento) || 0;
+  const parsedPrice = parseDecimalInput(precio) || 0;
+  const parsedDisc = parseDiscountPct(descuento);
   const net = netPrice(parsedPrice, parsedDisc);
   const vat = withVat(net);
 
@@ -633,19 +702,15 @@ export const NewOrderSheet: React.FC<{
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Supplier' : 'Proveedor'} *
-            <input
-              type="text"
+            <SupplierAutocomplete
               required
-              list="sheet-provs"
               value={proveedor}
-              onChange={(e) => setProveedor(e.target.value)}
-              className={inputCls}
+              onChange={setProveedor}
+              proveedores={proveedores}
+              lang={lang}
+              placeholder={lang === 'en' ? 'Type or pick supplier…' : 'Escribe o elige proveedor…'}
+              inputClassName={inputCls}
             />
-            <datalist id="sheet-provs">
-              {proveedores.map((pr) => (
-                <option key={pr.nombre} value={pr.nombre} />
-              ))}
-            </datalist>
           </label>
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'OEM Reference' : 'Referencia (opcional)'}
@@ -662,9 +727,8 @@ export const NewOrderSheet: React.FC<{
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             PVP (€) *
             <input
-              type="number"
-              step="0.01"
-              min="0.01"
+              type="text"
+              inputMode="decimal"
               required
               value={precio}
               onChange={(e) => setPrecio(e.target.value)}
@@ -675,11 +739,11 @@ export const NewOrderSheet: React.FC<{
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             Dto. (%)
             <input
-              type="number"
-              min="0"
-              max="90"
+              type="text"
+              inputMode="decimal"
               value={descuento}
               onChange={(e) => setDescuento(e.target.value)}
+              placeholder="15"
               className={`${inputCls} font-data`}
             />
           </label>
@@ -695,7 +759,7 @@ export const NewOrderSheet: React.FC<{
         </div>
 
         {/* Live Net & VAT Preview */}
-        <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between text-[13px]">
+        <div className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between text-[13px]">
           <span className="text-[var(--muted)]">
             {lang === 'en' ? 'Net base:' : 'Base neta:'}{' '}
             <strong className="font-data text-[var(--ink)]">{formatEur(net)}</strong>
@@ -1226,7 +1290,7 @@ export const AppointmentSheet: React.FC<{
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {isEditing && onCreateInspection && (
-          <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Vehicle arrived?' : '¿Ya está el coche en el taller?'}

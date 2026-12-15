@@ -237,6 +237,28 @@
   background: var(--line);
 }
 
+/* Al pasar el cursor por una fila con relleno hover, ocultamos suavemente las líneas superior e inferior */
+.tarjeta:not(.hoja-a4) > .border-b::after,
+.tarjeta:not(.hoja-a4) > .border-t::before,
+.tarjeta:not(.hoja-a4) .divide-y > div > .border-t::before,
+.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child)::after,
+.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child)::after {
+  transition: opacity 120ms ease;
+}
+.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(> [role="button"]:hover):not(:has(> .border-t))::after,
+.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child)[class*="hover:bg-"]:hover::after,
+.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(> [role="button"]:hover):not(:has(> .border-t))::after,
+.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child)[class*="hover:bg-"]:hover::after,
+.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ * > [role="button"]:hover)::after,
+.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
+.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(+ * > [role="button"]:hover)::after,
+.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4) .divide-y > div:has(> [role="button"]:hover) > .border-t::before,
+.tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child > [role="button"]:hover)::after,
+.tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child[class*="hover:bg-"]:hover)::after {
+  opacity: 0;
+}
+
 /* Tablas anchas dentro de tarjetas: sus líneas horizontales paran a 16 px del borde sin desplazar el texto */
 .tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table),
 .tarjeta:not(.hoja-a4) .divide-y > div > .overflow-x-auto:has(> table) {
@@ -534,6 +556,9 @@ select:not([multiple]) {
 .tipkit-collapse-inner {
   overflow: hidden;
   padding: 2px 0;
+}
+.tipkit-collapse.tipkit-settled .tipkit-collapse-inner {
+  overflow: visible;
 }
 @media (prefers-reduced-motion: reduce) {
   .tipkit-collapse {

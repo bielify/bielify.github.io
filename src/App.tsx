@@ -175,6 +175,49 @@ export default function App() {
   const [proveedores, setProveedores] = useState<Proveedor[]>(INITIAL_PROVEEDORES);
   const [backups, setBackups] = useState<BackupSnapshot[]>([]);
 
+  // Live merged list of every supplier in the workshop DB (catalog + pedidos + inspection quotes)
+  const allProveedores = useMemo<Proveedor[]>(() => {
+    const fold = (s: string) =>
+      s
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    const byKey = new Map<string, { item: Proveedor; count: number }>();
+
+    const touch = (nombre: string, bump: number, meta?: Partial<Proveedor>) => {
+      const clean = (nombre || '').trim();
+      if (!clean) return;
+      const key = fold(clean);
+      const existing = byKey.get(key);
+      if (existing) {
+        existing.count += bump;
+        if (!existing.item.telefono && meta?.telefono) existing.item.telefono = meta.telefono;
+      } else {
+        byKey.set(key, {
+          item: {
+            nombre: clean,
+            telefono: meta?.telefono || '',
+          },
+          count: bump,
+        });
+      }
+    };
+
+    for (const p of pedidos) touch(p.proveedor, 2);
+    for (const insp of inspecciones) {
+      for (const pz of insp.piezas) {
+        for (const qt of pz.precios) touch(qt.proveedor, 1);
+      }
+    }
+    for (const pr of proveedores) touch(pr.nombre, 0, pr);
+
+    return Array.from(byKey.values())
+      .sort((a, b) => b.count - a.count || a.item.nombre.localeCompare(b.item.nombre, 'es'))
+      .map((entry) => entry.item);
+  }, [proveedores, pedidos, inspecciones]);
+
   const [theme] = useState<ThemeId>('stone');
   const [density] = useState<DensityMode>('comfortable');
   const setTheme = (_next: ThemeId) => {};
@@ -1198,7 +1241,7 @@ export default function App() {
           {active === 'inspecciones' && (
             <InspeccionesView
               inspecciones={inspecciones}
-              proveedores={proveedores}
+              proveedores={allProveedores}
               ubicaciones={ubicaciones}
               searchQuery={searchQuery}
               focusedPlate={focusedPlate}
@@ -1224,7 +1267,7 @@ export default function App() {
           {active === 'pedidos' && (
             <PedidosView
               pedidos={pedidos}
-              proveedores={proveedores}
+              proveedores={allProveedores}
               ubicaciones={ubicaciones}
               searchQuery={searchQuery}
               density={density}
@@ -1492,7 +1535,7 @@ export default function App() {
         <NewInspectionSheet
           lang={lang}
           operatorName={operatorName}
-          proveedores={proveedores}
+          proveedores={allProveedores}
           initialInsp={sheet.editing}
           prefill={sheet.prefill}
           onClose={() => setSheet(null)}
@@ -1536,7 +1579,7 @@ export default function App() {
         <NewOrderSheet
           lang={lang}
           operatorName={operatorName}
-          proveedores={proveedores}
+          proveedores={allProveedores}
           onClose={() => setSheet(null)}
           onSubmit={(order) => {
             setPedidos((prev) => [order, ...prev]);
