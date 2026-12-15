@@ -510,7 +510,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                       <div className="pb-6 border-b border-black/[0.08]">
                         <div className="flex items-baseline gap-2">
-                          <span className="font-data text-[44px] font-bold tracking-[-0.035em] text-[#111315] tabular leading-none">
+                          <span className="font-data text-[44px] font-bold tracking-[-0.01em] text-[#111315] tabular leading-none">
                             {formatEur(pricing.effectiveMonthly)}
                           </span>
                           <span className="text-[14px] text-[#69707b]">

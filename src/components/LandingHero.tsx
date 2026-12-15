@@ -110,7 +110,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           : 'Presupuestadas y controladas por matrícula',
     },
     {
-      value: '50000 + €',
+      value: '50 000 + €',
       title: lang === 'en' ? 'Net parts volume' : 'Volumen neto gestionado',
       detail:
         lang === 'en'
@@ -801,7 +801,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 key={item.value}
                 className="bg-white px-5 py-5 sm:px-6 sm:py-6 flex flex-col gap-1"
               >
-                <div className="font-heading text-[28px] sm:text-[32px] font-bold tracking-[-0.035em] text-[#111315] tabular leading-none">
+                <div className="font-heading text-[28px] sm:text-[32px] font-bold tracking-normal text-[#111315] leading-none">
                   {item.value}
                 </div>
                 <div className="mt-1 text-[13.5px] font-semibold text-[#111315] leading-snug">

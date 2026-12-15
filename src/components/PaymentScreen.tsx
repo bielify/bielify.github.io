@@ -235,7 +235,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
 
                   <div className="pb-4 border-b border-[var(--line-soft)]">
                     <div className="flex items-baseline gap-2">
-                      <span className="font-data text-[36px] font-bold tracking-[-0.03em] text-[var(--ink)] tabular leading-none">
+                      <span className="font-data text-[36px] font-bold tracking-[-0.01em] text-[var(--ink)] tabular leading-none">
                         {formatEur(pr.effectiveMonthly)}
                       </span>
                       <span className="text-[13px] text-[var(--muted)]">
