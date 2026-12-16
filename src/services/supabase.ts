@@ -11,6 +11,10 @@ import {
   PiezaTrabajo,
   Proveedor,
 } from '../types/bielify';
+import {
+  encodeHojaTrabajadorForDb,
+  parseHojaRolesFromRow,
+} from '../utils/workOrderRoles';
 
 // ============================================================
 //  Bielify — Supabase Auth & Cloud Persistence Service
@@ -300,6 +304,9 @@ const OPTIONAL_COLS = [
   'llave',
   'fecha_matriculacion',
   'fecha_terminada',
+  'chapista',
+  'preparador',
+  'pintor',
   'telefono',
   'tipo',
   'updated_at',
@@ -569,11 +576,11 @@ function rowToInsp(r: any): Inspeccion {
 }
 
 function hojaToRow(h: HojaTrabajo): Record<string, any> {
-  return {
+  const row: Record<string, any> = {
     id: h.id,
     matricula: h.matricula,
     marca: h.marca || null,
-    trabajador: h.trabajador || null,
+    trabajador: encodeHojaTrabajadorForDb(h),
     fecha_recepcion: h.fechaRecepcion || null,
     fecha_entrega: h.fechaEntrega || null,
     piezas: h.piezas || [],
@@ -585,6 +592,10 @@ function hojaToRow(h: HojaTrabajo): Record<string, any> {
     llave: h.llave || null,
     updated_at: new Date().toISOString(),
   };
+  if (h.chapista?.trim()) row.chapista = h.chapista.trim();
+  if (h.preparador?.trim()) row.preparador = h.preparador.trim();
+  if (h.pintor?.trim()) row.pintor = h.pintor.trim();
+  return row;
 }
 
 function rowToHoja(r: any): HojaTrabajo {
@@ -613,11 +624,16 @@ function rowToHoja(r: any): HojaTrabajo {
     nota: p?.nota ? String(p.nota) : undefined,
   }));
 
+  const roles = parseHojaRolesFromRow(r);
+
   return {
     id: String(r.id),
     matricula: r.matricula || '',
     marca: r.marca || '',
-    trabajador: r.trabajador || '',
+    trabajador: roles.trabajador,
+    chapista: roles.chapista,
+    preparador: roles.preparador,
+    pintor: roles.pintor,
     fechaRecepcion: r.fecha_recepcion || '',
     fechaEntrega: r.fecha_entrega || '',
     piezas,

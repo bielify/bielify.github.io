@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { formatPanelCount, sumPanels } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
+import { attributeHojaWork } from '../utils/workOrderRoles';
 
 // Piezas trabajadas por mes (12 meses), por técnico o de todo el taller.
 // El mes de cada hoja es el de su fecha de recepción, igual que el resto de
@@ -45,7 +46,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
     return out;
   }, [selectedYear, selectedMonth]);
 
-  // Piezas y hojas por mes y técnico
+  // Piezas y hojas por mes y técnico (desglosando cada función por separado)
   const datos = useMemo(() => {
     const porMes = new Map<string, { piezas: number; hojas: number; porTecnico: Map<string, number> }>();
     meses.forEach((m) => porMes.set(m.clave, { piezas: 0, hojas: 0, porTecnico: new Map() }));
@@ -53,12 +54,20 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
     hojas.forEach((h) => {
       const fila = porMes.get((h.fechaRecepcion || '').slice(0, 7));
       if (!fila) return;
-      const nombre = h.trabajador || '—';
-      const n = sumPanels(h.piezas);
-      fila.porTecnico.set(nombre, (fila.porTecnico.get(nombre) || 0) + n);
-      totalTecnico.set(nombre, (totalTecnico.get(nombre) || 0) + n);
-      if (!tecnico || tecnico === nombre) {
-        fila.piezas += n;
+      const attrs = attributeHojaWork(h);
+      const perTechThisHoja = new Map<string, number>();
+      for (const a of attrs) {
+        perTechThisHoja.set(a.name, (perTechThisHoja.get(a.name) || 0) + a.panels);
+      }
+      perTechThisHoja.forEach((pCount, nombre) => {
+        fila.porTecnico.set(nombre, (fila.porTecnico.get(nombre) || 0) + pCount);
+        totalTecnico.set(nombre, (totalTecnico.get(nombre) || 0) + pCount);
+      });
+      if (!tecnico) {
+        fila.piezas += sumPanels(h.piezas);
+        fila.hojas += 1;
+      } else if (perTechThisHoja.has(tecnico)) {
+        fila.piezas += perTechThisHoja.get(tecnico)!;
         fila.hojas += 1;
       }
     });

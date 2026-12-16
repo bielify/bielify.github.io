@@ -32,6 +32,14 @@ import {
 } from '../types/bielify';
 import { getAccessToken, SUPABASE_ANON_KEY, SUPABASE_URL } from '../services/supabase';
 import { useSalidaSegura } from './salidaSegura';
+import { TechnicianSelect } from './TechnicianSelect';
+import {
+  DEFAULT_WORKSHOP_TECHS,
+  formatHojaTechnicians,
+  hasBodyRepairWork,
+  hasPaintWork,
+  roleLabel,
+} from '../utils/workOrderRoles';
 
 // Lectura de peritaciones con IA: la Edge Function «leer-peritacion» del
 // proyecto Supabase del taller (supabase/functions/leer-peritacion).
@@ -151,9 +159,17 @@ export const PeritacionImportSheet: React.FC<{
   lang: Lang;
   operatorName: string;
   existingInspections: Inspeccion[];
+  knownTechnicians?: string[];
   onClose: () => void;
   onConfirm: (payload: PeritacionImportConfirmPayload) => void;
-}> = ({ lang, operatorName, existingInspections, onClose, onConfirm }) => {
+}> = ({
+  lang,
+  operatorName,
+  existingInspections,
+  knownTechnicians = DEFAULT_WORKSHOP_TECHS,
+  onClose,
+  onConfirm,
+}) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -197,7 +213,9 @@ export const PeritacionImportSheet: React.FC<{
   const [partRows, setPartRows] = useState<EditablePartRow[]>([]);
 
   const [createHoja, setCreateHoja] = useState(false);
-  const [trabajador, setTrabajador] = useState('Miguel Ángel');
+  const [chapista, setChapista] = useState('');
+  const [preparador, setPreparador] = useState('');
+  const [pintor, setPintor] = useState('');
   const [fechaEntrega, setFechaEntrega] = useState(isoDaysAhead(4));
   const [notasHoja, setNotasHoja] = useState('');
   const [bodyPanels, setBodyPanels] = useState<EditableBodyPanel[]>([]);
@@ -535,11 +553,24 @@ export const PeritacionImportSheet: React.FC<{
         .filter(Boolean)
         .join(' — ');
 
+      const cleanChapista = chapista.trim() || undefined;
+      const cleanPreparador = preparador.trim() || undefined;
+      const cleanPintor = pintor.trim() || undefined;
+      const summary = formatHojaTechnicians({
+        trabajador: 'Taller',
+        chapista: cleanChapista,
+        preparador: cleanPreparador,
+        pintor: cleanPintor,
+      });
+
       hojaTrabajo = {
         id: `hoj_${Date.now()}`,
         matricula: cleanPlate,
         marca: cleanBrand,
-        trabajador: trabajador.trim() || 'Taller',
+        trabajador: summary === '—' ? 'Taller' : summary,
+        chapista: cleanChapista,
+        preparador: cleanPreparador,
+        pintor: cleanPintor,
         fechaRecepcion: isoDaysAgo(0),
         fechaEntrega: fechaEntrega || isoDaysAhead(4),
         piezas: piezasHoja,
@@ -1290,17 +1321,73 @@ export const PeritacionImportSheet: React.FC<{
 
                 {createHoja && (
                   <div className="space-y-3 pt-1">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="text-[12px] font-medium text-[var(--muted)]">
-                        {lang === 'en' ? 'Assigned technician' : 'Técnico asignado'}
-                        <input
-                          type="text"
-                          value={trabajador}
-                          onChange={(e) => setTrabajador(e.target.value)}
-                          placeholder="Miguel Ángel"
-                          className={inputCls}
-                        />
-                      </label>
+                    {(() => {
+                      const needsBody = hasBodyRepairWork(
+                        bodyPanels.map((b) => ({
+                          id: b.id,
+                          nombre: b.nombre,
+                          acciones: b.acciones,
+                        }))
+                      );
+                      const needsPaint =
+                        bodyPanels.length === 0 ||
+                        hasPaintWork(
+                          bodyPanels.map((b) => ({
+                            id: b.id,
+                            nombre: b.nombre,
+                            acciones: b.acciones,
+                          }))
+                        );
+                      const techOpts = Array.from(
+                        new Set([
+                          ...knownTechnicians,
+                          ...DEFAULT_WORKSHOP_TECHS,
+                          ...(chapista.trim() ? [chapista.trim()] : []),
+                          ...(preparador.trim() ? [preparador.trim()] : []),
+                          ...(pintor.trim() ? [pintor.trim()] : []),
+                        ])
+                      ).sort((a, b) => a.localeCompare(b, 'es'));
+                      return (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <TechnicianSelect
+                            label={roleLabel('chapista', lang)}
+                            hint={
+                              needsBody
+                                ? lang === 'en'
+                                  ? 'Body repair'
+                                  : 'Con chapa'
+                                : lang === 'en'
+                                ? 'Only if body repair'
+                                : 'Solo si hay chapa'
+                            }
+                            value={chapista}
+                            options={techOpts}
+                            lang={lang}
+                            dimmed={!needsBody && !chapista}
+                            onChange={setChapista}
+                          />
+                          <TechnicianSelect
+                            label={roleLabel('preparador', lang)}
+                            hint={lang === 'en' ? 'Paint prep' : 'Pintura'}
+                            value={preparador}
+                            options={techOpts}
+                            lang={lang}
+                            dimmed={!needsPaint && !preparador}
+                            onChange={setPreparador}
+                          />
+                          <TechnicianSelect
+                            label={roleLabel('pintor', lang)}
+                            hint={lang === 'en' ? 'Paint booth' : 'Pintura'}
+                            value={pintor}
+                            options={techOpts}
+                            lang={lang}
+                            dimmed={!needsPaint && !pintor}
+                            onChange={setPintor}
+                          />
+                        </div>
+                      );
+                    })()}
+                    <div className="max-w-xs">
                       <label className="text-[12px] font-medium text-[var(--muted)]">
                         {lang === 'en' ? 'Target delivery' : 'Fecha prevista de entrega'}
                         <input

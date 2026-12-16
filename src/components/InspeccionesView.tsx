@@ -40,7 +40,9 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { compressIntakePhoto, formatZoneLabel, normalizePlate } from '../utils/companion';
+import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { InlineTipView } from '../tipkit';
+import { DateSortToggle } from './DateSortToggle';
 import { Matricula } from './Matricula';
 import { SupplierAutocomplete } from './SupplierAutocomplete';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
@@ -97,6 +99,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 }) => {
   const t = COPY[lang];
   const [filter, setFilter] = useState<InspFilter>('activas');
+  const [sortOrder, setSortOrder] = useState<DateSortOrder>('desc');
   const [lightboxPhoto, setLightboxPhoto] = useState<FotoVehiculo | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
     const set = new Set<string>();
@@ -336,32 +339,35 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
         }
         accion={{ etiqueta: t.cta.inspecciones, onClick: onOpenNewInsp }}
         herramientas={
-          <div
-            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
-            role="tablist"
-          >
-            {filterButtons.map((btn) => {
-              const active = filter === btn.id;
-              return (
-                <button
-                  key={btn.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(btn.id)}
-                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-baseline gap-1.5 ${
-                    active
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                  }`}
-                >
-                  <span>{btn.label}</span>
-                  <span className="font-data text-[13px] opacity-60 tabular">
-                    {btn.count}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <div
+              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
+              role="tablist"
+            >
+              {filterButtons.map((btn) => {
+                const active = filter === btn.id;
+                return (
+                  <button
+                    key={btn.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(btn.id)}
+                    className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-baseline gap-1.5 ${
+                      active
+                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                    }`}
+                  >
+                    <span>{btn.label}</span>
+                    <span className="font-data text-[13px] opacity-60 tabular">
+                      {btn.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <DateSortToggle order={sortOrder} onChange={setSortOrder} lang={lang} />
           </div>
         }
       />
@@ -369,7 +375,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
       <InlineTipView tipId="inspecciones.pdf_import" onAction={onOpenImportPdf} />
       <InlineTipView tipId="inspecciones.compare_quotes" />
 
-      {/* Main Flat Inspections List */}
+      {/* Date-Grouped Inspections List (consistent with Pedidos) */}
       <section className="tarjeta group overflow-hidden">
         {filtered.length === 0 ? (
           <div className="px-6 py-12 text-center max-w-md mx-auto">
@@ -399,22 +405,41 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
             )}
           </div>
         ) : (
-          <div className="divide-y divide-[var(--line)]">
-            {filtered.map((insp) => {
-              const isOpen = expandedIds.has(insp.id);
-              const orderedCount = insp.piezas.filter((p) => p.estado === 'pedido').length;
-              const missingQuoteCount = insp.piezas.filter(
-                (p) => p.estado === 'pendiente' && p.precios.length === 0
-              ).length;
-              const readyCount = insp.piezas.filter(
-                (p) => p.estado === 'pendiente' && p.precios.length > 0
-              ).length;
-              const loc = ubicaciones[normalizePlate(insp.matricula)];
-              const bay = formatZoneLabel(loc?.ubicacion, lang);
-              const keyTag = loc?.llave || '';
+          <div className="divide-y divide-[var(--line-soft)]">
+            {agruparPorDia(filtered, (i) => i.creada, sortOrder).flatMap(({ dia, items: inspDia }) => [
+              <div
+                key={`dia_insp_${dia}`}
+                className="px-5 py-3 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap"
+              >
+                <span className="text-[13px] font-semibold text-[var(--ink)]">
+                  {etiquetaDia(dia, lang)}
+                </span>
+                <span className="text-[12px] text-[var(--muted)] font-data tabular">
+                  {inspDia.length}{' '}
+                  {lang === 'en'
+                    ? inspDia.length === 1
+                      ? 'inspection'
+                      : 'inspections'
+                    : inspDia.length === 1
+                    ? 'inspección'
+                    : 'inspecciones'}
+                </span>
+              </div>,
+              ...inspDia.map((insp) => {
+                const isOpen = expandedIds.has(insp.id);
+                const orderedCount = insp.piezas.filter((p) => p.estado === 'pedido').length;
+                const missingQuoteCount = insp.piezas.filter(
+                  (p) => p.estado === 'pendiente' && p.precios.length === 0
+                ).length;
+                const readyCount = insp.piezas.filter(
+                  (p) => p.estado === 'pendiente' && p.precios.length > 0
+                ).length;
+                const loc = ubicaciones[normalizePlate(insp.matricula)];
+                const bay = formatZoneLabel(loc?.ubicacion, lang);
+                const keyTag = loc?.llave || '';
 
-              return (
-                <div key={insp.id}>
+                return (
+                  <div key={insp.id}>
                   {/* Vehicle Summary Row */}
                   <div
                     role="button"
@@ -1433,7 +1458,8 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                   )}
                 </div>
               );
-            })}
+            }),
+            ])}
           </div>
         )}
       </section>

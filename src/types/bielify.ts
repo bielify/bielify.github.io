@@ -144,11 +144,16 @@ export interface PiezaTrabajo {
   nota?: string;
 }
 
+export type RolTecnico = 'chapista' | 'preparador' | 'pintor';
+
 export interface HojaTrabajo {
   id: string;
   matricula: string;
   marca: string;
   trabajador: string;
+  chapista?: string;
+  preparador?: string;
+  pintor?: string;
   fechaRecepcion: string;
   fechaEntrega: string;
   piezas: PiezaTrabajo[];

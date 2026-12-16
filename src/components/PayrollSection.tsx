@@ -13,8 +13,8 @@ import {
   DEFAULT_PAYROLL_RATES,
   getWorkOrderMonthKey,
   loadPayrollConfig,
+  PayrollRateKey,
   savePayrollConfig,
-  TarifasNomina,
 } from '../data/payroll';
 import {
   formatEur,
@@ -22,8 +22,9 @@ import {
   formatShortDate,
   parseDecimalInput,
 } from '../data/seedData';
-import { AccionCarroceria, HojaTrabajo, Lang } from '../types/bielify';
+import { HojaTrabajo, Lang } from '../types/bielify';
 import { downloadTextFile } from '../utils/companion';
+import { getDistinctTechnicians, roleLabel } from '../utils/workOrderRoles';
 import { Matricula } from './Matricula';
 
 interface PayrollSectionProps {
@@ -31,8 +32,9 @@ interface PayrollSectionProps {
   lang: Lang;
 }
 
-const ACTION_FIELDS: { key: AccionCarroceria; es: string; en: string }[] = [
+const ACTION_FIELDS: { key: PayrollRateKey; es: string; en: string }[] = [
   { key: 'pintar', es: 'Pintar', en: 'Paint' },
+  { key: 'preparar', es: 'Preparar', en: 'Prep' },
   { key: 'reparar', es: 'Reparar chapa', en: 'Body repair' },
   { key: 'sustituir', es: 'Sustituir', en: 'Replace' },
   { key: 'difuminar', es: 'Difuminar', en: 'Blend' },
@@ -65,14 +67,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
   );
   const [includeOpen, setIncludeOpen] = useState<boolean>(() => !hasCompleted);
 
-  const allWorkers = useMemo(() => {
-    const set = new Set<string>();
-    for (const h of hojas) {
-      const n = (h.trabajador || '').trim();
-      if (n) set.add(n);
-    }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
-  }, [hojas]);
+  const allWorkers = useMemo(() => getDistinctTechnicians(hojas), [hojas]);
 
   const rows = useMemo(
     () => calculateMonthlyPayroll(hojas, selectedMonth, config, includeOpen),
@@ -97,7 +92,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
 
   const updateRate = (
     target: 'default' | string,
-    action: AccionCarroceria,
+    action: PayrollRateKey,
     raw: string
   ) => {
     const parsed = parseDecimalInput(raw);
@@ -266,8 +261,8 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
 
             <div className="text-[12px] text-[var(--muted)] font-data tabular">
               {lang === 'en'
-                ? `Default rates: Paint ${formatEur(config.defaultRates.pintar)} · Repair ${formatEur(config.defaultRates.reparar)} · Replace ${formatEur(config.defaultRates.sustituir)}`
-                : `Tarifas base: Pintar ${formatEur(config.defaultRates.pintar)} · Reparar ${formatEur(config.defaultRates.reparar)} · Sustituir ${formatEur(config.defaultRates.sustituir)}`}
+                ? `Default rates: Paint ${formatEur(config.defaultRates.pintar)} · Prep ${formatEur(config.defaultRates.preparar)} · Repair ${formatEur(config.defaultRates.reparar)} · Replace ${formatEur(config.defaultRates.sustituir)}`
+                : `Tarifas base: Pintar ${formatEur(config.defaultRates.pintar)} · Preparar ${formatEur(config.defaultRates.preparar)} · Reparar ${formatEur(config.defaultRates.reparar)} · Sustituir ${formatEur(config.defaultRates.sustituir)}`}
             </div>
           </div>
 
@@ -297,7 +292,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                 {ACTION_FIELDS.map((f) => (
                   <label key={f.key} className="text-[11.5px] font-medium text-[var(--muted)]">
                     {lang === 'en' ? `${f.en} (€)` : `${f.es} (€)`}
@@ -364,7 +359,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
                           </button>
                         )}
                       </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                         {ACTION_FIELDS.map((f) => {
                           const currentVal = (
                             config.byWorker[editingWorker] || config.defaultRates
@@ -406,6 +401,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
             <div className="rounded-[12px] border border-[var(--line)] overflow-hidden divide-y divide-[var(--line-soft)]">
               {rows.map((r) => {
                 const isExp = expandedWorker === r.trabajador;
+                const uniqueJobCount = r.jobsCompleted + r.jobsOpen;
                 return (
                   <div key={r.trabajador} className="bg-[var(--surface)]">
                     <div
@@ -433,6 +429,14 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
                             <span className="text-[14px] font-semibold text-[var(--ink)]">
                               {r.trabajador}
                             </span>
+                            {r.roles.map((role) => (
+                              <span
+                                key={role}
+                                className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--ink-secondary)]"
+                              >
+                                {roleLabel(role, lang)}
+                              </span>
+                            ))}
                             {r.hasCustomRates && (
                               <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[10.5px] font-semibold">
                                 {lang === 'en' ? 'Custom rate' : 'Tarifa propia'}
@@ -441,23 +445,29 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
                           </div>
                           <div className="text-[12px] text-[var(--muted)] mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-data tabular">
                             <span>
-                              {r.jobs.length}{' '}
+                              {uniqueJobCount}{' '}
                               {lang === 'en'
-                                ? r.jobs.length === 1
+                                ? uniqueJobCount === 1
                                   ? 'sheet'
                                   : 'sheets'
-                                : r.jobs.length === 1
+                                : uniqueJobCount === 1
                                 ? 'hoja'
                                 : 'hojas'}
                             </span>
                             <span>·</span>
                             <span>
                               {formatPanelCount(r.totalPanels, lang)}{' '}
-                              {lang === 'en' ? 'panels' : 'piezas'}
+                              {lang === 'en'
+                                ? r.totalPanels === 1
+                                  ? 'panel'
+                                  : 'panels'
+                                : r.totalPanels === 1
+                                ? 'pieza'
+                                : 'piezas'}
                             </span>
                             {ACTION_FIELDS.filter((f) => r.counts[f.key] > 0).map((f) => (
                               <span key={f.key} className="text-[var(--ink-secondary)]">
-                                · {lang === 'en' ? f.en : f.es}: {r.counts[f.key]} (
+                                · {lang === 'en' ? f.en : f.es}: {formatPanelCount(r.counts[f.key], lang)} (
                                 {formatEur(r.subtotals[f.key])})
                               </span>
                             ))}
@@ -495,11 +505,16 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
                             key={job.id}
                             className="flex flex-wrap items-center justify-between gap-2 py-1.5 px-2.5 rounded-[8px] border border-[var(--line-soft)] text-[12.5px]"
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
                               <Matricula valor={job.matricula} tamano="sm" />
                               <span className="font-medium text-[var(--ink)] truncate">
                                 {job.marca}
                               </span>
+                              {job.role !== 'general' && (
+                                <span className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--ink-secondary)]">
+                                  {roleLabel(job.role, lang)}
+                                </span>
+                              )}
                               <span className="text-[var(--muted)] font-data text-[11.5px]">
                                 {formatShortDate(job.fecha, lang)}
                               </span>

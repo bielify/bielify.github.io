@@ -82,35 +82,7 @@ interface MonthBucket {
   totalVat: number;
 }
 
-// Encabezado de cada día: «Hoy», «Ayer» o «Jueves, 3 de diciembre» (con año si no es el actual)
-function etiquetaDia(iso: string, lang: Lang): string {
-  const diff = daysSince(iso);
-  if (diff === 0) return lang === 'en' ? 'Today' : 'Hoy';
-  if (diff === 1) return lang === 'en' ? 'Yesterday' : 'Ayer';
-  const [y, m, d] = iso.split('-').map(Number);
-  if (!y || !m || !d) return iso;
-  const texto = new Date(y, m - 1, d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    ...(y !== new Date().getFullYear() ? { year: 'numeric' as const } : {}),
-  });
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
-
-// Agrupa por día (el más reciente primero) sin cambiar el orden dentro de cada día
-function agruparPorDia<T>(items: T[], fecha: (x: T) => string): { dia: string; items: T[] }[] {
-  const mapa = new Map<string, T[]>();
-  for (const x of items) {
-    const k = (fecha(x) || '').slice(0, 10);
-    const lista = mapa.get(k);
-    if (lista) lista.push(x);
-    else mapa.set(k, [x]);
-  }
-  return [...mapa.entries()]
-    .sort((a, b) => b[0].localeCompare(a[0]))
-    .map(([dia, lista]) => ({ dia, items: lista }));
-}
+import { agruparPorDia, etiquetaDia } from '../utils/dateGroups';
 
 function refDateOf(p: Pedido): string {
   return p.estado === 'recibido' && p.fechaRecibido ? p.fechaRecibido : p.fechaPedido;

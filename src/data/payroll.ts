@@ -1,7 +1,11 @@
-import { AccionCarroceria, HojaTrabajo, Lang } from '../types/bielify';
+import { AccionCarroceria, HojaTrabajo, Lang, RolTecnico } from '../types/bielify';
+import { attributeHojaWork, roleLabel } from '../utils/workOrderRoles';
+
+export type PayrollRateKey = AccionCarroceria | 'preparar';
 
 export interface TarifasNomina {
   pintar: number;
+  preparar: number;
   reparar: number;
   sustituir: number;
   difuminar: number;
@@ -15,6 +19,7 @@ export interface ConfigNomina {
 
 export const DEFAULT_PAYROLL_RATES: TarifasNomina = {
   pintar: 35,
+  preparar: 18,
   reparar: 28,
   sustituir: 22,
   difuminar: 17.5,
@@ -33,6 +38,7 @@ export function loadPayrollConfig(): ConfigNomina {
     const d = parsed?.defaultRates || {};
     const sanitize = (obj: Partial<TarifasNomina> | undefined): TarifasNomina => ({
       pintar: Number.isFinite(Number(obj?.pintar)) ? Number(obj?.pintar) : DEFAULT_PAYROLL_RATES.pintar,
+      preparar: Number.isFinite(Number(obj?.preparar)) ? Number(obj?.preparar) : DEFAULT_PAYROLL_RATES.preparar,
       reparar: Number.isFinite(Number(obj?.reparar)) ? Number(obj?.reparar) : DEFAULT_PAYROLL_RATES.reparar,
       sustituir: Number.isFinite(Number(obj?.sustituir)) ? Number(obj?.sustituir) : DEFAULT_PAYROLL_RATES.sustituir,
       difuminar: Number.isFinite(Number(obj?.difuminar)) ? Number(obj?.difuminar) : DEFAULT_PAYROLL_RATES.difuminar,
@@ -67,16 +73,19 @@ export function getWorkerRates(workerName: string, config: ConfigNomina): Tarifa
 
 export interface WorkerPayrollRow {
   trabajador: string;
+  roles: RolTecnico[];
   hasCustomRates: boolean;
   rates: TarifasNomina;
   jobsCompleted: number;
   jobsOpen: number;
-  counts: Record<AccionCarroceria, number>;
-  subtotals: Record<AccionCarroceria, number>;
+  counts: Record<PayrollRateKey, number>;
+  subtotals: Record<PayrollRateKey, number>;
   totalPanels: number;
   totalEur: number;
   jobs: {
     id: string;
+    hojaId: string;
+    role: RolTecnico | 'general';
     matricula: string;
     marca: string;
     fecha: string;
@@ -98,6 +107,7 @@ export function calculateMonthlyPayroll(
   includeOpen = false
 ): WorkerPayrollRow[] {
   const map = new Map<string, WorkerPayrollRow>();
+  const countedSheets = new Map<string, Set<string>>();
 
   const getOrCreate = (name: string): WorkerPayrollRow => {
     const clean = (name || '').trim() || 'Sin asignar';
@@ -106,17 +116,19 @@ export function calculateMonthlyPayroll(
     const rates = getWorkerRates(clean, config);
     const created: WorkerPayrollRow = {
       trabajador: clean,
+      roles: [],
       hasCustomRates: Boolean(config.byWorker[clean]),
       rates,
       jobsCompleted: 0,
       jobsOpen: 0,
-      counts: { pintar: 0, reparar: 0, sustituir: 0, difuminar: 0, pulir: 0 },
-      subtotals: { pintar: 0, reparar: 0, sustituir: 0, difuminar: 0, pulir: 0 },
+      counts: { pintar: 0, preparar: 0, reparar: 0, sustituir: 0, difuminar: 0, pulir: 0 },
+      subtotals: { pintar: 0, preparar: 0, reparar: 0, sustituir: 0, difuminar: 0, pulir: 0 },
       totalPanels: 0,
       totalEur: 0,
       jobs: [],
     };
     map.set(clean, created);
+    countedSheets.set(clean, new Set());
     return created;
   };
 
@@ -127,36 +139,64 @@ export function calculateMonthlyPayroll(
       if (mk !== monthKey) continue;
     }
 
-    const row = getOrCreate(h.trabajador);
-    if (h.estado === 'terminada') row.jobsCompleted += 1;
-    else row.jobsOpen += 1;
-
-    let jobEarned = 0;
-    for (const pz of h.piezas) {
-      const actions: AccionCarroceria[] =
-        pz.acciones && pz.acciones.length > 0 ? pz.acciones : ['pintar'];
-      const blendOnly = actions.length === 1 && actions[0] === 'difuminar';
-      row.totalPanels += blendOnly ? 0.5 : 1;
-
-      for (const act of actions) {
-        const rate = row.rates[act] ?? 0;
-        row.counts[act] += 1;
-        row.subtotals[act] = Math.round((row.subtotals[act] + rate) * 100) / 100;
-        jobEarned += rate;
+    const attributions = attributeHojaWork(h);
+    for (const attr of attributions) {
+      const row = getOrCreate(attr.name);
+      if (attr.role !== 'general' && !row.roles.includes(attr.role)) {
+        row.roles.push(attr.role);
       }
-    }
 
-    jobEarned = Math.round(jobEarned * 100) / 100;
-    row.totalEur = Math.round((row.totalEur + jobEarned) * 100) / 100;
-    row.jobs.push({
-      id: h.id,
-      matricula: h.matricula,
-      marca: h.marca,
-      fecha: h.fechaTerminada || h.fechaEntrega || h.fechaRecepcion,
-      estado: h.estado,
-      piezasCount: h.piezas.length,
-      earnedEur: jobEarned,
-    });
+      const seen = countedSheets.get(row.trabajador)!;
+      if (!seen.has(h.id)) {
+        seen.add(h.id);
+        if (h.estado === 'terminada') row.jobsCompleted += 1;
+        else row.jobsOpen += 1;
+      }
+
+      row.totalPanels = Math.round((row.totalPanels + attr.panels) * 100) / 100;
+
+      let jobEarned = 0;
+      const actionKeys: AccionCarroceria[] = [
+        'pintar',
+        'reparar',
+        'sustituir',
+        'difuminar',
+        'pulir',
+      ];
+      for (const act of actionKeys) {
+        const cnt = attr.actions[act];
+        if (cnt <= 0) continue;
+        const rate = row.rates[act] ?? 0;
+        const sub = Math.round(cnt * rate * 100) / 100;
+        row.counts[act] += cnt;
+        row.subtotals[act] = Math.round((row.subtotals[act] + sub) * 100) / 100;
+        jobEarned += sub;
+      }
+
+      // Preparador operations: full panels = 1x prep rate, blend-only = 0.5x prep rate
+      const prepUnits = attr.prepOps + attr.prepBlendOps * 0.5;
+      if (prepUnits > 0) {
+        const rate = row.rates.preparar ?? 0;
+        const sub = Math.round(prepUnits * rate * 100) / 100;
+        row.counts.preparar = Math.round((row.counts.preparar + prepUnits) * 100) / 100;
+        row.subtotals.preparar = Math.round((row.subtotals.preparar + sub) * 100) / 100;
+        jobEarned += sub;
+      }
+
+      jobEarned = Math.round(jobEarned * 100) / 100;
+      row.totalEur = Math.round((row.totalEur + jobEarned) * 100) / 100;
+      row.jobs.push({
+        id: `${h.id}_${attr.role}`,
+        hojaId: h.id,
+        role: attr.role,
+        matricula: h.matricula,
+        marca: h.marca,
+        fecha: h.fechaTerminada || h.fechaEntrega || h.fechaRecepcion,
+        estado: h.estado,
+        piezasCount: attr.panels,
+        earnedEur: jobEarned,
+      });
+    }
   }
 
   return Array.from(map.values()).sort((a, b) => b.totalEur - a.totalEur);
@@ -171,16 +211,21 @@ export function buildPayrollAccountantCsv(
   const q = (val: string | number) => `"${String(val).replace(/"/g, '""')}"`;
   const fmtNum = (n: number) =>
     lang === 'es' ? n.toFixed(2).replace('.', ',') : n.toFixed(2);
+  const fmtCount = (n: number) =>
+    lang === 'es' ? String(n).replace('.', ',') : String(n);
 
   const header =
     lang === 'en'
       ? [
           'Period',
           'Technician',
+          'Roles',
           'Completed jobs',
           'Panels',
           'Paint ops',
           'Paint (€)',
+          'Prep ops',
+          'Prep (€)',
           'Repair ops',
           'Repair (€)',
           'Replace ops',
@@ -194,10 +239,13 @@ export function buildPayrollAccountantCsv(
       : [
           'Periodo',
           'Técnico',
+          'Funciones',
           'Hojas terminadas',
           'Piezas',
           'Pintar (uds)',
           'Pintar (€)',
+          'Preparar (uds)',
+          'Preparar (€)',
           'Reparar (uds)',
           'Reparar (€)',
           'Sustituir (uds)',
@@ -214,21 +262,30 @@ export function buildPayrollAccountantCsv(
 
   for (const r of rows) {
     grandTotal += r.totalEur;
+    const rolesStr =
+      r.roles.length > 0
+        ? r.roles.map((role) => roleLabel(role, lang)).join(' / ')
+        : lang === 'en'
+        ? 'General'
+        : 'General';
     lines.push(
       [
         periodLabel,
         r.trabajador,
+        rolesStr,
         r.jobsCompleted,
-        lang === 'es' ? String(r.totalPanels).replace('.', ',') : String(r.totalPanels),
-        r.counts.pintar,
+        fmtCount(r.totalPanels),
+        fmtCount(r.counts.pintar),
         fmtNum(r.subtotals.pintar),
-        r.counts.reparar,
+        fmtCount(r.counts.preparar),
+        fmtNum(r.subtotals.preparar),
+        fmtCount(r.counts.reparar),
         fmtNum(r.subtotals.reparar),
-        r.counts.sustituir,
+        fmtCount(r.counts.sustituir),
         fmtNum(r.subtotals.sustituir),
-        r.counts.difuminar,
+        fmtCount(r.counts.difuminar),
         fmtNum(r.subtotals.difuminar),
-        r.counts.pulir,
+        fmtCount(r.counts.pulir),
         fmtNum(r.subtotals.pulir),
         fmtNum(r.totalEur),
       ]
@@ -241,7 +298,10 @@ export function buildPayrollAccountantCsv(
     [
       periodLabel,
       lang === 'en' ? 'TOTAL WORKSHOP PAYROLL' : 'TOTAL NÓMINA TALLER',
+      '',
       rows.reduce((s, r) => s + r.jobsCompleted, 0),
+      '',
+      '',
       '',
       '',
       '',
@@ -259,5 +319,5 @@ export function buildPayrollAccountantCsv(
       .join(sep)
   );
 
-  return '\uFEFF' + lines.join('\r\n');
+  return '\uFEFF' + lines.join('\n');
 }

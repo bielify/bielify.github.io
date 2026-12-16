@@ -22,7 +22,14 @@ import {
 } from '../data/seedData';
 import { HojaTrabajo, Lang, UbicacionVehiculo } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
+import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
+import {
+  getHojaRoleEntries,
+  hojaMatchesTechnicianQuery,
+  roleLabel,
+} from '../utils/workOrderRoles';
 import { InlineTipView, useOptionalTipKit } from '../tipkit';
+import { DateSortToggle } from './DateSortToggle';
 import { HojaTrabajoModal } from './HojaTrabajoModal';
 import { Matricula } from './Matricula';
 
@@ -52,6 +59,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
   const t = COPY[lang];
   const tipkit = useOptionalTipKit();
   const [filter, setFilter] = useState<'abierta' | 'terminada'>('abierta');
+  const [sortOrder, setSortOrder] = useState<DateSortOrder>('desc');
   const [previewHoja, setPreviewHoja] = useState<HojaTrabajo | null>(null);
   const q = searchQuery.trim().toLowerCase();
 
@@ -65,11 +73,16 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
       return (
         h.matricula.toLowerCase().includes(q) ||
         h.marca.toLowerCase().includes(q) ||
-        h.trabajador.toLowerCase().includes(q) ||
+        hojaMatchesTechnicianQuery(h, q) ||
         h.piezas.some((p) => p.nombre.toLowerCase().includes(q))
       );
     });
   }, [hojas, filter, q]);
+
+  const groupedByDay = useMemo(
+    () => agruparPorDia(filtered, (h) => h.fechaRecepcion, sortOrder),
+    [filtered, sortOrder]
+  );
 
   const mergeHojaLoc = (h: HojaTrabajo): HojaTrabajo => {
     const loc = ubicaciones[normalizePlate(h.matricula)];
@@ -82,16 +95,17 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Cabecera común: título; debajo pestañas a la izquierda y «Nueva hoja» a la derecha */}
+      {/* Cabecera común: título; debajo pestañas + orden por fecha a la izquierda y «Nueva hoja» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.trabajos}
         descripcion={
           lang === 'en'
-            ? 'Mark bodywork panels on the schematic, assign technicians, and print shop-floor sheets.'
-            : 'Marca las piezas de carrocería en el esquema, asigna técnico e imprime la hoja para el taller.'
+            ? 'Mark bodywork panels on the schematic, assign technicians by role, and print shop-floor sheets.'
+            : 'Marca las piezas de carrocería en el esquema, asigna técnicos por función e imprime la hoja para el taller.'
         }
         accion={{ etiqueta: t.cta.trabajos, onClick: onOpenNewHoja }}
         herramientas={
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <div
               className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
               role="tablist"
@@ -125,12 +139,14 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <span className="font-data text-[13px] opacity-60 tabular">{doneCount}</span>
               </button>
             </div>
+            <DateSortToggle order={sortOrder} onChange={setSortOrder} lang={lang} />
+          </div>
         }
       />
 
       <InlineTipView tipId="trabajos.a4_sheet" />
 
-      {/* Work Orders List */}
+      {/* Date-Grouped Work Orders List */}
       {filtered.length === 0 ? (
         <section className="tarjeta overflow-hidden">
           <div className="px-6 py-12 text-center max-w-md mx-auto">
@@ -161,70 +177,111 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
           </div>
         </section>
       ) : (
-        <div className="space-y-4">
-          {filtered.map((h) => {
-            const totalPiezas = sumPanels(h.piezas);
-            const loc = ubicaciones[normalizePlate(h.matricula)];
-            const bay = formatZoneLabel(h.ubicacion || loc?.ubicacion, lang);
-            const keyTag = h.llave || loc?.llave || '';
+        <div className="space-y-6">
+          {groupedByDay.map(({ dia, items: hojasDia }) => {
+            const totalPanelsDay = hojasDia.reduce((s, h) => s + sumPanels(h.piezas), 0);
             return (
-              <article key={h.id} className="tarjeta group overflow-hidden">
-                <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                  <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 min-w-0 flex-1">
-                    <span className="shrink-0">
-                      <Matricula valor={h.matricula} tamano="lg" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap">
-                        <span className="text-[15px] font-semibold text-[var(--ink)]">
-                          {h.marca}
-                        </span>
-                        <span className="text-[13px] text-[var(--muted)] whitespace-nowrap">
-                          {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
-                          <strong className="font-medium text-[var(--ink-secondary)]">
-                            {h.trabajador}
-                          </strong>
-                        </span>
-                      </div>
+              <section key={`dia_hojas_${dia}`} className="space-y-3">
+                <div className="px-1 flex items-baseline gap-2 flex-wrap">
+                  <h2 className="text-[14px] font-semibold text-[var(--ink)]">
+                    {etiquetaDia(dia, lang)}
+                  </h2>
+                  <span className="text-[12px] text-[var(--muted)] font-data tabular">
+                    {hojasDia.length}{' '}
+                    {lang === 'en'
+                      ? hojasDia.length === 1
+                        ? 'work order'
+                        : 'work orders'
+                      : hojasDia.length === 1
+                      ? 'hoja'
+                      : 'hojas'}
+                    {' · '}
+                    {formatPanelCount(totalPanelsDay, lang)}{' '}
+                    {panelUnitLabel(totalPanelsDay, lang)}
+                  </span>
+                </div>
 
-                      <div className="mt-0.5 text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
-                        <span>
-                          {lang === 'en' ? 'Received' : 'Recepción'}{' '}
-                          {formatShortDate(h.fechaRecepcion, lang)}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {lang === 'en' ? 'Target delivery' : 'Entrega'}{' '}
-                          <strong className="font-medium text-[var(--ink-secondary)]">
-                            {formatShortDate(h.fechaEntrega, lang)}
-                          </strong>
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-data tabular">
-                          {formatPanelCount(totalPiezas, lang)}{' '}
-                          {panelUnitLabel(totalPiezas, lang)}
-                        </span>
-                        {bay && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)]">
-                              <MapPin className="w-3 h-3 text-[var(--accent)]" />
-                              <span>{bay}</span>
+                <div className="space-y-3">
+                  {hojasDia.map((h) => {
+                    const totalPiezas = sumPanels(h.piezas);
+                    const loc = ubicaciones[normalizePlate(h.matricula)];
+                    const bay = formatZoneLabel(h.ubicacion || loc?.ubicacion, lang);
+                    const keyTag = h.llave || loc?.llave || '';
+                    const roleEntries = getHojaRoleEntries(h);
+                    return (
+                      <article key={h.id} className="tarjeta group overflow-hidden">
+                        <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                          <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 min-w-0 flex-1">
+                            <span className="shrink-0">
+                              <Matricula valor={h.matricula} tamano="lg" />
                             </span>
-                          </>
-                        )}
-                        {keyTag && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1 font-data text-[var(--muted)] tabular">
-                              <KeyRound className="w-3 h-3 text-[var(--faint)]" />
-                              <span>{keyTag}</span>
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-x-2.5 gap-y-1 flex-wrap">
+                                <span className="text-[15px] font-semibold text-[var(--ink)]">
+                                  {h.marca}
+                                </span>
+                                {roleEntries.length > 0 ? (
+                                  <span className="inline-flex items-center gap-1.5 flex-wrap">
+                                    {roleEntries.map(({ role, name }) => (
+                                      <span
+                                        key={`${role}_${name}`}
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[11.5px] text-[var(--muted)] whitespace-nowrap"
+                                      >
+                                        <span>{roleLabel(role, lang)}:</span>
+                                        <strong className="font-semibold text-[var(--ink-secondary)]">
+                                          {name}
+                                        </strong>
+                                      </span>
+                                    ))}
+                                  </span>
+                                ) : (
+                                  <span className="text-[13px] text-[var(--muted)] whitespace-nowrap">
+                                    {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
+                                    <strong className="font-medium text-[var(--ink-secondary)]">
+                                      {h.trabajador}
+                                    </strong>
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="mt-1 text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
+                                <span>
+                                  {lang === 'en' ? 'Received' : 'Recepción'}{' '}
+                                  {formatShortDate(h.fechaRecepcion, lang)}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {lang === 'en' ? 'Target delivery' : 'Entrega'}{' '}
+                                  <strong className="font-medium text-[var(--ink-secondary)]">
+                                    {formatShortDate(h.fechaEntrega, lang)}
+                                  </strong>
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span className="font-data tabular">
+                                  {formatPanelCount(totalPiezas, lang)}{' '}
+                                  {panelUnitLabel(totalPiezas, lang)}
+                                </span>
+                                {bay && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)]">
+                                      <MapPin className="w-3 h-3 text-[var(--accent)]" />
+                                      <span>{bay}</span>
+                                    </span>
+                                  </>
+                                )}
+                                {keyTag && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="inline-flex items-center gap-1 font-data text-[var(--muted)] tabular">
+                                      <KeyRound className="w-3 h-3 text-[var(--faint)]" />
+                                      <span>{keyTag}</span>
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          </div>
 
                   {/* Actions */}
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -315,7 +372,11 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     )}
                   </div>
                 )}
-              </article>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
             );
           })}
         </div>

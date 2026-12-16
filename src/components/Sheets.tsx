@@ -39,6 +39,15 @@ import {
   WORKSHOP_ZONES,
 } from '../utils/companion';
 import { CarDiagram } from './CarDiagram';
+import { TechnicianSelect } from './TechnicianSelect';
+import {
+  DEFAULT_WORKSHOP_TECHS,
+  formatHojaTechnicians,
+  hasBodyRepairWork,
+  hasMultiRoleTechnicians,
+  hasPaintWork,
+  roleLabel,
+} from '../utils/workOrderRoles';
 
 /* ==================== SHARED SLIDE-OVER SHELL ==================== */
 const SheetFrame: React.FC<{
@@ -892,6 +901,7 @@ export const WorkOrderSheet: React.FC<{
   lang: Lang;
   operatorName: string;
   initialHoja?: HojaTrabajo | null;
+  knownTechnicians?: string[];
   prefill?: {
     matricula?: string;
     marca?: string;
@@ -905,6 +915,7 @@ export const WorkOrderSheet: React.FC<{
   lang,
   operatorName,
   initialHoja,
+  knownTechnicians = DEFAULT_WORKSHOP_TECHS,
   prefill,
   ubicaciones,
   onClose,
@@ -914,9 +925,28 @@ export const WorkOrderSheet: React.FC<{
   const initialSavedLoc = initialPlate
     ? ubicaciones?.[normalizePlate(initialPlate)]
     : undefined;
+  const legacyOnlyTech =
+    initialHoja && !hasMultiRoleTechnicians(initialHoja) ? initialHoja.trabajador : '';
   const [matricula, setMatricula] = useState(initialPlate);
   const [marca, setMarca] = useState(initialHoja?.marca || prefill?.marca || '');
-  const [trabajador, setTrabajador] = useState(initialHoja?.trabajador || 'Miguel Ángel');
+  const [chapista, setChapista] = useState(
+    initialHoja?.chapista ||
+      (legacyOnlyTech && initialHoja && hasBodyRepairWork(initialHoja.piezas)
+        ? legacyOnlyTech
+        : '')
+  );
+  const [preparador, setPreparador] = useState(
+    initialHoja?.preparador ||
+      (legacyOnlyTech && initialHoja && hasPaintWork(initialHoja.piezas)
+        ? legacyOnlyTech
+        : '')
+  );
+  const [pintor, setPintor] = useState(
+    initialHoja?.pintor ||
+      (legacyOnlyTech && initialHoja && hasPaintWork(initialHoja.piezas)
+        ? legacyOnlyTech
+        : '')
+  );
   const [fechaRecepcion, setFechaRecepcion] = useState(
     initialHoja?.fechaRecepcion || isoDaysAgo(0)
   );
@@ -938,9 +968,21 @@ export const WorkOrderSheet: React.FC<{
   useEffect(() => {
     if (initialHoja) {
       const savedLoc = ubicaciones?.[normalizePlate(initialHoja.matricula)];
+      const legacy = !hasMultiRoleTechnicians(initialHoja) ? initialHoja.trabajador : '';
       setMatricula(initialHoja.matricula);
       setMarca(initialHoja.marca);
-      setTrabajador(initialHoja.trabajador);
+      setChapista(
+        initialHoja.chapista ||
+          (legacy && hasBodyRepairWork(initialHoja.piezas) ? legacy : '')
+      );
+      setPreparador(
+        initialHoja.preparador ||
+          (legacy && hasPaintWork(initialHoja.piezas) ? legacy : '')
+      );
+      setPintor(
+        initialHoja.pintor ||
+          (legacy && hasPaintWork(initialHoja.piezas) ? legacy : '')
+      );
       setFechaRecepcion(initialHoja.fechaRecepcion);
       setFechaEntrega(initialHoja.fechaEntrega);
       setUbicacion(
@@ -975,6 +1017,17 @@ export const WorkOrderSheet: React.FC<{
   const piezasCoche = BODY_PANELS.filter((b) => b.id !== 'bajos');
   const todoMarcado = piezasCoche.every((b) => piezas.some((p) => p.id === b.id));
   const totalPiezas = sumPanels(piezas);
+  const needsBodyTech = hasBodyRepairWork(piezas);
+  const needsPaintTeam = piezas.length === 0 || hasPaintWork(piezas);
+  const techOptions = Array.from(
+    new Set([
+      ...knownTechnicians,
+      ...DEFAULT_WORKSHOP_TECHS,
+      ...(chapista.trim() ? [chapista.trim()] : []),
+      ...(preparador.trim() ? [preparador.trim()] : []),
+      ...(pintor.trim() ? [pintor.trim()] : []),
+    ])
+  ).sort((a, b) => a.localeCompare(b, 'es'));
   const hasFinishAction = (acciones: AccionCarroceria[]) =>
     acciones.some((a) => a === 'pintar' || a === 'difuminar' || a === 'pulir');
   const marcarTodo = () => {
@@ -1011,11 +1064,24 @@ export const WorkOrderSheet: React.FC<{
     e.preventDefault();
     if (!matricula.trim() || piezas.length === 0) return;
 
+    const cleanChapista = needsBodyTech ? chapista.trim() || undefined : chapista.trim() || undefined;
+    const cleanPreparador = preparador.trim() || undefined;
+    const cleanPintor = pintor.trim() || undefined;
+    const summaryTrabajador = formatHojaTechnicians({
+      trabajador: initialHoja?.trabajador || 'Taller',
+      chapista: cleanChapista,
+      preparador: cleanPreparador,
+      pintor: cleanPintor,
+    });
+
     onSubmit({
       id: initialHoja?.id || `hoj_${Date.now()}`,
       matricula: normalizePlate(matricula),
       marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
-      trabajador: trabajador.trim() || 'Taller',
+      trabajador: summaryTrabajador === '—' ? 'Taller' : summaryTrabajador,
+      chapista: cleanChapista,
+      preparador: cleanPreparador,
+      pintor: cleanPintor,
       fechaRecepcion,
       fechaEntrega,
       piezas,
@@ -1042,13 +1108,13 @@ export const WorkOrderSheet: React.FC<{
       }
       subtitle={
         lang === 'en'
-          ? 'Click panels on the vehicle schematic and specify repair, replace, paint, blend, or polish.'
-          : 'Marca las piezas en el esquema del coche e indica qué hacer en cada una.'
+          ? 'Click panels on the vehicle schematic, assign technicians by role, and specify operations.'
+          : 'Marca las piezas en el esquema del coche, asigna cada técnico por función e indica qué hacer.'
       }
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
             <input
@@ -1081,16 +1147,74 @@ export const WorkOrderSheet: React.FC<{
               className={inputCls}
             />
           </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'Technician' : 'Técnico'}
-            <input
-              type="text"
-              value={trabajador}
-              onChange={(e) => setTrabajador(e.target.value)}
-              placeholder="Miguel Ángel"
-              className={inputCls}
+        </div>
+
+        {/* Technicians by role: Chapista (only for body repair), Preparador & Pintor (always for paint work) */}
+        <div className="p-4 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-[13px] font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Technicians by role' : 'Técnicos por función'}
+            </span>
+            <span className="text-[11.5px] text-[var(--muted)]">
+              {lang === 'en'
+                ? 'Logged separately to monthly analytics & payroll'
+                : 'Se registra por separado en analítica y nómina'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <TechnicianSelect
+              label={roleLabel('chapista', lang)}
+              hint={
+                needsBodyTech
+                  ? lang === 'en'
+                    ? 'Body repair'
+                    : 'Con chapa'
+                  : lang === 'en'
+                  ? 'Only if body repair'
+                  : 'Solo si hay chapa'
+              }
+              value={chapista}
+              options={techOptions}
+              lang={lang}
+              dimmed={!needsBodyTech && !chapista}
+              onChange={setChapista}
             />
-          </label>
+            <TechnicianSelect
+              label={roleLabel('preparador', lang)}
+              hint={
+                needsPaintTeam
+                  ? lang === 'en'
+                    ? 'Paint prep'
+                    : 'Pintura'
+                  : lang === 'en'
+                  ? 'Optional'
+                  : 'Opcional'
+              }
+              value={preparador}
+              options={techOptions}
+              lang={lang}
+              dimmed={!needsPaintTeam && !preparador}
+              onChange={setPreparador}
+            />
+            <TechnicianSelect
+              label={roleLabel('pintor', lang)}
+              hint={
+                needsPaintTeam
+                  ? lang === 'en'
+                    ? 'Paint booth'
+                    : 'Pintura'
+                  : lang === 'en'
+                  ? 'Optional'
+                  : 'Opcional'
+              }
+              value={pintor}
+              options={techOptions}
+              lang={lang}
+              dimmed={!needsPaintTeam && !pintor}
+              onChange={setPintor}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">

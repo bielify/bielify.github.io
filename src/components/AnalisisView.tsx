@@ -21,7 +21,8 @@ import {
   sumPanels,
   withVat,
 } from '../data/seedData';
-import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido } from '../types/bielify';
+import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, RolTecnico } from '../types/bielify';
+import { attributeHojaWork, roleLabel } from '../utils/workOrderRoles';
 import { Matricula } from './Matricula';
 import { PiezasPorMes } from './PiezasPorMes';
 import { PayrollSection } from './PayrollSection';
@@ -142,28 +143,37 @@ export function buildAnalyticsCsv(
       pulir: number;
     }
   >();
+  const wSeen = new Map<string, Set<string>>();
   hojas.forEach((h) => {
-    const c = wMap.get(h.trabajador) || {
-      open: 0,
-      done: 0,
-      panels: 0,
-      rep: 0,
-      sust: 0,
-      pint: 0,
-      difum: 0,
-      pulir: 0,
-    };
-    if (h.estado === 'abierta') c.open += 1;
-    else c.done += 1;
-    c.panels += sumPanels(h.piezas);
-    h.piezas.forEach((pz) => {
-      if (pz.acciones.includes('reparar')) c.rep += 1;
-      if (pz.acciones.includes('sustituir')) c.sust += 1;
-      if (pz.acciones.includes('pintar')) c.pint += 1;
-      if (pz.acciones.includes('difuminar')) c.difum += 1;
-      if (pz.acciones.includes('pulir')) c.pulir += 1;
-    });
-    wMap.set(h.trabajador, c);
+    for (const attr of attributeHojaWork(h)) {
+      const c = wMap.get(attr.name) || {
+        open: 0,
+        done: 0,
+        panels: 0,
+        rep: 0,
+        sust: 0,
+        pint: 0,
+        difum: 0,
+        pulir: 0,
+      };
+      let seen = wSeen.get(attr.name);
+      if (!seen) {
+        seen = new Set();
+        wSeen.set(attr.name, seen);
+      }
+      if (!seen.has(h.id)) {
+        seen.add(h.id);
+        if (h.estado === 'abierta') c.open += 1;
+        else c.done += 1;
+      }
+      c.panels = Math.round((c.panels + attr.panels) * 100) / 100;
+      c.rep += attr.actions.reparar;
+      c.sust += attr.actions.sustituir;
+      c.pint += attr.actions.pintar;
+      c.difum += attr.actions.difuminar;
+      c.pulir += attr.actions.pulir;
+      wMap.set(attr.name, c);
+    }
   });
   [...wMap.entries()].forEach(([name, v]) => {
     lines.push(
@@ -480,7 +490,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       string,
       {
         nombre: string;
+        roles: RolTecnico[];
         sheets: HojaTrabajo[];
+        sheetIds: Set<string>;
         abiertas: number;
         terminadas: number;
         paneles: number;
@@ -492,30 +504,38 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       }
     >();
     scopedHojas.forEach((h) => {
-      const curr = workerMap.get(h.trabajador) || {
-        nombre: h.trabajador,
-        sheets: [],
-        abiertas: 0,
-        terminadas: 0,
-        paneles: 0,
-        reparar: 0,
-        sustituir: 0,
-        pintar: 0,
-        difuminar: 0,
-        pulir: 0,
-      };
-      curr.sheets.push(h);
-      if (h.estado === 'abierta') curr.abiertas += 1;
-      else curr.terminadas += 1;
-      curr.paneles += sumPanels(h.piezas);
-      h.piezas.forEach((pz) => {
-        if (pz.acciones.includes('reparar')) curr.reparar += 1;
-        if (pz.acciones.includes('sustituir')) curr.sustituir += 1;
-        if (pz.acciones.includes('pintar')) curr.pintar += 1;
-        if (pz.acciones.includes('difuminar')) curr.difuminar += 1;
-        if (pz.acciones.includes('pulir')) curr.pulir += 1;
-      });
-      workerMap.set(h.trabajador, curr);
+      for (const attr of attributeHojaWork(h)) {
+        const curr = workerMap.get(attr.name) || {
+          nombre: attr.name,
+          roles: [],
+          sheets: [],
+          sheetIds: new Set<string>(),
+          abiertas: 0,
+          terminadas: 0,
+          paneles: 0,
+          reparar: 0,
+          sustituir: 0,
+          pintar: 0,
+          difuminar: 0,
+          pulir: 0,
+        };
+        if (attr.role !== 'general' && !curr.roles.includes(attr.role)) {
+          curr.roles.push(attr.role);
+        }
+        if (!curr.sheetIds.has(h.id)) {
+          curr.sheetIds.add(h.id);
+          curr.sheets.push(h);
+          if (h.estado === 'abierta') curr.abiertas += 1;
+          else curr.terminadas += 1;
+        }
+        curr.paneles = Math.round((curr.paneles + attr.panels) * 100) / 100;
+        curr.reparar += attr.actions.reparar;
+        curr.sustituir += attr.actions.sustituir;
+        curr.pintar += attr.actions.pintar;
+        curr.difuminar += attr.actions.difuminar;
+        curr.pulir += attr.actions.pulir;
+        workerMap.set(attr.name, curr);
+      }
     });
     const workers = [...workerMap.values()]
       .map((w) => ({
@@ -1351,8 +1371,18 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                               )}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <div className="text-[14px] font-semibold text-[var(--ink)]">
-                                {w.nombre}
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-[14px] font-semibold text-[var(--ink)]">
+                                  {w.nombre}
+                                </span>
+                                {w.roles.map((role) => (
+                                  <span
+                                    key={role}
+                                    className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--ink-secondary)]"
+                                  >
+                                    {roleLabel(role, lang)}
+                                  </span>
+                                ))}
                               </div>
                               <div className="mt-1.5 h-1.5 w-full max-w-[180px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
                                 <div

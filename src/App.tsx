@@ -32,6 +32,7 @@ import {
   INITIAL_PROVEEDORES,
   isoDaysAgo,
 } from './data/seedData';
+import { getDistinctTechnicians } from './utils/workOrderRoles';
 import {
   canSyncCloud,
   createBackupCloud,
@@ -1602,6 +1603,7 @@ export default function App() {
           lang={lang}
           operatorName={operatorName}
           existingInspections={inspecciones}
+          knownTechnicians={getDistinctTechnicians(hojas)}
           onClose={() => setSheet(null)}
           onConfirm={handleConfirmPeritacion}
         />
@@ -1632,6 +1634,7 @@ export default function App() {
           lang={lang}
           operatorName={operatorName}
           initialHoja={sheet.editing}
+          knownTechnicians={getDistinctTechnicians(hojas)}
           prefill={sheet.prefill}
           ubicaciones={ubicaciones}
           onClose={() => setSheet(null)}

@@ -117,10 +117,6 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
               </dd>
             </div>
             <div>
-              <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
-              <dd className="truncate">{hoja.trabajador || '—'}</dd>
-            </div>
-            <div>
               <dt>{lang === 'en' ? 'Received' : 'Recepción'}</dt>
               <dd className="font-data">{fechaHoja(hoja.fechaRecepcion)}</dd>
             </div>
@@ -128,6 +124,33 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
               <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
               <dd className="font-data">{fechaHoja(hoja.fechaEntrega)}</dd>
             </div>
+            {hoja.chapista || hoja.preparador || hoja.pintor ? (
+              <>
+                {hoja.chapista && (
+                  <div>
+                    <dt>{lang === 'en' ? 'Body tech' : 'Chapista'}</dt>
+                    <dd className="truncate">{hoja.chapista}</dd>
+                  </div>
+                )}
+                {hoja.preparador && (
+                  <div>
+                    <dt>{lang === 'en' ? 'Prep tech' : 'Preparador'}</dt>
+                    <dd className="truncate">{hoja.preparador}</dd>
+                  </div>
+                )}
+                {hoja.pintor && (
+                  <div>
+                    <dt>{lang === 'en' ? 'Painter' : 'Pintor'}</dt>
+                    <dd className="truncate">{hoja.pintor}</dd>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div>
+                <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
+                <dd className="truncate">{hoja.trabajador || '—'}</dd>
+              </div>
+            )}
             {(hoja.ubicacion || hoja.llave) && (
               <>
                 <div>
