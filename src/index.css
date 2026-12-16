@@ -83,7 +83,7 @@
 }
 
 @layer base {
-  /* Texto general en Barlow, titulares en Barlow Condensed */
+  /* Texto general y titulares en Barlow (Barlow Condensed en logo y matrículas) */
   html {
     font-family: 'Barlow', system-ui, -apple-system, sans-serif;
     background-color: var(--bg);
@@ -118,7 +118,7 @@
   h4,
   h5,
   h6 {
-    font-family: 'Barlow Condensed', 'Barlow', system-ui, -apple-system, sans-serif;
+    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
   }
 
   button:focus-visible,
@@ -139,7 +139,7 @@
 }
 
 .font-heading {
-  font-family: 'Barlow Condensed', 'Barlow', system-ui, -apple-system, sans-serif;
+  font-family: 'Barlow', system-ui, -apple-system, sans-serif;
 }
 
 .font-plate {

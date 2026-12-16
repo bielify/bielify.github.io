@@ -135,7 +135,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
       <main className="flex-1 w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
           <div>
-            <h1 className="text-[32px] sm:text-[42px] font-bold tracking-[-0.015em] text-[var(--ink)] leading-tight">
+            <h1 className="text-[28px] sm:text-[36px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-tight">
               {lang === 'en'
                 ? 'Start your free month on Pro'
                 : 'Empieza tu mes gratis en Pro'}
