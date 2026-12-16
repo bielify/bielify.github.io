@@ -522,7 +522,8 @@ export default function App() {
 
   const runCloud = (task: Promise<void>) => {
     if (!canSyncCloud()) return;
-    task.catch(() => {
+    task.catch((err) => {
+      console.error('[Bielify] Supabase sync failed:', err);
       showToast(
         lang === 'en'
           ? 'Saved locally, but cloud sync failed.'

@@ -193,26 +193,37 @@ export async function signUpSupabase(
   return { session: null, needsConfirmation: true };
 }
 
+let refreshInFlight: Promise<boolean> | null = null;
+
 export async function refreshSupabaseSession(): Promise<boolean> {
   if (!isSupabaseConfigured() || !authSession?.refresh_token) return false;
-  try {
-    const res = await fetch(
-      `${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,
-      {
-        method: 'POST',
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ refresh_token: authSession.refresh_token }),
-      }
-    );
-    if (!res.ok) return false;
-    storeSession(await res.json());
-    return true;
-  } catch {
-    return false;
-  }
+  if (refreshInFlight) return refreshInFlight;
+
+  const tokenToUse = authSession.refresh_token;
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ refresh_token: tokenToUse }),
+        }
+      );
+      if (!res.ok) return false;
+      storeSession(await res.json());
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
 }
 
 export async function signOutSupabase(): Promise<void> {
@@ -242,6 +253,14 @@ function authBearer(): string {
 }
 
 async function sbFetch(url: string, options: RequestInit = {}): Promise<Response> {
+  if (
+    authSession?.refresh_token &&
+    authSession.expires_at &&
+    authSession.expires_at < Date.now() + 30000
+  ) {
+    await refreshSupabaseSession();
+  }
+
   const doFetch = () =>
     fetch(url, {
       ...options,
@@ -252,9 +271,12 @@ async function sbFetch(url: string, options: RequestInit = {}): Promise<Response
       },
     });
 
+  const usedToken = authSession?.access_token;
   let res = await doFetch();
   if (res.status === 401 && authSession) {
-    const refreshed = await refreshSupabaseSession();
+    const refreshed =
+      (authSession.access_token && authSession.access_token !== usedToken) ||
+      (await refreshSupabaseSession());
     if (refreshed) res = await doFetch();
     if (res.status === 401) {
       clearStoredSession();
@@ -265,7 +287,7 @@ async function sbFetch(url: string, options: RequestInit = {}): Promise<Response
   return res;
 }
 
-// Optional columns added over time — strip gracefully if DB hasn't run newer migrations yet
+// Optional columns added over time — strip gracefully per table if DB hasn't run newer migrations yet
 const OPTIONAL_COLS = [
   'cliente',
   'anotado_por',
@@ -273,38 +295,79 @@ const OPTIONAL_COLS = [
   'pieza_id',
   'referencia',
   'seguro',
+  'fotos',
   'ubicacion',
   'llave',
+  'fecha_matriculacion',
+  'fecha_terminada',
+  'telefono',
+  'tipo',
+  'updated_at',
 ];
-const missingCols = new Set<string>();
+const missingColsByTable = new Map<string, Set<string>>();
 
-function stripMissingCols<T extends Record<string, any>>(row: T): Record<string, any> {
-  if (missingCols.size === 0) return row;
+function getMissingSet(table: string): Set<string> {
+  let set = missingColsByTable.get(table);
+  if (!set) {
+    set = new Set<string>();
+    missingColsByTable.set(table, set);
+  }
+  return set;
+}
+
+function stripMissingCols<T extends Record<string, any>>(
+  table: string,
+  row: T
+): Record<string, any> {
+  const missing = missingColsByTable.get(table);
+  if (!missing || missing.size === 0) return row;
   const out: Record<string, any> = {};
   for (const k of Object.keys(row)) {
-    if (!missingCols.has(k)) out[k] = row[k];
+    if (!missing.has(k)) out[k] = row[k];
   }
   return out;
 }
 
-function detectMissingCol(err: unknown): string | null {
+function detectMissingCol(table: string, err: unknown): string | null {
   const msg = String((err as any)?.message || err || '');
+  const missing = getMissingSet(table);
+
+  // Match PostgREST PGRST204 / Postgres undefined_column messages dynamically
+  const pgrstMatch = msg.match(/Could not find the '([a-zA-Z0-9_]+)' column/i);
+  if (pgrstMatch?.[1] && !missing.has(pgrstMatch[1])) {
+    return pgrstMatch[1];
+  }
+  const pgMatch = msg.match(/column\s+"([a-zA-Z0-9_]+)"\s+of\s+relation/i);
+  if (pgMatch?.[1] && !missing.has(pgMatch[1])) {
+    return pgMatch[1];
+  }
+
   return (
     OPTIONAL_COLS.find(
-      (c) => !missingCols.has(c) && new RegExp(`\\b${c}\\b`).test(msg)
+      (c) => !missing.has(c) && new RegExp(`\\b${c}\\b`).test(msg)
     ) || null
   );
 }
 
-async function withAvailableCols<T>(action: () => Promise<T>): Promise<T> {
+async function withAvailableCols<T>(
+  table: string,
+  action: () => Promise<T>,
+  retriesLeft = 10
+): Promise<T> {
   try {
     return await action();
   } catch (e) {
-    const col = detectMissingCol(e);
+    if (retriesLeft <= 0) throw e;
+    const col = detectMissingCol(table, e);
     if (!col) throw e;
-    missingCols.add(col);
-    return withAvailableCols(action);
+    getMissingSet(table).add(col);
+    return withAvailableCols(table, action, retriesLeft - 1);
   }
+}
+
+function isMissingTableError(err: unknown): boolean {
+  const msg = String((err as any)?.message || err || '');
+  return /\b404\b/.test(msg) || /PGRST205|Could not find the table|does not exist/i.test(msg);
 }
 
 async function sbUpsertRow(
@@ -435,7 +498,7 @@ function normalizePiezaInsp(raw: any, idx: number): PiezaInspeccion {
 }
 
 function inspToRow(insp: Inspeccion): Record<string, any> {
-  return {
+  const row: Record<string, any> = {
     id: insp.id,
     matricula: insp.matricula,
     marca: insp.marca || null,
@@ -445,10 +508,13 @@ function inspToRow(insp: Inspeccion): Record<string, any> {
     fecha_matriculacion: insp.fechaMatriculacion || null,
     creada: insp.creada || null,
     seguro: insp.seguro || null,
-    fotos: insp.fotos && insp.fotos.length > 0 ? insp.fotos : null,
     piezas: insp.piezas || [],
     updated_at: new Date().toISOString(),
   };
+  if (insp.fotos && insp.fotos.length > 0) {
+    row.fotos = insp.fotos;
+  }
+  return row;
 }
 
 function rowToInsp(r: any): Inspeccion {
@@ -724,8 +790,8 @@ export async function loadAllWorkshopData(): Promise<{
 
 export async function savePedidoCloud(p: Pedido): Promise<void> {
   if (!canSyncCloud()) return;
-  await withAvailableCols(() =>
-    sbUpsertRow(T_PED, stripMissingCols(pedidoToRow(p)))
+  await withAvailableCols(T_PED, () =>
+    sbUpsertRow(T_PED, stripMissingCols(T_PED, pedidoToRow(p)))
   );
 }
 
@@ -736,8 +802,8 @@ export async function deletePedidoCloud(id: string): Promise<void> {
 
 export async function saveInspeccionCloud(insp: Inspeccion): Promise<void> {
   if (!canSyncCloud()) return;
-  await withAvailableCols(() =>
-    sbUpsertRow(T_INS, stripMissingCols(inspToRow(insp)))
+  await withAvailableCols(T_INS, () =>
+    sbUpsertRow(T_INS, stripMissingCols(T_INS, inspToRow(insp)))
   );
 }
 
@@ -748,8 +814,8 @@ export async function deleteInspeccionCloud(id: string): Promise<void> {
 
 export async function saveHojaCloud(h: HojaTrabajo): Promise<void> {
   if (!canSyncCloud() || !tablaHojas) return;
-  await withAvailableCols(() =>
-    sbUpsertRow(T_HOJ, stripMissingCols(hojaToRow(h)))
+  await withAvailableCols(T_HOJ, () =>
+    sbUpsertRow(T_HOJ, stripMissingCols(T_HOJ, hojaToRow(h)))
   );
 }
 
@@ -761,9 +827,15 @@ export async function deleteHojaCloud(id: string): Promise<void> {
 export async function saveCitaCloud(c: CitaCalendario): Promise<void> {
   if (!canSyncCloud() || !tablaCitas) return;
   try {
-    await sbUpsertRow(T_CIT, citaToRow(c));
-  } catch {
-    tablaCitas = false;
+    await withAvailableCols(T_CIT, () =>
+      sbUpsertRow(T_CIT, stripMissingCols(T_CIT, citaToRow(c)))
+    );
+  } catch (err) {
+    if (isMissingTableError(err)) {
+      tablaCitas = false;
+      return;
+    }
+    throw err;
   }
 }
 
@@ -771,8 +843,12 @@ export async function deleteCitaCloud(id: string): Promise<void> {
   if (!canSyncCloud() || !tablaCitas) return;
   try {
     await sbDeleteRow(T_CIT, id);
-  } catch {
-    tablaCitas = false;
+  } catch (err) {
+    if (isMissingTableError(err)) {
+      tablaCitas = false;
+      return;
+    }
+    throw err;
   }
 }
 
@@ -782,13 +858,23 @@ export async function saveProveedorCloud(
 ): Promise<void> {
   if (!canSyncCloud() || !tablaProveedores) return;
   try {
-    await sbUpsertRow(
-      T_PROV,
-      { nombre, telefono, updated_at: new Date().toISOString() },
-      'nombre'
+    await withAvailableCols(T_PROV, () =>
+      sbUpsertRow(
+        T_PROV,
+        stripMissingCols(T_PROV, {
+          nombre,
+          telefono,
+          updated_at: new Date().toISOString(),
+        }),
+        'nombre'
+      )
     );
-  } catch {
-    tablaProveedores = false;
+  } catch (err) {
+    if (isMissingTableError(err)) {
+      tablaProveedores = false;
+      return;
+    }
+    throw err;
   }
 }
 
@@ -867,24 +953,24 @@ export async function restoreBackupCloud(
   // 1) Copia de lo que hay ahora. Si no se puede guardar, no se sigue.
   await createBackupCloud('antes de restaurar', currentData);
   // 2) Se escriben (o actualizan) las filas de la copia...
-  await withAvailableCols(() =>
+  await withAvailableCols(T_PED, () =>
     sbInsertMany(
       T_PED,
-      snap.payload.pedidos.map((p) => stripMissingCols(pedidoToRow(p)))
+      snap.payload.pedidos.map((p) => stripMissingCols(T_PED, pedidoToRow(p)))
     )
   );
-  await withAvailableCols(() =>
+  await withAvailableCols(T_INS, () =>
     sbInsertMany(
       T_INS,
-      snap.payload.inspecciones.map((i) => stripMissingCols(inspToRow(i)))
+      snap.payload.inspecciones.map((i) => stripMissingCols(T_INS, inspToRow(i)))
     )
   );
   const conHojas = tablaHojas && Array.isArray(snap.payload.hojas);
   if (conHojas) {
-    await withAvailableCols(() =>
+    await withAvailableCols(T_HOJ, () =>
       sbInsertMany(
         T_HOJ,
-        snap.payload.hojas.map((h) => stripMissingCols(hojaToRow(h)))
+        snap.payload.hojas.map((h) => stripMissingCols(T_HOJ, hojaToRow(h)))
       )
     );
   }
