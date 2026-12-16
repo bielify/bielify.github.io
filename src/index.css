@@ -132,10 +132,10 @@
 }
 
 .font-logo {
-  font-family: 'Montserrat', 'Barlow', system-ui, -apple-system, sans-serif;
-  font-weight: 900;
+  font-family: 'Barlow Condensed', 'Barlow', system-ui, -apple-system, sans-serif;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.015em;
 }
 
 .font-heading {

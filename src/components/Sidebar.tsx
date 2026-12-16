@@ -161,7 +161,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
           title={lang === 'en' ? 'Go to Home' : 'Ir a Inicio'}
         >
-          <span className="font-logo text-[24px] tracking-[-0.025em] text-[var(--ink)] leading-none">
+          <span className="font-logo text-[28px] text-[var(--ink)] leading-none">
             BIELIFY
           </span>
         </button>
