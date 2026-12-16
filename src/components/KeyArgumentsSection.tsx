@@ -149,7 +149,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
               <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#69707b]">
                 {lang === 'en' ? 'Full car cycle' : 'Ciclo completo del coche'}
               </div>
-              <h2 className="font-heading text-[30px] sm:text-[40px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.08] balance">
+              <h2 className="font-heading text-[34px] sm:text-[46px] font-bold tracking-[-0.015em] leading-[1.02] text-[#111315] balance">
                 {lang === 'en'
                   ? 'The full car cycle in one place'
                   : 'Todo el ciclo del coche en una sola ficha'}
@@ -484,7 +484,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
               <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#69707b]">
                 {lang === 'en' ? 'Zero disruption' : 'Sin cambiar tu programa'}
               </div>
-              <h3 className="font-heading text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] text-[#111315] leading-tight">
+              <h3 className="font-heading text-[26px] sm:text-[30px] font-bold tracking-[-0.01em] text-[#111315] leading-tight">
                 {lang === 'en'
                   ? 'Works alongside your accounting'
                   : 'Funciona junto a tu facturación actual'}
@@ -524,7 +524,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
               <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#69707b]">
                 {lang === 'en' ? 'Team & payroll' : 'Equipo y nóminas'}
               </div>
-              <h3 className="font-heading text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] text-[#111315] leading-tight">
+              <h3 className="font-heading text-[26px] sm:text-[30px] font-bold tracking-[-0.01em] text-[#111315] leading-tight">
                 {lang === 'en'
                   ? 'Staff performance tracking & automatic payroll'
                   : 'Control del equipo y cálculo automático de nómina'}

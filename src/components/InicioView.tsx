@@ -612,7 +612,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 {lang === 'en' ? 'Clean workspace · Ready to try' : 'Taller limpio · Listo para empezar'}
               </span>
             </span>
-            <h2 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-tight">
+            <h2 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.01em] text-[var(--ink)] leading-tight">
               {lang === 'en'
                 ? 'Welcome to your Home board'
                 : 'Bienvenido a tu pantalla de Inicio'}

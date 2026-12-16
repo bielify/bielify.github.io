@@ -462,7 +462,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
       <section className="border-t border-[#eff1f4] py-16 sm:py-24">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-[740px]">
-            <h2 className="text-[30px] sm:text-[42px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.09] balance">
+            <h2 className="text-[34px] sm:text-[46px] font-bold tracking-[-0.015em] text-[#111315] leading-[1.03] balance">
               {lang === 'en'
                 ? 'From loose paperwork to one clear screen — 5× faster in three steps.'
                 : 'Del papel suelto a una sola pantalla — 5× más rápido en tres pasos.'}
@@ -839,7 +839,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-[660px]">
-              <h2 className="text-[30px] sm:text-[42px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.09] balance">
+              <h2 className="text-[34px] sm:text-[46px] font-bold tracking-[-0.015em] text-[#111315] leading-[1.03] balance">
                 {lang === 'en'
                   ? 'One platform for every job on the shop floor.'
                   : 'Un solo espacio para cada proceso del taller.'}

@@ -89,7 +89,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column: Headline, Supporting Sentence, Primary CTA + Subtle Demo Link */}
           <div className="lg:col-span-6 space-y-6">
-            <h1 className="font-heading text-[38px] sm:text-[50px] lg:text-[56px] font-bold tracking-[-0.03em] leading-[1.06] text-[#111315] balance">
+            <h1 className="font-heading text-[44px] sm:text-[56px] lg:text-[64px] font-bold tracking-[-0.015em] leading-[0.98] text-[#111315] balance">
               {lang === 'en'
                 ? 'The best price on every part, in seconds.'
                 : 'El mejor precio de cada pieza, en segundos.'}
@@ -270,7 +270,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     : '6 meses probado en un taller real'}
                 </span>
               </div>
-              <h2 className="font-heading text-[20px] sm:text-[23px] font-bold tracking-[-0.025em] text-[#111315] leading-snug">
+              <h2 className="font-heading text-[22px] sm:text-[26px] font-bold tracking-[-0.01em] text-[#111315] leading-snug">
                 {lang === 'en'
                   ? '5× faster from paperwork to screen — every active car in one clear view.'
                   : '5× más rápido del papel a la pantalla — todos tus coches en una sola vista.'}
@@ -284,7 +284,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 key={item.value}
                 className="bg-white px-5 py-5 sm:px-6 sm:py-6 flex flex-col gap-1"
               >
-                <div className="font-heading text-[28px] sm:text-[32px] font-bold tracking-normal text-[#111315] leading-none">
+                <div className="font-heading text-[32px] sm:text-[38px] font-bold tracking-[0.01em] text-[#111315] leading-none">
                   {item.value}
                 </div>
                 <div className="mt-1 text-[13.5px] font-semibold text-[#111315] leading-snug">

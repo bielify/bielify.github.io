@@ -143,7 +143,7 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
         </div>
 
         <div className="flex items-baseline gap-2.5 flex-wrap">
-          <span className="font-data text-[24px] font-bold tracking-[-0.03em] text-[var(--st-ok)] tabular leading-none">
+          <span className="font-data text-[24px] font-bold tracking-tight text-[var(--st-ok)] tabular leading-none">
             {formatEur(stats.effectiveSaved)}
           </span>
           {stats.roiMultiplier >= 1 && (

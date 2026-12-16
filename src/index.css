@@ -83,9 +83,9 @@
 }
 
 @layer base {
-  /* Texto general en DM Sans, titulares en Outfit (Barlow Condensed solo en matrícula) */
+  /* Texto general en Barlow, titulares en Barlow Condensed */
   html {
-    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Barlow', system-ui, -apple-system, sans-serif;
     background-color: var(--bg);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
@@ -118,7 +118,7 @@
   h4,
   h5,
   h6 {
-    font-family: 'Outfit', 'DM Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Barlow Condensed', 'Barlow', system-ui, -apple-system, sans-serif;
   }
 
   button:focus-visible,
@@ -132,25 +132,25 @@
 }
 
 .font-logo {
-  font-family: 'Montserrat', 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Montserrat', 'Barlow', system-ui, -apple-system, sans-serif;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: -0.02em;
 }
 
 .font-heading {
-  font-family: 'Outfit', 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Barlow Condensed', 'Barlow', system-ui, -apple-system, sans-serif;
 }
 
 .font-plate {
-  font-family: 'Barlow Condensed', 'DM Sans', sans-serif;
+  font-family: 'Barlow Condensed', 'Barlow', sans-serif;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
 
 .font-data {
-  /* Importes, referencias y VIN: DM Sans con cifras alineadas */
-  font-family: 'DM Sans', system-ui, sans-serif;
+  /* Importes, referencias y VIN: Barlow con cifras alineadas */
+  font-family: 'Barlow', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 

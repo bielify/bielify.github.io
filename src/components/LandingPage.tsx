@@ -402,7 +402,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
-                <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.03em] text-[#111315] leading-[1.08] balance">
+                <h2 className="text-[34px] sm:text-[46px] font-bold tracking-[-0.015em] text-[#111315] leading-[1.02] balance">
                   {lang === 'en'
                     ? 'Transparent plans. First month free on Pro.'
                     : 'Precios claros. Primer mes gratis con todo Pro.'}
@@ -473,7 +473,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <div className="space-y-6">
                       <div>
                         <div className="flex items-baseline justify-between gap-3">
-                          <h3 className="text-[26px] font-bold tracking-[-0.025em] text-[#111315]">
+                          <h3 className="text-[28px] font-bold tracking-[-0.01em] text-[#111315]">
                             {lang === 'en' ? plan.nameEn : plan.nameEs}
                           </h3>
                           <span className="text-[12.5px] font-medium text-[#525866]">
@@ -613,7 +613,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="rounded-[20px] bg-white ring-1 ring-black/[0.08] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
-                <h2 className="font-heading text-[24px] sm:text-[30px] font-bold tracking-[-0.025em] text-[#111315] leading-tight">
+                <h2 className="font-heading text-[28px] sm:text-[34px] font-bold tracking-[-0.01em] text-[#111315] leading-tight">
                   {lang === 'en'
                     ? 'Want to see it with a real car from your bay?'
                     : '¿Quieres verlo con un coche real de tu taller?'}
