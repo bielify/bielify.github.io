@@ -1450,8 +1450,8 @@ export default function App() {
         />
 
         <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          {/* Atrás: arriba a la izquierda del contenido, bajo el menú */}
-          {(active !== 'inicio' || navHistory.length > 0) && (
+          {/* Atrás: arriba a la izquierda del contenido, bajo el menú (nunca en Inicio) */}
+          {active !== 'inicio' && (
             <button
               type="button"
               onClick={goBack}
