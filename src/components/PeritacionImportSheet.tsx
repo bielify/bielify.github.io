@@ -59,16 +59,17 @@ const cabecerasSupabase = (token?: string | null): Record<string, string> =>
 let iaDisponibleCache: boolean | null = null;
 
 async function comprobarIaDisponible(): Promise<boolean> {
-  if (iaDisponibleCache !== null) return iaDisponibleCache;
-  if (!URL_ESTADO) return (iaDisponibleCache = false);
+  if (iaDisponibleCache === true) return true;
+  if (!URL_ESTADO) return false;
   try {
     const res = await fetch(URL_ESTADO, { cache: 'no-store', headers: cabecerasSupabase() });
     const body = res.ok ? await res.json().catch(() => null) : null;
-    iaDisponibleCache = Boolean(body && body.ok === true);
+    const ok = Boolean(body && body.ok === true);
+    if (ok) iaDisponibleCache = true;
+    return ok;
   } catch {
-    iaDisponibleCache = false;
+    return false;
   }
-  return iaDisponibleCache;
 }
 
 export interface PeritacionImportConfirmPayload {

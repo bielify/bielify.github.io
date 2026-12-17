@@ -59,7 +59,10 @@ function dentroDelLimite(userId: string): boolean {
 // ---------- Webs que pueden llamarla desde el navegador ----------
 function cabecerasCors(origin: string | null): Record<string, string> {
   const permitidas = new Set(
-    (env('ALLOWED_ORIGINS') || 'https://bielify.github.io')
+    (
+      env('ALLOWED_ORIGINS') ||
+      'https://bielify.com,https://www.bielify.com,https://bielify.github.io'
+    )
       .split(',')
       .map((o) => o.trim())
       .filter(Boolean)

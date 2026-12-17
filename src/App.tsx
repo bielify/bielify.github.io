@@ -1151,8 +1151,8 @@ export default function App() {
           currentPlan={plan}
           account={account}
           returnTarget={paymentContext.returnTarget}
-          onActivatePlan={(nextPlan, nextCycle, promo) => {
-            setPlan(nextPlan);
+          onActivatePlan={(_nextPlan, nextCycle, promo) => {
+            setPlan('pro');
             setBillingCycle(nextCycle);
             showToast(
               promo

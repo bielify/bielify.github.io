@@ -22,7 +22,14 @@ interface PaymentScreenProps {
   onActivatePlan?: (plan: PlanId, cycle: BillingCycle, promoCode?: string) => void;
 }
 
-const VALID_MEETING_CODES = ['TALLER30', 'VISITA', 'FUNDADOR', 'BIELIFY30', 'DEMO'];
+const VALID_MEETING_CODES = [
+  'TALLER30',
+  'VISITA',
+  'FUNDADOR',
+  'FUNDATOR',
+  'BIELIFY30',
+  'DEMO',
+];
 
 export const PaymentScreen: React.FC<PaymentScreenProps> = ({
   lang,
@@ -366,16 +373,22 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                         className="mt-1.5 w-full h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] font-data uppercase text-[var(--ink)]"
                       />
                     </label>
-                    {isPromoValid && (
+                    {isPromoValid ? (
                       <div className="text-[12px] font-medium text-[var(--st-ok)] flex items-center gap-1.5">
                         <Check className="w-3.5 h-3.5" />
                         <span>
                           {lang === 'en'
-                            ? `Code ${normalizedPromo} accepted — start your free month without a card.`
-                            : `Código ${normalizedPromo} válido — empieza tu mes gratis sin introducir tarjeta.`}
+                            ? `Code ${normalizedPromo} accepted — start your free month on Pro without a card.`
+                            : `Código ${normalizedPromo} válido — empieza tu mes gratis en Pro sin introducir tarjeta.`}
                         </span>
                       </div>
-                    )}
+                    ) : normalizedPromo.length > 0 ? (
+                      <div className="text-[12px] text-[var(--muted)]">
+                        {lang === 'en'
+                          ? 'Unrecognized code. Try FUNDADOR, VISITA, or TALLER30.'
+                          : 'Código no reconocido. Prueba FUNDADOR, VISITA o TALLER30.'}
+                      </div>
+                    ) : null}
                   </div>
                 )}
 
