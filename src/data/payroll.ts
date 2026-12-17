@@ -107,7 +107,7 @@ export function calculateMonthlyPayroll(
   includeOpen = false
 ): WorkerPayrollRow[] {
   const map = new Map<string, WorkerPayrollRow>();
-  const countedSheets = new Map<string, Set<string>>();
+  const countedSheets = new Map<string, Map<string, number>>();
 
   const getOrCreate = (name: string): WorkerPayrollRow => {
     const clean = (name || '').trim() || 'Sin asignar';
@@ -128,7 +128,7 @@ export function calculateMonthlyPayroll(
       jobs: [],
     };
     map.set(clean, created);
-    countedSheets.set(clean, new Set());
+    countedSheets.set(clean, new Map());
     return created;
   };
 
@@ -148,12 +148,17 @@ export function calculateMonthlyPayroll(
 
       const seen = countedSheets.get(row.trabajador)!;
       if (!seen.has(h.id)) {
-        seen.add(h.id);
+        seen.set(h.id, attr.panels);
         if (h.estado === 'terminada') row.jobsCompleted += 1;
         else row.jobsOpen += 1;
+        row.totalPanels = Math.round((row.totalPanels + attr.panels) * 100) / 100;
+      } else {
+        const prevMax = seen.get(h.id)!;
+        if (attr.panels > prevMax) {
+          seen.set(h.id, attr.panels);
+          row.totalPanels = Math.round((row.totalPanels + (attr.panels - prevMax)) * 100) / 100;
+        }
       }
-
-      row.totalPanels = Math.round((row.totalPanels + attr.panels) * 100) / 100;
 
       let jobEarned = 0;
       const actionKeys: AccionCarroceria[] = [
@@ -168,7 +173,7 @@ export function calculateMonthlyPayroll(
         if (cnt <= 0) continue;
         const rate = row.rates[act] ?? 0;
         const sub = Math.round(cnt * rate * 100) / 100;
-        row.counts[act] += cnt;
+        row.counts[act] = Math.round((row.counts[act] + cnt) * 100) / 100;
         row.subtotals[act] = Math.round((row.subtotals[act] + sub) * 100) / 100;
         jobEarned += sub;
       }

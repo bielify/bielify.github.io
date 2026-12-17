@@ -128,7 +128,7 @@ export function buildAnalyticsCsv(
 
   // Workers bodywork table
   lines.push(
-    'TRABAJADOR,HOJAS_ABIERTAS,HOJAS_TERMINADAS,PIEZAS,REPARAR,SUSTITUIR,PINTAR,DIFUMINAR,PULIR'
+    'TRABAJADOR,HOJAS_ABIERTAS,HOJAS_TERMINADAS,PIEZAS,REPARAR,SUSTITUIR,PREPARAR,PINTAR,DIFUMINAR,PULIR'
   );
   const wMap = new Map<
     string,
@@ -138,12 +138,13 @@ export function buildAnalyticsCsv(
       panels: number;
       rep: number;
       sust: number;
+      prep: number;
       pint: number;
       difum: number;
       pulir: number;
     }
   >();
-  const wSeen = new Map<string, Set<string>>();
+  const wSeen = new Map<string, Map<string, number>>();
   hojas.forEach((h) => {
     for (const attr of attributeHojaWork(h)) {
       const c = wMap.get(attr.name) || {
@@ -152,32 +153,40 @@ export function buildAnalyticsCsv(
         panels: 0,
         rep: 0,
         sust: 0,
+        prep: 0,
         pint: 0,
         difum: 0,
         pulir: 0,
       };
       let seen = wSeen.get(attr.name);
       if (!seen) {
-        seen = new Set();
+        seen = new Map();
         wSeen.set(attr.name, seen);
       }
       if (!seen.has(h.id)) {
-        seen.add(h.id);
+        seen.set(h.id, attr.panels);
         if (h.estado === 'abierta') c.open += 1;
         else c.done += 1;
+        c.panels = Math.round((c.panels + attr.panels) * 100) / 100;
+      } else {
+        const prevMax = seen.get(h.id)!;
+        if (attr.panels > prevMax) {
+          seen.set(h.id, attr.panels);
+          c.panels = Math.round((c.panels + (attr.panels - prevMax)) * 100) / 100;
+        }
       }
-      c.panels = Math.round((c.panels + attr.panels) * 100) / 100;
-      c.rep += attr.actions.reparar;
-      c.sust += attr.actions.sustituir;
-      c.pint += attr.actions.pintar;
-      c.difum += attr.actions.difuminar;
-      c.pulir += attr.actions.pulir;
+      c.rep = Math.round((c.rep + attr.actions.reparar) * 100) / 100;
+      c.sust = Math.round((c.sust + attr.actions.sustituir) * 100) / 100;
+      c.prep = Math.round((c.prep + attr.prepOps + attr.prepBlendOps * 0.5) * 100) / 100;
+      c.pint = Math.round((c.pint + attr.actions.pintar) * 100) / 100;
+      c.difum = Math.round((c.difum + attr.actions.difuminar) * 100) / 100;
+      c.pulir = Math.round((c.pulir + attr.actions.pulir) * 100) / 100;
       wMap.set(attr.name, c);
     }
   });
   [...wMap.entries()].forEach(([name, v]) => {
     lines.push(
-      [q(name), v.open, v.done, v.panels, v.rep, v.sust, v.pint, v.difum, v.pulir].join(',')
+      [q(name), v.open, v.done, v.panels, v.rep, v.sust, v.prep, v.pint, v.difum, v.pulir].join(',')
     );
   });
 
@@ -485,19 +494,21 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         return b.totalVat - a.totalVat;
       });
 
-    // 4) Bodywork by Workers
+    // 4) Bodywork by Workers (piezas pintadas y preparadas contadas aparte)
     const workerMap = new Map<
       string,
       {
         nombre: string;
         roles: RolTecnico[];
         sheets: HojaTrabajo[];
-        sheetIds: Set<string>;
+        sheetPanels: Map<string, number>;
+        sheetRoles: Map<string, { role: RolTecnico | 'general'; panels: number; polish: number }[]>;
         abiertas: number;
         terminadas: number;
         paneles: number;
         reparar: number;
         sustituir: number;
+        preparar: number;
         pintar: number;
         difuminar: number;
         pulir: number;
@@ -509,12 +520,17 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           nombre: attr.name,
           roles: [],
           sheets: [],
-          sheetIds: new Set<string>(),
+          sheetPanels: new Map<string, number>(),
+          sheetRoles: new Map<
+            string,
+            { role: RolTecnico | 'general'; panels: number; polish: number }[]
+          >(),
           abiertas: 0,
           terminadas: 0,
           paneles: 0,
           reparar: 0,
           sustituir: 0,
+          preparar: 0,
           pintar: 0,
           difuminar: 0,
           pulir: 0,
@@ -522,18 +538,34 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         if (attr.role !== 'general' && !curr.roles.includes(attr.role)) {
           curr.roles.push(attr.role);
         }
-        if (!curr.sheetIds.has(h.id)) {
-          curr.sheetIds.add(h.id);
+        if (!curr.sheetPanels.has(h.id)) {
+          curr.sheetPanels.set(h.id, attr.panels);
           curr.sheets.push(h);
           if (h.estado === 'abierta') curr.abiertas += 1;
           else curr.terminadas += 1;
+          curr.paneles = Math.round((curr.paneles + attr.panels) * 100) / 100;
+        } else {
+          const prevMax = curr.sheetPanels.get(h.id)!;
+          if (attr.panels > prevMax) {
+            curr.sheetPanels.set(h.id, attr.panels);
+            curr.paneles = Math.round((curr.paneles + (attr.panels - prevMax)) * 100) / 100;
+          }
         }
-        curr.paneles = Math.round((curr.paneles + attr.panels) * 100) / 100;
-        curr.reparar += attr.actions.reparar;
-        curr.sustituir += attr.actions.sustituir;
-        curr.pintar += attr.actions.pintar;
-        curr.difuminar += attr.actions.difuminar;
-        curr.pulir += attr.actions.pulir;
+        const roleList = curr.sheetRoles.get(h.id) || [];
+        roleList.push({
+          role: attr.role,
+          panels: attr.panels,
+          polish: attr.actions.pulir,
+        });
+        curr.sheetRoles.set(h.id, roleList);
+
+        curr.reparar = Math.round((curr.reparar + attr.actions.reparar) * 100) / 100;
+        curr.sustituir = Math.round((curr.sustituir + attr.actions.sustituir) * 100) / 100;
+        curr.preparar =
+          Math.round((curr.preparar + attr.prepOps + attr.prepBlendOps * 0.5) * 100) / 100;
+        curr.pintar = Math.round((curr.pintar + attr.actions.pintar) * 100) / 100;
+        curr.difuminar = Math.round((curr.difuminar + attr.actions.difuminar) * 100) / 100;
+        curr.pulir = Math.round((curr.pulir + attr.actions.pulir) * 100) / 100;
         workerMap.set(attr.name, curr);
       }
     });
@@ -1338,6 +1370,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                     {lang === 'en' ? 'Replace' : 'Sustituir'}
                   </th>
                   <th className="py-2.5 px-3 font-medium text-right">
+                    {lang === 'en' ? 'Prep' : 'Preparar'}
+                  </th>
+                  <th className="py-2.5 px-3 font-medium text-right">
                     {lang === 'en' ? 'Paint' : 'Pintar'}
                   </th>
                   <th className="py-2.5 px-3 font-medium text-right">
@@ -1355,6 +1390,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 {metrics.workers.map((w) => {
                   const pct = Math.round((w.paneles / maxWorkerPanels) * 100);
                   const isOpen = expandedWorker === w.nombre;
+                  const paintedTotal = Math.round((w.pintar + w.difuminar * 0.5) * 2) / 2;
+                  const hasBothPaintAndPrep = w.preparar > 0 && paintedTotal > 0;
                   return (
                     <React.Fragment key={w.nombre}>
                       <tr
@@ -1417,6 +1454,11 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         <td
                           className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
                         >
+                          {formatPanelCount(w.preparar, lang)}
+                        </td>
+                        <td
+                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                        >
                           {formatPanelCount(w.pintar, lang)}
                         </td>
                         <td
@@ -1430,56 +1472,77 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                           {formatPanelCount(w.pulir, lang)}
                         </td>
                         <td
-                          className={`${rowPy} pl-3 pr-5 text-right align-middle font-data text-[14px] font-semibold text-[var(--ink)] tabular`}
+                          className={`${rowPy} pl-3 pr-5 text-right align-middle font-data tabular`}
                         >
-                          {formatPanelCount(w.paneles, lang)}
+                          <div className="text-[14px] font-semibold text-[var(--ink)]">
+                            {formatPanelCount(w.paneles, lang)}
+                          </div>
+                          {hasBothPaintAndPrep && (
+                            <div className="text-[11px] font-normal text-[var(--muted)] whitespace-nowrap">
+                              {formatPanelCount(paintedTotal, lang)}{' '}
+                              {lang === 'en' ? 'paint' : 'pint'} ·{' '}
+                              {formatPanelCount(w.preparar, lang)}{' '}
+                              {lang === 'en' ? 'prep' : 'prep'}
+                            </div>
+                          )}
                         </td>
                       </tr>
 
                       {isOpen && (
                         <tr>
                           <td
-                            colSpan={8}
+                            colSpan={9}
                             className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-3"
                           >
                             <div className="divide-y divide-[var(--line-soft)]">
-                              {w.sheets.map((s) => (
-                                <div
-                                  key={s.id}
-                                  className="py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
-                                >
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <Matricula valor={s.matricula} tamano="sm" />
-                                    <span className="text-[var(--ink)] font-medium">
-                                      {s.marca}
-                                    </span>
-                                    <span className="text-[var(--muted)]">
-                                      · {formatPanelCount(sumPanels(s.piezas), lang)}{' '}
-                                      {lang === 'en' ? 'panels' : 'piezas'}
-                                    </span>
+                              {w.sheets.map((s) => {
+                                const rolesInSheet = w.sheetRoles.get(s.id) || [];
+                                return (
+                                  <div
+                                    key={s.id}
+                                    className="py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
+                                  >
+                                    <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                                      <Matricula valor={s.matricula} tamano="sm" />
+                                      <span className="text-[var(--ink)] font-medium">
+                                        {s.marca}
+                                      </span>
+                                      {rolesInSheet.map((entry, idx) => (
+                                        <span
+                                          key={`${s.id}_${entry.role}_${idx}`}
+                                          className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--ink-secondary)] font-data tabular"
+                                        >
+                                          {entry.role === 'general'
+                                            ? `${formatPanelCount(entry.panels, lang)} ${lang === 'en' ? 'panels' : 'piezas'}`
+                                            : entry.role === 'pulidor'
+                                            ? `${roleLabel('pulidor', lang)} · ${formatPanelCount(entry.polish, lang)}`
+                                            : `${roleLabel(entry.role, lang)} · ${formatPanelCount(entry.panels, lang)}`}
+                                        </span>
+                                      ))}
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                      <span
+                                        className={`font-medium ${
+                                          s.estado === 'terminada'
+                                            ? 'text-[var(--st-ok)]'
+                                            : 'text-[var(--accent-ink)]'
+                                        }`}
+                                      >
+                                        {s.estado === 'terminada'
+                                          ? lang === 'en'
+                                            ? 'Completed'
+                                            : 'Terminada'
+                                          : lang === 'en'
+                                          ? 'Open'
+                                          : 'Abierta'}
+                                      </span>
+                                      <span className="font-data text-[var(--muted)]">
+                                        {formatShortDate(s.fechaEntrega, lang)}
+                                      </span>
+                                    </div>
                                   </div>
-                                  <div className="flex items-center gap-3">
-                                    <span
-                                      className={`font-medium ${
-                                        s.estado === 'terminada'
-                                          ? 'text-[var(--st-ok)]'
-                                          : 'text-[var(--accent-ink)]'
-                                      }`}
-                                    >
-                                      {s.estado === 'terminada'
-                                        ? lang === 'en'
-                                          ? 'Completed'
-                                          : 'Terminada'
-                                        : lang === 'en'
-                                        ? 'Open'
-                                        : 'Abierta'}
-                                    </span>
-                                    <span className="font-data text-[var(--muted)]">
-                                      {formatShortDate(s.fechaEntrega, lang)}
-                                    </span>
-                                  </div>
-                                </div>
-                              ))}
+                                );
+                              })}
                             </div>
                           </td>
                         </tr>

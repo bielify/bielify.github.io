@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
-import { LogOut, RotateCcw } from 'lucide-react';
+import { LogOut, Plus, RotateCcw, Users, X } from 'lucide-react';
 import { COPY } from '../data/seedData';
 import { BackupSnapshot, DensityMode, Lang, ThemeId } from '../types/bielify';
 import { useOptionalTipKit } from '../tipkit';
@@ -14,6 +14,9 @@ interface AjustesViewProps {
   onChangeLang: (l: Lang) => void;
   operatorName: string;
   onChangeOperator: (name: string) => void;
+  technicians?: string[];
+  onAddTechnician?: (name: string) => void;
+  onRemoveTechnician?: (name: string) => void;
   backups: BackupSnapshot[];
   onCreateBackup: () => void;
   onRestoreBackup: (id: string) => void;
@@ -33,6 +36,9 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   onChangeLang,
   operatorName,
   onChangeOperator,
+  technicians = [],
+  onAddTechnician,
+  onRemoveTechnician,
   sesionIniciada = false,
   signedInEmail,
   onSignOut,
@@ -43,10 +49,19 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   const t = COPY[lang];
   const tipkit = useOptionalTipKit();
   const [nameInput, setNameInput] = useState(operatorName);
+  const [newTechInput, setNewTechInput] = useState('');
 
   const saveName = (e: React.FormEvent) => {
     e.preventDefault();
     onChangeOperator(nameInput.trim());
+  };
+
+  const handleAddTech = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = newTechInput.trim();
+    if (!clean || !onAddTechnician) return;
+    onAddTechnician(clean);
+    setNewTechInput('');
   };
 
   return (
@@ -55,8 +70,8 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
         titulo={t.nav.ajustes}
         descripcion={
           lang === 'en'
-            ? 'Operator name, application language, and interface hints.'
-            : 'Nombre del operario, idioma de la aplicación y consejos de ayuda.'
+            ? 'Operator name, workshop team, application language, and interface hints.'
+            : 'Nombre del operario, equipo del taller, idioma y consejos de ayuda.'
         }
       />
 
@@ -210,6 +225,86 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
           </div>
         )}
       </section>
+
+      {/* Workshop team (add & remove technicians) */}
+      {(onAddTechnician || onRemoveTechnician) && (
+        <section className="tarjeta px-5 py-4 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
+                <Users className="w-4 h-4 text-[var(--muted)]" />
+                <span>
+                  {lang === 'en'
+                    ? 'Workshop team (technicians)'
+                    : 'Equipo del taller (técnicos)'}
+                </span>
+              </div>
+              <div className="text-[12px] text-[var(--muted)] mt-0.5">
+                {lang === 'en'
+                  ? 'Add or remove workers available in work order role selectors. Removing a worker keeps their past work in Analytics.'
+                  : 'Añade o elimina los trabajadores que aparecen en los selectores de Hoja de trabajo. Eliminar un trabajador mantiene su historial en Análisis.'}
+              </div>
+            </div>
+            {onAddTechnician && (
+              <form onSubmit={handleAddTech} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={newTechInput}
+                  onChange={(e) => setNewTechInput(e.target.value)}
+                  placeholder={lang === 'en' ? 'e.g. David, Sergio…' : 'Ej. David, Sergio…'}
+                  className="h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] w-44"
+                />
+                <button
+                  type="submit"
+                  disabled={!newTechInput.trim()}
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-45 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
+                </button>
+              </form>
+            )}
+          </div>
+
+          {technicians.length === 0 ? (
+            <div className="text-[12.5px] text-[var(--muted)] py-2">
+              {lang === 'en'
+                ? 'No technicians in the team list yet. Add your first worker above.'
+                : 'No hay trabajadores en la lista todavía. Añade el primero arriba.'}
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {technicians.map((name) => (
+                <span
+                  key={name}
+                  className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink)]"
+                >
+                  <span>{name}</span>
+                  {onRemoveTechnician && (
+                    <button
+                      type="button"
+                      onClick={() => onRemoveTechnician(name)}
+                      className="p-0.5 rounded-full text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
+                      aria-label={
+                        lang === 'en'
+                          ? `Remove ${name}`
+                          : `Eliminar a ${name}`
+                      }
+                      title={
+                        lang === 'en'
+                          ? `Remove ${name} from team`
+                          : `Eliminar a ${name} del equipo`
+                      }
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </span>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 };

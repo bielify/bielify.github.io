@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Trash2,
   Upload,
+  Users,
   Wrench,
   X,
 } from 'lucide-react';
@@ -161,6 +162,8 @@ export const PeritacionImportSheet: React.FC<{
   operatorName: string;
   existingInspections: Inspeccion[];
   knownTechnicians?: string[];
+  onAddTechnician?: (name: string) => void;
+  onRemoveTechnician?: (name: string) => void;
   onClose: () => void;
   onConfirm: (payload: PeritacionImportConfirmPayload) => void;
 }> = ({
@@ -168,6 +171,8 @@ export const PeritacionImportSheet: React.FC<{
   operatorName,
   existingInspections,
   knownTechnicians = DEFAULT_WORKSHOP_TECHS,
+  onAddTechnician,
+  onRemoveTechnician,
   onClose,
   onConfirm,
 }) => {
@@ -183,6 +188,8 @@ export const PeritacionImportSheet: React.FC<{
   const [lastFile, setLastFile] = useState<File | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [iaDisponible, setIaDisponible] = useState<boolean | null>(iaDisponibleCache);
+  const [showTeamManager, setShowTeamManager] = useState(false);
+  const [newTechName, setNewTechName] = useState('');
 
   useEffect(() => {
     let vivo = true;
@@ -1342,49 +1349,145 @@ export const PeritacionImportSheet: React.FC<{
                       const techOpts = Array.from(
                         new Set([
                           ...knownTechnicians,
-                          ...DEFAULT_WORKSHOP_TECHS,
                           ...(chapista.trim() ? [chapista.trim()] : []),
                           ...(preparador.trim() ? [preparador.trim()] : []),
                           ...(pintor.trim() ? [pintor.trim()] : []),
                         ])
                       ).sort((a, b) => a.localeCompare(b, 'es'));
+
+                      const handleAddMember = () => {
+                        const clean = newTechName.trim();
+                        if (!clean) return;
+                        onAddTechnician?.(clean);
+                        setNewTechName('');
+                      };
+
+                      const handleRemoveMember = (name: string) => {
+                        const key = name.trim().toLowerCase();
+                        if (chapista.trim().toLowerCase() === key) setChapista('');
+                        if (preparador.trim().toLowerCase() === key) setPreparador('');
+                        if (pintor.trim().toLowerCase() === key) setPintor('');
+                        onRemoveTechnician?.(name);
+                      };
+
                       return (
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                          <TechnicianSelect
-                            label={roleLabel('chapista', lang)}
-                            hint={
-                              needsBody
-                                ? lang === 'en'
-                                  ? 'Body repair'
-                                  : 'Con chapa'
-                                : lang === 'en'
-                                ? 'Only if body repair'
-                                : 'Solo si hay chapa'
-                            }
-                            value={chapista}
-                            options={techOpts}
-                            lang={lang}
-                            dimmed={!needsBody && !chapista}
-                            onChange={setChapista}
-                          />
-                          <TechnicianSelect
-                            label={roleLabel('preparador', lang)}
-                            hint={lang === 'en' ? 'Paint prep' : 'Pintura'}
-                            value={preparador}
-                            options={techOpts}
-                            lang={lang}
-                            dimmed={!needsPaint && !preparador}
-                            onChange={setPreparador}
-                          />
-                          <TechnicianSelect
-                            label={roleLabel('pintor', lang)}
-                            hint={lang === 'en' ? 'Paint booth' : 'Pintura'}
-                            value={pintor}
-                            options={techOpts}
-                            lang={lang}
-                            dimmed={!needsPaint && !pintor}
-                            onChange={setPintor}
-                          />
+                        <div className="space-y-2.5">
+                          {(onAddTechnician || onRemoveTechnician) && (
+                            <div className="flex justify-end">
+                              <button
+                                type="button"
+                                onClick={() => setShowTeamManager((v) => !v)}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+                                  showTeamManager
+                                    ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                                }`}
+                              >
+                                <Users className="w-3.5 h-3.5" />
+                                <span>{lang === 'en' ? 'Manage team' : 'Gestionar equipo'}</span>
+                              </button>
+                            </div>
+                          )}
+
+                          {showTeamManager && (onAddTechnician || onRemoveTechnician) && (
+                            <div className="p-3 rounded-[10px] bg-[var(--surface-subtle)] border border-[var(--line)] space-y-2">
+                              {onAddTechnician && (
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <input
+                                    type="text"
+                                    value={newTechName}
+                                    onChange={(e) => setNewTechName(e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        handleAddMember();
+                                      }
+                                    }}
+                                    placeholder={
+                                      lang === 'en'
+                                        ? 'Add worker name…'
+                                        : 'Nombre del trabajador…'
+                                    }
+                                    className="flex-1 min-w-[160px] h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[12.5px] text-[var(--ink)]"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={handleAddMember}
+                                    disabled={!newTechName.trim()}
+                                    className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold disabled:opacity-45 cursor-pointer"
+                                  >
+                                    <Plus className="w-3.5 h-3.5" />
+                                    <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
+                                  </button>
+                                </div>
+                              )}
+                              <div className="flex flex-wrap gap-1.5">
+                                {knownTechnicians.map((name) => (
+                                  <span
+                                    key={name}
+                                    className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] text-[12px] font-medium text-[var(--ink)]"
+                                  >
+                                    <span>{name}</span>
+                                    {onRemoveTechnician && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveMember(name)}
+                                        className="p-0.5 rounded-full text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] cursor-pointer"
+                                        aria-label={
+                                          lang === 'en'
+                                            ? `Remove ${name}`
+                                            : `Eliminar a ${name}`
+                                        }
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </button>
+                                    )}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <TechnicianSelect
+                              label={roleLabel('chapista', lang)}
+                              hint={
+                                needsBody
+                                  ? lang === 'en'
+                                    ? 'Body repair'
+                                    : 'Con chapa'
+                                  : lang === 'en'
+                                  ? 'Only if body repair'
+                                  : 'Solo si hay chapa'
+                              }
+                              value={chapista}
+                              options={techOpts}
+                              lang={lang}
+                              dimmed={!needsBody && !chapista}
+                              onChange={setChapista}
+                              onCommitNewTechnician={onAddTechnician}
+                            />
+                            <TechnicianSelect
+                              label={roleLabel('preparador', lang)}
+                              hint={lang === 'en' ? 'Paint prep' : 'Pintura'}
+                              value={preparador}
+                              options={techOpts}
+                              lang={lang}
+                              dimmed={!needsPaint && !preparador}
+                              onChange={setPreparador}
+                              onCommitNewTechnician={onAddTechnician}
+                            />
+                            <TechnicianSelect
+                              label={roleLabel('pintor', lang)}
+                              hint={lang === 'en' ? 'Paint booth' : 'Pintura'}
+                              value={pintor}
+                              options={techOpts}
+                              lang={lang}
+                              dimmed={!needsPaint && !pintor}
+                              onChange={setPintor}
+                              onCommitNewTechnician={onAddTechnician}
+                            />
+                          </div>
                         </div>
                       );
                     })()}

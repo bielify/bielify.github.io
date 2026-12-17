@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Camera, Check, ClipboardCheck, FileUp, Plus, Trash2, X } from 'lucide-react';
+import { Camera, Check, ClipboardCheck, FileUp, Plus, Trash2, Users, X } from 'lucide-react';
 import { useSalidaSegura } from './salidaSegura';
 import {
   BODY_PANELS,
@@ -908,6 +908,8 @@ export const WorkOrderSheet: React.FC<{
   operatorName: string;
   initialHoja?: HojaTrabajo | null;
   knownTechnicians?: string[];
+  onAddTechnician?: (name: string) => void;
+  onRemoveTechnician?: (name: string) => void;
   prefill?: {
     matricula?: string;
     marca?: string;
@@ -922,6 +924,8 @@ export const WorkOrderSheet: React.FC<{
   operatorName,
   initialHoja,
   knownTechnicians = DEFAULT_WORKSHOP_TECHS,
+  onAddTechnician,
+  onRemoveTechnician,
   prefill,
   ubicaciones,
   onClose,
@@ -978,6 +982,8 @@ export const WorkOrderSheet: React.FC<{
   const [piezas, setPiezas] = useState<PiezaTrabajo[]>(initialHoja?.piezas || []);
   const [showCustomComposer, setShowCustomComposer] = useState(false);
   const [customPartName, setCustomPartName] = useState('');
+  const [showTeamManager, setShowTeamManager] = useState(false);
+  const [newTechName, setNewTechName] = useState('');
 
   useEffect(() => {
     if (initialHoja) {
@@ -1073,13 +1079,28 @@ export const WorkOrderSheet: React.FC<{
   const techOptions = Array.from(
     new Set([
       ...knownTechnicians,
-      ...DEFAULT_WORKSHOP_TECHS,
       ...(chapista.trim() ? [chapista.trim()] : []),
       ...(preparador.trim() ? [preparador.trim()] : []),
       ...(pintor.trim() ? [pintor.trim()] : []),
       ...(pulidor.trim() ? [pulidor.trim()] : []),
     ])
   ).sort((a, b) => a.localeCompare(b, 'es'));
+
+  const handleAddTeamMember = () => {
+    const clean = newTechName.trim();
+    if (!clean) return;
+    onAddTechnician?.(clean);
+    setNewTechName('');
+  };
+
+  const handleRemoveTeamMember = (name: string) => {
+    const key = name.trim().toLowerCase();
+    if (chapista.trim().toLowerCase() === key) setChapista('');
+    if (preparador.trim().toLowerCase() === key) setPreparador('');
+    if (pintor.trim().toLowerCase() === key) setPintor('');
+    if (pulidor.trim().toLowerCase() === key) setPulidor('');
+    onRemoveTechnician?.(name);
+  };
   const hasFinishAction = (acciones: AccionCarroceria[]) =>
     acciones.some((a) => a === 'pintar' || a === 'difuminar' || a === 'pulir');
   const marcarTodo = () => {
@@ -1224,16 +1245,106 @@ export const WorkOrderSheet: React.FC<{
 
         {/* Technicians by role: Chapista (only for body repair), Preparador & Pintor (always for paint work) */}
         <div className="p-4 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="text-[13px] font-semibold text-[var(--ink)]">
-              {lang === 'en' ? 'Technicians by role' : 'Técnicos por función'}
-            </span>
-            <span className="text-[11.5px] text-[var(--muted)]">
-              {lang === 'en'
-                ? 'Logged separately to monthly analytics & payroll'
-                : 'Se registra por separado en analítica y nómina'}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-[13px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Technicians by role' : 'Técnicos por función'}
+              </span>
+              <span className="ml-2 text-[11.5px] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'Logged separately to analytics & payroll'
+                  : 'Se registra por separado en análisis y nómina'}
+              </span>
+            </div>
+            {(onAddTechnician || onRemoveTechnician) && (
+              <button
+                type="button"
+                onClick={() => setShowTeamManager((v) => !v)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+                  showTeamManager
+                    ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:border-[var(--ink)]/30'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Manage team' : 'Gestionar equipo'}</span>
+              </button>
+            )}
           </div>
+
+          {showTeamManager && (onAddTechnician || onRemoveTechnician) && (
+            <div className="p-3 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] space-y-2.5 animate-fade-in">
+              <div className="flex flex-wrap items-center gap-2">
+                {onAddTechnician && (
+                  <>
+                    <input
+                      type="text"
+                      value={newTechName}
+                      onChange={(e) => setNewTechName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddTeamMember();
+                        }
+                      }}
+                      placeholder={
+                        lang === 'en'
+                          ? 'Add worker name (e.g. David)…'
+                          : 'Nombre del trabajador (ej. David)…'
+                      }
+                      className="flex-1 min-w-[180px] h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[12.5px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none focus:border-[var(--accent)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddTeamMember}
+                      disabled={!newTechName.trim()}
+                      className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-45 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
+                    </button>
+                  </>
+                )}
+              </div>
+              {knownTechnicians.length === 0 ? (
+                <p className="text-[12px] text-[var(--muted)]">
+                  {lang === 'en'
+                    ? 'No workers in the roster yet.'
+                    : 'No hay trabajadores en la lista.'}
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {knownTechnicians.map((name) => (
+                    <span
+                      key={name}
+                      className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full border border-[var(--line)] bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink)]"
+                    >
+                      <span>{name}</span>
+                      {onRemoveTechnician && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveTeamMember(name)}
+                          className="p-0.5 rounded-full text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
+                          aria-label={
+                            lang === 'en'
+                              ? `Remove ${name}`
+                              : `Eliminar a ${name}`
+                          }
+                          title={
+                            lang === 'en'
+                              ? `Remove ${name}`
+                              : `Eliminar a ${name}`
+                          }
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <div
             className={`grid grid-cols-1 gap-3 ${
@@ -1256,6 +1367,7 @@ export const WorkOrderSheet: React.FC<{
               lang={lang}
               dimmed={!needsBodyTech && !chapista}
               onChange={setChapista}
+              onCommitNewTechnician={onAddTechnician}
             />
             <TechnicianSelect
               label={roleLabel('preparador', lang)}
@@ -1273,6 +1385,7 @@ export const WorkOrderSheet: React.FC<{
               lang={lang}
               dimmed={!needsPaintTeam && !preparador}
               onChange={setPreparador}
+              onCommitNewTechnician={onAddTechnician}
             />
             <TechnicianSelect
               label={roleLabel('pintor', lang)}
@@ -1290,6 +1403,7 @@ export const WorkOrderSheet: React.FC<{
               lang={lang}
               dimmed={!needsPaintTeam && !pintor}
               onChange={setPintor}
+              onCommitNewTechnician={onAddTechnician}
             />
             {(hasPolishInSheet || pulidor) && (
               <TechnicianSelect
@@ -1308,6 +1422,7 @@ export const WorkOrderSheet: React.FC<{
                 lang={lang}
                 dimmed={!needsPolishTech && !pulidor}
                 onChange={setPulidor}
+                onCommitNewTechnician={onAddTechnician}
               />
             )}
           </div>

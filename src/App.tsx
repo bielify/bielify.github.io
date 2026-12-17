@@ -32,7 +32,13 @@ import {
   INITIAL_PROVEEDORES,
   isoDaysAgo,
 } from './data/seedData';
-import { getDistinctTechnicians } from './utils/workOrderRoles';
+import {
+  addTechnicianToState,
+  getActiveWorkshopTechnicians,
+  loadWorkshopTechniciansState,
+  removeTechnicianFromState,
+  WorkshopTechniciansState,
+} from './utils/techniciansStore';
 import {
   canSyncCloud,
   createBackupCloud,
@@ -219,6 +225,14 @@ export default function App() {
       .map((entry) => entry.item);
   }, [proveedores, pedidos, inspecciones]);
 
+  const [techStoreState, setTechStoreState] = useState<WorkshopTechniciansState>(() =>
+    loadWorkshopTechniciansState()
+  );
+  const activeTechnicians = useMemo(
+    () => getActiveWorkshopTechnicians(hojas, techStoreState),
+    [hojas, techStoreState]
+  );
+
   const [theme] = useState<ThemeId>('stone');
   const [density] = useState<DensityMode>('comfortable');
   const setTheme = (_next: ThemeId) => {};
@@ -354,6 +368,47 @@ export default function App() {
   const showToast = (msg: string, accion?: { label: string; fn: () => void }) => {
     setToast(msg);
     setToastAccion(accion ?? null);
+  };
+
+  const handleAddTechnician = (rawName: string) => {
+    const clean = rawName.trim();
+    if (!clean) return;
+    setTechStoreState((prev) => addTechnicianToState(prev, clean));
+    showToast(
+      lang === 'en'
+        ? `Worker added: ${clean}`
+        : `Trabajador añadido: ${clean}`
+    );
+  };
+
+  const handleRemoveTechnician = (rawName: string) => {
+    const clean = rawName.trim();
+    if (!clean) return;
+    setTechStoreState((prev) => removeTechnicianFromState(prev, clean));
+    showToast(
+      lang === 'en'
+        ? `Worker removed from team: ${clean}`
+        : `Trabajador eliminado del equipo: ${clean}`
+    );
+  };
+
+  const syncTechsFromHoja = (hoja: HojaTrabajo) => {
+    const names = [hoja.chapista, hoja.preparador, hoja.pintor, hoja.pulidor]
+      .map((n) => (n || '').trim())
+      .filter(Boolean);
+    if (names.length === 0) return;
+    setTechStoreState((prev) => {
+      let next = prev;
+      for (const n of names) {
+        const alreadyActive = activeTechnicians.some(
+          (t) => t.toLowerCase() === n.toLowerCase()
+        );
+        if (!alreadyActive) {
+          next = addTechnicianToState(next, n);
+        }
+      }
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -984,6 +1039,7 @@ export default function App() {
 
     if (payload.hojaTrabajo) {
       setHojas((prev) => [payload.hojaTrabajo!, ...prev]);
+      syncTechsFromHoja(payload.hojaTrabajo);
       runCloud(saveHojaCloud(payload.hojaTrabajo));
     }
 
@@ -1438,6 +1494,9 @@ export default function App() {
                     : `Operario guardado: ${name || 'Sin nombre'}`
                 );
               }}
+              technicians={activeTechnicians}
+              onAddTechnician={handleAddTechnician}
+              onRemoveTechnician={handleRemoveTechnician}
               backups={backups}
               onCreateBackup={handleCreateBackup}
               onRestoreBackup={(id) => {
@@ -1603,7 +1662,9 @@ export default function App() {
           lang={lang}
           operatorName={operatorName}
           existingInspections={inspecciones}
-          knownTechnicians={getDistinctTechnicians(hojas)}
+          knownTechnicians={activeTechnicians}
+          onAddTechnician={handleAddTechnician}
+          onRemoveTechnician={handleRemoveTechnician}
           onClose={() => setSheet(null)}
           onConfirm={handleConfirmPeritacion}
         />
@@ -1634,7 +1695,9 @@ export default function App() {
           lang={lang}
           operatorName={operatorName}
           initialHoja={sheet.editing}
-          knownTechnicians={getDistinctTechnicians(hojas)}
+          knownTechnicians={activeTechnicians}
+          onAddTechnician={handleAddTechnician}
+          onRemoveTechnician={handleRemoveTechnician}
           prefill={sheet.prefill}
           ubicaciones={ubicaciones}
           onClose={() => setSheet(null)}
@@ -1645,6 +1708,7 @@ export default function App() {
                 ? prev.map((h) => (h.id === hoja.id ? hoja : h))
                 : [hoja, ...prev];
             });
+            syncTechsFromHoja(hoja);
             if (hoja.ubicacion || hoja.llave) {
               const normPlate = normalizePlate(hoja.matricula);
               setUbicaciones((prev) => ({

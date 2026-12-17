@@ -21,9 +21,20 @@ type Mes = { clave: string; anio: number; mes: number }; // mes 0-11
 
 const claveDe = (anio: number, mes: number) => `${anio}-${String(mes + 1).padStart(2, '0')}`;
 
+type VistaTipo = 'todas' | 'pintadas' | 'preparadas';
+
+interface TechMonthStats {
+  piezas: number;
+  pintadas: number;
+  preparadas: number;
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
 export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selectedMonth }) => {
   const nombres = lang === 'en' ? MESES_EN : MESES_ES;
   const [tecnico, setTecnico] = useState<string>(''); // '' = todo el taller
+  const [vista, setVista] = useState<VistaTipo>('todas');
   const [elegido, setElegido] = useState<string | null>(null); // mes a comparar
   const [encima, setEncima] = useState<number | null>(null);
 
@@ -46,37 +57,98 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
     return out;
   }, [selectedYear, selectedMonth]);
 
-  // Piezas y hojas por mes y técnico (desglosando cada función por separado)
+  // Piezas y hojas por mes y técnico (pintadas y preparadas por separado, sin duplicar)
   const datos = useMemo(() => {
-    const porMes = new Map<string, { piezas: number; hojas: number; porTecnico: Map<string, number> }>();
-    meses.forEach((m) => porMes.set(m.clave, { piezas: 0, hojas: 0, porTecnico: new Map() }));
-    const totalTecnico = new Map<string, number>();
+    const porMes = new Map<
+      string,
+      {
+        piezas: number;
+        pintadas: number;
+        preparadas: number;
+        hojas: number;
+        porTecnico: Map<string, TechMonthStats>;
+      }
+    >();
+    meses.forEach((m) =>
+      porMes.set(m.clave, {
+        piezas: 0,
+        pintadas: 0,
+        preparadas: 0,
+        hojas: 0,
+        porTecnico: new Map(),
+      })
+    );
+    const totalTecnico = new Map<string, TechMonthStats>();
+
     hojas.forEach((h) => {
       const fila = porMes.get((h.fechaRecepcion || '').slice(0, 7));
       if (!fila) return;
       const attrs = attributeHojaWork(h);
-      const perTechThisHoja = new Map<string, number>();
+      const perTechThisHoja = new Map<string, TechMonthStats>();
       for (const a of attrs) {
-        perTechThisHoja.set(a.name, (perTechThisHoja.get(a.name) || 0) + a.panels);
+        const prev = perTechThisHoja.get(a.name) || {
+          piezas: 0,
+          pintadas: 0,
+          preparadas: 0,
+        };
+        // Avoid double-counting the same sheet if a worker has multiple roles (e.g. Painter + Prep)
+        prev.piezas = Math.max(prev.piezas, a.panels);
+        if (a.role === 'pintor' || a.role === 'general') {
+          prev.pintadas = round2(prev.pintadas + a.actions.pintar + a.actions.difuminar * 0.5);
+        }
+        if (a.role === 'preparador' || a.role === 'general') {
+          prev.preparadas = round2(prev.preparadas + a.prepOps + a.prepBlendOps * 0.5);
+        }
+        perTechThisHoja.set(a.name, prev);
       }
-      perTechThisHoja.forEach((pCount, nombre) => {
-        fila.porTecnico.set(nombre, (fila.porTecnico.get(nombre) || 0) + pCount);
-        totalTecnico.set(nombre, (totalTecnico.get(nombre) || 0) + pCount);
+
+      perTechThisHoja.forEach((stats, nombre) => {
+        const prevMes = fila.porTecnico.get(nombre) || { piezas: 0, pintadas: 0, preparadas: 0 };
+        fila.porTecnico.set(nombre, {
+          piezas: round2(prevMes.piezas + stats.piezas),
+          pintadas: round2(prevMes.pintadas + stats.pintadas),
+          preparadas: round2(prevMes.preparadas + stats.preparadas),
+        });
+        const prevTot = totalTecnico.get(nombre) || { piezas: 0, pintadas: 0, preparadas: 0 };
+        totalTecnico.set(nombre, {
+          piezas: round2(prevTot.piezas + stats.piezas),
+          pintadas: round2(prevTot.pintadas + stats.pintadas),
+          preparadas: round2(prevTot.preparadas + stats.preparadas),
+        });
       });
+
       if (!tecnico) {
-        fila.piezas += sumPanels(h.piezas);
+        fila.piezas = round2(fila.piezas + sumPanels(h.piezas));
         fila.hojas += 1;
       } else if (perTechThisHoja.has(tecnico)) {
-        fila.piezas += perTechThisHoja.get(tecnico)!;
+        const s = perTechThisHoja.get(tecnico)!;
+        fila.piezas = round2(fila.piezas + s.piezas);
+        fila.pintadas = round2(fila.pintadas + s.pintadas);
+        fila.preparadas = round2(fila.preparadas + s.preparadas);
         fila.hojas += 1;
       }
     });
-    const tecnicos = [...totalTecnico.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
-    return { porMes, tecnicos };
+
+    const tecnicos = [...totalTecnico.entries()]
+      .sort((a, b) => b[1].piezas - a[1].piezas)
+      .map(([n]) => n);
+    return { porMes, tecnicos, totalTecnico };
   }, [hojas, meses, tecnico]);
 
+  const techTotals = tecnico ? datos.totalTecnico.get(tecnico) : undefined;
+  const hasBothPaintAndPrep = Boolean(
+    tecnico && techTotals && techTotals.pintadas > 0 && techTotals.preparadas > 0
+  );
+  const vistaActiva: VistaTipo = hasBothPaintAndPrep ? vista : 'todas';
+
+  const getMetricValue = (v: { piezas: number; pintadas: number; preparadas: number }) => {
+    if (vistaActiva === 'pintadas') return v.pintadas;
+    if (vistaActiva === 'preparadas') return v.preparadas;
+    return v.piezas;
+  };
+
   const valores = meses.map((m) => datos.porMes.get(m.clave)!);
-  const maximo = Math.max(...valores.map((v) => v.piezas), 0);
+  const maximo = Math.max(...valores.map((v) => getMetricValue(v)), 0);
   // Escala «redonda» para el eje: 5, 10, 20, 50…
   const tope = (() => {
     if (maximo <= 4) return 4;
@@ -89,15 +161,29 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
   // Mes que se compara (el pulsado o el último de la ventana) y el anterior
   const iFoco = Math.max(0, elegido ? meses.findIndex((m) => m.clave === elegido) : meses.length - 1);
   const foco = meses[iFoco];
-  const vFoco = valores[iFoco].piezas;
-  const vAntes = iFoco > 0 ? valores[iFoco - 1].piezas : null;
-  const diff = vAntes === null ? null : vFoco - vAntes;
+  const rowFoco = valores[iFoco];
+  const vFoco = getMetricValue(rowFoco);
+  const vAntes = iFoco > 0 ? getMetricValue(valores[iFoco - 1]) : null;
+  const diff = vAntes === null ? null : round2(vFoco - vAntes);
   const pct = vAntes ? Math.round(((vFoco - vAntes) / vAntes) * 100) : null;
-  const total12 = valores.reduce((s, v) => s + v.piezas, 0);
+  const total12 = valores.reduce((s, v) => s + getMetricValue(v), 0);
   const media = total12 / 12;
 
   const nombreMes = (m: Mes) => `${nombres[m.mes]} ${m.anio}`;
   const corto = (m: Mes) => nombres[m.mes].slice(0, 3);
+
+  const metricUnitLabel =
+    vistaActiva === 'pintadas'
+      ? lang === 'en'
+        ? 'painted'
+        : 'pintadas'
+      : vistaActiva === 'preparadas'
+      ? lang === 'en'
+        ? 'prepped'
+        : 'preparadas'
+      : lang === 'en'
+      ? 'panels'
+      : 'piezas';
 
   if (datos.tecnicos.length === 0) return null;
 
@@ -110,22 +196,56 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
             {' '}· {lang === 'en' ? 'last 12 months' : 'últimos 12 meses'}
           </span>
         </h3>
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={lang === 'en' ? 'Technician' : 'Técnico'}>
-          {['', ...datos.tecnicos].map((n) => (
-            <button
-              key={n || '__todos'}
-              type="button"
-              onClick={() => setTecnico(n)}
-              aria-pressed={tecnico === n}
-              className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
-                tecnico === n
-                  ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)]'
-                  : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
-              }`}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={lang === 'en' ? 'Technician' : 'Técnico'}>
+            {['', ...datos.tecnicos].map((n) => (
+              <button
+                key={n || '__todos'}
+                type="button"
+                onClick={() => {
+                  setTecnico(n);
+                  setVista('todas');
+                }}
+                aria-pressed={tecnico === n}
+                className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
+                  tecnico === n
+                    ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)]'
+                    : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {n || (lang === 'en' ? 'Whole workshop' : 'Todo el taller')}
+              </button>
+            ))}
+          </div>
+
+          {hasBothPaintAndPrep && (
+            <div
+              className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[11.5px]"
+              role="group"
+              aria-label={lang === 'en' ? 'Role breakdown' : 'Desglose por tarea'}
             >
-              {n || (lang === 'en' ? 'Whole workshop' : 'Todo el taller')}
-            </button>
-          ))}
+              {(
+                [
+                  { id: 'todas', es: 'Todas', en: 'All' },
+                  { id: 'pintadas', es: 'Pintadas', en: 'Painted' },
+                  { id: 'preparadas', es: 'Preparadas', en: 'Prepped' },
+                ] as { id: VistaTipo; es: string; en: string }[]
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setVista(opt.id)}
+                  className={`px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                    vistaActiva === opt.id
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-2xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {lang === 'en' ? opt.en : opt.es}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -143,9 +263,15 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
           <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink)] tabular">
             {formatPanelCount(vFoco, lang)}{' '}
             <span className="text-[12px] font-normal text-[var(--muted)]">
-              {lang === 'en' ? 'panels' : 'piezas'}
+              {metricUnitLabel}
             </span>
           </div>
+          {tecnico && vistaActiva === 'todas' && rowFoco.pintadas > 0 && rowFoco.preparadas > 0 && (
+            <div className="mt-0.5 font-data text-[11px] text-[var(--muted)] tabular">
+              {formatPanelCount(rowFoco.pintadas, lang)} {lang === 'en' ? 'paint' : 'pint'} ·{' '}
+              {formatPanelCount(rowFoco.preparadas, lang)} {lang === 'en' ? 'prep' : 'prep'}
+            </div>
+          )}
         </div>
         <div className="bg-[var(--surface)] px-3.5 py-2.5">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
@@ -207,13 +333,14 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
             <div className="absolute inset-0 flex items-end gap-[2px]">
               {meses.map((m, i) => {
                 const v = valores[i];
-                const alto = tope ? (v.piezas / tope) * 100 : 0;
+                const val = getMetricValue(v);
+                const alto = tope ? (val / tope) * 100 : 0;
                 const esFoco = i === iFoco;
                 const esAntes = i === iFoco - 1;
                 const desglose = [...v.porTecnico.entries()]
                   .filter(([n]) => !tecnico || n === tecnico)
-                  .sort((a, b) => b[1] - a[1]);
-                const piezasTxt = formatPanelCount(v.piezas, lang);
+                  .sort((a, b) => b[1].piezas - a[1].piezas);
+                const piezasTxt = formatPanelCount(val, lang);
                 return (
                   <button
                     key={m.clave}
@@ -223,10 +350,10 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                     onMouseLeave={() => setEncima(null)}
                     onFocus={() => setEncima(i)}
                     onBlur={() => setEncima(null)}
-                    aria-label={`${nombreMes(m)}: ${piezasTxt} ${lang === 'en' ? 'panels' : 'piezas'}`}
+                    aria-label={`${nombreMes(m)}: ${piezasTxt} ${metricUnitLabel}`}
                     className="relative flex-1 h-full flex flex-col justify-end items-center group outline-none"
                   >
-                    {(esFoco || esAntes) && v.piezas > 0 && (
+                    {(esFoco || esAntes) && val > 0 && (
                       <span className="mb-1 font-data text-[11px] font-semibold text-[var(--ink)] tabular">
                         {piezasTxt}
                       </span>
@@ -239,24 +366,35 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                           ? 'bg-[color-mix(in_srgb,var(--accent)_55%,var(--surface))]'
                           : 'bg-[color-mix(in_srgb,var(--ink)_22%,var(--surface))] group-hover:bg-[color-mix(in_srgb,var(--ink)_38%,var(--surface))]'
                       } group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--ink)]`}
-                      style={{ height: `${alto}%`, minHeight: v.piezas > 0 ? 2 : 0 }}
+                      style={{ height: `${alto}%`, minHeight: val > 0 ? 2 : 0 }}
                     />
                     {encima === i && (
                       <span
                         role="tooltip"
-                        className={`absolute bottom-full mb-2 z-10 w-max max-w-[200px] px-3 py-2 rounded-lg bg-[var(--ink)] text-[var(--surface)] text-left text-[12px] shadow-lg pointer-events-none ${
+                        className={`absolute bottom-full mb-2 z-10 w-max max-w-[230px] px-3 py-2 rounded-lg bg-[var(--ink)] text-[var(--surface)] text-left text-[12px] shadow-lg pointer-events-none ${
                           i < 2 ? 'left-0' : i > 9 ? 'right-0' : 'left-1/2 -translate-x-1/2'
                         }`}
                       >
                         <span className="block font-semibold first-letter:uppercase">{nombreMes(m)}</span>
                         <span className="block font-data">
-                          {piezasTxt} {lang === 'en' ? 'panels' : 'piezas'} · {v.hojas}{' '}
+                          {piezasTxt} {metricUnitLabel} · {v.hojas}{' '}
                           {lang === 'en' ? (v.hojas === 1 ? 'sheet' : 'sheets') : v.hojas === 1 ? 'hoja' : 'hojas'}
                         </span>
+                        {tecnico && v.pintadas > 0 && v.preparadas > 0 && (
+                          <span className="block opacity-85 font-data text-[11px]">
+                            {formatPanelCount(v.pintadas, lang)} {lang === 'en' ? 'paint' : 'pint'} ·{' '}
+                            {formatPanelCount(v.preparadas, lang)} {lang === 'en' ? 'prep' : 'prep'}
+                          </span>
+                        )}
                         {!tecnico &&
-                          desglose.map(([n, c]) => (
+                          desglose.map(([n, st]) => (
                             <span key={n} className="block opacity-80">
-                              {n}: <span className="font-data">{formatPanelCount(c, lang)}</span>
+                              {n}: <span className="font-data">{formatPanelCount(st.piezas, lang)}</span>
+                              {st.pintadas > 0 && st.preparadas > 0 && (
+                                <span className="font-data text-[10.5px] opacity-75">
+                                  {' '}({formatPanelCount(st.pintadas, lang)}p / {formatPanelCount(st.preparadas, lang)}pr)
+                                </span>
+                              )}
                             </span>
                           ))}
                       </span>
@@ -283,8 +421,8 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
       </div>
       <p className="text-[11px] text-[var(--faint)]">
         {lang === 'en'
-          ? 'Click a month to compare it with the one before. Month = reception date of the sheet.'
-          : 'Pulsa un mes para compararlo con el anterior. El mes es el de la fecha de recepción de la hoja.'}
+          ? 'Click a month to compare it with the one before. Month = reception date of the sheet. Painted and prepped panels are counted separately.'
+          : 'Pulsa un mes para compararlo con el anterior. El mes es el de la fecha de recepción de la hoja. Pintadas y preparadas se cuentan por separado.'}
       </p>
     </div>
   );

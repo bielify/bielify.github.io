@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { Lang } from '../types/bielify';
 
 interface TechnicianSelectProps {
@@ -11,6 +11,7 @@ interface TechnicianSelectProps {
   required?: boolean;
   dimmed?: boolean;
   onChange: (next: string) => void;
+  onCommitNewTechnician?: (name: string) => void;
 }
 
 const CUSTOM_SENTINEL = '__custom_new_tech__';
@@ -24,6 +25,7 @@ export const TechnicianSelect: React.FC<TechnicianSelectProps> = ({
   required = false,
   dimmed = false,
   onChange,
+  onCommitNewTechnician,
 }) => {
   const [customMode, setCustomMode] = useState(false);
 
@@ -32,6 +34,15 @@ export const TechnicianSelect: React.FC<TechnicianSelectProps> = ({
     if (value.trim()) set.add(value.trim());
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
   }, [options, value]);
+
+  const commitCustom = () => {
+    const clean = value.trim();
+    if (clean) {
+      onChange(clean);
+      onCommitNewTechnician?.(clean);
+    }
+    setCustomMode(false);
+  };
 
   const inputCls =
     'mt-1 w-full px-3 py-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none focus:border-[var(--accent)] transition-colors';
@@ -55,11 +66,29 @@ export const TechnicianSelect: React.FC<TechnicianSelectProps> = ({
             autoFocus
             value={value}
             onChange={(e) => onChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                commitCustom();
+              } else if (e.key === 'Escape') {
+                setCustomMode(false);
+              }
+            }}
             placeholder={
               lang === 'en' ? 'Technician name…' : 'Nombre del técnico…'
             }
             className="w-full px-3 py-2 rounded-lg border border-[var(--accent)] bg-[var(--surface)] text-[13.5px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none"
           />
+          {value.trim() && (
+            <button
+              type="button"
+              onClick={commitCustom}
+              className="p-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)] shrink-0 cursor-pointer"
+              title={lang === 'en' ? 'Add technician' : 'Añadir trabajador'}
+            >
+              <Check className="w-3.5 h-3.5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setCustomMode(false)}
