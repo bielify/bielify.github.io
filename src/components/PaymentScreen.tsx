@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Check, CreditCard, ShieldCheck, Tag } from 'lucide-react';
+import { ArrowLeft, Check, CreditCard, Loader2, ShieldCheck, Tag } from 'lucide-react';
 import { getPlanPrice, PLANS } from '../data/plans';
 import { formatEur } from '../data/seedData';
+import type { RedeemPromoResult } from '../services/supabase';
 import {
   BillingCycle,
   Lang,
@@ -20,16 +21,8 @@ interface PaymentScreenProps {
   onBack: () => void;
   onEnterApp?: () => void;
   onActivatePlan?: (plan: PlanId, cycle: BillingCycle, promoCode?: string) => void;
+  onRedeemPromo?: (code: string) => Promise<RedeemPromoResult>;
 }
-
-const VALID_MEETING_CODES = [
-  'TALLER30',
-  'VISITA',
-  'FUNDADOR',
-  'FUNDATOR',
-  'BIELIFY30',
-  'DEMO',
-];
 
 export const PaymentScreen: React.FC<PaymentScreenProps> = ({
   lang,
@@ -41,11 +34,15 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
   onBack,
   onEnterApp,
   onActivatePlan,
+  onRedeemPromo,
 }) => {
   const [selectedPlan, setSelectedPlan] = useState<PlanId>(initialPlan || 'pro');
   const [cycle, setCycle] = useState<BillingCycle>(initialCycle || 'monthly');
   const [showPromo, setShowPromo] = useState(false);
   const [promoCode, setPromoCode] = useState('');
+  const [checkingPromo, setCheckingPromo] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [redeemedResult, setRedeemedResult] = useState<RedeemPromoResult | null>(null);
   const [cardHolder, setCardHolder] = useState(account.workshopName || '');
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
@@ -54,29 +51,81 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const normalizedPromo = promoCode.trim().toUpperCase();
-  const isPromoValid = normalizedPromo.length >= 4 && (VALID_MEETING_CODES.includes(normalizedPromo) || normalizedPromo.startsWith('TALLER') || normalizedPromo.startsWith('BIELIFY'));
-
   const selectedDef = PLANS[selectedPlan];
   const selectedPricing = getPlanPrice(selectedPlan, cycle);
 
-  const handleStartTrial = (e: React.FormEvent) => {
+  const handleRedeemPromo = async () => {
+    setPromoError(null);
+    setErrorMsg(null);
+    if (normalizedPromo.length < 4) {
+      setPromoError(
+        lang === 'en'
+          ? 'Enter a valid access code.'
+          : 'Introduce un código de acceso válido.'
+      );
+      return;
+    }
+    if (!onRedeemPromo) {
+      setPromoError(
+        lang === 'en'
+          ? 'Sign in to your workshop account first to redeem a private code.'
+          : 'Inicia sesión en tu taller primero para canjear un código privado.'
+      );
+      return;
+    }
+
+    setCheckingPromo(true);
+    try {
+      const res = await onRedeemPromo(normalizedPromo);
+      if (res.ok) {
+        setRedeemedResult(res);
+        setActivated(true);
+      } else if (res.error === 'not_authenticated' || res.error === 'not_configured') {
+        setPromoError(
+          lang === 'en'
+            ? 'Sign in to your workshop account first to redeem a private code.'
+            : 'Inicia sesión primero en tu taller para canjear un código privado.'
+        );
+      } else if (res.error === 'rpc_missing') {
+        setPromoError(
+          lang === 'en'
+            ? 'Promo code validation is not enabled on Supabase yet.'
+            : 'La validación de códigos aún no está activada en Supabase.'
+        );
+      } else {
+        setPromoError(
+          lang === 'en'
+            ? 'Invalid or expired code.'
+            : 'Código no válido o caducado.'
+        );
+      }
+    } finally {
+      setCheckingPromo(false);
+    }
+  };
+
+  const handleStartTrial = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setPromoError(null);
 
-    if (!isPromoValid) {
-      const digits = cardNumber.replace(/\D/g, '');
-      if (digits.length < 12) {
-        setErrorMsg(
-          lang === 'en'
-            ? 'Enter a valid card number to start your free 30-day trial, or enter a meeting/promo code (e.g. VISITA or TALLER30).'
-            : 'Introduce un número de tarjeta válido para empezar tus 30 días gratis, o usa un código de visita/promo (ej. VISITA o TALLER30).'
-        );
-        return;
-      }
+    if (showPromo && normalizedPromo.length > 0) {
+      await handleRedeemPromo();
+      return;
+    }
+
+    const digits = cardNumber.replace(/\D/g, '');
+    if (digits.length < 12) {
+      setErrorMsg(
+        lang === 'en'
+          ? 'Enter a valid card number to start your free 30-day trial, or redeem a private access code.'
+          : 'Introduce un número de tarjeta válido para empezar tus 30 días gratis, o canjea un código de acceso.'
+      );
+      return;
     }
 
     setActivated(true);
-    onActivatePlan?.(selectedPlan, cycle, isPromoValid ? normalizedPromo : undefined);
+    onActivatePlan?.(selectedPlan, cycle);
   };
 
   return (
@@ -308,15 +357,23 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                 <Check className="w-6 h-6" strokeWidth={2.5} />
               </div>
               <h2 className="text-[22px] font-bold text-[var(--ink)]">
-                {lang === 'en'
-                  ? 'Your 30-day free Pro trial is active!'
+                {redeemedResult?.unlimited
+                  ? lang === 'en'
+                    ? 'Full Pro access is active!'
+                    : '¡Acceso Pro completo activado!'
+                  : lang === 'en'
+                  ? 'Your free Pro trial is active!'
                   : '¡Tu mes gratis en Pro ya está activo!'}
               </h2>
               <p className="text-[14px] text-[var(--muted)] leading-relaxed">
-                {isPromoValid
-                  ? lang === 'en'
-                    ? `Partner/meeting code ${normalizedPromo} applied — no card required today. We will remind you before the trial ends.`
-                    : `Código presencial ${normalizedPromo} aplicado — sin tarjeta hoy. Te avisaremos antes de que termine el mes gratis.`
+                {redeemedResult
+                  ? redeemedResult.unlimited
+                    ? lang === 'en'
+                      ? 'Private access code applied — full Pro access unlocked on your workshop with no card required.'
+                      : 'Código privado aplicado — acceso completo en Pro activado en tu taller sin tarjeta.'
+                    : lang === 'en'
+                    ? `Private code applied — ${redeemedResult.grantsDays ?? 30} days of full Pro unlocked with no card required today.`
+                    : `Código privado aplicado — ${redeemedResult.grantsDays ?? 30} días gratis en Pro activados sin tarjeta.`
                   : lang === 'en'
                   ? `€0.00 charged today. Selected plan after trial: ${selectedDef.nameEn} (${formatEur(selectedPricing.effectiveMonthly)}/mo + VAT). We’ll send a reminder email before your trial ends.`
                   : `0,00 € cobrados hoy. Plan elegido tras el mes gratis: ${selectedDef.nameEs} (${formatEur(selectedPricing.effectiveMonthly)}/mes + IVA). Te enviaremos un recordatorio por email antes de finalizar.`}
@@ -347,105 +404,120 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setShowPromo((v) => !v)}
+                    onClick={() => {
+                      setShowPromo((v) => !v);
+                      setPromoError(null);
+                    }}
                     className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
                   >
                     <Tag className="w-3.5 h-3.5" />
                     <span>
                       {lang === 'en'
-                        ? 'Have a promo or meeting code?'
-                        : '¿Tienes código de visita o promo?'}
+                        ? 'Have a promo code?'
+                        : '¿Tienes un código promo?'}
                     </span>
                   </button>
                 </div>
 
                 {showPromo && (
-                  <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2">
+                  <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2.5">
                     <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
                       {lang === 'en'
-                        ? 'Face-to-face meeting or founding shop code (no card needed)'
-                        : 'Código de visita presencial o taller fundador (sin tarjeta)'}
-                      <input
-                        type="text"
-                        value={promoCode}
-                        onChange={(e) => setPromoCode(e.target.value)}
-                        placeholder="VISITA / TALLER30 / FUNDADOR"
-                        className="mt-1.5 w-full h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] font-data uppercase text-[var(--ink)]"
-                      />
+                        ? 'Private access / promo code (no card needed)'
+                        : 'Código privado de acceso o promoción (sin tarjeta)'}
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={promoCode}
+                          onChange={(e) => {
+                            setPromoCode(e.target.value);
+                            if (promoError) setPromoError(null);
+                          }}
+                          placeholder={
+                            lang === 'en' ? 'Enter your code' : 'Introduce tu código'
+                          }
+                          autoComplete="off"
+                          className="flex-1 h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] font-data uppercase text-[var(--ink)]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void handleRedeemPromo()}
+                          disabled={checkingPromo || normalizedPromo.length < 4}
+                          className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12.5px] font-semibold disabled:opacity-45 transition-colors cursor-pointer shrink-0"
+                        >
+                          {checkingPromo && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                          <span>
+                            {checkingPromo
+                              ? lang === 'en'
+                                ? 'Checking…'
+                                : 'Validando…'
+                              : lang === 'en'
+                              ? 'Apply code'
+                              : 'Canjear'}
+                          </span>
+                        </button>
+                      </div>
                     </label>
-                    {isPromoValid ? (
-                      <div className="text-[12px] font-medium text-[var(--st-ok)] flex items-center gap-1.5">
-                        <Check className="w-3.5 h-3.5" />
-                        <span>
-                          {lang === 'en'
-                            ? `Code ${normalizedPromo} accepted — start your free month on Pro without a card.`
-                            : `Código ${normalizedPromo} válido — empieza tu mes gratis en Pro sin introducir tarjeta.`}
-                        </span>
+                    {promoError && (
+                      <div className="text-[12px] font-medium text-[var(--st-late)]">
+                        {promoError}
                       </div>
-                    ) : normalizedPromo.length > 0 ? (
-                      <div className="text-[12px] text-[var(--muted)]">
-                        {lang === 'en'
-                          ? 'Unrecognized code. Try FUNDADOR, VISITA, or TALLER30.'
-                          : 'Código no reconocido. Prueba FUNDADOR, VISITA o TALLER30.'}
-                      </div>
-                    ) : null}
+                    )}
                   </div>
                 )}
 
-                {!isPromoValid && (
-                  <div className="space-y-3.5">
-                    <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
-                      {lang === 'en' ? 'Cardholder / Workshop name' : 'Titular o nombre del taller'}
+                <div className="space-y-3.5">
+                  <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+                    {lang === 'en' ? 'Cardholder / Workshop name' : 'Titular o nombre del taller'}
+                    <input
+                      type="text"
+                      value={cardHolder}
+                      onChange={(e) => setCardHolder(e.target.value)}
+                      placeholder={lang === 'en' ? 'Bielify Auto Workshop' : 'Talleres Bielify SL'}
+                      className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
+                    />
+                  </label>
+
+                  <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+                    {lang === 'en' ? 'Card number' : 'Número de tarjeta'}
+                    <div className="relative mt-1">
+                      <CreditCard className="w-4 h-4 text-[var(--faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
-                        value={cardHolder}
-                        onChange={(e) => setCardHolder(e.target.value)}
-                        placeholder={lang === 'en' ? 'Bielify Auto Workshop' : 'Talleres Bielify SL'}
-                        className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
+                        inputMode="numeric"
+                        value={cardNumber}
+                        onChange={(e) => setCardNumber(e.target.value)}
+                        placeholder="4532 •••• •••• 1234"
+                        className="w-full h-10 pl-9 pr-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
                       />
-                    </label>
-
-                    <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
-                      {lang === 'en' ? 'Card number' : 'Número de tarjeta'}
-                      <div className="relative mt-1">
-                        <CreditCard className="w-4 h-4 text-[var(--faint)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          value={cardNumber}
-                          onChange={(e) => setCardNumber(e.target.value)}
-                          placeholder="4532 •••• •••• 1234"
-                          className="w-full h-10 pl-9 pr-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
-                        />
-                      </div>
-                    </label>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
-                        {lang === 'en' ? 'Expiry' : 'Caducidad'}
-                        <input
-                          type="text"
-                          value={cardExpiry}
-                          onChange={(e) => setCardExpiry(e.target.value)}
-                          placeholder="MM / AA"
-                          className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
-                        />
-                      </label>
-                      <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
-                        CVC
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          maxLength={4}
-                          value={cardCvc}
-                          onChange={(e) => setCardCvc(e.target.value)}
-                          placeholder="123"
-                          className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
-                        />
-                      </label>
                     </div>
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+                      {lang === 'en' ? 'Expiry' : 'Caducidad'}
+                      <input
+                        type="text"
+                        value={cardExpiry}
+                        onChange={(e) => setCardExpiry(e.target.value)}
+                        placeholder="MM / AA"
+                        className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
+                      />
+                    </label>
+                    <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+                      CVC
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={4}
+                        value={cardCvc}
+                        onChange={(e) => setCardCvc(e.target.value)}
+                        placeholder="123"
+                        className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
+                      />
+                    </label>
                   </div>
-                )}
+                </div>
 
                 {errorMsg && (
                   <p className="text-[13px] font-medium text-[var(--st-late)]">{errorMsg}</p>
@@ -453,13 +525,10 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
 
                 <button
                   type="submit"
-                  className="w-full h-11 px-6 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[14px] font-semibold transition-colors cursor-pointer"
+                  disabled={checkingPromo}
+                  className="w-full h-11 px-6 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[14px] font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                 >
-                  {isPromoValid
-                    ? lang === 'en'
-                      ? 'Start free month (no card)'
-                      : 'Empezar mes gratis (sin tarjeta)'
-                    : lang === 'en'
+                  {lang === 'en'
                     ? 'Start free month · €0.00 today'
                     : 'Empezar mes gratis · 0,00 € hoy'}
                 </button>

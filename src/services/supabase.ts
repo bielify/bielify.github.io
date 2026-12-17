@@ -66,6 +66,7 @@ const T_PROV = 'proveedores';
 const T_CIT = 'citas';
 const T_SETTINGS = 'workshop_settings';
 const T_MEMBERS = 'workshop_members';
+const T_WORKSHOPS = 'workshops';
 
 export interface SupabaseSession {
   access_token: string;
@@ -77,6 +78,22 @@ export interface SupabaseSession {
 export interface WorkshopContext {
   id: string;
   name: string;
+  plan?: 'starter' | 'pro';
+  billingCycle?: 'monthly' | 'annual';
+  subscriptionStatus?: 'trialing' | 'active' | 'founder' | 'expired';
+  trialEndsAt?: string | null;
+  promoCodeUsed?: string | null;
+}
+
+export interface RedeemPromoResult {
+  ok: boolean;
+  error?: 'not_authenticated' | 'invalid_code' | 'not_configured' | 'rpc_missing' | string;
+  plan?: 'starter' | 'pro';
+  subscriptionStatus?: 'trialing' | 'active' | 'founder' | 'expired';
+  grantsDays?: number | null;
+  unlimited?: boolean;
+  trialEndsAt?: string | null;
+  label?: string;
 }
 
 export interface WorkshopSettingsCloud {
@@ -821,7 +838,7 @@ export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
 }> {
   const workshop = await ensureWorkshopContext(workshopNameHint);
 
-  const [pedRes, insRes, hojRes, provRes, citRes, bakRes, setRes] = await Promise.all([
+  const [pedRes, insRes, hojRes, provRes, citRes, bakRes, setRes, wsRes] = await Promise.all([
     sbFetch(`${SUPABASE_URL}/rest/v1/${T_PED}?select=*`).catch(() => null),
     sbFetch(`${SUPABASE_URL}/rest/v1/${T_INS}?select=*`).catch(() => null),
     sbFetch(`${SUPABASE_URL}/rest/v1/${T_HOJ}?select=*`).catch(() => null),
@@ -831,7 +848,30 @@ export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
       `${SUPABASE_URL}/rest/v1/${T_BAK}?select=*&order=created_at.desc&limit=30`
     ).catch(() => null),
     sbFetch(`${SUPABASE_URL}/rest/v1/${T_SETTINGS}?select=*&limit=1`).catch(() => null),
+    sbFetch(`${SUPABASE_URL}/rest/v1/${T_WORKSHOPS}?select=*&limit=1`).catch(() => null),
   ]);
+
+  if (wsRes && wsRes.ok) {
+    const wsRows = await wsRes.json().catch(() => []);
+    const wsRow = Array.isArray(wsRows) ? wsRows[0] : null;
+    if (wsRow?.id) {
+      const status =
+        wsRow.subscription_status === 'founder' ||
+        wsRow.subscription_status === 'active' ||
+        wsRow.subscription_status === 'expired'
+          ? wsRow.subscription_status
+          : 'trialing';
+      currentWorkshop = {
+        id: String(wsRow.id),
+        name: String(wsRow.name || workshop?.name || workshopNameHint || 'Mi taller'),
+        plan: wsRow.plan === 'starter' ? 'starter' : 'pro',
+        billingCycle: wsRow.billing_cycle === 'annual' ? 'annual' : 'monthly',
+        subscriptionStatus: status,
+        trialEndsAt: wsRow.trial_ends_at ? String(wsRow.trial_ends_at) : null,
+        promoCodeUsed: wsRow.promo_code_used ? String(wsRow.promo_code_used) : null,
+      };
+    }
+  }
 
   // Si pedidos, inspecciones u hojas no llegan, NO se devuelve una lista
   // vacía: parecería que el taller no tiene datos y una copia o una
@@ -987,6 +1027,99 @@ export async function saveWorkshopSettingsCloud(
       return false;
     }
     throw err;
+  }
+}
+
+/**
+ * Validates and redeems a private promo code strictly server-side via Supabase RPC.
+ * Zero promo codes exist in the frontend bundle.
+ */
+export async function redeemPromoCodeCloud(code: string): Promise<RedeemPromoResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, error: 'not_configured' };
+  }
+  if (!hasValidSession()) {
+    return { ok: false, error: 'not_authenticated' };
+  }
+  const clean = code.trim();
+  if (clean.length < 4) {
+    return { ok: false, error: 'invalid_code' };
+  }
+
+  try {
+    const res = await sbFetch(`${SUPABASE_URL}/rest/v1/rpc/redeem_promo_code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_code: clean }),
+    });
+    if (res.status === 404) {
+      return { ok: false, error: 'rpc_missing' };
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data || data.ok !== true) {
+      return {
+        ok: false,
+        error: String(data?.error || 'invalid_code'),
+      };
+    }
+
+    const plan: 'starter' | 'pro' = data.plan === 'starter' ? 'starter' : 'pro';
+    const subscriptionStatus =
+      data.subscription_status === 'founder'
+        ? 'founder'
+        : data.subscription_status === 'active'
+        ? 'active'
+        : 'trialing';
+    if (currentWorkshop) {
+      currentWorkshop = {
+        ...currentWorkshop,
+        plan,
+        subscriptionStatus,
+        trialEndsAt: data.trial_ends_at ? String(data.trial_ends_at) : null,
+        promoCodeUsed: clean.toUpperCase(),
+      };
+    }
+
+    return {
+      ok: true,
+      plan,
+      subscriptionStatus,
+      grantsDays: typeof data.grants_days === 'number' ? data.grants_days : null,
+      unlimited: Boolean(data.unlimited),
+      trialEndsAt: data.trial_ends_at ? String(data.trial_ends_at) : null,
+      label: data.label ? String(data.label) : undefined,
+    };
+  } catch {
+    return { ok: false, error: 'network_error' };
+  }
+}
+
+export async function startWorkshopTrialCloud(
+  plan: 'starter' | 'pro',
+  cycle: 'monthly' | 'annual'
+): Promise<boolean> {
+  if (!canSyncCloud()) return false;
+  try {
+    const res = await sbFetch(`${SUPABASE_URL}/rest/v1/rpc/start_workshop_trial`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_plan: plan, p_cycle: cycle }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json().catch(() => null);
+    if (data?.ok && currentWorkshop) {
+      currentWorkshop = {
+        ...currentWorkshop,
+        plan: 'pro',
+        billingCycle: cycle,
+        subscriptionStatus:
+          currentWorkshop.subscriptionStatus === 'founder' ? 'founder' : 'trialing',
+        trialEndsAt: data.trial_ends_at ? String(data.trial_ends_at) : currentWorkshop.trialEndsAt,
+      };
+    }
+    return Boolean(data?.ok);
+  } catch {
+    return false;
   }
 }
 

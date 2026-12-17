@@ -61,6 +61,7 @@ import {
   isSupabaseConfigured,
   loadAllWorkshopData,
   loadStoredSession,
+  redeemPromoCodeCloud,
   refreshSupabaseSession,
   restoreBackupCloud,
   saveCitaCloud,
@@ -72,6 +73,7 @@ import {
   signInSupabase,
   signOutSupabase,
   signUpSupabase,
+  startWorkshopTrialCloud,
 } from './services/supabase';
 import {
   AppSurface,
@@ -549,11 +551,27 @@ export default function App() {
     if (!canSyncCloud()) return;
     try {
       const remote = await loadAllWorkshopData(workshopNameHint || account.workshopName);
-      if (remote.workshop?.name) {
-        setAccount((prev) => ({
-          ...prev,
-          workshopName: remote.workshop!.name || prev.workshopName,
-        }));
+      if (remote.workshop) {
+        if (remote.workshop.name) {
+          setAccount((prev) => ({
+            ...prev,
+            workshopName: remote.workshop!.name || prev.workshopName,
+          }));
+        }
+        if (remote.workshop.billingCycle) {
+          setBillingCycle(remote.workshop.billingCycle);
+        }
+        if (remote.workshop.subscriptionStatus === 'founder' || remote.workshop.subscriptionStatus === 'active') {
+          setPlan(remote.workshop.plan || 'pro');
+        } else if (remote.workshop.subscriptionStatus === 'expired') {
+          setPlan('starter');
+        } else if (remote.workshop.subscriptionStatus === 'trialing') {
+          const endsMs = remote.workshop.trialEndsAt
+            ? Date.parse(remote.workshop.trialEndsAt)
+            : NaN;
+          const trialActive = !Number.isFinite(endsMs) || endsMs > Date.now();
+          setPlan(trialActive ? remote.workshop.plan || 'pro' : 'starter');
+        }
       }
       setPedidos(remote.pedidos);
       setInspecciones(remote.inspecciones);
@@ -1331,15 +1349,30 @@ export default function App() {
           currentPlan={plan}
           account={account}
           returnTarget={paymentContext.returnTarget}
-          onActivatePlan={(_nextPlan, nextCycle, promo) => {
+          onRedeemPromo={async (code) => {
+            const res = await redeemPromoCodeCloud(code);
+            if (res.ok) {
+              setPlan(res.plan || 'pro');
+              showToast(
+                res.unlimited
+                  ? lang === 'en'
+                    ? 'Full Pro access activated on your workshop.'
+                    : 'Acceso completo en Pro activado en tu taller.'
+                  : lang === 'en'
+                  ? `${res.grantsDays ?? 30}-day free Pro trial activated.`
+                  : `${res.grantsDays ?? 30} días gratis en Pro activados.`
+              );
+            }
+            return res;
+          }}
+          onActivatePlan={(nextPlan, nextCycle) => {
             setPlan('pro');
             setBillingCycle(nextCycle);
+            if (canSyncCloud()) {
+              void startWorkshopTrialCloud(nextPlan, nextCycle);
+            }
             showToast(
-              promo
-                ? lang === 'en'
-                  ? `30-day free Pro trial activated with code ${promo}.`
-                  : `Mes gratis en Pro activado con código ${promo}.`
-                : lang === 'en'
+              lang === 'en'
                 ? '30-day free Pro trial activated.'
                 : 'Mes gratis en Pro activado.'
             );
