@@ -12,18 +12,22 @@ function normKey(name: string): string {
   return name.trim().toLowerCase();
 }
 
+export function sanitizeTechniciansState(raw: unknown): WorkshopTechniciansState {
+  const parsed = raw && typeof raw === 'object' ? (raw as any) : {};
+  const added = Array.isArray(parsed?.added)
+    ? parsed.added.map((x: unknown) => String(x || '').trim()).filter(Boolean)
+    : [];
+  const removed = Array.isArray(parsed?.removed)
+    ? parsed.removed.map((x: unknown) => String(x || '').trim()).filter(Boolean)
+    : [];
+  return { added, removed };
+}
+
 export function loadWorkshopTechniciansState(): WorkshopTechniciansState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { added: [], removed: [] };
-    const parsed = JSON.parse(raw);
-    const added = Array.isArray(parsed?.added)
-      ? parsed.added.map((x: unknown) => String(x || '').trim()).filter(Boolean)
-      : [];
-    const removed = Array.isArray(parsed?.removed)
-      ? parsed.removed.map((x: unknown) => String(x || '').trim()).filter(Boolean)
-      : [];
-    return { added, removed };
+    return sanitizeTechniciansState(JSON.parse(raw));
   } catch {
     return { added: [], removed: [] };
   }
@@ -34,6 +38,14 @@ export function saveWorkshopTechniciansState(state: WorkshopTechniciansState): v
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors
+  }
+}
+
+export function clearWorkshopTechniciansState(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore
   }
 }
 

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
+  Cloud,
   Download,
   RotateCcw,
   SlidersHorizontal,
@@ -30,6 +31,10 @@ import { Matricula } from './Matricula';
 interface PayrollSectionProps {
   hojas: HojaTrabajo[];
   lang: Lang;
+  payrollConfig?: ConfigNomina;
+  onChangePayrollConfig?: (next: ConfigNomina) => void;
+  payrollCloudSynced?: boolean;
+  payrollSyncing?: boolean;
 }
 
 const ACTION_FIELDS: { key: PayrollRateKey; es: string; en: string }[] = [
@@ -41,8 +46,21 @@ const ACTION_FIELDS: { key: PayrollRateKey; es: string; en: string }[] = [
   { key: 'pulir', es: 'Pulir', en: 'Polish' },
 ];
 
-export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) => {
-  const [config, setConfig] = useState<ConfigNomina>(() => loadPayrollConfig());
+export const PayrollSection: React.FC<PayrollSectionProps> = ({
+  hojas,
+  lang,
+  payrollConfig,
+  onChangePayrollConfig,
+  payrollCloudSynced = false,
+  payrollSyncing = false,
+}) => {
+  const [localConfig, setLocalConfig] = useState<ConfigNomina>(() => loadPayrollConfig());
+  const config = payrollConfig ?? localConfig;
+  const commitConfig = (next: ConfigNomina) => {
+    setLocalConfig(next);
+    savePayrollConfig(next);
+    onChangePayrollConfig?.(next);
+  };
   const [collapsed, setCollapsed] = useState(false);
   const [showRatesPanel, setShowRatesPanel] = useState(false);
   const [editingWorker, setEditingWorker] = useState<string | null>(null);
@@ -97,45 +115,36 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
   ) => {
     const parsed = parseDecimalInput(raw);
     const val = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
-    setConfig((prev) => {
-      let next: ConfigNomina;
-      if (target === 'default') {
-        next = {
-          ...prev,
-          defaultRates: { ...prev.defaultRates, [action]: val },
-        };
-      } else {
-        const base = prev.byWorker[target] || { ...prev.defaultRates };
-        next = {
-          ...prev,
-          byWorker: {
-            ...prev.byWorker,
-            [target]: { ...base, [action]: val },
-          },
-        };
-      }
-      savePayrollConfig(next);
-      return next;
-    });
+    let next: ConfigNomina;
+    if (target === 'default') {
+      next = {
+        ...config,
+        defaultRates: { ...config.defaultRates, [action]: val },
+      };
+    } else {
+      const base = config.byWorker[target] || { ...config.defaultRates };
+      next = {
+        ...config,
+        byWorker: {
+          ...config.byWorker,
+          [target]: { ...base, [action]: val },
+        },
+      };
+    }
+    commitConfig(next);
   };
 
   const resetWorkerRates = (worker: string) => {
-    setConfig((prev) => {
-      const nextBy = { ...prev.byWorker };
-      delete nextBy[worker];
-      const next: ConfigNomina = { ...prev, byWorker: nextBy };
-      savePayrollConfig(next);
-      return next;
-    });
+    const nextBy = { ...config.byWorker };
+    delete nextBy[worker];
+    commitConfig({ ...config, byWorker: nextBy });
   };
 
   const resetAllDefaults = () => {
-    const next: ConfigNomina = {
+    commitConfig({
       defaultRates: { ...DEFAULT_PAYROLL_RATES },
       byWorker: config.byWorker,
-    };
-    setConfig(next);
-    savePayrollConfig(next);
+    });
   };
 
   const handleExportCsv = () => {
@@ -271,10 +280,26 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({ hojas, lang }) =
             <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-4 animate-fade-in">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-[13px] font-semibold text-[var(--ink)]">
-                    {lang === 'en'
-                      ? 'Workshop piecework rates (€ per operation)'
-                      : 'Tarifas base del taller (€ por operación)'}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[13px] font-semibold text-[var(--ink)]">
+                      {lang === 'en'
+                        ? 'Workshop piecework rates (€ per operation)'
+                        : 'Tarifas base del taller (€ por operación)'}
+                    </span>
+                    {(payrollCloudSynced || payrollSyncing) && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] text-[11px] font-semibold">
+                        <Cloud className="w-3 h-3" />
+                        <span>
+                          {payrollSyncing
+                            ? lang === 'en'
+                              ? 'Saving…'
+                              : 'Guardando…'
+                            : lang === 'en'
+                            ? 'Cloud synced'
+                            : 'Sincronizado'}
+                        </span>
+                      </span>
+                    )}
                   </div>
                   <div className="text-[12px] text-[var(--muted)]">
                     {lang === 'en'

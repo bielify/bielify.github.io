@@ -28,32 +28,56 @@ export const DEFAULT_PAYROLL_RATES: TarifasNomina = {
 
 const STORAGE_KEY = 'bielify_payroll_config_v1';
 
+export function sanitizePayrollConfig(raw: unknown): ConfigNomina {
+  const parsed = raw && typeof raw === 'object' ? (raw as any) : {};
+  const d = parsed?.defaultRates || {};
+  const sanitize = (obj: Partial<TarifasNomina> | undefined): TarifasNomina => ({
+    pintar: Number.isFinite(Number(obj?.pintar)) ? Number(obj?.pintar) : DEFAULT_PAYROLL_RATES.pintar,
+    preparar: Number.isFinite(Number(obj?.preparar)) ? Number(obj?.preparar) : DEFAULT_PAYROLL_RATES.preparar,
+    reparar: Number.isFinite(Number(obj?.reparar)) ? Number(obj?.reparar) : DEFAULT_PAYROLL_RATES.reparar,
+    sustituir: Number.isFinite(Number(obj?.sustituir)) ? Number(obj?.sustituir) : DEFAULT_PAYROLL_RATES.sustituir,
+    difuminar: Number.isFinite(Number(obj?.difuminar)) ? Number(obj?.difuminar) : DEFAULT_PAYROLL_RATES.difuminar,
+    pulir: Number.isFinite(Number(obj?.pulir)) ? Number(obj?.pulir) : DEFAULT_PAYROLL_RATES.pulir,
+  });
+  const byWorker: Record<string, TarifasNomina> = {};
+  if (parsed?.byWorker && typeof parsed.byWorker === 'object') {
+    for (const [k, v] of Object.entries(parsed.byWorker)) {
+      if (k.trim()) byWorker[k] = sanitize(v as Partial<TarifasNomina>);
+    }
+  }
+  return {
+    defaultRates: sanitize(d),
+    byWorker,
+  };
+}
+
+export function hasPayrollConfigData(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object') return false;
+  const obj = raw as Record<string, unknown>;
+  return Boolean(
+    (obj.defaultRates &&
+      typeof obj.defaultRates === 'object' &&
+      Object.keys(obj.defaultRates as object).length > 0) ||
+      (obj.byWorker &&
+        typeof obj.byWorker === 'object' &&
+        Object.keys(obj.byWorker as object).length > 0)
+  );
+}
+
+export function isDefaultPayrollConfig(config: ConfigNomina): boolean {
+  if (Object.keys(config.byWorker).length > 0) return false;
+  return (Object.keys(DEFAULT_PAYROLL_RATES) as PayrollRateKey[]).every(
+    (k) => config.defaultRates[k] === DEFAULT_PAYROLL_RATES[k]
+  );
+}
+
 export function loadPayrollConfig(): ConfigNomina {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       return { defaultRates: { ...DEFAULT_PAYROLL_RATES }, byWorker: {} };
     }
-    const parsed = JSON.parse(raw);
-    const d = parsed?.defaultRates || {};
-    const sanitize = (obj: Partial<TarifasNomina> | undefined): TarifasNomina => ({
-      pintar: Number.isFinite(Number(obj?.pintar)) ? Number(obj?.pintar) : DEFAULT_PAYROLL_RATES.pintar,
-      preparar: Number.isFinite(Number(obj?.preparar)) ? Number(obj?.preparar) : DEFAULT_PAYROLL_RATES.preparar,
-      reparar: Number.isFinite(Number(obj?.reparar)) ? Number(obj?.reparar) : DEFAULT_PAYROLL_RATES.reparar,
-      sustituir: Number.isFinite(Number(obj?.sustituir)) ? Number(obj?.sustituir) : DEFAULT_PAYROLL_RATES.sustituir,
-      difuminar: Number.isFinite(Number(obj?.difuminar)) ? Number(obj?.difuminar) : DEFAULT_PAYROLL_RATES.difuminar,
-      pulir: Number.isFinite(Number(obj?.pulir)) ? Number(obj?.pulir) : DEFAULT_PAYROLL_RATES.pulir,
-    });
-    const byWorker: Record<string, TarifasNomina> = {};
-    if (parsed?.byWorker && typeof parsed.byWorker === 'object') {
-      for (const [k, v] of Object.entries(parsed.byWorker)) {
-        if (k.trim()) byWorker[k] = sanitize(v as Partial<TarifasNomina>);
-      }
-    }
-    return {
-      defaultRates: sanitize(d),
-      byWorker,
-    };
+    return sanitizePayrollConfig(JSON.parse(raw));
   } catch {
     return { defaultRates: { ...DEFAULT_PAYROLL_RATES }, byWorker: {} };
   }
@@ -64,6 +88,14 @@ export function savePayrollConfig(config: ConfigNomina): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
   } catch {
     // Ignore storage quota errors
+  }
+}
+
+export function clearPayrollConfig(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore
   }
 }
 

@@ -22,6 +22,7 @@ import {
   withVat,
 } from '../data/seedData';
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, RolTecnico } from '../types/bielify';
+import { ConfigNomina } from '../data/payroll';
 import { attributeHojaWork, roleLabel } from '../utils/workOrderRoles';
 import { Matricula } from './Matricula';
 import { PiezasPorMes } from './PiezasPorMes';
@@ -36,6 +37,10 @@ interface AnalisisViewProps {
   density: DensityMode;
   lang: Lang;
   onExport: () => void;
+  payrollConfig?: ConfigNomina;
+  onChangePayrollConfig?: (next: ConfigNomina) => void;
+  payrollCloudSynced?: boolean;
+  payrollSyncing?: boolean;
 }
 
 type PartSort = 'spend' | 'count' | 'discount';
@@ -201,6 +206,10 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
   density,
   lang,
   onExport,
+  payrollConfig,
+  onChangePayrollConfig,
+  payrollCloudSynced,
+  payrollSyncing,
 }) => {
   const t = COPY[lang];
   const [selectedYear, setSelectedYear] = useState<string>('');
@@ -1300,7 +1309,14 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       </section>
 
       {/* SECTION 4B: Automatic Technician Payroll Calculation & Accountant Export */}
-      <PayrollSection hojas={hojas} lang={lang} />
+      <PayrollSection
+        hojas={hojas}
+        lang={lang}
+        payrollConfig={payrollConfig}
+        onChangePayrollConfig={onChangePayrollConfig}
+        payrollCloudSynced={payrollCloudSynced}
+        payrollSyncing={payrollSyncing}
+      />
 
       {/* SECTION 5: Bodywork by Workers (Collapsible) */}
       <section className="tarjeta group overflow-hidden">

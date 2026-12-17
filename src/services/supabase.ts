@@ -10,17 +10,27 @@ import {
   PiezaInspeccion,
   PiezaTrabajo,
   Proveedor,
+  UbicacionVehiculo,
 } from '../types/bielify';
+import {
+  ConfigNomina,
+  hasPayrollConfigData,
+  sanitizePayrollConfig,
+} from '../data/payroll';
+import {
+  sanitizeTechniciansState,
+  WorkshopTechniciansState,
+} from '../utils/techniciansStore';
 import {
   encodeHojaTrabajadorForDb,
   parseHojaRolesFromRow,
 } from '../utils/workOrderRoles';
 
 // ============================================================
-//  Bielify — Supabase Auth & Cloud Persistence Service
-//  100% compatible with the existing bielify.github.io database
-//  (pedido_items, inspeccion_items, hojas_trabajo, proveedores,
-//   backups, and optional citas table).
+//  Bielify — Supabase Auth & Multi-Tenant Cloud Persistence
+//  Supports per-workshop RLS isolation (workshops, workshop_members,
+//  workshop_settings) plus backward-compatible fallback before
+//  running supabase-multi-tenant.sql.
 // ============================================================
 
 const DEFAULT_SUPABASE_URL = 'https://ukvxmhsvqgzalvqikvxv.supabase.co';
@@ -54,6 +64,8 @@ const T_HOJ = 'hojas_trabajo';
 const T_BAK = 'backups';
 const T_PROV = 'proveedores';
 const T_CIT = 'citas';
+const T_SETTINGS = 'workshop_settings';
+const T_MEMBERS = 'workshop_members';
 
 export interface SupabaseSession {
   access_token: string;
@@ -62,8 +74,24 @@ export interface SupabaseSession {
   email?: string;
 }
 
+export interface WorkshopContext {
+  id: string;
+  name: string;
+}
+
+export interface WorkshopSettingsCloud {
+  payrollConfig?: ConfigNomina | null;
+  techniciansState?: WorkshopTechniciansState | null;
+  ubicaciones?: Record<string, UbicacionVehiculo> | null;
+}
+
 let authSession: SupabaseSession | null = null;
 let onSessionExpiredCallback: (() => void) | null = null;
+let currentWorkshop: WorkshopContext | null = null;
+
+export function getCurrentWorkshop(): WorkshopContext | null {
+  return currentWorkshop;
+}
 
 export function setOnSessionExpired(cb: (() => void) | null) {
   onSessionExpiredCallback = cb;
@@ -107,6 +135,12 @@ function storeSession(j: any, emailFallback?: string): SupabaseSession {
 
 export function clearStoredSession() {
   authSession = null;
+  currentWorkshop = null;
+  tablaHojas = true;
+  tablaProveedores = true;
+  tablaCitas = true;
+  tablaWorkshopSettings = true;
+  missingColsByTable.clear();
   try {
     localStorage.removeItem(AUTH_KEY);
   } catch {
@@ -293,6 +327,7 @@ async function sbFetch(url: string, options: RequestInit = {}): Promise<Response
 
 // Optional columns added over time — strip gracefully per table if DB hasn't run newer migrations yet
 const OPTIONAL_COLS = [
+  'workshop_id',
   'cliente',
   'anotado_por',
   'insp_id',
@@ -312,6 +347,10 @@ const OPTIONAL_COLS = [
   'tipo',
   'updated_at',
 ];
+
+function withWorkshopId<T extends Record<string, any>>(row: T): T & { workshop_id?: string } {
+  return currentWorkshop?.id ? { ...row, workshop_id: currentWorkshop.id } : row;
+}
 const missingColsByTable = new Map<string, Set<string>>();
 
 function getMissingSet(table: string): Set<string> {
@@ -432,7 +471,7 @@ async function sbDeleteRow(table: string, id: string): Promise<void> {
 // ============================================================
 
 function pedidoToRow(p: Pedido): Record<string, any> {
-  return {
+  return withWorkshopId({
     id: p.id,
     matricula: p.matricula,
     marca: p.marca || null,
@@ -448,7 +487,7 @@ function pedidoToRow(p: Pedido): Record<string, any> {
     pieza_id: p.piezaId || null,
     anotado_por: p.anotadoPor || null,
     updated_at: new Date().toISOString(),
-  };
+  });
 }
 
 function rowToPedido(r: any): Pedido {
@@ -522,7 +561,7 @@ function inspToRow(insp: Inspeccion): Record<string, any> {
   if (insp.fotos && insp.fotos.length > 0) {
     row.fotos = insp.fotos;
   }
-  return row;
+  return withWorkshopId(row);
 }
 
 function rowToInsp(r: any): Inspeccion {
@@ -597,7 +636,7 @@ function hojaToRow(h: HojaTrabajo): Record<string, any> {
   if (h.preparador?.trim()) row.preparador = h.preparador.trim();
   if (h.pintor?.trim()) row.pintor = h.pintor.trim();
   if (h.pulidor?.trim()) row.pulidor = h.pulidor.trim();
-  return row;
+  return withWorkshopId(row);
 }
 
 function rowToHoja(r: any): HojaTrabajo {
@@ -652,7 +691,7 @@ function rowToHoja(r: any): HojaTrabajo {
 }
 
 function citaToRow(c: CitaCalendario): Record<string, any> {
-  return {
+  return withWorkshopId({
     id: c.id,
     fecha: c.fecha,
     hora: c.hora,
@@ -664,7 +703,7 @@ function citaToRow(c: CitaCalendario): Record<string, any> {
     notas: c.notas || null,
     tipo: c.tipo || 'inspeccion',
     updated_at: new Date().toISOString(),
-  };
+  });
 }
 
 function rowToCita(r: any): CitaCalendario {
@@ -692,6 +731,11 @@ function rowToCita(r: any): CitaCalendario {
 let tablaHojas = true;
 let tablaProveedores = true;
 let tablaCitas = true;
+let tablaWorkshopSettings = true;
+
+export function isWorkshopSettingsAvailable(): boolean {
+  return canSyncCloud() && tablaWorkshopSettings && Boolean(currentWorkshop?.id);
+}
 
 // ============================================================
 //  Public CRUD Operations (only active when authenticated)
@@ -708,7 +752,63 @@ export class CargaIncompletaError extends Error {
   }
 }
 
-export async function loadAllWorkshopData(): Promise<{
+/**
+ * Ensures the signed-in user belongs to an isolated workshop in Supabase
+ * (calls RPC `ensure_my_workshop` if `supabase-multi-tenant.sql` has been run).
+ * Gracefully returns null if the multi-tenant SQL migration hasn't been applied yet.
+ */
+export async function ensureWorkshopContext(
+  workshopNameHint?: string
+): Promise<WorkshopContext | null> {
+  if (!canSyncCloud()) return null;
+  if (currentWorkshop?.id) return currentWorkshop;
+
+  try {
+    const rpcRes = await sbFetch(`${SUPABASE_URL}/rest/v1/rpc/ensure_my_workshop`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        p_name: workshopNameHint?.trim() || null,
+      }),
+    });
+    if (rpcRes.ok) {
+      const raw = await rpcRes.json().catch(() => null);
+      const row = Array.isArray(raw) ? raw[0] : raw;
+      if (row?.workshop_id) {
+        currentWorkshop = {
+          id: String(row.workshop_id),
+          name: String(row.workshop_name || workshopNameHint || 'Mi taller'),
+        };
+        return currentWorkshop;
+      }
+    }
+  } catch {
+    // Fall through to direct membership lookup / single-tenant fallback
+  }
+
+  try {
+    const memRes = await sbFetch(
+      `${SUPABASE_URL}/rest/v1/${T_MEMBERS}?select=workshop_id&limit=1`
+    );
+    if (memRes.ok) {
+      const rows = await memRes.json().catch(() => []);
+      if (Array.isArray(rows) && rows[0]?.workshop_id) {
+        currentWorkshop = {
+          id: String(rows[0].workshop_id),
+          name: workshopNameHint?.trim() || 'Mi taller',
+        };
+        return currentWorkshop;
+      }
+    }
+  } catch {
+    // Ignore if workshop_members doesn't exist yet
+  }
+
+  return null;
+}
+
+export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
+  workshop: WorkshopContext | null;
   pedidos: Pedido[];
   inspecciones: Inspeccion[];
   hojas: HojaTrabajo[];
@@ -716,8 +816,12 @@ export async function loadAllWorkshopData(): Promise<{
   citas: CitaCalendario[] | null;
   /** null = no se pudieron leer las copias; se conservan las que ya había en pantalla. */
   backups: BackupSnapshot[] | null;
+  settings: WorkshopSettingsCloud | null;
+  settingsAvailable: boolean;
 }> {
-  const [pedRes, insRes, hojRes, provRes, citRes, bakRes] = await Promise.all([
+  const workshop = await ensureWorkshopContext(workshopNameHint);
+
+  const [pedRes, insRes, hojRes, provRes, citRes, bakRes, setRes] = await Promise.all([
     sbFetch(`${SUPABASE_URL}/rest/v1/${T_PED}?select=*`).catch(() => null),
     sbFetch(`${SUPABASE_URL}/rest/v1/${T_INS}?select=*`).catch(() => null),
     sbFetch(`${SUPABASE_URL}/rest/v1/${T_HOJ}?select=*`).catch(() => null),
@@ -726,6 +830,7 @@ export async function loadAllWorkshopData(): Promise<{
     sbFetch(
       `${SUPABASE_URL}/rest/v1/${T_BAK}?select=*&order=created_at.desc&limit=30`
     ).catch(() => null),
+    sbFetch(`${SUPABASE_URL}/rest/v1/${T_SETTINGS}?select=*&limit=1`).catch(() => null),
   ]);
 
   // Si pedidos, inspecciones u hojas no llegan, NO se devuelve una lista
@@ -768,6 +873,39 @@ export async function loadAllWorkshopData(): Promise<{
     tablaCitas = false;
   }
 
+  let settings: WorkshopSettingsCloud | null = null;
+  if (setRes && setRes.ok) {
+    tablaWorkshopSettings = true;
+    const rows = await setRes.json().catch(() => []);
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (row) {
+      if (!currentWorkshop && row.workshop_id) {
+        currentWorkshop = {
+          id: String(row.workshop_id),
+          name: workshopNameHint?.trim() || 'Mi taller',
+        };
+      }
+      const rawTech = sanitizeTechniciansState(row.technicians_state);
+      const hasTech = rawTech.added.length > 0 || rawTech.removed.length > 0;
+      const rawUbi =
+        row.ubicaciones && typeof row.ubicaciones === 'object'
+          ? (row.ubicaciones as Record<string, UbicacionVehiculo>)
+          : null;
+      const hasUbi = Boolean(rawUbi && Object.keys(rawUbi).length > 0);
+      settings = {
+        payrollConfig: hasPayrollConfigData(row.payroll_config)
+          ? sanitizePayrollConfig(row.payroll_config)
+          : null,
+        techniciansState: hasTech ? rawTech : null,
+        ubicaciones: hasUbi ? rawUbi : null,
+      };
+    } else {
+      settings = { payrollConfig: null, techniciansState: null, ubicaciones: null };
+    }
+  } else if (setRes && (setRes.status === 404 || setRes.status === 400)) {
+    tablaWorkshopSettings = false;
+  }
+
   const backups: BackupSnapshot[] | null =
     bakRes && bakRes.ok
       ? (await bakRes.json()).map((b: any) => {
@@ -806,7 +944,50 @@ export async function loadAllWorkshopData(): Promise<{
         })
       : null;
 
-  return { pedidos, inspecciones, hojas, proveedores, citas, backups };
+  return {
+    workshop: currentWorkshop || workshop,
+    pedidos,
+    inspecciones,
+    hojas,
+    proveedores,
+    citas,
+    backups,
+    settings,
+    settingsAvailable: tablaWorkshopSettings && Boolean(currentWorkshop?.id),
+  };
+}
+
+export async function saveWorkshopSettingsCloud(
+  partial: WorkshopSettingsCloud
+): Promise<boolean> {
+  if (!canSyncCloud() || !tablaWorkshopSettings) return false;
+  const ws = currentWorkshop || (await ensureWorkshopContext());
+  if (!ws?.id) return false;
+
+  const payload: Record<string, any> = {
+    workshop_id: ws.id,
+    updated_at: new Date().toISOString(),
+  };
+  if (partial.payrollConfig !== undefined) {
+    payload.payroll_config = partial.payrollConfig ?? {};
+  }
+  if (partial.techniciansState !== undefined) {
+    payload.technicians_state = partial.techniciansState ?? { added: [], removed: [] };
+  }
+  if (partial.ubicaciones !== undefined) {
+    payload.ubicaciones = partial.ubicaciones ?? {};
+  }
+
+  try {
+    await sbUpsertRow(T_SETTINGS, payload, 'workshop_id');
+    return true;
+  } catch (err) {
+    if (isMissingTableError(err)) {
+      tablaWorkshopSettings = false;
+      return false;
+    }
+    throw err;
+  }
 }
 
 export async function savePedidoCloud(p: Pedido): Promise<void> {
@@ -878,21 +1059,26 @@ export async function saveProveedorCloud(
   telefono: string
 ): Promise<void> {
   if (!canSyncCloud() || !tablaProveedores) return;
+  const row = withWorkshopId({
+    nombre,
+    telefono,
+    updated_at: new Date().toISOString(),
+  });
+  const conflictTarget = currentWorkshop?.id ? 'workshop_id,nombre' : 'nombre';
   try {
     await withAvailableCols(T_PROV, () =>
-      sbUpsertRow(
-        T_PROV,
-        stripMissingCols(T_PROV, {
-          nombre,
-          telefono,
-          updated_at: new Date().toISOString(),
-        }),
-        'nombre'
-      )
+      sbUpsertRow(T_PROV, stripMissingCols(T_PROV, row), conflictTarget)
     );
   } catch (err) {
     if (isMissingTableError(err)) {
       tablaProveedores = false;
+      return;
+    }
+    // Fallback if composite PK hasn't been migrated yet
+    if (conflictTarget !== 'nombre' && /on_conflict|constraint/i.test(String((err as any)?.message || err))) {
+      await withAvailableCols(T_PROV, () =>
+        sbUpsertRow(T_PROV, stripMissingCols(T_PROV, { nombre, telefono, updated_at: row.updated_at }), 'nombre')
+      );
       return;
     }
     throw err;
@@ -908,22 +1094,22 @@ export async function createBackupCloud(
   }
 ): Promise<void> {
   if (!canSyncCloud()) return;
-  const body: Record<string, any> = {
+  const body = withWorkshopId<Record<string, any>>({
     etiqueta: etiqueta || 'manual',
     pedidos: data.pedidos,
     inspecciones: data.inspecciones,
-  };
-  if (tablaHojas) {
-    body.hojas = data.hojas.map(hojaToRow);
-  }
-  const guardada = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    ...(tablaHojas ? { hojas: data.hojas.map(hojaToRow) } : {}),
   });
-  if (!guardada.ok) {
-    throw new Error(`backup ${guardada.status} ${await guardada.text().catch(() => '')}`);
-  }
+  await withAvailableCols(T_BAK, async () => {
+    const guardada = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(stripMissingCols(T_BAK, body)),
+    });
+    if (!guardada.ok) {
+      throw new Error(`backup ${guardada.status} ${await guardada.text().catch(() => '')}`);
+    }
+  });
   // Prune old backups beyond 30
   try {
     const res = await sbFetch(

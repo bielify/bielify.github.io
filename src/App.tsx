@@ -33,10 +33,20 @@ import {
   isoDaysAgo,
 } from './data/seedData';
 import {
+  clearPayrollConfig,
+  ConfigNomina,
+  DEFAULT_PAYROLL_RATES,
+  isDefaultPayrollConfig,
+  loadPayrollConfig,
+  savePayrollConfig,
+} from './data/payroll';
+import {
   addTechnicianToState,
+  clearWorkshopTechniciansState,
   getActiveWorkshopTechnicians,
   loadWorkshopTechniciansState,
   removeTechnicianFromState,
+  saveWorkshopTechniciansState,
   WorkshopTechniciansState,
 } from './utils/techniciansStore';
 import {
@@ -57,6 +67,7 @@ import {
   saveHojaCloud,
   saveInspeccionCloud,
   savePedidoCloud,
+  saveWorkshopSettingsCloud,
   setOnSessionExpired,
   signInSupabase,
   signOutSupabase,
@@ -233,6 +244,13 @@ export default function App() {
     [hojas, techStoreState]
   );
 
+  const [payrollConfig, setPayrollConfig] = useState<ConfigNomina>(() =>
+    loadPayrollConfig()
+  );
+  const [settingsCloudSynced, setSettingsCloudSynced] = useState(false);
+  const [payrollSyncing, setPayrollSyncing] = useState(false);
+  const payrollSaveTimerRef = useRef<number | null>(null);
+
   const [theme] = useState<ThemeId>('stone');
   const [density] = useState<DensityMode>('comfortable');
   const setTheme = (_next: ThemeId) => {};
@@ -370,10 +388,42 @@ export default function App() {
     setToastAccion(accion ?? null);
   };
 
+  const handleChangePayrollConfig = (next: ConfigNomina) => {
+    setPayrollConfig(next);
+    savePayrollConfig(next);
+    if (!canSyncCloud()) return;
+    if (payrollSaveTimerRef.current) {
+      window.clearTimeout(payrollSaveTimerRef.current);
+    }
+    setPayrollSyncing(true);
+    payrollSaveTimerRef.current = window.setTimeout(() => {
+      payrollSaveTimerRef.current = null;
+      saveWorkshopSettingsCloud({ payrollConfig: next })
+        .then((ok) => {
+          setSettingsCloudSynced(ok);
+        })
+        .catch((err) => {
+          console.error('[Bielify] Payroll rates cloud sync failed:', err);
+          showToast(
+            lang === 'en'
+              ? 'Rates saved locally, but cloud sync failed.'
+              : 'Tarifas guardadas en local; no se pudieron sincronizar en la nube.'
+          );
+        })
+        .finally(() => setPayrollSyncing(false));
+    }, 450);
+  };
+
   const handleAddTechnician = (rawName: string) => {
     const clean = rawName.trim();
     if (!clean) return;
-    setTechStoreState((prev) => addTechnicianToState(prev, clean));
+    const next = addTechnicianToState(techStoreState, clean);
+    setTechStoreState(next);
+    if (canSyncCloud()) {
+      void saveWorkshopSettingsCloud({ techniciansState: next }).catch((err) =>
+        console.error('[Bielify] Tech roster cloud sync failed:', err)
+      );
+    }
     showToast(
       lang === 'en'
         ? `Worker added: ${clean}`
@@ -384,7 +434,13 @@ export default function App() {
   const handleRemoveTechnician = (rawName: string) => {
     const clean = rawName.trim();
     if (!clean) return;
-    setTechStoreState((prev) => removeTechnicianFromState(prev, clean));
+    const next = removeTechnicianFromState(techStoreState, clean);
+    setTechStoreState(next);
+    if (canSyncCloud()) {
+      void saveWorkshopSettingsCloud({ techniciansState: next }).catch((err) =>
+        console.error('[Bielify] Tech roster cloud sync failed:', err)
+      );
+    }
     showToast(
       lang === 'en'
         ? `Worker removed from team: ${clean}`
@@ -397,18 +453,43 @@ export default function App() {
       .map((n) => (n || '').trim())
       .filter(Boolean);
     if (names.length === 0) return;
-    setTechStoreState((prev) => {
-      let next = prev;
-      for (const n of names) {
-        const alreadyActive = activeTechnicians.some(
-          (t) => t.toLowerCase() === n.toLowerCase()
-        );
-        if (!alreadyActive) {
-          next = addTechnicianToState(next, n);
-        }
+    let next = techStoreState;
+    let changed = false;
+    for (const n of names) {
+      const alreadyActive = activeTechnicians.some(
+        (t) => t.toLowerCase() === n.toLowerCase()
+      );
+      if (!alreadyActive) {
+        next = addTechnicianToState(next, n);
+        changed = true;
       }
-      return next;
-    });
+    }
+    if (changed) {
+      setTechStoreState(next);
+      if (canSyncCloud()) {
+        void saveWorkshopSettingsCloud({ techniciansState: next }).catch(() => {});
+      }
+    }
+  };
+
+  const clearLocalWorkshopData = () => {
+    if (payrollSaveTimerRef.current) {
+      window.clearTimeout(payrollSaveTimerRef.current);
+      payrollSaveTimerRef.current = null;
+    }
+    setPedidos([]);
+    setInspecciones([]);
+    setHojas([]);
+    setCitas([]);
+    setUbicaciones({});
+    setBackups([]);
+    setProveedores(INITIAL_PROVEEDORES);
+    setPayrollConfig({ defaultRates: { ...DEFAULT_PAYROLL_RATES }, byWorker: {} });
+    setTechStoreState({ added: [], removed: [] });
+    setSettingsCloudSynced(false);
+    setPayrollSyncing(false);
+    clearPayrollConfig();
+    clearWorkshopTechniciansState();
   };
 
   useEffect(() => {
@@ -464,33 +545,41 @@ export default function App() {
     surface,
   ]);
 
-  const syncFromCloud = async (silent = false) => {
+  const syncFromCloud = async (silent = false, workshopNameHint?: string) => {
     if (!canSyncCloud()) return;
     try {
-      const remote = await loadAllWorkshopData();
+      const remote = await loadAllWorkshopData(workshopNameHint || account.workshopName);
+      if (remote.workshop?.name) {
+        setAccount((prev) => ({
+          ...prev,
+          workshopName: remote.workshop!.name || prev.workshopName,
+        }));
+      }
       setPedidos(remote.pedidos);
       setInspecciones(remote.inspecciones);
       setHojas(remote.hojas);
-      setUbicaciones((prev) => {
-        let changed = false;
-        const next = { ...prev };
-        remote.hojas.forEach((h) => {
-          if (!h.ubicacion && !h.llave) return;
-          const k = normalizePlate(h.matricula);
-          if (!next[k]) {
-            changed = true;
-            next[k] = {
-              matricula: k,
-              ubicacion: h.ubicacion || '',
-              llave: h.llave || '',
-              updatedAt: h.fechaRecepcion || isoDaysAgo(0),
-            };
-          }
-        });
-        return changed ? next : prev;
+
+      const mergedUbi: Record<string, UbicacionVehiculo> = {
+        ...(remote.settings?.ubicaciones || {}),
+      };
+      remote.hojas.forEach((h) => {
+        if (!h.ubicacion && !h.llave) return;
+        const k = normalizePlate(h.matricula);
+        if (!mergedUbi[k]) {
+          mergedUbi[k] = {
+            matricula: k,
+            ubicacion: h.ubicacion || '',
+            llave: h.llave || '',
+            updatedAt: h.fechaRecepcion || isoDaysAgo(0),
+          };
+        }
       });
-      if (remote.proveedores && remote.proveedores.length > 0) {
-        setProveedores(remote.proveedores);
+      setUbicaciones(mergedUbi);
+
+      if (remote.proveedores !== null) {
+        setProveedores(
+          remote.proveedores.length > 0 ? remote.proveedores : INITIAL_PROVEEDORES
+        );
       }
       if (remote.citas !== null) {
         setCitas(remote.citas);
@@ -498,6 +587,33 @@ export default function App() {
       if (remote.backups !== null) {
         setBackups(remote.backups);
       }
+
+      setSettingsCloudSynced(remote.settingsAvailable);
+      if (remote.settings?.payrollConfig) {
+        setPayrollConfig(remote.settings.payrollConfig);
+        savePayrollConfig(remote.settings.payrollConfig);
+      } else if (remote.settingsAvailable) {
+        const localPayroll = loadPayrollConfig();
+        if (!isDefaultPayrollConfig(localPayroll)) {
+          // First sync after migration: seed cloud with existing device rates
+          void saveWorkshopSettingsCloud({ payrollConfig: localPayroll }).catch(() => {});
+        } else {
+          setPayrollConfig({ defaultRates: { ...DEFAULT_PAYROLL_RATES }, byWorker: {} });
+        }
+      }
+
+      if (remote.settings?.techniciansState) {
+        setTechStoreState(remote.settings.techniciansState);
+        saveWorkshopTechniciansState(remote.settings.techniciansState);
+      } else if (remote.settingsAvailable) {
+        const localTechs = loadWorkshopTechniciansState();
+        if (localTechs.added.length > 0 || localTechs.removed.length > 0) {
+          void saveWorkshopSettingsCloud({ techniciansState: localTechs }).catch(() => {});
+        } else {
+          setTechStoreState({ added: [], removed: [] });
+        }
+      }
+
       setCloudSynced(true);
       if (!silent) {
         showToast(
@@ -523,6 +639,7 @@ export default function App() {
   useEffect(() => {
     setOnSessionExpired(() => {
       setCloudSynced(false);
+      clearLocalWorkshopData();
       setAccount((prev) => ({ ...prev, signedIn: false }));
       setSurface('landing');
       showToast(
@@ -570,6 +687,7 @@ export default function App() {
   const handleSignOut = async () => {
     await signOutSupabase();
     setCloudSynced(false);
+    clearLocalWorkshopData();
     setAccount((prev) => ({ ...prev, signedIn: false }));
     setSurface('landing');
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -715,8 +833,8 @@ export default function App() {
     data: { ubicacion: string; llave: string; cliente?: string; telefonoCliente?: string }
   ) => {
     const normPlate = normalizePlate(plate);
-    setUbicaciones((prev) => ({
-      ...prev,
+    const nextUbi: Record<string, UbicacionVehiculo> = {
+      ...ubicaciones,
       [normPlate]: {
         matricula: normPlate,
         ubicacion: data.ubicacion,
@@ -725,7 +843,11 @@ export default function App() {
         telefonoCliente: data.telefonoCliente,
         updatedAt: isoDaysAgo(0),
       },
-    }));
+    };
+    setUbicaciones(nextUbi);
+    if (canSyncCloud()) {
+      void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
+    }
 
     const touched = hojas
       .filter((h) => h.estado === 'abierta' && normalizePlate(h.matricula) === normPlate)
@@ -1096,6 +1218,7 @@ export default function App() {
             if (isSupabaseConfigured()) {
               if (mode === 'signin') {
                 await signInSupabase(email, password);
+                clearLocalWorkshopData();
                 setAccount((prev) => ({
                   ...prev,
                   signedIn: true,
@@ -1131,13 +1254,14 @@ export default function App() {
                   );
                   return;
                 }
+                clearLocalWorkshopData();
                 if (goToPayment) {
                   openPaymentScreen(chosenPlan, billingCycle, 'landing');
                   return;
                 }
                 setSurface('app');
                 window.scrollTo({ top: 0, behavior: 'auto' });
-                await syncFromCloud(true);
+                await syncFromCloud(true, workshopName);
                 showToast(
                   lang === 'en'
                     ? `Welcome to ${workshopName}.`
@@ -1227,6 +1351,9 @@ export default function App() {
           onEnterApp={() => {
             setSurface('app');
             window.scrollTo({ top: 0, behavior: 'auto' });
+            if (canSyncCloud()) {
+              void syncFromCloud(true);
+            }
           }}
         />
         {toast && (
@@ -1469,6 +1596,10 @@ export default function App() {
               searchQuery={searchQuery}
               density={density}
               lang={lang}
+              payrollConfig={payrollConfig}
+              onChangePayrollConfig={handleChangePayrollConfig}
+              payrollCloudSynced={settingsCloudSynced}
+              payrollSyncing={payrollSyncing}
             />
           )}
 
@@ -1711,16 +1842,21 @@ export default function App() {
             syncTechsFromHoja(hoja);
             if (hoja.ubicacion || hoja.llave) {
               const normPlate = normalizePlate(hoja.matricula);
-              setUbicaciones((prev) => ({
-                ...prev,
+              const nextUbi: Record<string, UbicacionVehiculo> = {
+                ...ubicaciones,
                 [normPlate]: {
                   matricula: normPlate,
-                  ubicacion: hoja.ubicacion || prev[normPlate]?.ubicacion || '',
-                  llave: hoja.llave || prev[normPlate]?.llave || '',
-                  telefonoCliente: prev[normPlate]?.telefonoCliente,
+                  ubicacion: hoja.ubicacion || ubicaciones[normPlate]?.ubicacion || '',
+                  llave: hoja.llave || ubicaciones[normPlate]?.llave || '',
+                  cliente: ubicaciones[normPlate]?.cliente,
+                  telefonoCliente: ubicaciones[normPlate]?.telefonoCliente,
                   updatedAt: isoDaysAgo(0),
                 },
-              }));
+              };
+              setUbicaciones(nextUbi);
+              if (canSyncCloud()) {
+                void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
+              }
             }
             runCloud(saveHojaCloud(hoja));
             setDossierPlate(null);
