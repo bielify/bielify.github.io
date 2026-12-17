@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { BODY_PANELS } from '../data/seedData';
 import { Lang } from '../types/bielify';
 import { DIB, DIB_H, DIB_W, P, ZONAS_DIBUJO } from './dibujoCoche';
@@ -8,7 +8,7 @@ interface CarDiagramProps {
   onToggle?: (panelId: string) => void;
   readOnly?: boolean;
   lang?: Lang;
-  /** Siempre en horizontal (p. ej. en la hoja impresa), aunque el hueco sea estrecho. */
+  /** Render in horizontal orientation instead of the default vertical orientation. */
   horizontal?: boolean;
   /** Ancho máximo del dibujo (clase de Tailwind). */
   anchoMax?: string;
@@ -35,10 +35,9 @@ const ESTILO_PAPEL = `
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /**
- * Dibujo del coche con las piezas de carrocería (el de la primera versión de
- * Bielify): contorno de cada pieza; al pasar el cursor cambia de tono y al
- * marcarla se rellena con su número. Si el hueco es estrecho (móvil) el coche
- * se pone en vertical, con el morro arriba.
+ * Dibujo del coche con las piezas de carrocería: por defecto en vertical
+ * (delante arriba, detrás abajo, lado izquierdo a la izquierda y lado derecho
+ * a la derecha) para que la orientación sea inmediata al marcar piezas.
  */
 export const CarDiagram: React.FC<CarDiagramProps> = ({
   selectedIds,
@@ -49,16 +48,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
   anchoMax,
   papel = false,
 }) => {
-  const cajaRef = useRef<HTMLDivElement>(null);
-  const [vertical, setVertical] = useState(false);
-
-  useEffect(() => {
-    const el = cajaRef.current;
-    if (horizontal || !el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([e]) => setVertical(e.contentRect.width < 480));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [horizontal]);
+  const vertical = !horizontal;
 
   const labelFor = (id: string) => {
     const p = BODY_PANELS.find((x) => x.id === id);
@@ -84,19 +74,16 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
   };
 
   const underbodySelected = selectedIds.includes('bajos');
-  const fs = vertical ? 19 : 15;
-  const R = vertical ? 19 : 15;
+  const fs = vertical ? 18 : 15;
+  const R = vertical ? 18 : 15;
 
   return (
     <div className="space-y-3">
-      <div
-        ref={cajaRef}
-        className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3"
-      >
+      <div className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3">
         <svg
           viewBox={`-4 -4 ${VW + 8} ${VH + 8}`}
           className={`car-dibujo ${papel ? 'car-papel ' : ''}block w-full h-auto mx-auto select-none ${
-            anchoMax ?? (vertical ? 'max-w-[360px]' : 'max-w-[720px]')
+            anchoMax ?? (vertical ? 'max-w-[440px]' : 'max-w-[720px]')
           }`}
           role="group"
           aria-label={

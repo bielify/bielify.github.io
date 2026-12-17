@@ -106,7 +106,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
           En la página A4 (fijo) siempre en dos columnas, también si se genera desde el móvil. */}
       <div
         className={`grid gap-4 items-start ${
-          fijo ? 'grid-cols-[minmax(0,1fr)_320px]' : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_320px]'
+          fijo ? 'grid-cols-[minmax(0,1fr)_245px]' : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_245px]'
         }`}
       >
         <div className="space-y-3 min-w-0">
@@ -191,8 +191,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
         <CarDiagram
           selectedIds={hoja.piezas.map((p) => p.id)}
           readOnly
-          horizontal
-          anchoMax="max-w-[320px]"
+          anchoMax="max-w-[245px]"
           papel={fijo}
           lang={lang}
         />
