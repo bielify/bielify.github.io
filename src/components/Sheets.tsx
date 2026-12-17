@@ -1,19 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Camera, ClipboardCheck, FileUp, Plus, Trash2, X } from 'lucide-react';
+import { Camera, Check, ClipboardCheck, FileUp, Plus, Trash2, X } from 'lucide-react';
 import { useSalidaSegura } from './salidaSegura';
 import {
   BODY_PANELS,
   BODYWORK_ACTIONS,
+  countCountedPolishes,
   formatEur,
   formatPanelCount,
   getEuropeanTimeSlots,
   isBlendOnly,
+  isMirrorPanel,
+  isPolishCounted,
   isoDaysAgo,
   isoDaysAhead,
   netPrice,
   panelUnitLabel,
   parseDecimalInput,
   parseDiscountPct,
+  polishUnitLabel,
   sumPanels,
   toggleBodyworkAction,
   withVat,
@@ -43,7 +47,9 @@ import { TechnicianSelect } from './TechnicianSelect';
 import {
   DEFAULT_WORKSHOP_TECHS,
   formatHojaTechnicians,
+  hasAnyPolishWork,
   hasBodyRepairWork,
+  hasCountedPolishWork,
   hasMultiRoleTechnicians,
   hasPaintWork,
   roleLabel,
@@ -947,6 +953,12 @@ export const WorkOrderSheet: React.FC<{
         ? legacyOnlyTech
         : '')
   );
+  const [pulidor, setPulidor] = useState(
+    initialHoja?.pulidor ||
+      (legacyOnlyTech && initialHoja && hasCountedPolishWork(initialHoja.piezas)
+        ? legacyOnlyTech
+        : '')
+  );
   const [fechaRecepcion, setFechaRecepcion] = useState(
     initialHoja?.fechaRecepcion || isoDaysAgo(0)
   );
@@ -964,6 +976,8 @@ export const WorkOrderSheet: React.FC<{
   );
   const [notas, setNotas] = useState(initialHoja?.notas || '');
   const [piezas, setPiezas] = useState<PiezaTrabajo[]>(initialHoja?.piezas || []);
+  const [showCustomComposer, setShowCustomComposer] = useState(false);
+  const [customPartName, setCustomPartName] = useState('');
 
   useEffect(() => {
     if (initialHoja) {
@@ -982,6 +996,10 @@ export const WorkOrderSheet: React.FC<{
       setPintor(
         initialHoja.pintor ||
           (legacy && hasPaintWork(initialHoja.piezas) ? legacy : '')
+      );
+      setPulidor(
+        initialHoja.pulidor ||
+          (legacy && hasCountedPolishWork(initialHoja.piezas) ? legacy : '')
       );
       setFechaRecepcion(initialHoja.fechaRecepcion);
       setFechaEntrega(initialHoja.fechaEntrega);
@@ -1012,13 +1030,46 @@ export const WorkOrderSheet: React.FC<{
     });
   };
 
-  // Todo el coche: todas las piezas del dibujo (no los bajos).
+  const addCustomPart = (rawLabel: string, presetActions?: AccionCarroceria[]) => {
+    const clean = rawLabel.trim();
+    if (!clean) return;
+    const lower = clean.toLowerCase();
+    const inferred: AccionCarroceria[] =
+      presetActions ||
+      (/\b(pulir|pulido|pulimento|polish|faros?)\b/.test(lower) && !/\b(pintar|paint)\b/.test(lower)
+        ? ['pulir']
+        : /\b(cambiar|sustituir|rueda|neum[aá]t|llanta|cristal|luna|replace|wheel|tire)\b/.test(lower) &&
+          !/\b(pintar|paint)\b/.test(lower)
+        ? ['sustituir']
+        : ['pintar']);
+    setPiezas((prev) => [
+      ...prev,
+      {
+        id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        nombre: clean,
+        acciones: inferred,
+        nota: '',
+        esPersonalizada: true,
+        ...(inferred.includes('pulir') ? { contarPulido: true } : {}),
+      },
+    ]);
+    setCustomPartName('');
+  };
+
+  const removePart = (panelId: string) => {
+    setPiezas((prev) => prev.filter((p) => p.id !== panelId));
+  };
+
+  // Todo el coche: todas las piezas del dibujo (no los bajos ni extras manuales).
   // Las ya marcadas conservan su acabado actual (pintar, difuminar o pulir).
   const piezasCoche = BODY_PANELS.filter((b) => b.id !== 'bajos');
   const todoMarcado = piezasCoche.every((b) => piezas.some((p) => p.id === b.id));
   const totalPiezas = sumPanels(piezas);
+  const totalPulidos = countCountedPolishes(piezas);
   const needsBodyTech = hasBodyRepairWork(piezas);
   const needsPaintTeam = piezas.length === 0 || hasPaintWork(piezas);
+  const hasPolishInSheet = hasAnyPolishWork(piezas);
+  const needsPolishTech = hasCountedPolishWork(piezas);
   const techOptions = Array.from(
     new Set([
       ...knownTechnicians,
@@ -1026,6 +1077,7 @@ export const WorkOrderSheet: React.FC<{
       ...(chapista.trim() ? [chapista.trim()] : []),
       ...(preparador.trim() ? [preparador.trim()] : []),
       ...(pintor.trim() ? [pintor.trim()] : []),
+      ...(pulidor.trim() ? [pulidor.trim()] : []),
     ])
   ).sort((a, b) => a.localeCompare(b, 'es'));
   const hasFinishAction = (acciones: AccionCarroceria[]) =>
@@ -1033,10 +1085,10 @@ export const WorkOrderSheet: React.FC<{
   const marcarTodo = () => {
     setPiezas((prev) => {
       if (piezasCoche.every((b) => prev.some((p) => p.id === b.id))) {
-        return prev.filter((p) => p.id === 'bajos');
+        return prev.filter((p) => p.id === 'bajos' || p.esPersonalizada);
       }
       const conPintar = prev.map((p) =>
-        p.id === 'bajos' || hasFinishAction(p.acciones)
+        p.id === 'bajos' || p.esPersonalizada || hasFinishAction(p.acciones)
           ? p
           : { ...p, acciones: [...p.acciones, 'pintar' as AccionCarroceria] }
       );
@@ -1054,8 +1106,26 @@ export const WorkOrderSheet: React.FC<{
 
   const toggleAction = (panelId: string, action: AccionCarroceria) => {
     setPiezas((prev) =>
+      prev.map((p) => {
+        if (p.id !== panelId) return p;
+        const nextAcciones = toggleBodyworkAction(p.acciones, action);
+        return {
+          ...p,
+          acciones: nextAcciones,
+          contarPulido: nextAcciones.includes('pulir')
+            ? p.contarPulido ?? true
+            : undefined,
+        };
+      })
+    );
+  };
+
+  const togglePolishCounted = (panelId: string) => {
+    setPiezas((prev) =>
       prev.map((p) =>
-        p.id !== panelId ? p : { ...p, acciones: toggleBodyworkAction(p.acciones, action) }
+        p.id !== panelId
+          ? p
+          : { ...p, contarPulido: p.contarPulido === false ? true : false }
       )
     );
   };
@@ -1064,14 +1134,16 @@ export const WorkOrderSheet: React.FC<{
     e.preventDefault();
     if (!matricula.trim() || piezas.length === 0) return;
 
-    const cleanChapista = needsBodyTech ? chapista.trim() || undefined : chapista.trim() || undefined;
+    const cleanChapista = chapista.trim() || undefined;
     const cleanPreparador = preparador.trim() || undefined;
     const cleanPintor = pintor.trim() || undefined;
+    const cleanPulidor = needsPolishTech ? pulidor.trim() || undefined : pulidor.trim() || undefined;
     const summaryTrabajador = formatHojaTechnicians({
       trabajador: initialHoja?.trabajador || 'Taller',
       chapista: cleanChapista,
       preparador: cleanPreparador,
       pintor: cleanPintor,
+      pulidor: cleanPulidor,
     });
 
     onSubmit({
@@ -1082,6 +1154,7 @@ export const WorkOrderSheet: React.FC<{
       chapista: cleanChapista,
       preparador: cleanPreparador,
       pintor: cleanPintor,
+      pulidor: cleanPulidor,
       fechaRecepcion,
       fechaEntrega,
       piezas,
@@ -1162,7 +1235,11 @@ export const WorkOrderSheet: React.FC<{
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div
+            className={`grid grid-cols-1 gap-3 ${
+              hasPolishInSheet || pulidor ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'
+            }`}
+          >
             <TechnicianSelect
               label={roleLabel('chapista', lang)}
               hint={
@@ -1214,6 +1291,25 @@ export const WorkOrderSheet: React.FC<{
               dimmed={!needsPaintTeam && !pintor}
               onChange={setPintor}
             />
+            {(hasPolishInSheet || pulidor) && (
+              <TechnicianSelect
+                label={roleLabel('pulidor', lang)}
+                hint={
+                  needsPolishTech
+                    ? lang === 'en'
+                      ? 'Tracked separately'
+                      : 'Se cuenta aparte'
+                    : lang === 'en'
+                    ? 'Not counted'
+                    : 'No contado'
+                }
+                value={pulidor}
+                options={techOptions}
+                lang={lang}
+                dimmed={!needsPolishTech && !pulidor}
+                onChange={setPulidor}
+              />
+            )}
           </div>
         </div>
 
@@ -1269,21 +1365,41 @@ export const WorkOrderSheet: React.FC<{
           </label>
         </div>
 
-        {/* Interactive Car Schematic */}
-        <div>
-          <div className="flex items-center justify-between mb-2">
+        {/* Interactive Car Schematic + Custom written part/job button */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[13px] font-semibold text-[var(--ink)]">
-              {lang === 'en' ? 'Body panels' : 'Piezas de carrocería'}
+              {lang === 'en' ? 'Body panels & extra jobs' : 'Piezas de carrocería y trabajos'}
             </span>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-data text-[12px] text-[var(--muted)] tabular">
                 {formatPanelCount(totalPiezas, lang)}{' '}
                 {panelUnitLabel(totalPiezas, lang)}
+                {totalPulidos > 0 && (
+                  <>
+                    {' · '}
+                    {totalPulidos} {polishUnitLabel(totalPulidos, lang)}
+                  </>
+                )}
               </span>
               <button
                 type="button"
+                onClick={() => setShowCustomComposer((v) => !v)}
+                className={`inline-flex items-center gap-1 px-3 py-1 rounded-full border text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  showCustomComposer
+                    ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                    : 'border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
+                }`}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>
+                  {lang === 'en' ? 'Add custom part / job' : 'Añadir otra pieza o trabajo'}
+                </span>
+              </button>
+              <button
+                type="button"
                 onClick={marcarTodo}
-                className="px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap"
+                className="px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {todoMarcado
                   ? lang === 'en'
@@ -1295,6 +1411,74 @@ export const WorkOrderSheet: React.FC<{
               </button>
             </div>
           </div>
+
+          {showCustomComposer && (
+            <div className="p-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] space-y-2.5 animate-fade-in">
+              <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
+                {lang === 'en'
+                  ? 'Write any part or job not shown on the car schematic'
+                  : 'Escribe cualquier pieza o trabajo que no salga en el esquema'}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={customPartName}
+                  onChange={(e) => setCustomPartName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addCustomPart(customPartName);
+                    }
+                  }}
+                  placeholder={
+                    lang === 'en'
+                      ? 'e.g. Polish headlights, Paint wheels, Swap tires…'
+                      : 'Ej. Pulir faros, Pintar faros, Cambiar ruedas, Pintar llantas…'
+                  }
+                  className="flex-1 h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none focus:border-[var(--accent)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => addCustomPart(customPartName)}
+                  disabled={!customPartName.trim()}
+                  className="h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12.5px] font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+                >
+                  {lang === 'en' ? 'Add' : 'Añadir'}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-[var(--muted)] mr-0.5">
+                  {lang === 'en' ? 'Quick add:' : 'Frecuentes:'}
+                </span>
+                {(lang === 'en'
+                  ? [
+                      { label: 'Polish headlights', actions: ['pulir'] as AccionCarroceria[] },
+                      { label: 'Paint headlights', actions: ['pintar'] as AccionCarroceria[] },
+                      { label: 'Paint rims', actions: ['pintar'] as AccionCarroceria[] },
+                      { label: 'Change tires', actions: ['sustituir'] as AccionCarroceria[] },
+                      { label: 'Full car polish', actions: ['pulir'] as AccionCarroceria[] },
+                    ]
+                  : [
+                      { label: 'Pulir faros', actions: ['pulir'] as AccionCarroceria[] },
+                      { label: 'Pintar faros', actions: ['pintar'] as AccionCarroceria[] },
+                      { label: 'Pintar llantas', actions: ['pintar'] as AccionCarroceria[] },
+                      { label: 'Cambiar ruedas', actions: ['sustituir'] as AccionCarroceria[] },
+                      { label: 'Pulido completo', actions: ['pulir'] as AccionCarroceria[] },
+                    ]
+                ).map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => addCustomPart(preset.label, preset.actions)}
+                    className="px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[11.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                  >
+                    + {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <CarDiagram
             selectedIds={piezas.map((p) => p.id)}
             onToggle={togglePanel}
@@ -1305,63 +1489,126 @@ export const WorkOrderSheet: React.FC<{
         {/* Per-Panel Operations */}
         {piezas.length > 0 && (
           <div className="space-y-2 border-t border-[var(--line)] pt-4">
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div className="text-[13px] font-semibold text-[var(--ink)]">
                 {lang === 'en'
-                  ? 'Operations per selected panel'
+                  ? 'Operations per selected part'
                   : 'Qué hay que hacer en cada pieza'}
               </div>
               <span className="text-[11px] text-[var(--muted)]">
-                {lang === 'en' ? 'Blend = 0.5 panel' : 'Difuminar = 0,5 pieza'}
+                {lang === 'en'
+                  ? 'Mirrors & blend = 0.5 panel · Polish tracked separately'
+                  : 'Retrovisores y difuminar = 0,5 pieza · Pulido aparte'}
               </span>
             </div>
             <div className="divide-y divide-[var(--line-soft)] border border-[var(--line)] rounded-lg overflow-hidden">
               {piezas.map((pz, idx) => {
+                const mirrorHalf = isMirrorPanel(pz);
                 const blendHalf = isBlendOnly(pz);
+                const hasPolish = pz.acciones.includes('pulir');
+                const polishCounted = isPolishCounted(pz);
                 return (
                   <div
                     key={pz.id}
-                    className="p-3 bg-[var(--surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                    className="p-3 bg-[var(--surface)] flex flex-col gap-2"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-data text-[12px] font-semibold text-[var(--muted)]">
-                        {idx + 1}.
-                      </span>
-                      <span className="text-[13px] font-medium text-[var(--ink)] truncate">
-                        {pz.nombre}
-                      </span>
-                      {blendHalf && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[11px] font-medium text-[var(--muted)] tabular shrink-0">
-                          {formatPanelCount(0.5, lang)}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                        <span className="font-data text-[12px] font-semibold text-[var(--muted)]">
+                          {idx + 1}.
                         </span>
-                      )}
+                        <span className="text-[13px] font-medium text-[var(--ink)] truncate">
+                          {pz.nombre}
+                        </span>
+                        {pz.esPersonalizada && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--muted)] shrink-0">
+                            {lang === 'en' ? 'Custom' : 'Manual'}
+                          </span>
+                        )}
+                        {(mirrorHalf || blendHalf) && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[11px] font-medium text-[var(--muted)] tabular shrink-0">
+                            {formatPanelCount(0.5, lang)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {BODYWORK_ACTIONS.map((act) => {
+                          const active = pz.acciones.includes(act.id);
+                          return (
+                            <button
+                              key={act.id}
+                              type="button"
+                              onClick={() => toggleAction(pz.id, act.id)}
+                              title={
+                                act.id === 'difuminar'
+                                  ? lang === 'en'
+                                    ? 'Blend only counts as 0.5 panel'
+                                    : 'Solo difuminar cuenta como 0,5 pieza'
+                                  : act.id === 'pulir'
+                                  ? lang === 'en'
+                                    ? 'Polishing is tracked separately (can be marked counted or not counted)'
+                                    : 'El pulido se cuenta aparte (puedes marcarlo como contado o no contado)'
+                                  : undefined
+                              }
+                              className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
+                                active
+                                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                                  : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+                              }`}
+                            >
+                              {lang === 'en' ? act.en : act.es}
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          onClick={() => removePart(pz.id)}
+                          aria-label={lang === 'en' ? 'Remove part' : 'Quitar pieza'}
+                          className="p-1 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {BODYWORK_ACTIONS.map((act) => {
-                        const active = pz.acciones.includes(act.id);
-                        return (
+
+                    {hasPolish && (
+                      <div className="pl-5 flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--line-soft)]">
+                        <span className="text-[11.5px] text-[var(--muted)]">
+                          {lang === 'en'
+                            ? 'Polishing work (tracked separately):'
+                            : 'Trabajo de pulido (se cuenta aparte):'}
+                        </span>
+                        <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
                           <button
-                            key={act.id}
                             type="button"
-                            onClick={() => toggleAction(pz.id, act.id)}
-                            title={
-                              act.id === 'difuminar'
-                                ? lang === 'en'
-                                  ? 'Blend only counts as 0.5 panel'
-                                  : 'Solo difuminar cuenta como 0,5 pieza'
-                                : undefined
-                            }
-                            className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
-                              active
-                                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                                : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+                            onClick={() => {
+                              if (!polishCounted) togglePolishCounted(pz.id);
+                            }}
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                              polishCounted
+                                ? 'bg-[var(--st-ok-bg)] text-[var(--st-ok)]'
+                                : 'text-[var(--muted)] hover:text-[var(--ink)]'
                             }`}
                           >
-                            {lang === 'en' ? act.en : act.es}
+                            {polishCounted && <Check className="w-3 h-3" />}
+                            <span>{lang === 'en' ? 'Counted' : 'Contado'}</span>
                           </button>
-                        );
-                      })}
-                    </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (polishCounted) togglePolishCounted(pz.id);
+                            }}
+                            className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                              !polishCounted
+                                ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
+                                : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                            }`}
+                          >
+                            {lang === 'en' ? 'Not counted' : 'No contado'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}

@@ -14,10 +14,14 @@ import {
 import {
   actionShort,
   COPY,
+  countCountedPolishes,
   formatPanelCount,
   formatShortDate,
   isBlendOnly,
+  isMirrorPanel,
+  isPolishCounted,
   panelUnitLabel,
+  polishUnitLabel,
   sumPanels,
 } from '../data/seedData';
 import { HojaTrabajo, Lang, UbicacionVehiculo } from '../types/bielify';
@@ -204,6 +208,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <div className="space-y-3">
                   {hojasDia.map((h) => {
                     const totalPiezas = sumPanels(h.piezas);
+                    const totalPulidos = countCountedPolishes(h.piezas);
                     const loc = ubicaciones[normalizePlate(h.matricula)];
                     const bay = formatZoneLabel(h.ubicacion || loc?.ubicacion, lang);
                     const keyTag = h.llave || loc?.llave || '';
@@ -260,6 +265,12 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                                 <span className="font-data tabular">
                                   {formatPanelCount(totalPiezas, lang)}{' '}
                                   {panelUnitLabel(totalPiezas, lang)}
+                                  {totalPulidos > 0 && (
+                                    <>
+                                      {' · '}
+                                      {totalPulidos} {polishUnitLabel(totalPulidos, lang)}
+                                    </>
+                                  )}
                                 </span>
                                 {bay && (
                                   <>
@@ -350,18 +361,26 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     {/* Clean inline panels summary (no pill stacks) */}
                     {h.piezas.length > 0 && (
                       <div className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
-                        {h.piezas.map((pz, idx) => (
-                          <span key={pz.id}>
-                            {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
-                            <span>{pz.nombre}</span>{' '}
-                            <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
-                              (
-                              {pz.acciones.map((a) => actionShort(a, lang)).join('/')}
-                              {isBlendOnly(pz) ? ` · ${formatPanelCount(0.5, lang)}` : ''}
-                              )
+                        {h.piezas.map((pz, idx) => {
+                          const half = isMirrorPanel(pz) || isBlendOnly(pz);
+                          const uncountedPolish =
+                            pz.acciones.includes('pulir') && !isPolishCounted(pz);
+                          return (
+                            <span key={pz.id}>
+                              {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
+                              <span>{pz.nombre}</span>{' '}
+                              <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
+                                (
+                                {pz.acciones.map((a) => actionShort(a, lang)).join('/')}
+                                {half ? ` · ${formatPanelCount(0.5, lang)}` : ''}
+                                {uncountedPolish
+                                  ? ` · ${lang === 'en' ? 'not counted' : 'no contado'}`
+                                  : ''}
+                                )
+                              </span>
                             </span>
-                          </span>
-                        ))}
+                          );
+                        })}
                       </div>
                     )}
 

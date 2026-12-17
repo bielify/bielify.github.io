@@ -1294,8 +1294,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </h2>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
-                  ? 'Open vs. completed sheets, total panels (blend = 0.5), and operation split per technician.'
-                  : 'Hojas abiertas y terminadas, piezas totales (difuminar = 0,5) y reparto de operaciones por técnico.'}
+                  ? 'Open vs. completed sheets, total panels (mirrors & blend = 0.5), and polishing tracked separately.'
+                  : 'Hojas abiertas y terminadas, piezas totales (retrovisores y difuminar = 0,5) y pulido aparte.'}
               </p>
             </div>
           </div>
@@ -1407,27 +1407,27 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         <td
                           className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
                         >
-                          {w.reparar}
+                          {formatPanelCount(w.reparar, lang)}
                         </td>
                         <td
                           className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
                         >
-                          {w.sustituir}
+                          {formatPanelCount(w.sustituir, lang)}
                         </td>
                         <td
                           className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
                         >
-                          {w.pintar}
+                          {formatPanelCount(w.pintar, lang)}
                         </td>
                         <td
                           className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
                         >
-                          {w.difuminar}
+                          {formatPanelCount(w.difuminar, lang)}
                         </td>
                         <td
                           className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
                         >
-                          {w.pulir}
+                          {formatPanelCount(w.pulir, lang)}
                         </td>
                         <td
                           className={`${rowPy} pl-3 pr-5 text-right align-middle font-data text-[14px] font-semibold text-[var(--ink)] tabular`}

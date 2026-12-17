@@ -3,9 +3,13 @@ import { createPortal } from 'react-dom';
 import { Download, FileText, Loader2, Printer, X } from 'lucide-react';
 import {
   actionShort,
+  countCountedPolishes,
   formatPanelCount,
   isBlendOnly,
+  isMirrorPanel,
+  isPolishCounted,
   panelUnitLabel,
+  polishUnitLabel,
   sumPanels,
 } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
@@ -89,7 +93,8 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
   fijo = false,
 }) => {
   const totalPiezas = sumPanels(hoja.piezas);
-  const hasBlend = hoja.piezas.some(isBlendOnly);
+  const totalPulidos = countCountedPolishes(hoja.piezas);
+  const hasHalfPanel = hoja.piezas.some((p) => isMirrorPanel(p) || isBlendOnly(p));
 
   return (
     <div className="space-y-4">
@@ -124,7 +129,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
               <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
               <dd className="font-data">{fechaHoja(hoja.fechaEntrega)}</dd>
             </div>
-            {hoja.chapista || hoja.preparador || hoja.pintor ? (
+            {hoja.chapista || hoja.preparador || hoja.pintor || hoja.pulidor ? (
               <>
                 {hoja.chapista && (
                   <div>
@@ -142,6 +147,12 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                   <div>
                     <dt>{lang === 'en' ? 'Painter' : 'Pintor'}</dt>
                     <dd className="truncate">{hoja.pintor}</dd>
+                  </div>
+                )}
+                {hoja.pulidor && (
+                  <div>
+                    <dt>{lang === 'en' ? 'Polisher' : 'Pulidor'}</dt>
+                    <dd className="truncate">{hoja.pulidor}</dd>
                   </div>
                 )}
               </>
@@ -190,7 +201,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
       {/* Operaciones por pieza, numeradas como en el dibujo */}
       <div>
         <h4 className="text-[14px] font-semibold text-[var(--ink)] mb-2">
-          {lang === 'en' ? 'Operations per panel' : 'Operaciones por pieza'}
+          {lang === 'en' ? 'Operations per part' : 'Operaciones por pieza'}
         </h4>
         <table
           className={`hoja-tabla ${
@@ -200,21 +211,37 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
           } w-full text-left border-collapse border-t border-[var(--line)]`}
         >
           <tbody className="divide-y divide-[var(--line-soft)] text-[13.5px]">
-            {hoja.piezas.map((pz, i) => (
-              <tr key={pz.id}>
-                <td className="py-2.5 pr-3 w-8 font-data font-semibold text-[var(--muted)]">{i + 1}.</td>
-                <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">{pz.nombre}</td>
-                <td className="py-2.5 px-3 font-data text-[12px] font-semibold text-[var(--accent-ink)] whitespace-nowrap">
-                  {pz.acciones.map((a) => actionShort(a, lang)).join(' · ')}
-                  {isBlendOnly(pz) && (
-                    <span className="ml-1.5 font-normal text-[11px] text-[var(--muted)]">
-                      ({formatPanelCount(0.5, lang)})
-                    </span>
-                  )}
-                </td>
-                <td className="py-2.5 pl-4 text-[var(--muted)]">{pz.nota || '—'}</td>
-              </tr>
-            ))}
+            {hoja.piezas.map((pz, i) => {
+              const half = isMirrorPanel(pz) || isBlendOnly(pz);
+              const uncountedPolish = pz.acciones.includes('pulir') && !isPolishCounted(pz);
+              return (
+                <tr key={pz.id}>
+                  <td className="py-2.5 pr-3 w-8 font-data font-semibold text-[var(--muted)]">{i + 1}.</td>
+                  <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
+                    {pz.nombre}
+                    {pz.esPersonalizada && (
+                      <span className="ml-1.5 text-[10.5px] font-normal text-[var(--muted)]">
+                        ({lang === 'en' ? 'extra' : 'extra'})
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-2.5 px-3 font-data text-[12px] font-semibold text-[var(--accent-ink)] whitespace-nowrap">
+                    {pz.acciones.map((a) => actionShort(a, lang)).join(' · ')}
+                    {half && (
+                      <span className="ml-1.5 font-normal text-[11px] text-[var(--muted)]">
+                        ({formatPanelCount(0.5, lang)})
+                      </span>
+                    )}
+                    {uncountedPolish && (
+                      <span className="ml-1.5 font-normal text-[11px] text-[var(--muted)]">
+                        ({lang === 'en' ? 'not counted' : 'no contado'})
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-2.5 pl-4 text-[var(--muted)]">{pz.nota || '—'}</td>
+                </tr>
+              );
+            })}
           </tbody>
           <tfoot>
             <tr className="border-t-2 border-[var(--ink)] text-[13px]">
@@ -223,10 +250,22 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                   <span>
                     Total: <span className="font-data">{formatPanelCount(totalPiezas, lang)}</span>{' '}
                     {panelUnitLabel(totalPiezas, lang)}
+                    {totalPulidos > 0 && (
+                      <>
+                        {' + '}
+                        <span className="font-data">{totalPulidos}</span>{' '}
+                        {polishUnitLabel(totalPulidos, lang)}{' '}
+                        <span className="font-normal text-[11.5px] text-[var(--muted)]">
+                          ({lang === 'en' ? 'separate' : 'aparte'})
+                        </span>
+                      </>
+                    )}
                   </span>
-                  {hasBlend && (
+                  {hasHalfPanel && (
                     <span className="text-[11px] font-normal text-[var(--muted)]">
-                      {lang === 'en' ? 'Blend = 0.5 panel' : 'Difuminado = 0,5 pieza'}
+                      {lang === 'en'
+                        ? 'Mirrors & blend = 0.5 panel'
+                        : 'Retrovisores y difuminado = 0,5 pieza'}
                     </span>
                   )}
                 </div>

@@ -142,9 +142,12 @@ export interface PiezaTrabajo {
   nombre: string;
   acciones: AccionCarroceria[];
   nota?: string;
+  esPersonalizada?: boolean;
+  /** En piezas con acción 'pulir': false indica que el pulido NO se cuenta en analítica ni nómina. */
+  contarPulido?: boolean;
 }
 
-export type RolTecnico = 'chapista' | 'preparador' | 'pintor';
+export type RolTecnico = 'chapista' | 'preparador' | 'pintor' | 'pulidor';
 
 export interface HojaTrabajo {
   id: string;
@@ -154,6 +157,7 @@ export interface HojaTrabajo {
   chapista?: string;
   preparador?: string;
   pintor?: string;
+  pulidor?: string;
   fechaRecepcion: string;
   fechaEntrega: string;
   piezas: PiezaTrabajo[];

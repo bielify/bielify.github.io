@@ -154,7 +154,7 @@ export function actionShort(action: AccionCarroceria, lang: Lang): string {
   return lang === 'en' ? found.shortEn : found.shortEs;
 }
 
-const FINISH_ACTIONS: AccionCarroceria[] = ['pintar', 'difuminar', 'pulir'];
+const PAINT_FINISH_ACTIONS: AccionCarroceria[] = ['pintar', 'difuminar'];
 
 export function toggleBodyworkAction(
   current: AccionCarroceria[],
@@ -165,22 +165,71 @@ export function toggleBodyworkAction(
     const next = current.filter((a) => a !== action);
     return next.length > 0 ? next : [action];
   }
-  const base = FINISH_ACTIONS.includes(action)
-    ? current.filter((a) => !FINISH_ACTIONS.includes(a))
+  const base = PAINT_FINISH_ACTIONS.includes(action)
+    ? current.filter((a) => !PAINT_FINISH_ACTIONS.includes(a))
     : current;
   return [...base, action];
+}
+
+export function isMirrorPanel(pz: { id?: string; nombre?: string }): boolean {
+  if (pz.id === 'retrovisor-izq' || pz.id === 'retrovisor-der') return true;
+  return /\bretrovisor|\bmirror/i.test(pz.nombre || '');
 }
 
 export function isBlendOnly(pz: { acciones: AccionCarroceria[] }): boolean {
   return pz.acciones.length === 1 && pz.acciones[0] === 'difuminar';
 }
 
-export function panelWeight(pz: { acciones: AccionCarroceria[] }): number {
-  return isBlendOnly(pz) ? 0.5 : 1;
+export function isPolishOnly(pz: { acciones: AccionCarroceria[] }): boolean {
+  return pz.acciones.length === 1 && pz.acciones[0] === 'pulir';
 }
 
-export function sumPanels(piezas: { acciones: AccionCarroceria[] }[]): number {
-  return piezas.reduce((acc, pz) => acc + panelWeight(pz), 0);
+export function isPolishCounted(pz: {
+  acciones: AccionCarroceria[];
+  contarPulido?: boolean;
+}): boolean {
+  return pz.acciones.includes('pulir') && pz.contarPulido !== false;
+}
+
+/**
+ * Peso en piezas de carrocería/pintura:
+ * - Solo pulir = 0 piezas de chapa/pintura (el pulido se cuenta aparte).
+ * - Retrovisores = siempre 0,5 pieza.
+ * - Solo difuminar = 0,5 pieza.
+ * - Resto = 1 pieza.
+ */
+export function panelWeight(pz: {
+  id?: string;
+  nombre?: string;
+  acciones: AccionCarroceria[];
+}): number {
+  if (isPolishOnly(pz)) return 0;
+  if (isMirrorPanel(pz)) return 0.5;
+  if (isBlendOnly(pz)) return 0.5;
+  return 1;
+}
+
+export function sumPanels(
+  piezas: { id?: string; nombre?: string; acciones: AccionCarroceria[] }[]
+): number {
+  const total = piezas.reduce((acc, pz) => acc + panelWeight(pz), 0);
+  return Math.round(total * 2) / 2;
+}
+
+export function countCountedPolishes(
+  piezas: { acciones: AccionCarroceria[]; contarPulido?: boolean }[]
+): number {
+  return piezas.reduce((acc, pz) => acc + (isPolishCounted(pz) ? 1 : 0), 0);
+}
+
+export function polishUnitLabel(n: number, lang: Lang): string {
+  return n === 1
+    ? lang === 'en'
+      ? 'polish'
+      : 'pulido'
+    : lang === 'en'
+    ? 'polishes'
+    : 'pulidos';
 }
 
 export function formatPanelCount(n: number, lang: Lang): string {

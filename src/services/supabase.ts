@@ -307,6 +307,7 @@ const OPTIONAL_COLS = [
   'chapista',
   'preparador',
   'pintor',
+  'pulidor',
   'telefono',
   'tipo',
   'updated_at',
@@ -595,6 +596,7 @@ function hojaToRow(h: HojaTrabajo): Record<string, any> {
   if (h.chapista?.trim()) row.chapista = h.chapista.trim();
   if (h.preparador?.trim()) row.preparador = h.preparador.trim();
   if (h.pintor?.trim()) row.pintor = h.pintor.trim();
+  if (h.pulidor?.trim()) row.pulidor = h.pulidor.trim();
   return row;
 }
 
@@ -622,6 +624,8 @@ function rowToHoja(r: any): HojaTrabajo {
         a === 'pulir'
     ) as AccionCarroceria[],
     nota: p?.nota ? String(p.nota) : undefined,
+    esPersonalizada: p?.esPersonalizada === true ? true : undefined,
+    contarPulido: typeof p?.contarPulido === 'boolean' ? p.contarPulido : undefined,
   }));
 
   const roles = parseHojaRolesFromRow(r);
@@ -634,6 +638,7 @@ function rowToHoja(r: any): HojaTrabajo {
     chapista: roles.chapista,
     preparador: roles.preparador,
     pintor: roles.pintor,
+    pulidor: roles.pulidor,
     fechaRecepcion: r.fecha_recepcion || '',
     fechaEntrega: r.fecha_entrega || '',
     piezas,
