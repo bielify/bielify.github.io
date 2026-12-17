@@ -91,14 +91,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           <div className="lg:col-span-6 space-y-6">
             <h1 className="font-heading text-[38px] sm:text-[48px] lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.06] text-[#111315] balance">
               {lang === 'en'
-                ? 'The best price on every part, in seconds.'
-                : 'El mejor precio de cada pieza, en segundos.'}
+                ? 'Every car in your shop, under control'
+                : 'Cada coche de tu taller, bajo control'}
             </h1>
 
             <p className="max-w-[520px] text-[16.5px] sm:text-[18px] text-[#525866] leading-[1.55] font-normal">
               {lang === 'en'
-                ? 'Compare suppliers on every car. Save on one part and the month is already paid for.'
-                : 'Compara proveedores en cada coche. Con ahorrar en una pieza, el mes ya está pagado.'}
+                ? 'From intake to delivery: you know what’s happening with every car and pay less for every part.'
+                : 'Desde la recepción hasta la entrega: sabes qué pasa con cada coche y pagas menos por cada pieza.'}
             </p>
 
             {/* Primary CTA (with small helper underneath) + Secondary CTA Button */}
