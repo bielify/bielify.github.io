@@ -256,29 +256,60 @@
 .tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
 .tarjeta:not(.hoja-a4) .divide-y > div:has(> [role="button"]:hover) > .border-t::before,
 .tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child > [role="button"]:hover)::after,
-.tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child[class*="hover:bg-"]:hover)::after {
+.tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child[class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4) > .border-b:has(+ .overflow-x-auto > table > tbody:first-child > tr:first-child[class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4) > .divide-y:has(> :last-child[class*="hover:bg-"]:hover) + .border-t::before,
+.tarjeta:not(.hoja-a4) > .divide-y:has(> :last-child > [role="button"]:hover) + .border-t::before,
+.tarjeta:not(.hoja-a4) > .border-b[class*="hover:bg-"]:hover::after,
+.tarjeta:not(.hoja-a4) > .border-t[class*="hover:bg-"]:hover::before {
   opacity: 0;
 }
 
-/* Tablas anchas dentro de tarjetas: sus líneas horizontales paran a 16 px del borde sin desplazar el texto */
-.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table),
-.tarjeta:not(.hoja-a4) .divide-y > div > .overflow-x-auto:has(> table) {
-  padding-left: 16px;
-  padding-right: 16px;
+/* Tablas dentro de tarjetas: relleno hover de borde a borde y líneas interiores con 16 px de margen que desaparecen al pasar el cursor */
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table {
+  border-collapse: separate;
+  border-spacing: 0;
 }
-.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table) > table tr > :first-child.pl-5,
-.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table) > table tr > :first-child.px-5 {
-  padding-left: 4px;
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr {
+  border-top-width: 0;
+  border-bottom-width: 0;
 }
-.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table) > table tr > :last-child.pr-5,
-.tarjeta:not(.hoja-a4) > .overflow-x-auto:has(> table) > table tr > :last-child.px-5 {
-  padding-right: 4px;
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr > th,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td {
+  background-image: linear-gradient(var(--line-soft), var(--line-soft));
+  background-size: 100% 1px;
+  background-position: bottom;
+  background-repeat: no-repeat;
 }
-.tarjeta:not(.hoja-a4) .divide-y > div > .overflow-x-auto:has(> table) > table tr > :first-child.pl-12 {
-  padding-left: 32px;
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr > th:first-child,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td:first-child,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td:first-child {
+  background-size: calc(100% - 16px) 1px;
+  background-position: right bottom;
 }
-.tarjeta:not(.hoja-a4) .divide-y > div > .overflow-x-auto:has(> table) > table tr > :last-child.pr-5 {
-  padding-right: 4px;
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr > th:last-child,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td:last-child,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td:last-child {
+  background-size: calc(100% - 16px) 1px;
+  background-position: left bottom;
+}
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr > th:only-child,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td:only-child,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td:only-child {
+  background-size: calc(100% - 32px) 1px;
+  background-position: center bottom;
+}
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr[class*="hover:bg-"]:hover > td {
+  background-color: var(--surface-hover);
+  background-image: none;
+}
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:has(+ tr[class*="hover:bg-"]:hover) > td,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead:has(+ tbody > tr:first-child[class*="hover:bg-"]:hover) > tr:last-child > th,
+.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:has(+ tbody > tr:first-child[class*="hover:bg-"]:hover) > tr:last-child > td {
+  background-image: none;
 }
 
 .balance {

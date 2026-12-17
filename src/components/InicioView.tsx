@@ -7,6 +7,8 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   ClipboardCheck,
   Clock,
   Eye,
@@ -46,7 +48,9 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
+import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { InlineTipView, useOptionalTipKit } from '../tipkit';
+import { DateSortToggle } from './DateSortToggle';
 import { Matricula } from './Matricula';
 
 interface InicioViewProps {
@@ -75,6 +79,7 @@ interface VehiclePipeline {
   matricula: string;
   marca: string;
   cliente: string;
+  fecha: string;
   stage: 1 | 2 | 3 | 4; // 1=needs quote, 2=ready to order, 3=in transit, 4=ready to fit
   stageLabel: string;
   detail: string;
@@ -92,6 +97,9 @@ interface AttentionItem {
   plate: string;
   target: NavSection;
 }
+
+const ATTENTION_PREVIEW_LIMIT = 4;
+const VEHICLES_PREVIEW_LIMIT = 8;
 
 export const InicioView: React.FC<InicioViewProps> = ({
   inspecciones,
@@ -118,6 +126,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
   const tipkit = useOptionalTipKit();
   const q = searchQuery.trim().toLowerCase();
   const [hintDismissed, setHintDismissed] = useState(false);
+  const [attentionCollapsed, setAttentionCollapsed] = useState(false);
+  const [attentionShowAll, setAttentionShowAll] = useState(false);
+  const [vehiclesCollapsed, setVehiclesCollapsed] = useState(false);
+  const [vehiclesShowAll, setVehiclesShowAll] = useState(false);
+  const [vehiclesSortOrder, setVehiclesSortOrder] = useState<DateSortOrder>('desc');
 
   const resolveLoc = (plate: string) => {
     const key = normalizePlate(plate);
@@ -154,6 +167,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         insp: Inspeccion | null;
         pendingOrders: Pedido[];
         recentReceived: Pedido[];
+        latestDate: string;
       }
     >();
 
@@ -167,9 +181,17 @@ export const InicioView: React.FC<InicioViewProps> = ({
           insp: null,
           pendingOrders: [],
           recentReceived: [],
+          latestDate: '',
         });
       }
       return map.get(k)!;
+    };
+
+    const bumpDate = (v: { latestDate: string }, iso?: string) => {
+      const clean = (iso || '').slice(0, 10);
+      if (clean && (!v.latestDate || clean > v.latestDate)) {
+        v.latestDate = clean;
+      }
     };
 
     inspecciones.forEach((insp) => {
@@ -180,6 +202,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
       v.insp = insp;
       v.marca = v.marca || insp.marca;
       v.cliente = v.cliente || insp.cliente;
+      bumpDate(v, insp.creada);
     });
 
     pedidos.forEach((p) => {
@@ -187,10 +210,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
         const v = ensure(p.matricula);
         v.pendingOrders.push(p);
         v.marca = v.marca || p.marca;
+        bumpDate(v, p.fechaPedido);
       } else if (p.estado === 'recibido' && p.fechaRecibido && daysSince(p.fechaRecibido) <= 3) {
         const v = ensure(p.matricula);
         v.recentReceived.push(p);
         v.marca = v.marca || p.marca;
+        bumpDate(v, p.fechaRecibido);
       }
     });
 
@@ -251,6 +276,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         matricula: v.matricula,
         marca: v.marca || (lang === 'en' ? 'Unspecified model' : 'Sin modelo'),
         cliente: v.cliente || '—',
+        fecha: v.latestDate || isoDaysAgo(0),
         stage,
         stageLabel,
         detail,
@@ -270,10 +296,15 @@ export const InicioView: React.FC<InicioViewProps> = ({
       : list;
 
     const toneRank = { late: 0, warn: 1, act: 2, ok: 3 };
-    return filtered.sort(
-      (a, b) => toneRank[a.statusTone] - toneRank[b.statusTone] || b.daysWaiting - a.daysWaiting
-    );
-  }, [inspecciones, pedidos, q, lang, t]);
+    return filtered.sort((a, b) => {
+      const dateCmp =
+        vehiclesSortOrder === 'desc'
+          ? b.fecha.localeCompare(a.fecha)
+          : a.fecha.localeCompare(b.fecha);
+      if (dateCmp !== 0) return dateCmp;
+      return toneRank[a.statusTone] - toneRank[b.statusTone] || b.daysWaiting - a.daysWaiting;
+    });
+  }, [inspecciones, pedidos, q, lang, t, vehiclesSortOrder]);
 
   // Prioritized attention queue
   const attentionItems = useMemo<AttentionItem[]>(() => {
@@ -884,213 +915,365 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <div className="lg:col-span-8 space-y-6 min-w-0">
           <InlineTipView tipId="inicio.attention" />
 
-          {/* Action Queue: Needs Attention */}
-          <section className="tarjeta group overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {t.attention}
-              </h2>
-              <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-                {attentionItems.length}
-              </span>
-            </div>
+          {/* Action Queue: Needs Attention (collapsible + compact preview with Show more) */}
+          {(() => {
+            const isExpandedList = attentionShowAll || Boolean(q);
+            const visibleAttention = isExpandedList
+              ? attentionItems
+              : attentionItems.slice(0, ATTENTION_PREVIEW_LIMIT);
+            const hiddenAttentionCount = Math.max(
+              0,
+              attentionItems.length - visibleAttention.length
+            );
+            return (
+              <section className="tarjeta group overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setAttentionCollapsed((v) => !v)}
+                  aria-expanded={!attentionCollapsed}
+                  className={`w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
+                    attentionCollapsed ? '' : 'border-b border-[var(--line)]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-[var(--muted)] shrink-0">
+                      {attentionCollapsed ? (
+                        <ChevronRight className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                    </span>
+                    <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
+                      {t.attention}
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span className="font-data text-[12px] text-[var(--muted)] tabular">
+                      {attentionItems.length}
+                    </span>
+                    <span className="text-[12px] font-medium text-[var(--muted)]">
+                      {attentionCollapsed
+                        ? lang === 'en'
+                          ? 'Expand'
+                          : 'Extender'
+                        : lang === 'en'
+                        ? 'Collapse'
+                        : 'Contraer'}
+                    </span>
+                  </div>
+                </button>
 
-            {attentionItems.length === 0 ? (
-              <div className="px-5 py-10 text-center text-[14px] text-[var(--muted)]">
-                {q
-                  ? t.emptySearch
-                  : lang === 'en'
-                  ? 'All clear — nothing urgent pending right now.'
-                  : 'Todo al día. No hay acciones urgentes pendientes.'}
-              </div>
-            ) : (
-              <div className="divide-y divide-[var(--line-soft)]">
-                {attentionItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      tipkit?.invalidateTip('inicio.attention', 'actionPerformed');
-                      onNavigate(item.target, item.plate);
-                    }}
-                    className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors group/row`}
-                  >
-                    {/* Matrícula primero (columna fija para que los textos queden alineados) y luego el texto */}
-                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
-                      <span className="sm:w-[96px] shrink-0">
-                        <Matricula valor={item.plate} tamano="sm" />
-                      </span>
-                      {/* Icono en su propia columna: título y detalle empiezan en la misma línea */}
-                      <div className="flex items-start gap-3 min-w-0">
-                        <span className={`shrink-0 self-center ${toneColor[item.tone]}`}>
-                          {renderToneIcon(item.tone)}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-[14px] font-semibold text-[var(--ink)] sm:truncate">
-                            {item.title}
-                          </div>
-                          <div className="text-[13px] text-[var(--muted)] sm:truncate mt-0.5">
-                            {item.meta}
-                          </div>
-                        </div>
+                {!attentionCollapsed && (
+                  <>
+                    {attentionItems.length === 0 ? (
+                      <div className="px-5 py-10 text-center text-[14px] text-[var(--muted)]">
+                        {q
+                          ? t.emptySearch
+                          : lang === 'en'
+                          ? 'All clear — nothing urgent pending right now.'
+                          : 'Todo al día. No hay acciones urgentes pendientes.'}
                       </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-[var(--faint)] group-hover/row:text-[var(--ink)] group-hover/row:translate-x-0.5 transition-all shrink-0" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </section>
+                    ) : (
+                      <>
+                        <div className="divide-y divide-[var(--line-soft)]">
+                          {visibleAttention.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => {
+                                tipkit?.invalidateTip('inicio.attention', 'actionPerformed');
+                                onNavigate(item.target, item.plate);
+                              }}
+                              className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
+                            >
+                              {/* Matrícula primero (columna fija para que los textos queden alineados) y luego el texto */}
+                              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
+                                <span className="sm:w-[96px] shrink-0">
+                                  <Matricula valor={item.plate} tamano="sm" />
+                                </span>
+                                {/* Icono en su propia columna: título y detalle empiezan en la misma línea */}
+                                <div className="flex items-start gap-3 min-w-0">
+                                  <span className={`shrink-0 self-center ${toneColor[item.tone]}`}>
+                                    {renderToneIcon(item.tone)}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="text-[14px] font-semibold text-[var(--ink)] sm:truncate">
+                                      {item.title}
+                                    </div>
+                                    <div className="text-[13px] text-[var(--muted)] sm:truncate mt-0.5">
+                                      {item.meta}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <ArrowRight className="w-4 h-4 text-[var(--faint)] group-hover/row:text-[var(--ink)] group-hover/row:translate-x-0.5 transition-all shrink-0" />
+                            </button>
+                          ))}
+                        </div>
+
+                        {!q && attentionItems.length > ATTENTION_PREVIEW_LIMIT && (
+                          <button
+                            type="button"
+                            onClick={() => setAttentionShowAll((v) => !v)}
+                            className="w-full px-5 py-3 border-t border-[var(--line-soft)] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                          >
+                            <span>
+                              {attentionShowAll
+                                ? lang === 'en'
+                                  ? 'Show less'
+                                  : 'Mostrar menos'
+                                : lang === 'en'
+                                ? `Show all ${attentionItems.length} (${hiddenAttentionCount} more)`
+                                : `Mostrar los ${attentionItems.length} (${hiddenAttentionCount} más)`}
+                            </span>
+                            <ChevronDown
+                              className={`w-4 h-4 transition-transform ${
+                                attentionShowAll ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+              </section>
+            );
+          })()}
 
           <InlineTipView tipId="inicio.dossier" />
 
-          {/* Vehicles in Workshop Pipeline Table */}
-          <section className="tarjeta group overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {t.carsInShop}
-              </h2>
-              <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-                {vehicles.length} {lang === 'en' ? 'vehicles' : 'vehículos'}
-              </span>
-            </div>
+          {/* Vehicles in Workshop (collapsible, grouped by date, uniform edge-to-edge hover fill) */}
+          {(() => {
+            const isExpandedVehicles = vehiclesShowAll || Boolean(q);
+            const visibleVehicles = isExpandedVehicles
+              ? vehicles
+              : vehicles.slice(0, VEHICLES_PREVIEW_LIMIT);
+            const hiddenVehiclesCount = Math.max(0, vehicles.length - visibleVehicles.length);
+            const groupedVehicles = agruparPorDia(
+              visibleVehicles,
+              (v) => v.fecha,
+              vehiclesSortOrder
+            );
 
-            {vehicles.length === 0 ? (
-              <div className="px-5 py-10 text-center text-[14px] text-[var(--muted)]">
-                {q
-                  ? t.emptySearch
-                  : lang === 'en'
-                  ? 'No active vehicles with open inspections or orders yet.'
-                  : 'Todavía no hay coches activos con inspecciones o pedidos en marcha.'}
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[var(--line-soft)] text-[12px] font-medium text-[var(--muted)]">
-                      <th className="py-2.5 pl-5 pr-3 font-medium">
-                        {lang === 'en' ? 'Vehicle' : 'Vehículo'}
-                      </th>
-                      <th className="py-2.5 px-3 font-medium hidden md:table-cell">
-                        {lang === 'en' ? 'Bay / Key' : 'Ubicación / Llave'}
-                      </th>
-                      <th className="py-2.5 px-3 font-medium hidden sm:table-cell">
-                        {lang === 'en' ? 'Workflow' : 'Progreso'}
-                      </th>
-                      <th className="py-2.5 px-3 font-medium">
-                        {lang === 'en' ? 'Status' : 'Estado'}
-                      </th>
-                      <th className="py-2.5 pl-3 pr-5 font-medium text-right">
-                        {lang === 'en' ? 'Wait' : 'Espera'}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--line-soft)]">
-                    {vehicles.map((v) => {
-                      const loc = resolveLoc(v.matricula);
-                      const bayLabel = formatZoneLabel(loc.ubicacion, lang);
-                      return (
-                        <tr
-                          key={v.matricula}
-                          onClick={() => onOpenVehicle(v.matricula)}
-                          className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
-                        >
-                          <td className="py-3 pl-5 pr-3 align-middle">
-                            {/* Matrícula en su columna; modelo y cliente alineados */}
-                            <div className="flex items-center gap-3 min-w-0">
-                              <span className="w-[116px] shrink-0">
-                                <Matricula valor={v.matricula} tamano="md" />
-                              </span>
-                              <div className="min-w-0">
-                                <div className="text-[14px] font-medium text-[var(--ink-secondary)] truncate max-w-[180px] sm:max-w-[220px]">
-                                  {v.marca}
-                                </div>
-                                <div className="text-[12px] text-[var(--muted)] mt-0.5 truncate">
-                                  {v.cliente}
-                                  <span className="sm:hidden"> · {v.detail}</span>
-                                  {(bayLabel || loc.llave) && (
-                                    <span className="md:hidden">
-                                      {' · '}
-                                      {[bayLabel, loc.llave].filter(Boolean).join(' · ')}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </td>
+            return (
+              <section className="tarjeta group overflow-hidden">
+                <div
+                  className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 ${
+                    vehiclesCollapsed ? '' : 'border-b border-[var(--line)]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setVehiclesCollapsed((v) => !v)}
+                    aria-expanded={!vehiclesCollapsed}
+                    className="flex items-center gap-2.5 text-left min-w-0 flex-1 py-0.5 cursor-pointer group/hdr focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:rounded-md"
+                  >
+                    <span className="text-[var(--muted)] group-hover/hdr:text-[var(--ink)] transition-colors shrink-0">
+                      {vehiclesCollapsed ? (
+                        <ChevronRight className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                    </span>
+                    <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
+                      {t.carsInShop}
+                    </h2>
+                    <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
+                      {vehicles.length} {lang === 'en' ? 'vehicles' : 'vehículos'}
+                    </span>
+                  </button>
 
-                          <td className="py-3 px-3 align-middle hidden md:table-cell whitespace-nowrap">
-                            {bayLabel || loc.llave ? (
-                              <div className="space-y-0.5">
-                                {bayLabel && (
-                                  <div className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--ink-secondary)]">
-                                    <MapPin className="w-3 h-3 text-[var(--accent)] shrink-0" />
-                                    <span>{bayLabel}</span>
-                                  </div>
-                                )}
-                                {loc.llave && (
-                                  <div className="flex items-center gap-1 font-data text-[11.5px] text-[var(--muted)] tabular">
-                                    <KeyRound className="w-3 h-3 text-[var(--faint)] shrink-0" />
-                                    <span>{loc.llave}</span>
-                                  </div>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-[12px] text-[var(--faint)]">—</span>
-                            )}
-                          </td>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    {!vehiclesCollapsed && vehicles.length > 1 && (
+                      <DateSortToggle
+                        order={vehiclesSortOrder}
+                        onChange={setVehiclesSortOrder}
+                        lang={lang}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setVehiclesCollapsed((v) => !v)}
+                      className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {vehiclesCollapsed
+                        ? lang === 'en'
+                          ? 'Expand'
+                          : 'Extender'
+                        : lang === 'en'
+                        ? 'Collapse'
+                        : 'Contraer'}
+                    </button>
+                  </div>
+                </div>
 
-                          <td className="py-3 px-3 align-middle hidden sm:table-cell">
+                {!vehiclesCollapsed && (
+                  <>
+                    {vehicles.length === 0 ? (
+                      <div className="px-5 py-10 text-center text-[14px] text-[var(--muted)]">
+                        {q
+                          ? t.emptySearch
+                          : lang === 'en'
+                          ? 'No active vehicles with open inspections or orders yet.'
+                          : 'Todavía no hay coches activos con inspecciones o pedidos en marcha.'}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="divide-y divide-[var(--line-soft)]">
+                          {groupedVehicles.flatMap(({ dia, items: dayVehicles }) => [
                             <div
-                              className="flex items-center gap-1 w-24"
-                              aria-label={`${v.stage} / 4`}
+                              key={`dia_veh_${dia}`}
+                              className="px-5 py-2.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap"
                             >
-                              {[1, 2, 3, 4].map((step) => (
-                                <span
-                                  key={step}
-                                  className={`h-1.5 flex-1 rounded-full ${
-                                    step <= v.stage
-                                      ? v.statusTone === 'late' && step === v.stage
-                                        ? 'bg-[var(--st-late)]'
-                                        : v.statusTone === 'ok'
-                                        ? 'bg-[var(--st-ok)]'
-                                        : 'bg-[var(--accent)]'
-                                      : 'bg-[var(--line)]'
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                            <div className="text-[12px] text-[var(--muted)] mt-1 truncate max-w-[200px]">
-                              {v.detail}
-                            </div>
-                          </td>
+                              <span className="text-[13px] font-semibold text-[var(--ink)]">
+                                {etiquetaDia(dia, lang)}
+                              </span>
+                              <span className="text-[12px] text-[var(--muted)] font-data tabular">
+                                {dayVehicles.length}{' '}
+                                {lang === 'en'
+                                  ? dayVehicles.length === 1
+                                    ? 'vehicle'
+                                    : 'vehicles'
+                                  : dayVehicles.length === 1
+                                  ? 'vehículo'
+                                  : 'vehículos'}
+                              </span>
+                            </div>,
+                            ...dayVehicles.map((v) => {
+                              const loc = resolveLoc(v.matricula);
+                              const bayLabel = formatZoneLabel(loc.ubicacion, lang);
+                              return (
+                                <button
+                                  key={v.matricula}
+                                  type="button"
+                                  onClick={() => onOpenVehicle(v.matricula)}
+                                  className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto_auto] xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.75fr)_minmax(0,1fr)_auto_auto] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
+                                >
+                                  {/* Plate + Model/Client */}
+                                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
+                                    <span className="sm:w-[96px] shrink-0">
+                                      <Matricula valor={v.matricula} tamano="sm" />
+                                    </span>
+                                    <div className="min-w-0">
+                                      <div className="text-[14px] font-semibold text-[var(--ink)] truncate">
+                                        {v.marca}
+                                      </div>
+                                      <div className="text-[12.5px] text-[var(--muted)] mt-0.5 truncate">
+                                        {v.cliente}
+                                        <span className="sm:hidden"> · {v.detail}</span>
+                                        {(bayLabel || loc.llave) && (
+                                          <span className="xl:hidden">
+                                            {' · '}
+                                            {[bayLabel, loc.llave].filter(Boolean).join(' · ')}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
 
-                          <td className="py-3 px-3 align-middle whitespace-nowrap">
-                            <span
-                              className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-                                toneColor[v.statusTone]
+                                  {/* Bay / Key (xl+) */}
+                                  <div className="hidden xl:block min-w-0">
+                                    {bayLabel || loc.llave ? (
+                                      <div className="space-y-0.5">
+                                        {bayLabel && (
+                                          <div className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--ink-secondary)] truncate max-w-full">
+                                            <MapPin className="w-3 h-3 text-[var(--accent)] shrink-0" />
+                                            <span className="truncate">{bayLabel}</span>
+                                          </div>
+                                        )}
+                                        {loc.llave && (
+                                          <div className="flex items-center gap-1 font-data text-[11.5px] text-[var(--muted)] tabular">
+                                            <KeyRound className="w-3 h-3 text-[var(--faint)] shrink-0" />
+                                            <span>{loc.llave}</span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    ) : (
+                                      <span className="text-[12px] text-[var(--faint)]">—</span>
+                                    )}
+                                  </div>
+
+                                  {/* 4-Step Progress Bar (sm+) */}
+                                  <div className="hidden sm:block min-w-0">
+                                    <div
+                                      className="flex items-center gap-1 w-24"
+                                      aria-label={`${v.stage} / 4`}
+                                    >
+                                      {[1, 2, 3, 4].map((step) => (
+                                        <span
+                                          key={step}
+                                          className={`h-1.5 flex-1 rounded-full ${
+                                            step <= v.stage
+                                              ? v.statusTone === 'late' && step === v.stage
+                                                ? 'bg-[var(--st-late)]'
+                                                : v.statusTone === 'ok'
+                                                ? 'bg-[var(--st-ok)]'
+                                                : 'bg-[var(--accent)]'
+                                              : 'bg-[var(--line)]'
+                                          }`}
+                                        />
+                                      ))}
+                                    </div>
+                                    <div className="text-[12px] text-[var(--muted)] mt-1 truncate">
+                                      {v.detail}
+                                    </div>
+                                  </div>
+
+                                  {/* Status */}
+                                  <div className="whitespace-nowrap">
+                                    <span
+                                      className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
+                                        toneColor[v.statusTone]
+                                      }`}
+                                    >
+                                      {renderToneIcon(v.statusTone)}
+                                      <span>{v.stageLabel}</span>
+                                    </span>
+                                  </div>
+
+                                  {/* Wait + Arrow */}
+                                  <div className="hidden sm:flex items-center justify-end gap-2.5 whitespace-nowrap">
+                                    <span className="font-data text-[12.5px] text-[var(--muted)] tabular min-w-[26px] text-right">
+                                      {v.daysWaiting > 0 ? `${v.daysWaiting}d` : '—'}
+                                    </span>
+                                    <ArrowRight className="w-4 h-4 text-[var(--faint)] group-hover/row:text-[var(--ink)] group-hover/row:translate-x-0.5 transition-all shrink-0" />
+                                  </div>
+                                </button>
+                              );
+                            }),
+                          ])}
+                        </div>
+
+                        {!q && vehicles.length > VEHICLES_PREVIEW_LIMIT && (
+                          <button
+                            type="button"
+                            onClick={() => setVehiclesShowAll((v) => !v)}
+                            className="w-full px-5 py-3 border-t border-[var(--line-soft)] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                          >
+                            <span>
+                              {vehiclesShowAll
+                                ? lang === 'en'
+                                  ? 'Show less'
+                                  : 'Mostrar menos'
+                                : lang === 'en'
+                                ? `Show all ${vehicles.length} (${hiddenVehiclesCount} more)`
+                                : `Mostrar los ${vehicles.length} (${hiddenVehiclesCount} más)`}
+                            </span>
+                            <ChevronDown
+                              className={`w-4 h-4 transition-transform ${
+                                vehiclesShowAll ? 'rotate-180' : ''
                               }`}
-                            >
-                              {renderToneIcon(v.statusTone)}
-                              <span>{v.stageLabel}</span>
-                            </span>
-                          </td>
-
-                          <td className="py-3 pl-3 pr-5 align-middle text-right whitespace-nowrap">
-                            <span className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
-                              {v.daysWaiting > 0
-                                ? `${v.daysWaiting}d`
-                                : '—'}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
+                            />
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+              </section>
+            );
+          })()}
         </div>
 
         {/* Right Secondary Column (4 cols) */}
@@ -1104,7 +1287,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('calendario')}
-                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
+                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {lang === 'en' ? 'View calendar' : 'Ver agenda'}
               </button>
@@ -1120,7 +1303,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     key={c.id}
                     type="button"
                     onClick={() => onEditCita(c)}
-                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start gap-3"
+                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-start gap-3"
                   >
                     <span className="w-[96px] shrink-0 self-center">
                       <Matricula valor={c.matricula} tamano="sm" />
@@ -1156,7 +1339,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('trabajos')}
-                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
+                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {lang === 'en' ? 'All sheets' : 'Ver hojas'}
               </button>
@@ -1177,7 +1360,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       key={h.id}
                       type="button"
                       onClick={() => onNavigate('trabajos', h.matricula)}
-                      className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start justify-between gap-3"
+                      className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-start justify-between gap-3"
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <span className="w-[96px] shrink-0 self-center">
@@ -1219,7 +1402,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   key={ev.id}
                   type="button"
                   onClick={() => onNavigate(ev.target, ev.plate)}
-                  className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors flex items-start gap-3"
+                  className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-start gap-3"
                 >
                   <span className="w-[96px] shrink-0 self-center">
                     <Matricula valor={ev.plate} tamano="sm" />
