@@ -419,7 +419,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
       <InlineTipView tipId="inspecciones.compare_quotes" />
 
       {/* Date-Grouped Inspections List (consistent with Pedidos) */}
-      <section className="tarjeta group">
+      <section className="tarjeta group overflow-hidden">
         {filtered.length === 0 ? (
           <div className="px-6 py-12 text-center max-w-md mx-auto">
             <h3 className="text-[16px] font-semibold text-[var(--ink)]">
