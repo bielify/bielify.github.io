@@ -475,18 +475,32 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
   const rowPad = density === 'compact' ? 'py-2.5 px-4' : 'py-3.5 px-5';
 
-  const toneColor: Record<'late' | 'warn' | 'act' | 'ok', string> = {
-    late: 'text-[var(--st-late)]',
-    warn: 'text-[var(--st-warn)]',
-    act: 'text-[var(--st-act)]',
-    ok: 'text-[var(--st-ok)]',
+  const tonePill: Record<'late' | 'warn' | 'act' | 'ok', string> = {
+    late: 'bg-[var(--st-late-bg)] text-[var(--st-late-ink)]',
+    warn: 'bg-[var(--st-warn-bg)] text-[var(--st-warn-ink)]',
+    act: 'bg-[var(--st-act-bg)] text-[var(--st-act-ink)]',
+    ok: 'bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)]',
+  };
+
+  const toneDot: Record<'late' | 'warn' | 'act' | 'ok', string> = {
+    late: 'bg-[var(--sig-late)]',
+    warn: 'bg-[var(--sig-warn)]',
+    act: 'bg-[var(--sig-act)]',
+    ok: 'bg-[var(--sig-ok)]',
+  };
+
+  const toneIconBadge: Record<'late' | 'warn' | 'act' | 'ok', string> = {
+    late: 'bg-[var(--st-late-bg)] text-[var(--sig-late)]',
+    warn: 'bg-[var(--st-warn-bg)] text-[var(--ink)]',
+    act: 'bg-[var(--st-act-bg)] text-[var(--sig-act)]',
+    ok: 'bg-[var(--st-ok-bg)] text-[var(--sig-ok)]',
   };
 
   const renderToneIcon = (tone: 'late' | 'warn' | 'act' | 'ok') => {
-    if (tone === 'late') return <AlertTriangle className="w-4 h-4 shrink-0" />;
-    if (tone === 'warn') return <Tag className="w-4 h-4 shrink-0" />;
-    if (tone === 'act') return <ShoppingCart className="w-4 h-4 shrink-0" />;
-    return <CheckCircle2 className="w-4 h-4 shrink-0" />;
+    if (tone === 'late') return <AlertTriangle className="w-3.5 h-3.5 shrink-0" />;
+    if (tone === 'warn') return <Tag className="w-3.5 h-3.5 shrink-0" />;
+    if (tone === 'act') return <ShoppingCart className="w-3.5 h-3.5 shrink-0" />;
+    return <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />;
   };
 
   const isEmptyWorkshop =
@@ -953,7 +967,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                 </span>
                                 {/* Icono en su propia columna: título y detalle empiezan en la misma línea */}
                                 <div className="flex items-start gap-3 min-w-0">
-                                  <span className={`shrink-0 self-center ${toneColor[item.tone]}`}>
+                                  <span
+                                    className={`w-7 h-7 rounded-full grid place-items-center shrink-0 self-center ${toneIconBadge[item.tone]}`}
+                                  >
                                     {renderToneIcon(item.tone)}
                                   </span>
                                   <div className="min-w-0">
@@ -1166,10 +1182,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                           className={`h-1.5 flex-1 rounded-full ${
                                             step <= v.stage
                                               ? v.statusTone === 'late' && step === v.stage
-                                                ? 'bg-[var(--st-late)]'
+                                                ? 'bg-[var(--sig-late)]'
+                                                : v.statusTone === 'warn'
+                                                ? 'bg-[var(--sig-warn)]'
                                                 : v.statusTone === 'ok'
-                                                ? 'bg-[var(--st-ok)]'
-                                                : 'bg-[var(--accent)]'
+                                                ? 'bg-[var(--sig-ok)]'
+                                                : 'bg-[var(--sig-act)]'
                                               : 'bg-[var(--line)]'
                                           }`}
                                         />
@@ -1183,11 +1201,14 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                   {/* Status */}
                                   <div className="whitespace-nowrap">
                                     <span
-                                      className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${
-                                        toneColor[v.statusTone]
+                                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-semibold ${
+                                        tonePill[v.statusTone]
                                       }`}
                                     >
-                                      {renderToneIcon(v.statusTone)}
+                                      <span
+                                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${toneDot[v.statusTone]}`}
+                                        aria-hidden="true"
+                                      />
                                       <span>{v.stageLabel}</span>
                                     </span>
                                   </div>

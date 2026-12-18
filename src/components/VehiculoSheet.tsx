@@ -570,10 +570,10 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     vehInspecciones.length + vehPedidos.length + vehHojas.length + vehCitas.length;
 
   const toneBadgeClass = (tone?: TimelineEntry['tone']) => {
-    if (tone === 'late') return 'bg-[var(--st-late-bg)] text-[var(--st-late)]';
-    if (tone === 'warn') return 'bg-[var(--st-warn-bg)] text-[var(--st-warn)]';
-    if (tone === 'ok') return 'bg-[var(--st-ok-bg)] text-[var(--st-ok)]';
-    return 'bg-[var(--accent-soft)] text-[var(--accent-ink)]';
+    if (tone === 'late') return 'bg-[var(--st-late-bg)] text-[var(--st-late-ink)]';
+    if (tone === 'warn') return 'bg-[var(--st-warn-bg)] text-[var(--st-warn-ink)]';
+    if (tone === 'ok') return 'bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)]';
+    return 'bg-[var(--st-act-bg)] text-[var(--st-act-ink)]';
   };
 
   const renderTimelineIcon = (kind: TimelineEntry['kind']) => {

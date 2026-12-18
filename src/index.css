@@ -9,40 +9,50 @@
 
 :root,
 [data-theme="stone"] {
-  --bg: #f6f7f9;
+  --bg: #f5f6f8;
   --surface: #ffffff;
-  --surface-subtle: #eef0f4;
-  --surface-hover: #f1f3f7;
-  --line: #e1e4eb;
-  --sombra-tarjeta: 0 2px 14px rgba(24, 26, 31, 0.06);
-  --sombra-tarjeta-hover: 0 4px 20px rgba(24, 26, 31, 0.1);
-  --line-soft: #eceef3;
-  --field-border: #cdd2dc;
+  --surface-subtle: #edeef2;
+  --surface-hover: #f1f2f5;
+  --line: #e2e4ea;
+  --sombra-tarjeta: 0 2px 14px rgba(22, 24, 29, 0.06);
+  --sombra-tarjeta-hover: 0 4px 20px rgba(22, 24, 29, 0.1);
+  --line-soft: #ecedf2;
+  --field-border: #ced1db;
 
-  --ink: #181a1f;
-  --ink-secondary: #3e434d;
-  --muted: #666e7a;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666e7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --faint: #949ba7;
+  --ink: #16181d;
+  --ink-secondary: #3e424c;
+  --muted: #686e7a;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23686e7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --faint: #959ba6;
 
-  --brand: #181a1f;
-  --brand-hover: #2b2f38;
+  --brand: #16181d;
+  --brand-hover: #2a2e37;
   --on-brand: #ffffff;
-  --accent: #1d4ed8;
-  --accent-soft: #eff4ff;
-  --accent-ink: #1e40af;
+  --accent: #16181d;
+  --accent-soft: #edeef2;
+  --accent-ink: #16181d;
 
-  /* Semantic status — paired strictly with explicit text/icon */
-  --st-late: #c8231c;
-  --st-late-bg: #fef2f2;
-  --st-warn: #a16207;
-  --st-warn-bg: #fefce8;
-  --st-act: #1d4ed8;
-  --st-act-bg: #eff4ff;
+  /* Luminous automotive cockpit signal indicators (dots, bars, small icons) */
+  --sig-ok: #16a34a;
+  --sig-warn: #facc15;
+  --sig-act: #3b82f6;
+  --sig-late: #ef4444;
+
+  /* Semantic status — crisp readable text & soft signal pill fills */
+  --st-late: #b91c1c;
+  --st-late-bg: #fee2e2;
+  --st-late-ink: #b91c1c;
+  --st-warn: #b45309;
+  --st-warn-bg: #fef9c3;
+  --st-warn-ink: #16181d;
+  --st-act: #2563eb;
+  --st-act-bg: #dbeafe;
+  --st-act-ink: #16181d;
   --st-ok: #15803d;
-  --st-ok-bg: #eefbf3;
+  --st-ok-bg: #dcfce7;
+  --st-ok-ink: #16181d;
 
-  --focus-ring: rgba(29, 78, 216, 0.22);
+  --focus-ring: rgba(22, 24, 29, 0.22);
 }
 
 [data-theme="carbon"] {
@@ -63,23 +73,32 @@
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23939aa6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --faint: #6c7380;
 
-  --brand: #f0a840;
-  --brand-hover: #f5b85e;
+  --brand: #f3f4f6;
+  --brand-hover: #ffffff;
   --on-brand: #121417;
-  --accent: #f0a840;
-  --accent-soft: rgba(240, 168, 64, 0.14);
-  --accent-ink: #f6c474;
+  --accent: #f3f4f6;
+  --accent-soft: rgba(243, 244, 246, 0.12);
+  --accent-ink: #f3f4f6;
+
+  --sig-ok: #22c55e;
+  --sig-warn: #facc15;
+  --sig-act: #60a5fa;
+  --sig-late: #f87171;
 
   --st-late: #f87171;
-  --st-late-bg: rgba(248, 113, 113, 0.12);
-  --st-warn: #fbbf24;
-  --st-warn-bg: rgba(251, 191, 36, 0.12);
+  --st-late-bg: rgba(248, 113, 113, 0.14);
+  --st-late-ink: #fecaca;
+  --st-warn: #facc15;
+  --st-warn-bg: rgba(250, 204, 21, 0.14);
+  --st-warn-ink: #fef08a;
   --st-act: #60a5fa;
-  --st-act-bg: rgba(96, 165, 250, 0.12);
+  --st-act-bg: rgba(96, 165, 250, 0.14);
+  --st-act-ink: #dbeafe;
   --st-ok: #4ade80;
-  --st-ok-bg: rgba(74, 222, 128, 0.12);
+  --st-ok-bg: rgba(74, 222, 128, 0.14);
+  --st-ok-ink: #dcfce7;
 
-  --focus-ring: rgba(240, 168, 64, 0.35);
+  --focus-ring: rgba(243, 244, 246, 0.35);
 }
 
 @layer base {
@@ -364,19 +383,19 @@
    De ella salen la vista documento, la impresión y el PDF. */
 .hoja-a4 {
   background: #ffffff;
-  color: #181a1f;
+  color: #16181d;
   --surface: #ffffff;
-  --surface-subtle: #eef0f4;
-  --line: #cdd2dc;
-  --line-soft: #e1e4eb;
-  --field-border: #cdd2dc;
-  --ink: #181a1f;
-  --ink-secondary: #3e434d;
-  --muted: #666e7a;
-  --faint: #949ba7;
-  --accent: #1d4ed8;
-  --accent-soft: #eff4ff;
-  --accent-ink: #1e40af;
+  --surface-subtle: #edeef2;
+  --line: #ced1db;
+  --line-soft: #e2e4ea;
+  --field-border: #ced1db;
+  --ink: #16181d;
+  --ink-secondary: #3e424c;
+  --muted: #686e7a;
+  --faint: #959ba6;
+  --accent: #16181d;
+  --accent-soft: #edeef2;
+  --accent-ink: #16181d;
 }
 /* Filas amplias y legibles en A4: las 18 piezas llenan la página con equilibrio en una sola hoja */
 .hoja-a4 .hoja-tabla tbody,

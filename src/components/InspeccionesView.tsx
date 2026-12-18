@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Camera,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -10,8 +9,6 @@ import {
   KeyRound,
   MapPin,
   Plus,
-  ShoppingCart,
-  Tag,
   Trash2,
   X,
 } from 'lucide-react';
@@ -529,29 +526,29 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                      <div className="hidden md:flex items-center justify-end gap-3 text-[12px] min-w-[110px]">
+                      <div className="hidden md:flex items-center justify-end gap-2 text-[12px] min-w-[118px]">
                         {insp.piezas.length === 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] font-medium text-[var(--muted)]">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--muted)]" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] font-medium text-[var(--muted)]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--faint)] shrink-0" aria-hidden="true" />
                             {lang === 'en' ? 'No parts' : 'Sin piezas'}
                           </span>
                         ) : (
                           <>
                             {missingQuoteCount > 0 && (
-                              <span className="inline-flex items-center gap-1 font-medium text-[var(--st-warn)]">
-                                <Tag className="w-3.5 h-3.5" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-warn-bg)] text-[var(--st-warn-ink)] font-semibold whitespace-nowrap">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
                                 {missingQuoteCount} {lang === 'en' ? 'no quote' : 'sin precio'}
                               </span>
                             )}
                             {readyCount > 0 && (
-                              <span className="inline-flex items-center gap-1 font-medium text-[var(--st-act)]">
-                                <ShoppingCart className="w-3.5 h-3.5" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-act-bg)] text-[var(--st-act-ink)] font-semibold whitespace-nowrap">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)] shrink-0" aria-hidden="true" />
                                 {readyCount} {lang === 'en' ? 'ready' : 'por pedir'}
                               </span>
                             )}
                             {missingQuoteCount === 0 && readyCount === 0 && (
-                              <span className="inline-flex items-center gap-1 font-medium text-[var(--st-ok)]">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)] font-semibold whitespace-nowrap">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
                                 {lang === 'en' ? 'All ordered' : 'Todo pedido'}
                               </span>
                             )}
@@ -716,8 +713,8 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                                     <td className="py-3.5 px-3 align-top">
                                       {sortedQuotes.length === 0 ? (
-                                        <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--st-warn)] font-medium">
-                                          <Tag className="w-3.5 h-3.5" />
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--st-warn-bg)] text-[var(--st-warn-ink)] text-[12px] font-semibold">
+                                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
                                           <span>
                                             {lang === 'en'
                                               ? 'No supplier quotes yet'
@@ -741,11 +738,11 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             const rowClasses = `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[8px] text-left transition-all ${
                                               isOrdered
                                                 ? isBest
-                                                  ? 'bg-[var(--surface)] shadow-[0_1px_8px_rgba(13,15,18,0.06)]'
+                                                  ? 'bg-[var(--surface)] shadow-[0_1px_8px_rgba(22,24,29,0.06)]'
                                                   : 'bg-[var(--surface)] border border-[var(--line-soft)] opacity-75'
                                                 : isSelected
-                                                ? 'bg-[var(--surface)] ring-1 ring-[var(--accent)]/80 shadow-[0_2px_12px_rgba(29,78,216,0.10)] cursor-pointer'
-                                                : 'bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] hover:shadow-[0_2px_10px_rgba(13,15,18,0.06)] cursor-pointer'
+                                                ? 'bg-[var(--surface)] ring-2 ring-[var(--accent)] shadow-[0_4px_14px_-6px_rgba(22,24,29,0.22)] cursor-pointer'
+                                                : 'bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] hover:shadow-[0_2px_10px_rgba(22,24,29,0.06)] cursor-pointer'
                                             }`;
 
                                             const rowBody = (
@@ -786,8 +783,8 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                                                 <div className="flex items-center justify-end gap-2.5 sm:gap-3 shrink-0">
                                                   {isBest ? (
-                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] text-[11px] font-semibold whitespace-nowrap">
-                                                      <Check className="w-3 h-3" strokeWidth={2.5} />
+                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)] text-[11px] font-semibold whitespace-nowrap">
+                                                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
                                                       <span>
                                                         {lang === 'en'
                                                           ? 'Best price'

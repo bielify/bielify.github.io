@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Copy,
@@ -559,11 +558,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     if (p.estado === 'recibido') {
       return (
         <div>
-          <div className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--st-ok)]">
-            <CheckCircle2 className="w-4 h-4" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)] text-[12px] font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
             <span>{lang === 'en' ? 'Received' : 'Recibido'}</span>
-          </div>
-          <div className="text-[12px] text-[var(--faint)]">
+          </span>
+          <div className="text-[12px] text-[var(--faint)] mt-1">
             {formatShortDate(p.fechaRecibido, lang)}
           </div>
         </div>
@@ -572,13 +571,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     if (isLate) {
       return (
         <div>
-          <div className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--st-late)]">
-            <AlertTriangle className="w-4 h-4" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-late-bg)] text-[var(--st-late-ink)] text-[12px] font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-late)] shrink-0" aria-hidden="true" />
             <span>
               {t.overdue} · {days}d
             </span>
-          </div>
-          <div className="text-[12px] text-[var(--muted)]">
+          </span>
+          <div className="text-[12px] text-[var(--muted)] mt-1">
             {lang === 'en' ? 'Ordered' : 'Pedido'} {formatShortDate(p.fechaPedido, lang)}
           </div>
         </div>
@@ -586,10 +585,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     }
     return (
       <div>
-        <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
-          {t.inTransit} · {days}d
-        </div>
-        <div className="text-[12px] text-[var(--faint)]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-act-bg)] text-[var(--st-act-ink)] text-[12px] font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)] shrink-0" aria-hidden="true" />
+          <span>
+            {t.inTransit} · {days}d
+          </span>
+        </span>
+        <div className="text-[12px] text-[var(--faint)] mt-1">
           {formatShortDate(p.fechaPedido, lang)}
         </div>
       </div>
