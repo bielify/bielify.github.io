@@ -1452,10 +1452,6 @@ export default function App() {
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenMobile={() => setMobileMenuOpen(true)}
-          onHome={() => {
-            handleNavigate('inicio');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
           onOpenTour={() => setTourOpen(true)}
           lang={lang}
         />

@@ -8,7 +8,6 @@ interface TopBarProps {
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onOpenMobile: () => void;
-  onHome: () => void;
   onOpenTour?: () => void;
   lang: Lang;
 }
@@ -18,7 +17,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   searchQuery,
   onSearchChange,
   onOpenMobile,
-  onHome,
   onOpenTour,
   lang,
 }) => {
@@ -27,7 +25,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   return (
     <header className="sticky top-0 z-30 h-16 bg-[var(--surface)] border-b border-[var(--line)] no-print">
       <div className="h-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4 sm:gap-6">
-        {/* Zone 1: Contextual Breadcrumb */}
+        {/* Zone 1: Active Section Title */}
         <div className="flex items-center gap-3 min-w-0 shrink-0 lg:w-[220px]">
           <button
             type="button"
@@ -37,20 +35,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           >
             <Menu className="w-5 h-5" />
           </button>
-          <div className="flex items-center gap-2 text-[14px] whitespace-nowrap">
-            <button
-              type="button"
-              onClick={onHome}
-              title={lang === 'en' ? 'Go to Home' : 'Ir a Inicio'}
-              className="hidden sm:inline font-normal uppercase text-[13.5px] tracking-[0.04em] text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
-            >
-              BIELIFY
-            </button>
-            <span className="hidden sm:inline text-[var(--faint)]" aria-hidden="true">
-              /
-            </span>
-            <span className="font-semibold text-[var(--ink)]">{t.nav[active]}</span>
-          </div>
+          <span className="text-[14px] font-semibold text-[var(--ink)] whitespace-nowrap">
+            {t.nav[active]}
+          </span>
         </div>
 
         {/* Zone 2: Global Workshop Search */}

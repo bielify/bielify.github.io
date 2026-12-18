@@ -143,8 +143,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const content = (
-    <div className="flex flex-col h-full bg-[var(--surface)] border-r border-[var(--line)]">
-      {/* Brand Header */}
+    <div className="flex flex-col h-full bg-[var(--surface)]">
+      {/* Brand Header (flows seamlessly into the top bar with no vertical divider) */}
       <div className="h-16 px-5 flex items-center justify-between border-b border-[var(--line)] shrink-0">
         <button
           type="button"
@@ -173,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Navigation Groups */}
       <nav
-        className="flex-1 overflow-y-auto px-3 py-5 space-y-6"
+        className="flex-1 overflow-y-auto px-3 py-5 space-y-6 border-r border-[var(--line)]"
         aria-label={lang === 'en' ? 'Main navigation' : 'Navegación principal'}
       >
         <div>
@@ -208,7 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* Footer: Plan Switcher, Landing Link, Palette Preview + Active Operator */}
-      <div className="p-3 border-t border-[var(--line)] space-y-1 shrink-0">
+      <div className="p-3 border-t border-r border-[var(--line)] space-y-1 shrink-0">
         <button
           type="button"
           onClick={() => {
