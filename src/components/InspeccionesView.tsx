@@ -38,7 +38,7 @@ import {
 } from '../types/bielify';
 import { compressIntakePhoto, formatZoneLabel, normalizePlate } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
-import { InlineTipView } from '../tipkit';
+import { FrictionNudgeCard, InlineTipView, SourceProofHint } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
 import { Matricula } from './Matricula';
 import { SupplierAutocomplete } from './SupplierAutocomplete';
@@ -322,6 +322,19 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
     { id: 'hechas', label: lang === 'en' ? 'Completed' : 'Completadas', count: counts.hechas },
   ];
 
+  // Lovable-style (#07) restrained blocker: at most ONE urgent nudge for a vehicle missing supplier quotes
+  const urgentMissingQuote = useMemo(() => {
+    for (const insp of inspecciones) {
+      const unquoted = insp.piezas.filter(
+        (p) => p.estado === 'pendiente' && p.precios.length === 0
+      );
+      if (unquoted.length > 0) {
+        return { insp, unquotedCount: unquoted.length, firstPart: unquoted[0] };
+      }
+    }
+    return null;
+  }, [inspecciones]);
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Cabecera común: título; debajo pestañas + importar PDF a la izquierda y «Nueva inspección» a la derecha */}
@@ -367,11 +380,49 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
         }
       />
 
+      {urgentMissingQuote && (
+        <FrictionNudgeCard
+          nudgeKey={`missing-quote:${urgentMissingQuote.insp.id}:${urgentMissingQuote.firstPart.id}`}
+          plate={urgentMissingQuote.insp.matricula}
+          badge={
+            lang === 'en'
+              ? `${urgentMissingQuote.unquotedCount} missing price`
+              : `${urgentMissingQuote.unquotedCount} sin precio`
+          }
+          message={
+            lang === 'en' ? (
+              <>
+                <strong className="text-[var(--ink)]">{urgentMissingQuote.firstPart.nombre}</strong>{' '}
+                still has no supplier quote and is holding up the order for{' '}
+                {urgentMissingQuote.insp.marca}.
+              </>
+            ) : (
+              <>
+                <strong className="text-[var(--ink)]">{urgentMissingQuote.firstPart.nombre}</strong>{' '}
+                sigue sin precio de recambista y frena el pedido de {urgentMissingQuote.insp.marca}.
+              </>
+            )
+          }
+          primaryLabel={lang === 'en' ? 'Add quote' : 'Añadir precio'}
+          onPrimary={() => {
+            setExpandedIds((prev) => {
+              const next = new Set(prev);
+              next.add(urgentMissingQuote.insp.id);
+              return next;
+            });
+            setQuoteTarget({
+              inspId: urgentMissingQuote.insp.id,
+              piezaId: urgentMissingQuote.firstPart.id,
+            });
+          }}
+        />
+      )}
+
       <InlineTipView tipId="inspecciones.pdf_import" onAction={onOpenImportPdf} />
       <InlineTipView tipId="inspecciones.compare_quotes" />
 
       {/* Date-Grouped Inspections List (consistent with Pedidos) */}
-      <section className="tarjeta group overflow-hidden">
+      <section className="tarjeta group">
         {filtered.length === 0 ? (
           <div className="px-6 py-12 text-center max-w-md mx-auto">
             <h3 className="text-[16px] font-semibold text-[var(--ink)]">
@@ -695,10 +746,40 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                         )}
                                         {typeof pz.precioPerito === 'number' &&
                                           pz.precioPerito > 0 && (
-                                            <span className="font-data text-[11px] text-[var(--ink-secondary)] tabular">
-                                              {pz.referencia ? '· ' : ''}
-                                              {lang === 'en' ? 'Adjuster' : 'Perito'}:{' '}
-                                              {formatEur(pz.precioPerito)} {t.base}
+                                            <span className="font-data text-[11px] text-[var(--ink-secondary)] tabular inline-flex items-center gap-1">
+                                              {pz.referencia ? <span>·</span> : null}
+                                              <SourceProofHint
+                                                sourceTitle={[
+                                                  insp.seguro?.plataforma ||
+                                                    insp.seguro?.compania ||
+                                                    (lang === 'en'
+                                                      ? 'Appraisal reference'
+                                                      : 'Referencia de peritación'),
+                                                  insp.seguro?.numeroSiniestro
+                                                    ? `${lang === 'en' ? 'Claim' : 'Sin.'} ${insp.seguro.numeroSiniestro}`
+                                                    : null,
+                                                ]
+                                                  .filter(Boolean)
+                                                  .join(' · ')}
+                                                proofText={
+                                                  lang === 'en'
+                                                    ? `Adjuster base figure: ${formatEur(pz.precioPerito)} (excl. VAT) · ${formatEur(withVat(pz.precioPerito))} incl. 21% VAT. Kept separate from your supplier quotes.`
+                                                    : `Valoración base del perito: ${formatEur(pz.precioPerito)} (sin IVA) · ${formatEur(withVat(pz.precioPerito))} con IVA 21 %. Se mantiene aparte de tus precios de recambista.`
+                                                }
+                                                meta={
+                                                  [
+                                                    insp.seguro?.perito
+                                                      ? `${lang === 'en' ? 'Adjuster' : 'Perito'}: ${insp.seguro.perito}`
+                                                      : null,
+                                                    insp.seguro?.archivoNombre || null,
+                                                  ]
+                                                    .filter(Boolean)
+                                                    .join(' · ') || undefined
+                                                }
+                                              >
+                                                {lang === 'en' ? 'Adjuster' : 'Perito'}:{' '}
+                                                {formatEur(pz.precioPerito)} {t.base}
+                                              </SourceProofHint>
                                             </span>
                                           )}
                                         {isOrdered && (

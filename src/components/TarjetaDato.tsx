@@ -1,13 +1,12 @@
 import React from 'react';
-import { HelpCircle, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { formatEur } from '../data/seedData';
-import { useShowHints } from './HintTooltip';
+import { useOptionalTipKit } from '../tipkit';
 
 // ============================================================
 //  Tarjeta de cifra (resúmenes de Inicio, Pedidos y Análisis).
-//  Misma letra y tamaños que el resto de datos de la app; la
-//  tarjeta usa el estilo común (.tarjeta: 16 px y sombra suave)
-//  y muestra su pista completa en el pie sin recortar texto.
+//  Limpia en reposo; al pasar el cursor revela un pequeño
+//  detalle flotante estilo Granola (#02) sin ocupar espacio fijo.
 // ============================================================
 
 export type TonoDato = 'normal' | 'retraso' | 'ok';
@@ -27,7 +26,7 @@ interface TarjetaDatoProps {
   /** Unidad pequeña detrás de la cifra (p. ej. «piezas»). */
   unidad?: React.ReactNode;
   nota?: React.ReactNode;
-  /** Pista contextual completa en el pie de la tarjeta (se ilumina al pasar el cursor). */
+  /** Detalle contextual revelado solo al pasar el cursor sobre la tarjeta (estilo Granola). */
   pista?: string;
   tono?: TonoDato;
   onClick?: () => void;
@@ -43,8 +42,8 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
   tono = 'normal',
   onClick,
 }) => {
-  const showHints = useShowHints();
-  const visiblePista = showHints ? pista : undefined;
+  const tipkit = useOptionalTipKit();
+  const visiblePista = !tipkit || tipkit.enabled ? pista : undefined;
 
   const contenido = (
     <>
@@ -52,8 +51,8 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
         <div className="flex items-center justify-between gap-2">
           <div className="text-[13px] text-[var(--muted)] font-medium truncate">{etiqueta}</div>
           {visiblePista && (
-            <HelpCircle
-              className="w-3.5 h-3.5 text-[var(--faint)] group-hover:text-[var(--accent)] transition-colors shrink-0"
+            <Info
+              className="w-3.5 h-3.5 text-[var(--accent)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 shrink-0"
               aria-hidden="true"
             />
           )}
@@ -70,19 +69,19 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
       </div>
 
       {visiblePista && (
-        <div
+        <span
           role="note"
-          className="px-4 sm:px-5 py-2 border-t border-[var(--line-soft)] bg-[var(--surface-subtle)]/40 group-hover:bg-[var(--accent-soft)]/70 group-focus-visible:bg-[var(--accent-soft)]/70 flex items-start gap-1.5 text-[11.5px] leading-snug text-[var(--faint)] group-hover:text-[var(--accent-ink)] group-focus-visible:text-[var(--accent-ink)] transition-colors duration-200 whitespace-normal"
+          className="no-print pointer-events-none absolute left-2 right-2 top-full mt-2 z-30 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_12px_28px_rgba(13,15,18,0.14)] px-3 py-2.5 flex items-start gap-2 text-[12px] leading-snug text-[var(--ink-secondary)] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150 whitespace-normal"
         >
-          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--faint)] group-hover:text-[var(--accent)] group-focus-visible:text-[var(--accent)] transition-colors duration-200" />
+          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" aria-hidden="true" />
           <span>{visiblePista}</span>
-        </div>
+        </span>
       )}
     </>
   );
 
   const clase =
-    'tarjeta group relative overflow-hidden min-w-0 text-left flex flex-col justify-between';
+    'tarjeta group relative min-w-0 text-left flex flex-col justify-between';
 
   return onClick ? (
     <button

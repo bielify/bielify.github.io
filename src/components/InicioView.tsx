@@ -11,8 +11,6 @@ import {
   ChevronRight,
   ClipboardCheck,
   Clock,
-  Eye,
-  EyeOff,
   HelpCircle,
   KeyRound,
   MapPin,
@@ -49,7 +47,7 @@ import {
 } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
-import { InlineTipView, useOptionalTipKit } from '../tipkit';
+import { ContainerHoverInfo, InlineTipView, useOptionalTipKit } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
 import { Matricula } from './Matricula';
 
@@ -71,8 +69,6 @@ interface InicioViewProps {
   onClearDemo?: () => void;
   onOpenTour?: () => void;
   cloudSynced?: boolean;
-  showHints?: boolean;
-  onToggleHints?: () => void;
 }
 
 interface VehiclePipeline {
@@ -119,8 +115,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
   onClearDemo,
   onOpenTour,
   cloudSynced = false,
-  showHints = true,
-  onToggleHints,
 }) => {
   const t = COPY[lang];
   const tipkit = useOptionalTipKit();
@@ -588,45 +582,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
     },
   ];
 
-  const hintsToggleBtn = onToggleHints ? (
-    <button
-      type="button"
-      onClick={onToggleHints}
-      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-      title={
-        showHints
-          ? lang === 'en'
-            ? 'Hide card hints across the app'
-            : 'Ocultar los consejos de ayuda en toda la app'
-          : lang === 'en'
-          ? 'Show card hints across the app'
-          : 'Mostrar los consejos de ayuda en toda la app'
-      }
-    >
-      {showHints ? (
-        <EyeOff className="w-3.5 h-3.5 text-[var(--muted)]" />
-      ) : (
-        <Eye className="w-3.5 h-3.5 text-[var(--accent)]" />
-      )}
-      <span>
-        {showHints
-          ? lang === 'en'
-            ? 'Hide hints'
-            : 'Ocultar consejos'
-          : lang === 'en'
-          ? 'Show hints'
-          : 'Mostrar consejos'}
-      </span>
-    </button>
-  ) : null;
-
   if (isEmptyWorkshop && !q) {
     return (
       <div className="space-y-6 animate-fade-in">
         <CabeceraPagina
           titulo={todayFormatted}
           descripcion={t.greeting}
-          accionesExtra={hintsToggleBtn}
           accion={{
             etiqueta: t.cta.inicio,
             onClick: onNewInspection,
@@ -765,7 +726,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
       <CabeceraPagina
         titulo={todayFormatted}
         descripcion={t.greeting}
-        accionesExtra={hintsToggleBtn}
         accion={{
           etiqueta: t.cta.inicio,
           onClick: onNewInspection,
@@ -926,17 +886,19 @@ export const InicioView: React.FC<InicioViewProps> = ({
               attentionItems.length - visibleAttention.length
             );
             return (
-              <section className="tarjeta group overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setAttentionCollapsed((v) => !v)}
-                  aria-expanded={!attentionCollapsed}
-                  className={`w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] ${
-                    attentionCollapsed ? '' : 'border-b border-[var(--line)]'
+              <section className="tarjeta group">
+                <div
+                  className={`px-5 py-3.5 flex items-center justify-between gap-3 rounded-t-[16px] ${
+                    attentionCollapsed ? 'rounded-b-[16px]' : 'border-b border-[var(--line)]'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-[var(--muted)] shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setAttentionCollapsed((v) => !v)}
+                    aria-expanded={!attentionCollapsed}
+                    className="flex items-center gap-2.5 text-left min-w-0 flex-1 py-0.5 cursor-pointer group/hdr focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:rounded-md"
+                  >
+                    <span className="text-[var(--muted)] group-hover/hdr:text-[var(--ink)] transition-colors shrink-0">
                       {attentionCollapsed ? (
                         <ChevronRight className="w-4 h-4" />
                       ) : (
@@ -946,12 +908,24 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
                       {t.attention}
                     </h2>
-                  </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <span className="font-data text-[12px] text-[var(--muted)] tabular">
+                    <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
                       {attentionItems.length}
                     </span>
-                    <span className="text-[12px] font-medium text-[var(--muted)]">
+                  </button>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <ContainerHoverInfo
+                      title={lang === 'en' ? 'Action queue' : 'Cola de atención'}
+                      text={
+                        lang === 'en'
+                          ? 'Click any row to jump directly to quoting, ordering, or claiming an overdue part.'
+                          : 'Pulsa cualquier fila para ir directo a pedir precio, confirmar pedido o reclamar un retraso.'
+                      }
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setAttentionCollapsed((v) => !v)}
+                      className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap"
+                    >
                       {attentionCollapsed
                         ? lang === 'en'
                           ? 'Expand'
@@ -959,9 +933,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         : lang === 'en'
                         ? 'Collapse'
                         : 'Contraer'}
-                    </span>
+                    </button>
                   </div>
-                </button>
+                </div>
 
                 {!attentionCollapsed && (
                   <>
@@ -1057,10 +1031,10 @@ export const InicioView: React.FC<InicioViewProps> = ({
             );
 
             return (
-              <section className="tarjeta group overflow-hidden">
+              <section className="tarjeta group">
                 <div
-                  className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 ${
-                    vehiclesCollapsed ? '' : 'border-b border-[var(--line)]'
+                  className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 rounded-t-[16px] ${
+                    vehiclesCollapsed ? 'rounded-b-[16px]' : 'border-b border-[var(--line)]'
                   }`}
                 >
                   <button
@@ -1085,6 +1059,14 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   </button>
 
                   <div className="flex items-center gap-2.5 shrink-0">
+                    <ContainerHoverInfo
+                      title={lang === 'en' ? 'Unified vehicle dossier' : 'Ficha completa del coche'}
+                      text={
+                        lang === 'en'
+                          ? 'Click any row to open bay location, key tag, client WhatsApp templates, and CSV export.'
+                          : 'Pulsa cualquier coche para abrir ubicación, llave, WhatsApp al cliente y exportación CSV.'
+                      }
+                    />
                     {!vehiclesCollapsed && vehicles.length > 1 && (
                       <DateSortToggle
                         order={vehiclesSortOrder}
@@ -1279,11 +1261,21 @@ export const InicioView: React.FC<InicioViewProps> = ({
         {/* Right Secondary Column (4 cols) */}
         <aside className="lg:col-span-4 space-y-6 min-w-0">
           {/* Upcoming Schedule */}
-          <section className="tarjeta group overflow-hidden">
+          <section className="tarjeta group">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Upcoming schedule' : 'Próximas citas'}
-              </h2>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
+                  {lang === 'en' ? 'Upcoming schedule' : 'Próximas citas'}
+                </h2>
+                <ContainerHoverInfo
+                  align="left"
+                  text={
+                    lang === 'en'
+                      ? 'Click any appointment to reschedule or turn it into an inspection on arrival.'
+                      : 'Pulsa una cita para editarla o convertirla en inspección cuando llegue el coche.'
+                  }
+                />
+              </div>
               <button
                 type="button"
                 onClick={() => onNavigate('calendario')}
@@ -1331,11 +1323,21 @@ export const InicioView: React.FC<InicioViewProps> = ({
           </section>
 
           {/* Active Bodywork Summary */}
-          <section className="tarjeta group overflow-hidden">
+          <section className="tarjeta group">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Active bodywork' : 'Chapa y pintura'}
-              </h2>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
+                  {lang === 'en' ? 'Active bodywork' : 'Chapa y pintura'}
+                </h2>
+                <ContainerHoverInfo
+                  align="left"
+                  text={
+                    lang === 'en'
+                      ? 'Blend-only panels count as 0.5. Click any car to open or print its 1-page A4 sheet.'
+                      : 'Los difuminados cuentan como 0,5 pieza. Pulsa un coche para abrir o imprimir su hoja A4.'
+                  }
+                />
+              </div>
               <button
                 type="button"
                 onClick={() => onNavigate('trabajos')}
@@ -1389,11 +1391,21 @@ export const InicioView: React.FC<InicioViewProps> = ({
           </section>
 
           {/* Recent Activity Feed */}
-          <section className="tarjeta group overflow-hidden">
+          <section className="tarjeta group">
             <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {t.recentActivity}
-              </h2>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
+                  {t.recentActivity}
+                </h2>
+                <ContainerHoverInfo
+                  align="left"
+                  text={
+                    lang === 'en'
+                      ? 'Latest inspections, orders, and bay updates. Click any item to jump straight to that car.'
+                      : 'Últimas inspecciones, pedidos y hojas. Pulsa cualquier movimiento para ir directo al coche.'
+                  }
+                />
+              </div>
               <Clock className="w-4 h-4 text-[var(--faint)]" aria-hidden="true" />
             </div>
             <div className="divide-y divide-[var(--line-soft)]">

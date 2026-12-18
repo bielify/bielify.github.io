@@ -29,6 +29,9 @@ interface AjustesViewProps {
   showHints?: boolean;
   onChangeShowHints?: (show: boolean) => void;
   onResetTips?: () => void;
+  showUrgentAlerts?: boolean;
+  onChangeShowUrgentAlerts?: (show: boolean) => void;
+  onClearSnoozes?: () => void;
 }
 
 export const AjustesView: React.FC<AjustesViewProps> = ({
@@ -45,6 +48,9 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   showHints = true,
   onChangeShowHints,
   onResetTips,
+  showUrgentAlerts = true,
+  onChangeShowUrgentAlerts,
+  onClearSnoozes,
 }) => {
   const t = COPY[lang];
   const tipkit = useOptionalTipKit();
@@ -146,18 +152,18 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
           <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0 flex-1">
               <div className="text-[14px] font-medium text-[var(--ink)]">
-                {lang === 'en' ? 'Contextual tips' : 'Consejos contextuales'}
+                {lang === 'en' ? 'Help & learning tips' : 'Consejos de ayuda'}
               </div>
               <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en'
-                  ? 'Show inline tips that disappear automatically once you use each feature.'
-                  : 'Muestra consejos integrados que desaparecen automáticamente al usar cada función.'}
+                  ? 'Inline onboarding tips that auto-retire once used, plus hover details on cards and appraisals. Turn off anytime once you know the app.'
+                  : 'Consejos integrados que desaparecen al usarlos y detalles al pasar el cursor sobre tarjetas y peritaciones. Desactívalos cuando ya domines la app.'}
               </div>
               {tipkit && tipkit.stats.learnedOrDismissed > 0 && (
                 <div className="text-[12px] text-[var(--faint)] mt-1">
                   {lang === 'en'
-                    ? `${tipkit.stats.learnedOrDismissed} of ${tipkit.stats.total} tips completed or dismissed`
-                    : `${tipkit.stats.learnedOrDismissed} de ${tipkit.stats.total} consejos vistos o descartados`}
+                    ? `${tipkit.stats.learnedOrDismissed} of ${tipkit.stats.total} tips completed`
+                    : `${tipkit.stats.learnedOrDismissed} de ${tipkit.stats.total} consejos vistos`}
                 </div>
               )}
             </div>
@@ -166,7 +172,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    tipkit.resetDatastore();
+                    tipkit.resetTips();
                     onResetTips?.();
                   }}
                   className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
@@ -192,6 +198,67 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                   onClick={() => onChangeShowHints(false)}
                   className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
                     !showHints
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {lang === 'en' ? 'Off' : 'Desactivados'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {onChangeShowUrgentAlerts && (
+          <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <div className="text-[14px] font-medium text-[var(--ink)]">
+                {lang === 'en' ? 'Urgent operational alerts' : 'Avisos urgentes del taller'}
+              </div>
+              <div className="text-[12px] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'Single highlighted alert when a part is overdue (> 5 days) or a supplier quote is missing.'
+                  : 'Aviso destacado (máx. 1 por vista) cuando una pieza lleva retraso (> 5 días) o falta un precio de recambista.'}
+              </div>
+              {tipkit && tipkit.stats.activeSnoozes > 0 && (
+                <div className="text-[12px] text-[var(--faint)] mt-1">
+                  {lang === 'en'
+                    ? `${tipkit.stats.activeSnoozes} alert${tipkit.stats.activeSnoozes === 1 ? '' : 's'} snoozed for 48h`
+                    : `${tipkit.stats.activeSnoozes} aviso${tipkit.stats.activeSnoozes === 1 ? '' : 's'} pospuesto${tipkit.stats.activeSnoozes === 1 ? '' : 's'} 48 h`}
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {tipkit && tipkit.stats.activeSnoozes > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    tipkit.clearSnoozes();
+                    onClearSnoozes?.();
+                  }}
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Show again' : 'Reactivar'}</span>
+                </button>
+              )}
+              <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
+                <button
+                  type="button"
+                  onClick={() => onChangeShowUrgentAlerts(true)}
+                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                    showUrgentAlerts
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {lang === 'en' ? 'On' : 'Activados'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeShowUrgentAlerts(false)}
+                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                    !showUrgentAlerts
                       ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                       : 'text-[var(--muted)] hover:text-[var(--ink)]'
                   }`}

@@ -38,7 +38,7 @@ import {
   formatZoneLabel,
   normalizePlate,
 } from '../utils/companion';
-import { InlineTipView, useOptionalTipKit } from '../tipkit';
+import { FrictionNudgeCard, InlineTipView, useOptionalTipKit } from '../tipkit';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
@@ -1128,6 +1128,47 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           }
         />
       </RejillaDatos>
+
+      {(() => {
+        const overdue = pedidos
+          .filter((p) => p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5)
+          .sort((a, b) => daysSince(b.fechaPedido) - daysSince(a.fechaPedido));
+        const top = overdue[0];
+        if (!top) return null;
+        const waited = daysSince(top.fechaPedido);
+        const others = overdue.length - 1;
+        return (
+          <FrictionNudgeCard
+            nudgeKey={`late-order:${top.id}`}
+            plate={top.matricula}
+            badge={
+              lang === 'en'
+                ? `${waited}d in transit${others > 0 ? ` · +${others} more` : ''}`
+                : `${waited} días en camino${others > 0 ? ` · +${others} más` : ''}`
+            }
+            message={
+              lang === 'en' ? (
+                <>
+                  <strong className="text-[var(--ink)]">{top.proveedor}</strong> has exceeded 5 days
+                  on <em className="not-italic font-medium text-[var(--ink)]">{top.pieza}</em>.
+                  Want to follow up now?
+                </>
+              ) : (
+                <>
+                  <strong className="text-[var(--ink)]">{top.proveedor}</strong> supera los 5 días
+                  con <em className="not-italic font-medium text-[var(--ink)]">{top.pieza}</em>.
+                  ¿Quieres reclamar ahora?
+                </>
+              )
+            }
+            primaryLabel={lang === 'en' ? 'Claim via WhatsApp' : 'Reclamar por WhatsApp'}
+            onPrimary={() => {
+              tipkit?.invalidateTip('pedidos.receive_and_claim', 'actionPerformed');
+              setClaimOrder(top);
+            }}
+          />
+        );
+      })()}
 
       <InlineTipView tipId="pedidos.receive_and_claim" />
 
