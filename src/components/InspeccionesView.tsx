@@ -7,9 +7,7 @@ import {
   ChevronRight,
   Edit3,
   File as FileIcon,
-  FileUp,
   KeyRound,
-  Lock,
   MapPin,
   Plus,
   ShoppingCart,
@@ -35,7 +33,6 @@ import {
   Inspeccion,
   Lang,
   PiezaInspeccion,
-  PlanId,
   Proveedor,
   UbicacionVehiculo,
 } from '../types/bielify';
@@ -45,7 +42,7 @@ import { InlineTipView } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
 import { Matricula } from './Matricula';
 import { SupplierAutocomplete } from './SupplierAutocomplete';
-import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
+import { CabeceraPagina } from './CabeceraPagina';
 
 interface InspeccionesViewProps {
   inspecciones: Inspeccion[];
@@ -55,7 +52,6 @@ interface InspeccionesViewProps {
   focusedPlate?: string;
   density: DensityMode;
   lang: Lang;
-  plan: PlanId;
   onAddQuote: (inspId: string, piezaId: string, quote: Omit<CotizacionProveedor, 'id'>) => void;
   onOrderPart: (insp: Inspeccion, pieza: PiezaInspeccion, quote: CotizacionProveedor) => void;
   onAddPartToInsp: (
@@ -84,7 +80,6 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   focusedPlate,
   density,
   lang,
-  plan,
   onAddQuote,
   onOrderPart,
   onAddPartToInsp,
@@ -224,7 +219,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   };
 
   const isCompleted = (insp: Inspeccion) =>
-    insp.piezas.length > 0 && insp.piezas.every((p) => p.estado === 'pedido');
+    insp.piezas.length === 0 || insp.piezas.every((p) => p.estado === 'pedido');
 
   const counts = useMemo(() => {
     let activas = 0;
@@ -535,28 +530,43 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
                       <div className="hidden md:flex items-center gap-3 text-[12px]">
-                        {missingQuoteCount > 0 && (
-                          <span className="inline-flex items-center gap-1 font-medium text-[var(--st-warn)]">
-                            <Tag className="w-3.5 h-3.5" />
-                            {missingQuoteCount} {lang === 'en' ? 'no quote' : 'sin precio'}
+                        {insp.piezas.length === 0 ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] font-medium text-[var(--muted)]">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--muted)]" />
+                            {lang === 'en' ? 'No parts' : 'Sin piezas'}
                           </span>
-                        )}
-                        {readyCount > 0 && (
-                          <span className="inline-flex items-center gap-1 font-medium text-[var(--st-act)]">
-                            <ShoppingCart className="w-3.5 h-3.5" />
-                            {readyCount} {lang === 'en' ? 'ready' : 'por pedir'}
-                          </span>
-                        )}
-                        {missingQuoteCount === 0 && readyCount === 0 && (
-                          <span className="inline-flex items-center gap-1 font-medium text-[var(--st-ok)]">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            {lang === 'en' ? 'All ordered' : 'Todo pedido'}
-                          </span>
+                        ) : (
+                          <>
+                            {missingQuoteCount > 0 && (
+                              <span className="inline-flex items-center gap-1 font-medium text-[var(--st-warn)]">
+                                <Tag className="w-3.5 h-3.5" />
+                                {missingQuoteCount} {lang === 'en' ? 'no quote' : 'sin precio'}
+                              </span>
+                            )}
+                            {readyCount > 0 && (
+                              <span className="inline-flex items-center gap-1 font-medium text-[var(--st-act)]">
+                                <ShoppingCart className="w-3.5 h-3.5" />
+                                {readyCount} {lang === 'en' ? 'ready' : 'por pedir'}
+                              </span>
+                            )}
+                            {missingQuoteCount === 0 && readyCount === 0 && (
+                              <span className="inline-flex items-center gap-1 font-medium text-[var(--st-ok)]">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                {lang === 'en' ? 'All ordered' : 'Todo pedido'}
+                              </span>
+                            )}
+                          </>
                         )}
                       </div>
 
                       <div className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
-                        {orderedCount}/{insp.piezas.length}
+                        {insp.piezas.length === 0 ? (
+                          <span className="text-[var(--faint)] md:hidden">
+                            {lang === 'en' ? 'No parts' : 'Sin piezas'}
+                          </span>
+                        ) : (
+                          `${orderedCount}/${insp.piezas.length}`
+                        )}
                       </div>
 
                       <button
@@ -596,6 +606,16 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                   {/* Expanded Parts Breakdown (Unified 3-column quote comparison) */}
                   {isOpen && (
                     <div className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-4 py-4 space-y-3">
+                      {insp.piezas.length === 0 ? (
+                        <div className="px-4 py-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center gap-2.5 text-[13px] text-[var(--muted)]">
+                          <CheckCircle2 className="w-4 h-4 text-[var(--muted)] shrink-0" />
+                          <span>
+                            {lang === 'en'
+                              ? 'This vehicle has no parts to order — ordering steps are skipped. Add a part below if needed.'
+                              : 'Este coche no tiene piezas para pedir — se omiten los pasos de pedido. Puedes añadir una pieza abajo si hace falta.'}
+                          </span>
+                        </div>
+                      ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
                           <thead>
@@ -903,7 +923,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             <span className="text-[12px] font-semibold text-[var(--ink)]">
                                               {lang === 'en' ? 'Edit part & quotes' : 'Editar pieza y precios'}
                                             </span>
-                                            {!isOrdered && insp.piezas.length > 1 && (
+                                            {!isOrdered && (
                                               <button
                                                 type="button"
                                                 onClick={() => {
@@ -1226,6 +1246,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           </tbody>
                         </table>
                       </div>
+                      )}
 
                       {/* Intake Damage Photos Strip */}
                       {(onUpdateInspPhotos || (insp.fotos && insp.fotos.length > 0)) && (

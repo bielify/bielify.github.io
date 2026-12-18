@@ -95,11 +95,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
   ];
 
-  const themeLabels: Record<ThemeId, string> = {
-    stone: 'Warm Stone',
-    carbon: 'Garage Carbon',
-  };
-
   const renderNavItem = (item: {
     id: NavSection;
     label: string;

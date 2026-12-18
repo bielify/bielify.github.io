@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Car,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -11,7 +10,6 @@ import {
   ExternalLink,
   File as FileIcon,
   KeyRound,
-  List,
   MapPin,
   MessageSquare,
   Plus,
@@ -49,6 +47,7 @@ interface PedidosViewProps {
   pedidos: Pedido[];
   proveedores: Proveedor[];
   ubicaciones: Record<string, UbicacionVehiculo>;
+  vinByPlate?: Record<string, string>;
   searchQuery: string;
   density: DensityMode;
   lang: Lang;
@@ -61,7 +60,6 @@ interface PedidosViewProps {
 }
 
 type OrderFilter = 'pendientes' | 'retraso' | 'recibidos' | 'todos';
-type ViewMode = 'table' | 'vehicle';
 
 interface VehicleGroup {
   matricula: string;
@@ -108,6 +106,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   pedidos,
   proveedores,
   ubicaciones,
+  vinByPlate = {},
   searchQuery,
   density,
   lang,
@@ -121,7 +120,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const t = COPY[lang];
   const tipkit = useOptionalTipKit();
   const [filter, setFilter] = useState<OrderFilter>('pendientes');
-  const [viewMode] = useState<ViewMode>('vehicle');
 
   // Dedicated filter container state
   const [selectedPlate, setSelectedPlate] = useState<string>('');
@@ -133,6 +131,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const [monthOverrides, setMonthOverrides] = useState<Record<string, boolean>>({});
   const [expandedVehicles, setExpandedVehicles] = useState<Set<string>>(() => new Set());
   const [claimOrder, setClaimOrder] = useState<Pedido | null>(null);
+  const [waGroup, setWaGroup] = useState<VehicleGroup | null>(null);
+  const [waSupplier, setWaSupplier] = useState<string>('');
+  const [waOnlySupplierParts, setWaOnlySupplierParts] = useState<boolean>(false);
+  const [waIncludeRefs, setWaIncludeRefs] = useState<boolean>(true);
+  const [waIncludeVin, setWaIncludeVin] = useState<boolean>(true);
+  const [waVin, setWaVin] = useState<string>('');
+  const [waMessageEdited, setWaMessageEdited] = useState<string | null>(null);
 
   const q = searchQuery.trim().toLowerCase();
 
@@ -408,7 +413,72 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           p.marca
         } (${p.matricula}). ¿Nos confirmáis fecha de entrega?`;
 
-  const rowPy = density === 'compact' ? 'py-2.5' : 'py-3.5';
+  const openWaOrderModal = (grp: VehicleGroup) => {
+    const firstSupplier = grp.orders[0]?.proveedor || proveedores[0]?.nombre || '';
+    const uniqueSupCount = new Set(grp.orders.map((o) => o.proveedor)).size;
+    const foundVin = vinByPlate[normalizePlate(grp.matricula)] || '';
+    setWaGroup(grp);
+    setWaSupplier(firstSupplier);
+    setWaOnlySupplierParts(uniqueSupCount > 1);
+    setWaIncludeRefs(grp.orders.some((o) => Boolean(o.referencia?.trim())));
+    setWaIncludeVin(Boolean(foundVin));
+    setWaVin(foundVin);
+    setWaMessageEdited(null);
+  };
+
+  const waTargetOrders = useMemo(() => {
+    if (!waGroup) return [];
+    if (!waOnlySupplierParts || !waSupplier) return waGroup.orders;
+    const matches = waGroup.orders.filter(
+      (o) => o.proveedor.toLowerCase() === waSupplier.toLowerCase()
+    );
+    return matches.length > 0 ? matches : waGroup.orders;
+  }, [waGroup, waOnlySupplierParts, waSupplier]);
+
+  const generatedWaOrderMessage = useMemo(() => {
+    if (!waGroup) return '';
+    const sup = waSupplier.trim();
+    const greet =
+      lang === 'en'
+        ? sup
+          ? `Hello ${sup},`
+          : 'Hello,'
+        : sup
+        ? `Hola ${sup},`
+        : 'Hola,';
+    const plate = normalizePlate(waGroup.matricula);
+    const carLabel = waGroup.marca ? `${waGroup.marca} (${plate})` : plate;
+    const header =
+      lang === 'en'
+        ? `${greet} for this car ${carLabel} I need:`
+        : `${greet} para este coche ${carLabel} necesito:`;
+    const partLines = waTargetOrders.map((o) => {
+      const refTxt =
+        waIncludeRefs && o.referencia?.trim() ? ` (Ref. ${o.referencia.trim()})` : '';
+      return `- ${o.pieza}${refTxt}`;
+    });
+    const cleanVin = waVin.trim().toUpperCase();
+    const lines = [header, ...partLines];
+    if (waIncludeVin && cleanVin) {
+      lines.push(
+        lang === 'en' ? `VIN: ${cleanVin}` : `Bastidor (VIN): ${cleanVin}`
+      );
+    }
+    return lines.join('\n');
+  }, [waGroup, waSupplier, waTargetOrders, waIncludeRefs, waIncludeVin, waVin, lang]);
+
+  const finalWaOrderMessage = waMessageEdited ?? generatedWaOrderMessage;
+
+  const waSupplierOptions = useMemo(() => {
+    const set = new Set<string>();
+    waGroup?.orders.forEach((o) => {
+      if (o.proveedor.trim()) set.add(o.proveedor.trim());
+    });
+    proveedores.forEach((pr) => {
+      if (pr.nombre.trim()) set.add(pr.nombre.trim());
+    });
+    return [...set];
+  }, [waGroup, proveedores]);
 
   const filterButtons: { id: OrderFilter; label: string; count: number }[] = [
     {
@@ -542,92 +612,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     );
   };
 
-  const renderFlatTable = (orders: Pedido[]) => (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse">
-        <thead>
-          <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
-            <th className="py-2.5 pl-5 pr-3 font-medium">
-              {lang === 'en' ? 'Vehicle' : 'Vehículo'}
-            </th>
-            <th className="py-2.5 px-3 font-medium">
-              {lang === 'en' ? 'Part & Supplier' : 'Pieza y proveedor'}
-            </th>
-            <th className="py-2.5 px-3 font-medium">
-              {lang === 'en' ? 'Status' : 'Estado'}
-            </th>
-            <th className="py-2.5 px-3 font-medium text-left">
-              {lang === 'en' ? 'Net' : 'Neto'}
-            </th>
-            <th className="py-2.5 px-3 font-medium text-left">
-              {lang === 'en' ? 'Incl. VAT' : 'Con IVA'}
-            </th>
-            <th className="py-2.5 pl-3 pr-5 font-medium text-right">
-              {lang === 'en' ? 'Actions' : 'Acciones'}
-            </th>
-          </tr>
-        </thead>
-        {agruparPorDia(orders, refDateOf).map(({ dia, items }) => (
-        <tbody key={dia} className="divide-y divide-[var(--line-soft)] border-t border-[var(--line-soft)]">
-          <tr className="bg-[var(--surface)]">
-            <th colSpan={6} scope="rowgroup" className="py-3 pl-5 pr-5 text-left font-normal">
-              {renderCabeceraDia(dia, items)}
-            </th>
-          </tr>
-          {items.map((p) => {
-            const net = netPrice(p.precio, p.descuento);
-            const vat = withVat(net);
-            return (
-              <tr key={p.id} className="hover:bg-[var(--surface-hover)] transition-colors">
-                <td className={`${rowPy} pl-5 pr-3 align-middle whitespace-nowrap`}>
-                  <Matricula valor={p.matricula} tamano="md" />
-                  <div className="mt-1.5 text-[12px] text-[var(--muted)] truncate max-w-[160px]">
-                    {p.marca}
-                  </div>
-                </td>
-                <td className={`${rowPy} px-3 align-middle`}>
-                  <div className="text-[14px] font-medium text-[var(--ink)]">{p.pieza}</div>
-                  <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-1.5 flex-wrap">
-                    <span>{p.proveedor}</span>
-                    {p.referencia && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-data text-[11px]">{p.referencia}</span>
-                      </>
-                    )}
-                    {p.descuento > 0 && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-data text-[11px]">-{formatPct(p.descuento, lang)}</span>
-                      </>
-                    )}
-                  </div>
-                </td>
-                <td className={`${rowPy} px-3 align-middle whitespace-nowrap`}>
-                  {renderStatusCell(p)}
-                </td>
-                <td className={`${rowPy} px-3 align-middle text-left whitespace-nowrap`}>
-                  <span className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
-                    {formatEur(net)}
-                  </span>
-                </td>
-                <td className={`${rowPy} px-3 align-middle text-left whitespace-nowrap`}>
-                  <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
-                    {formatEur(vat)}
-                  </span>
-                </td>
-                <td className={`${rowPy} pl-3 pr-5 align-middle text-right whitespace-nowrap`}>
-                  {renderOrderActions(p)}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-        ))}
-      </table>
-    </div>
-  );
-
   const renderGroupedByVehicle = (orders: Pedido[], scopeKey: string) => {
     const groups = groupOrdersByVehicle(orders);
     const ultimaFecha = (g: VehicleGroup) =>
@@ -754,10 +738,27 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
+                      openWaOrderModal(grp);
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
+                    title={
+                      lang === 'en'
+                        ? 'Copy parts order for WhatsApp'
+                        : 'Copiar pedido de piezas para WhatsApp'
+                    }
+                  >
+                    <MessageSquare className="w-3 h-3 text-[var(--accent)]" />
+                    <span className="hidden sm:inline">WhatsApp</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       onOpenVehicle(grp.matricula);
                     }}
                     onKeyDown={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
                     title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
                   >
                     <FileIcon className="w-3 h-3 text-[var(--accent)]" />
@@ -1231,9 +1232,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
                 {open && (
                   <div className="border-t border-[var(--line)]">
-                    {viewMode === 'table'
-                      ? renderFlatTable(bucket.orders)
-                      : renderGroupedByVehicle(bucket.orders, bucket.key)}
+                    {renderGroupedByVehicle(bucket.orders, bucket.key)}
                   </div>
                 )}
               </section>
@@ -1242,9 +1241,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         </div>
       ) : (
         <section className="tarjeta group overflow-hidden">
-          {viewMode === 'table'
-            ? renderFlatTable(filtered)
-            : renderGroupedByVehicle(filtered, filter)}
+          {renderGroupedByVehicle(filtered, filter)}
         </section>
       )}
 
@@ -1304,6 +1301,189 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   href={buildWhatsAppUrl(
                     supplierPhone(claimOrder.proveedor),
                     claimMessage(claimOrder)
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Open WhatsApp' : 'Abrir WhatsApp'}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Supplier Order WhatsApp Copy-Paste Modal */}
+      {waGroup && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45"
+          onClick={() => setWaGroup(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg tarjeta overflow-hidden animate-fade-in"
+          >
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-[16px] font-semibold text-[var(--ink)]">
+                  {lang === 'en' ? 'Order parts via WhatsApp' : 'Pedir piezas por WhatsApp'}
+                </h3>
+                <div className="mt-0.5 text-[12px] text-[var(--muted)] truncate">
+                  {waGroup.marca} · {normalizePlate(waGroup.matricula)} · {waTargetOrders.length}{' '}
+                  {lang === 'en'
+                    ? waTargetOrders.length === 1
+                      ? 'part'
+                      : 'parts'
+                    : waTargetOrders.length === 1
+                    ? 'pieza'
+                    : 'piezas'}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setWaGroup(null)}
+                className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="text-[12px] font-medium text-[var(--muted)] space-y-1">
+                  <span>{lang === 'en' ? 'Supplier' : 'Proveedor'}</span>
+                  <select
+                    value={waSupplier}
+                    onChange={(e) => {
+                      setWaSupplier(e.target.value);
+                      setWaMessageEdited(null);
+                    }}
+                    className="w-full h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                  >
+                    {waSupplierOptions.map((sup) => (
+                      <option key={sup} value={sup}>
+                        {sup}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="text-[12px] font-medium text-[var(--muted)] space-y-1">
+                  <span>{lang === 'en' ? 'VIN (optional)' : 'Bastidor / VIN (opcional)'}</span>
+                  <input
+                    type="text"
+                    value={waVin}
+                    onChange={(e) => {
+                      const val = e.target.value.toUpperCase();
+                      setWaVin(val);
+                      if (val.trim()) setWaIncludeVin(true);
+                      setWaMessageEdited(null);
+                    }}
+                    placeholder="VSSZZZ..."
+                    className="w-full h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                  />
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-[var(--ink-secondary)]">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={waIncludeRefs}
+                    onChange={(e) => {
+                      setWaIncludeRefs(e.target.checked);
+                      setWaMessageEdited(null);
+                    }}
+                    className="rounded border-[var(--field-border)] accent-[var(--brand)] cursor-pointer"
+                  />
+                  <span>{lang === 'en' ? 'Include references' : 'Incluir referencias'}</span>
+                </label>
+
+                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={waIncludeVin}
+                    onChange={(e) => {
+                      setWaIncludeVin(e.target.checked);
+                      setWaMessageEdited(null);
+                    }}
+                    className="rounded border-[var(--field-border)] accent-[var(--brand)] cursor-pointer"
+                  />
+                  <span>{lang === 'en' ? 'Include VIN' : 'Incluir bastidor (VIN)'}</span>
+                </label>
+
+                {new Set(waGroup.orders.map((o) => o.proveedor)).size > 1 && (
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={waOnlySupplierParts}
+                      onChange={(e) => {
+                        setWaOnlySupplierParts(e.target.checked);
+                        setWaMessageEdited(null);
+                      }}
+                      className="rounded border-[var(--field-border)] accent-[var(--brand)] cursor-pointer"
+                    />
+                    <span>
+                      {lang === 'en'
+                        ? "Only this supplier's parts"
+                        : 'Solo piezas de este proveedor'}
+                    </span>
+                  </label>
+                )}
+              </div>
+
+              <label className="block space-y-1.5">
+                <div className="flex items-center justify-between text-[12px] font-medium text-[var(--muted)]">
+                  <span>{lang === 'en' ? 'Message to copy / send' : 'Mensaje listo para copiar / enviar'}</span>
+                  {waMessageEdited !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setWaMessageEdited(null)}
+                      className="text-[11.5px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+                    >
+                      {lang === 'en' ? 'Reset' : 'Restablecer'}
+                    </button>
+                  )}
+                </div>
+                <textarea
+                  rows={Math.min(10, Math.max(4, finalWaOrderMessage.split('\n').length + 1))}
+                  value={finalWaOrderMessage}
+                  onChange={(e) => setWaMessageEdited(e.target.value)}
+                  className="w-full p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] text-[13px] text-[var(--ink)] leading-relaxed resize-y focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+                />
+              </label>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setWaGroup(null)}
+                  className="px-3.5 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  {lang === 'en' ? 'Close' : 'Cerrar'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(finalWaOrderMessage);
+                    onToast(
+                      lang === 'en'
+                        ? 'Order message copied for WhatsApp.'
+                        : 'Mensaje de pedido copiado para WhatsApp.'
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Copy message' : 'Copiar mensaje'}</span>
+                </button>
+                <a
+                  href={buildWhatsAppUrl(
+                    supplierPhone(waSupplier),
+                    finalWaOrderMessage
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

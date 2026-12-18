@@ -726,7 +726,7 @@ export default function App() {
 
   const counts = useMemo(() => {
     const activeInsp = inspecciones.filter(
-      (i) => !(i.piezas.length > 0 && i.piezas.every((p) => p.estado === 'pedido'))
+      (i) => i.piezas.length > 0 && !i.piezas.every((p) => p.estado === 'pedido')
     ).length;
     const pendingPed = pedidos.filter((p) => p.estado === 'pedido');
     const latePed = pendingPed.filter((p) => daysSince(p.fechaPedido) >= 5).length;
@@ -738,6 +738,17 @@ export default function App() {
       trabajosAbiertos: openTrab,
     };
   }, [inspecciones, pedidos, hojas]);
+
+  const vinByPlate = useMemo(() => {
+    const map: Record<string, string> = {};
+    inspecciones.forEach((insp) => {
+      const vin = (insp.bastidor || '').trim().toUpperCase();
+      if (!vin) return;
+      const key = normalizePlate(insp.matricula);
+      if (!map[key]) map[key] = vin;
+    });
+    return map;
+  }, [inspecciones]);
 
   const tipKitRef = useRef<TipKitHandle | null>(null);
 
@@ -1494,7 +1505,6 @@ export default function App() {
               focusedPlate={focusedPlate}
               density={density}
               lang={lang}
-              plan={plan}
               onAddQuote={handleAddQuote}
               onOrderPart={handleOrderPart}
               onAddPartToInsp={handleAddPartToInsp}
@@ -1517,6 +1527,7 @@ export default function App() {
               pedidos={pedidos}
               proveedores={allProveedores}
               ubicaciones={ubicaciones}
+              vinByPlate={vinByPlate}
               searchQuery={searchQuery}
               density={density}
               lang={lang}

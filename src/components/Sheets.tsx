@@ -181,6 +181,9 @@ export const NewInspectionSheet: React.FC<{
       : [{ nombre: '', referencia: '', quotes: [makeBlankQuote()] }]
   );
 
+  const [sinPiezas, setSinPiezas] = useState<boolean>(
+    () => Boolean(initialInsp && initialInsp.piezas.length === 0)
+  );
   const [fotos, setFotos] = useState<FotoVehiculo[]>(initialInsp?.fotos || []);
   const [photoBusy, setPhotoBusy] = useState(false);
 
@@ -210,8 +213,8 @@ export const NewInspectionSheet: React.FC<{
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const validParts = partRows.filter((r) => r.nombre.trim());
-    if (!matricula.trim() || validParts.length === 0) return;
+    const validParts = sinPiezas ? [] : partRows.filter((r) => r.nombre.trim());
+    if (!matricula.trim() || (!sinPiezas && validParts.length === 0)) return;
 
     const now = Date.now();
     const existingById = new Map(
@@ -414,10 +417,36 @@ export const NewInspectionSheet: React.FC<{
         </div>
 
         <div className="pt-2 space-y-3">
-          <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'Needed parts' : 'Piezas necesarias'} *
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
+              {lang === 'en' ? 'Needed parts' : 'Piezas necesarias'}
+              {!sinPiezas ? ' *' : ''}
+            </div>
+            {!partRows.some((r) => r.isOrdered) && (
+              <label className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={sinPiezas}
+                  onChange={(e) => setSinPiezas(e.target.checked)}
+                  className="rounded border-[var(--field-border)] accent-[var(--brand)] cursor-pointer"
+                />
+                <span>
+                  {lang === 'en'
+                    ? 'No parts needed (skip ordering)'
+                    : 'Sin piezas (omitir pedido)'}
+                </span>
+              </label>
+            )}
           </div>
 
+          {sinPiezas ? (
+            <div className="p-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] text-[13px] text-[var(--muted)] leading-relaxed">
+              {lang === 'en'
+                ? 'This vehicle will be marked as "No parts" and skip the ordering steps. You can add a part later if needed.'
+                : 'Este coche quedará marcado como «Sin piezas» y se omitirán los pasos de pedido. Podrás añadir una pieza más adelante si hace falta.'}
+            </div>
+          ) : (
+          <>
           {partRows.map((row, idx) => (
             <div
               key={row.existingId || idx}
@@ -426,7 +455,7 @@ export const NewInspectionSheet: React.FC<{
               <div className="flex items-center gap-2">
                 <input
                   type="text"
-                  required={idx === 0}
+                  required={!sinPiezas && idx === 0}
                   value={row.nombre}
                   onChange={(e) =>
                     setPartRows((prev) =>
@@ -631,6 +660,8 @@ export const NewInspectionSheet: React.FC<{
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}</span>
           </button>
+          </>
+          )}
         </div>
 
         {/* Intake Damage Photos (Optional) */}

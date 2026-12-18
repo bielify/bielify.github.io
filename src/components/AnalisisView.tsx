@@ -18,7 +18,6 @@ import {
   formatShortDate,
   IVA_RATE,
   netPrice,
-  sumPanels,
   withVat,
 } from '../data/seedData';
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, RolTecnico } from '../types/bielify';
