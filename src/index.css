@@ -9,24 +9,24 @@
 
 :root,
 [data-theme="stone"] {
-  --bg: #fafafa;
+  --bg: #f6f7f9;
   --surface: #ffffff;
-  --surface-subtle: #f3f4f6;
-  --surface-hover: #f7f8fa;
-  --line: #e4e6ea;
-  --sombra-tarjeta: 0 2px 14px rgba(13, 15, 18, 0.06);
-  --sombra-tarjeta-hover: 0 4px 20px rgba(13, 15, 18, 0.1);
-  --line-soft: #eff1f4;
-  --field-border: #d0d5dd;
+  --surface-subtle: #eef0f4;
+  --surface-hover: #f1f3f7;
+  --line: #e1e4eb;
+  --sombra-tarjeta: 0 2px 14px rgba(24, 26, 31, 0.06);
+  --sombra-tarjeta-hover: 0 4px 20px rgba(24, 26, 31, 0.1);
+  --line-soft: #eceef3;
+  --field-border: #cdd2dc;
 
-  --ink: #0d0f12;
-  --ink-secondary: #3e434b;
-  --muted: #69707b;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2369707b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --faint: #98a0ab;
+  --ink: #181a1f;
+  --ink-secondary: #3e434d;
+  --muted: #666e7a;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666e7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --faint: #949ba7;
 
-  --brand: #0d0f12;
-  --brand-hover: #23272e;
+  --brand: #181a1f;
+  --brand-hover: #2b2f38;
   --on-brand: #ffffff;
   --accent: #1d4ed8;
   --accent-soft: #eff4ff;
@@ -35,14 +35,14 @@
   /* Semantic status — paired strictly with explicit text/icon */
   --st-late: #c8231c;
   --st-late-bg: #fef2f2;
-  --st-warn: #9a5b13;
+  --st-warn: #a16207;
   --st-warn-bg: #fefce8;
   --st-act: #1d4ed8;
   --st-act-bg: #eff4ff;
   --st-ok: #15803d;
   --st-ok-bg: #eefbf3;
 
-  --focus-ring: rgba(13, 15, 18, 0.18);
+  --focus-ring: rgba(29, 78, 216, 0.22);
 }
 
 [data-theme="carbon"] {
@@ -365,16 +365,16 @@
    De ella salen la vista documento, la impresión y el PDF. */
 .hoja-a4 {
   background: #ffffff;
-  color: #0d0f12;
+  color: #181a1f;
   --surface: #ffffff;
-  --surface-subtle: #f3f4f6;
-  --line: #d0d5dd;
-  --line-soft: #e4e6ea;
-  --field-border: #d0d5dd;
-  --ink: #0d0f12;
-  --ink-secondary: #3e434b;
-  --muted: #69707b;
-  --faint: #98a0ab;
+  --surface-subtle: #eef0f4;
+  --line: #cdd2dc;
+  --line-soft: #e1e4eb;
+  --field-border: #cdd2dc;
+  --ink: #181a1f;
+  --ink-secondary: #3e434d;
+  --muted: #666e7a;
+  --faint: #949ba7;
   --accent: #1d4ed8;
   --accent-soft: #eff4ff;
   --accent-ink: #1e40af;
