@@ -558,11 +558,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     if (p.estado === 'recibido') {
       return (
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)] text-[12px] font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink)]">
+            <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
             <span>{lang === 'en' ? 'Received' : 'Recibido'}</span>
           </span>
-          <div className="text-[12px] text-[var(--faint)] mt-1">
+          <div className="text-[12px] text-[var(--faint)] mt-0.5">
             {formatShortDate(p.fechaRecibido, lang)}
           </div>
         </div>
@@ -571,13 +571,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     if (isLate) {
       return (
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-late-bg)] text-[var(--st-late-ink)] text-[12px] font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-late)] shrink-0" aria-hidden="true" />
+          <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--st-late)]">
+            <span className="w-2 h-2 rounded-full bg-[var(--sig-late)] shrink-0" aria-hidden="true" />
             <span>
               {t.overdue} · {days}d
             </span>
           </span>
-          <div className="text-[12px] text-[var(--muted)] mt-1">
+          <div className="text-[12px] text-[var(--muted)] mt-0.5">
             {lang === 'en' ? 'Ordered' : 'Pedido'} {formatShortDate(p.fechaPedido, lang)}
           </div>
         </div>
@@ -585,13 +585,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     }
     return (
       <div>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-act-bg)] text-[var(--st-act-ink)] text-[12px] font-semibold">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)] shrink-0" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink)]">
+          <span className="w-2 h-2 rounded-full bg-[var(--sig-act)] shrink-0" aria-hidden="true" />
           <span>
             {t.inTransit} · {days}d
           </span>
         </span>
-        <div className="text-[12px] text-[var(--faint)] mt-1">
+        <div className="text-[12px] text-[var(--faint)] mt-0.5">
           {formatShortDate(p.fechaPedido, lang)}
         </div>
       </div>

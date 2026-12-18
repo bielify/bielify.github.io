@@ -268,7 +268,8 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           <span className="font-medium text-[#111315]">
                             {lang === 'en' ? 'Front bumper' : 'Paragolpes del.'}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#eff4ff] text-[#1d4ed8] font-semibold text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 text-[#111315] font-medium text-[11px] whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] shrink-0" />
                             {lang === 'en' ? 'Replace' : 'Sustituir'}
                           </span>
                         </div>
@@ -276,7 +277,8 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           <span className="font-medium text-[#111315]">
                             {lang === 'en' ? 'FR fender' : 'Aleta del. der.'}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#fff7ed] text-[#c2410c] font-semibold text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 text-[#111315] font-medium text-[11px] whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#eab308] shrink-0" />
                             {lang === 'en' ? 'Repair + Paint' : 'Reparar + Pintar'}
                           </span>
                         </div>
@@ -284,7 +286,8 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           <span className="font-medium text-[#111315]">
                             {lang === 'en' ? 'FR door' : 'Puerta del. der.'}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] font-semibold text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 text-[#111315] font-medium text-[11px] whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
                             {lang === 'en' ? 'Blend (0.5)' : 'Difuminar (0,5)'}
                           </span>
                         </div>
@@ -303,6 +306,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                         {
                           name: lang === 'en' ? 'Front bumper' : 'Paragolpes delantero',
                           ref: '5FF807217GRU',
+                          dot: 'bg-[#eab308]',
                           status: lang === 'en' ? '3 quotes ready' : '3 precios cargados',
                         },
                         {
@@ -311,6 +315,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                               ? 'Front right Full LED headlight'
                               : 'Faro delantero derecho Full LED',
                           ref: '5FF941008B',
+                          dot: 'bg-[#3b82f6]',
                           status: lang === 'en' ? 'Ordered · In transit' : 'Pedido · En camino',
                         },
                         {
@@ -319,6 +324,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                               ? 'Front left fender'
                               : 'Aleta delantera izquierda',
                           ref: '5FF821105',
+                          dot: 'bg-[#22c55e]',
                           status: lang === 'en' ? 'Received' : 'Recibido',
                         },
                       ].map((row) => (
@@ -334,7 +340,8 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                               Ref. {row.ref}
                             </div>
                           </div>
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#f3f4f6] text-[11.5px] font-semibold text-[#3e434b] shrink-0">
+                          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#111315] shrink-0">
+                            <span className={`w-1.5 h-1.5 rounded-full ${row.dot} shrink-0`} />
                             {row.status}
                           </span>
                         </div>
@@ -359,7 +366,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           key={q.supplier}
                           className={`px-3.5 py-2.5 rounded-[10px] flex items-center justify-between gap-2 ${
                             q.best
-                              ? 'ring-2 ring-[#1d4ed8] bg-white'
+                              ? 'ring-2 ring-[#16181d] bg-white'
                               : 'border border-[#eff1f4] bg-[#f8f9fb]'
                           }`}
                         >
@@ -369,10 +376,11 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                               ({q.disc})
                             </span>
                           </span>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2.5">
                             {q.best && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] text-[11px] font-semibold">
-                                ✓ {lang === 'en' ? 'Best' : 'Mejor'}
+                              <span className="inline-flex items-center gap-1 text-[#15803d] text-[11px] font-semibold">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
+                                {lang === 'en' ? 'Best' : 'Mejor'}
                               </span>
                             )}
                             <span className="font-data text-[13.5px] font-bold text-[#111315]">
@@ -392,8 +400,9 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                             ? 'Work completed by Miguel Ángel'
                             : 'Trabajo completado por Miguel Ángel'}
                         </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] text-[11.5px] font-semibold">
-                          ✓ {lang === 'en' ? '2.5 panels logged' : '2,5 piezas registradas'}
+                        <span className="inline-flex items-center gap-1.5 text-[#15803d] text-[11.5px] font-semibold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
+                          {lang === 'en' ? '2.5 panels logged' : '2,5 piezas registradas'}
                         </span>
                       </div>
                       <p className="text-[13px] text-[#525866] leading-relaxed">
@@ -558,8 +567,9 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
               ).map((item) => (
                 <span
                   key={item}
-                  className="px-2.5 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] font-medium"
+                  className="inline-flex items-center gap-1.5 text-[#111315] font-medium"
                 >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
                   {item}
                 </span>
               ))}

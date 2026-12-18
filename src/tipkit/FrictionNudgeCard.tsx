@@ -84,13 +84,11 @@ export const FrictionNudgeCard: React.FC<FrictionNudgeCardProps> = ({
           className="rounded-[16px] bg-[var(--surface)] border-[1.5px] border-[var(--st-late)]/65 shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
         >
           <div className="flex items-start gap-3 min-w-0">
-            <span className="w-8 h-8 rounded-[10px] bg-[var(--st-late-bg)] text-[var(--st-late)] flex items-center justify-center shrink-0 mt-0.5">
-              <AlertCircle className="w-4 h-4" />
-            </span>
+            <AlertCircle className="w-4 h-4 text-[var(--sig-late)] shrink-0 mt-1" />
             <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <Matricula valor={plate} tamano="sm" />
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--st-late-bg)] text-[var(--st-late)] text-[11.5px] font-semibold">
+                <span className="inline-flex items-center gap-1 text-[var(--st-late)] text-[12px] font-semibold">
                   <Clock className="w-3 h-3" />
                   <span>{badge}</span>
                 </span>
@@ -101,7 +99,7 @@ export const FrictionNudgeCard: React.FC<FrictionNudgeCardProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0 pl-11 sm:pl-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0 pl-7 sm:pl-0">
             <button
               type="button"
               onClick={onPrimary}

@@ -106,9 +106,9 @@ export const InlineTipView: React.FC<InlineTipViewProps> = ({
           aria-label={title}
           className="relative rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4"
         >
-          <div className="flex items-start gap-3.5">
-            {/* Feature icon tile */}
-            <div className="w-9 h-9 rounded-[12px] bg-[var(--accent-soft)] flex items-center justify-center shrink-0 mt-0.5">
+          <div className="flex items-start gap-3">
+            {/* Bare feature icon */}
+            <div className="shrink-0 mt-0.5">
               {renderTipIcon(tip.icon)}
             </div>
 
@@ -141,7 +141,7 @@ export const InlineTipView: React.FC<InlineTipViewProps> = ({
                       tipkit.invalidateTip(tipId, 'actionPerformed');
                       onAction();
                     }}
-                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--accent-soft)] hover:bg-[var(--accent)] text-[var(--accent-ink)] hover:text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--brand)] text-[var(--ink)] hover:text-[var(--on-brand)] hover:border-transparent text-[12.5px] font-semibold transition-colors cursor-pointer"
                   >
                     <span>{actionLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5" />

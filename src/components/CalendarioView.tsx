@@ -108,10 +108,12 @@ const TarjetaCita: React.FC<{
     {/* 1. Header bar: time + type badge on left, subtle delete on right */}
     <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line-soft)]">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[12px] font-semibold text-[var(--ink)] tabular">
+        <span className="font-data text-[12.5px] font-bold text-[var(--ink)] tabular">
           {c.hora}
         </span>
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[11.5px] font-semibold whitespace-nowrap">
+        <span className="text-[var(--faint)]">·</span>
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)] whitespace-nowrap">
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)] shrink-0" />
           {TIPO_LABEL[c.tipo][lang]}
         </span>
       </div>

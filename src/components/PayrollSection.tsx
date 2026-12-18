@@ -287,8 +287,8 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                         : 'Tarifas base del taller (€ por operación)'}
                     </span>
                     {(payrollCloudSynced || payrollSyncing) && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] text-[11px] font-semibold">
-                        <Cloud className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1.5 text-[var(--st-ok)] text-[12px] font-medium">
+                        <Cloud className="w-3.5 h-3.5" />
                         <span>
                           {payrollSyncing
                             ? lang === 'en'
@@ -463,7 +463,8 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                               </span>
                             ))}
                             {r.hasCustomRates && (
-                              <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[10.5px] font-semibold">
+                              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-secondary)]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)]" />
                                 {lang === 'en' ? 'Custom rate' : 'Tarifa propia'}
                               </span>
                             )}
@@ -544,7 +545,8 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                                 {formatShortDate(job.fecha, lang)}
                               </span>
                               {job.estado === 'abierta' && (
-                                <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[10.5px] font-semibold">
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink)]">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)]" />
                                   {lang === 'en' ? 'Open' : 'En curso'}
                                 </span>
                               )}

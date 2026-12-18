@@ -577,29 +577,29 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                      <div className="hidden md:flex items-center justify-end gap-2 text-[12px] min-w-[118px]">
+                      <div className="hidden md:flex items-center justify-end gap-3 text-[12.5px] min-w-[118px]">
                         {insp.piezas.length === 0 ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] font-medium text-[var(--muted)]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--faint)] shrink-0" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--muted)] whitespace-nowrap">
+                            <span className="w-2 h-2 rounded-full bg-[var(--faint)] shrink-0" aria-hidden="true" />
                             {lang === 'en' ? 'No parts' : 'Sin piezas'}
                           </span>
                         ) : (
                           <>
                             {missingQuoteCount > 0 && (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-warn-bg)] text-[var(--st-warn-ink)] font-semibold whitespace-nowrap">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
+                              <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium whitespace-nowrap">
+                                <span className="w-2 h-2 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
                                 {missingQuoteCount} {lang === 'en' ? 'no quote' : 'sin precio'}
                               </span>
                             )}
                             {readyCount > 0 && (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-act-bg)] text-[var(--st-act-ink)] font-semibold whitespace-nowrap">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)] shrink-0" aria-hidden="true" />
+                              <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium whitespace-nowrap">
+                                <span className="w-2 h-2 rounded-full bg-[var(--sig-act)] shrink-0" aria-hidden="true" />
                                 {readyCount} {lang === 'en' ? 'ready' : 'por pedir'}
                               </span>
                             )}
                             {missingQuoteCount === 0 && readyCount === 0 && (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)] font-semibold whitespace-nowrap">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+                              <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium whitespace-nowrap">
+                                <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
                                 {lang === 'en' ? 'All ordered' : 'Todo pedido'}
                               </span>
                             )}
@@ -794,8 +794,8 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                                     <td className="py-3.5 px-3 align-top">
                                       {sortedQuotes.length === 0 ? (
-                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--st-warn-bg)] text-[var(--st-warn-ink)] text-[12px] font-semibold">
-                                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
+                                        <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink-secondary)]">
+                                          <span className="w-2 h-2 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
                                           <span>
                                             {lang === 'en'
                                               ? 'No supplier quotes yet'
@@ -864,8 +864,8 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                                                 <div className="flex items-center justify-end gap-2.5 sm:gap-3 shrink-0">
                                                   {isBest ? (
-                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)] text-[11px] font-semibold whitespace-nowrap">
-                                                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+                                                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap">
+                                                      <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
                                                       <span>
                                                         {lang === 'en'
                                                           ? 'Best price'

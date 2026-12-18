@@ -112,7 +112,8 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
               <span className="text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                 {stats.topWinner.nombre}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] font-data text-[12px] font-semibold tabular">
+              <span className="inline-flex items-center gap-1.5 text-[var(--st-ok)] font-data text-[12.5px] font-semibold tabular">
+                <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
                 {stats.topWinner.winRate}% {lang === 'en' ? 'win rate' : 'mejor precio'}
               </span>
             </div>
@@ -147,7 +148,8 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
             {formatEur(stats.effectiveSaved)}
           </span>
           {stats.roiMultiplier >= 1 && (
-            <span className="px-2.5 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] text-[12px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] text-[12.5px] font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
               {lang === 'en'
                 ? `Paid for Pro ${stats.roiMultiplier.toFixed(1)}× over`
                 : `Plan Pro pagado ${stats.roiMultiplier.toFixed(1).replace('.', ',')}× veces`}

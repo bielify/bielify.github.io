@@ -475,11 +475,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
   const rowPad = density === 'compact' ? 'py-2.5 px-4' : 'py-3.5 px-5';
 
-  const tonePill: Record<'late' | 'warn' | 'act' | 'ok', string> = {
-    late: 'bg-[var(--st-late-bg)] text-[var(--st-late-ink)]',
-    warn: 'bg-[var(--st-warn-bg)] text-[var(--st-warn-ink)]',
-    act: 'bg-[var(--st-act-bg)] text-[var(--st-act-ink)]',
-    ok: 'bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)]',
+  const toneText: Record<'late' | 'warn' | 'act' | 'ok', string> = {
+    late: 'text-[var(--st-late)]',
+    warn: 'text-[var(--ink)]',
+    act: 'text-[var(--ink)]',
+    ok: 'text-[var(--ink)]',
   };
 
   const toneDot: Record<'late' | 'warn' | 'act' | 'ok', string> = {
@@ -489,18 +489,18 @@ export const InicioView: React.FC<InicioViewProps> = ({
     ok: 'bg-[var(--sig-ok)]',
   };
 
-  const toneIconBadge: Record<'late' | 'warn' | 'act' | 'ok', string> = {
-    late: 'bg-[var(--st-late-bg)] text-[var(--sig-late)]',
-    warn: 'bg-[var(--st-warn-bg)] text-[var(--ink)]',
-    act: 'bg-[var(--st-act-bg)] text-[var(--sig-act)]',
-    ok: 'bg-[var(--st-ok-bg)] text-[var(--sig-ok)]',
+  const toneIconColor: Record<'late' | 'warn' | 'act' | 'ok', string> = {
+    late: 'text-[var(--sig-late)]',
+    warn: 'text-[var(--sig-warn)]',
+    act: 'text-[var(--sig-act)]',
+    ok: 'text-[var(--sig-ok)]',
   };
 
   const renderToneIcon = (tone: 'late' | 'warn' | 'act' | 'ok') => {
-    if (tone === 'late') return <AlertTriangle className="w-3.5 h-3.5 shrink-0" />;
-    if (tone === 'warn') return <Tag className="w-3.5 h-3.5 shrink-0" />;
-    if (tone === 'act') return <ShoppingCart className="w-3.5 h-3.5 shrink-0" />;
-    return <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />;
+    if (tone === 'late') return <AlertTriangle className="w-4 h-4 shrink-0" />;
+    if (tone === 'warn') return <Tag className="w-4 h-4 shrink-0" />;
+    if (tone === 'act') return <ShoppingCart className="w-4 h-4 shrink-0" />;
+    return <CheckCircle2 className="w-4 h-4 shrink-0" />;
   };
 
   const isEmptyWorkshop =
@@ -612,8 +612,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
         {/* Hero Welcome & 3-Step Interactive Onboarding Card */}
         <section className="tarjeta p-6 sm:p-8 space-y-6">
           <div className="max-w-2xl space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-ink)] text-[11.5px] font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--ink)]" />
               <span>
                 {lang === 'en' ? 'Clean workspace · Ready to try' : 'Taller limpio · Listo para empezar'}
               </span>
@@ -715,7 +715,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 className="tarjeta tarjeta-pulsable p-5 text-left flex flex-col justify-between gap-3 cursor-pointer group"
               >
                 <div className="space-y-2.5">
-                  <div className="w-9 h-9 rounded-[8px] bg-[var(--accent-soft)] grid place-items-center">
+                  <div className="text-[var(--ink)]">
                     {g.icon}
                   </div>
                   <div className="text-[15px] font-semibold text-[var(--ink)] flex items-center justify-between gap-2">
@@ -751,8 +751,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
       {!cloudSynced && !hintDismissed && (isOnlyExampleCar || completedSteps < 3) && (
         <div className="tarjeta px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-8 h-8 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center shrink-0">
-              {isOnlyExampleCar ? <Sparkles className="w-4 h-4" /> : <Check className="w-4 h-4" />}
+            <span className="text-[var(--ink)] shrink-0">
+              {isOnlyExampleCar ? <Sparkles className="w-4 h-4" /> : <Check className="w-4 h-4 text-[var(--sig-ok)]" />}
             </span>
             <div className="min-w-0 text-[13px] leading-snug">
               {isOnlyExampleCar ? (
@@ -982,7 +982,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                 {/* Icono en su propia columna: título y detalle empiezan en la misma línea */}
                                 <div className="flex items-start gap-3 min-w-0">
                                   <span
-                                    className={`w-7 h-7 rounded-full grid place-items-center shrink-0 self-center ${toneIconBadge[item.tone]}`}
+                                    className={`shrink-0 self-center ${toneIconColor[item.tone]}`}
                                   >
                                     {renderToneIcon(item.tone)}
                                   </span>
@@ -1223,12 +1223,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                   {/* Status */}
                                   <div className="whitespace-nowrap">
                                     <span
-                                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-semibold ${
-                                        tonePill[v.statusTone]
+                                      className={`inline-flex items-center gap-2 text-[13px] font-medium ${
+                                        toneText[v.statusTone]
                                       }`}
                                     >
                                       <span
-                                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${toneDot[v.statusTone]}`}
+                                        className={`w-2 h-2 rounded-full shrink-0 ${toneDot[v.statusTone]}`}
                                         aria-hidden="true"
                                       />
                                       <span>{v.stageLabel}</span>

@@ -78,17 +78,16 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               6612 HVB · Ref. 5FF941008B
             </div>
           </div>
-          <span
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all duration-300 shrink-0 ${
-              phase === 2
-                ? 'bg-[#eefbf3] text-[#15803d]'
-                : 'bg-[#f3f4f6] text-[#3e434b]'
-            }`}
-          >
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#111315] transition-all duration-300 shrink-0">
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                phase === 2 ? 'bg-[#22c55e]' : 'bg-[#3b82f6]'
+              }`}
+            />
             {phase === 2
               ? lang === 'en'
-                ? '✓ Ordered'
-                : '✓ En Pedidos'
+                ? 'Ordered'
+                : 'En Pedidos'
               : phase === 1
               ? lang === 'en'
                 ? 'Best quote picked'
@@ -103,7 +102,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         <div
           className={`px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 transition-all duration-300 ${
             phase >= 1
-              ? 'bg-white ring-1 ring-[#1d4ed8] shadow-[0_3px_12px_rgba(29,78,216,0.12)]'
+              ? 'bg-white ring-1 ring-[#16181d] shadow-[0_3px_12px_rgba(13,15,18,0.08)]'
               : 'bg-[#f7f8fa] ring-1 ring-black/[0.05]'
           }`}
         >
@@ -111,7 +110,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             <span
               className={`w-3.5 h-3.5 rounded-full border-2 shrink-0 transition-all duration-300 ${
                 phase >= 1
-                  ? 'border-[#1d4ed8] bg-[#1d4ed8] shadow-[inset_0_0_0_2px_white]'
+                  ? 'border-[#16181d] bg-[#16181d] shadow-[inset_0_0_0_2px_white]'
                   : 'border-[#d0d5dd] bg-white'
               }`}
             />
@@ -125,13 +124,14 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 
           <div className="flex items-center justify-end gap-2 shrink-0">
             <span
-              className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap transition-opacity duration-300 ${
+              className={`inline-flex items-center gap-1 text-[10.5px] font-semibold whitespace-nowrap transition-opacity duration-300 ${
                 phase >= 1
-                  ? 'opacity-100 bg-[#eefbf3] text-[#15803d]'
-                  : 'opacity-45 bg-[#f3f4f6] text-[#69707b]'
+                  ? 'opacity-100 text-[#15803d]'
+                  : 'opacity-45 text-[#69707b]'
               }`}
             >
-              {lang === 'en' ? '✓ Best price' : '✓ Mejor precio'}
+              <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
+              {lang === 'en' ? 'Best price' : 'Mejor precio'}
             </span>
 
             <div className="text-right shrink-0 min-w-[78px]">
@@ -157,7 +157,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 shrink-0">
-            <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
+            <span className="font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
               +33,88 €
             </span>
             <div className="text-right shrink-0 min-w-[78px]">
@@ -183,7 +183,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 shrink-0">
-            <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
+            <span className="font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
               +66,36 €
             </span>
             <div className="text-right shrink-0 min-w-[78px]">
@@ -207,15 +207,15 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
           <span
             className={`inline-flex items-center gap-1.5 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
               phase === 2
-                ? 'bg-[#eefbf3] text-[#15803d] ring-1 ring-[#15803d]/25 scale-100'
+                ? 'border border-[#e4e6ea] bg-white text-[#15803d] scale-100'
                 : phase === 1
-                ? 'bg-[#0d0f12] text-white scale-95 ring-4 ring-[#1d4ed8]/20'
-                : 'bg-[#0d0f12] text-white'
+                ? 'bg-[#16181d] text-white scale-95 ring-4 ring-black/10'
+                : 'bg-[#16181d] text-white'
             }`}
           >
             {phase === 2 ? (
               <>
-                <Check className="w-3 h-3" />
+                <Check className="w-3 h-3 text-[#22c55e]" />
                 <span>{lang === 'en' ? 'Ordered' : 'Pedido'}</span>
               </>
             ) : (
@@ -386,7 +386,7 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         <span className="text-[12.5px] font-medium text-[#0d0f12] truncate">
           {current.q}
         </span>
-        <span className="ml-auto font-data text-[10.5px] font-semibold text-[#15803d] bg-[#eefbf3] px-2 py-0.5 rounded-full shrink-0">
+        <span className="ml-auto font-data text-[10.5px] font-semibold text-[#15803d] shrink-0">
           {lang === 'en' ? '< 5 sec' : '< 5 seg'}
         </span>
       </div>
@@ -398,7 +398,8 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
       >
         <div className="flex items-center justify-between gap-2">
           <Matricula valor={current.plate} tamano="sm" />
-          <span className="px-2.5 py-0.5 rounded-full bg-[#eff4ff] text-[#1e40af] text-[10.5px] font-semibold whitespace-nowrap">
+          <span className="inline-flex items-center gap-1.5 text-[#111315] text-[10.5px] font-medium whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] shrink-0" />
             {lang === 'en' ? current.badgeEn : current.badgeEs}
           </span>
         </div>
@@ -548,9 +549,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                   <div className="rounded-[16px] bg-white/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_18px_44px_rgba(13,15,18,0.14)] p-5 space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-9 h-9 rounded-[8px] bg-[#eff4ff] text-[#1d4ed8] grid place-items-center shrink-0">
-                          <FileUp className="w-4 h-4" />
-                        </span>
+                        <FileUp className="w-4 h-4 text-[#16181d] shrink-0" />
                         <div>
                           <div className="text-[13.5px] font-semibold text-[#0d0f12]">
                             Valoracion_Audatex_1945MNP.pdf
@@ -560,17 +559,16 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           </div>
                         </div>
                       </div>
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-all duration-300 ${
-                          microPhase === 1
-                            ? 'bg-[#eefbf3] text-[#15803d]'
-                            : 'bg-[#eff4ff] text-[#1e40af]'
-                        }`}
-                      >
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#111315] shrink-0 transition-all duration-300">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            microPhase === 1 ? 'bg-[#22c55e]' : 'bg-[#3b82f6]'
+                          }`}
+                        />
                         {microPhase === 1
                           ? lang === 'en'
-                            ? '✓ 6 parts ready'
-                            : '✓ 6 piezas listas'
+                            ? '6 parts ready'
+                            : '6 piezas listas'
                           : lang === 'en'
                           ? 'Reading PDF…'
                           : 'Leyendo PDF…'}
@@ -637,17 +635,16 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           Cupra Formentor VZ
                         </span>
                       </div>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors ${
-                          microPhase === 1
-                            ? 'bg-[#eefbf3] text-[#15803d]'
-                            : 'bg-[#eff4ff] text-[#1e40af]'
-                        }`}
-                      >
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#111315] transition-colors">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            microPhase === 1 ? 'bg-[#22c55e]' : 'bg-[#3b82f6]'
+                          }`}
+                        />
                         {microPhase === 1
                           ? lang === 'en'
-                            ? '✓ Sent to Orders'
-                            : '✓ Pasado a Pedidos'
+                            ? 'Sent to Orders'
+                            : 'Pasado a Pedidos'
                           : lang === 'en'
                           ? '3 quotes compared'
                           : '3 precios comparados'}
@@ -655,9 +652,9 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                     </div>
 
                     <div className="space-y-2">
-                      <div className="p-2.5 rounded-[8px] bg-white ring-1 ring-[#1d4ed8] shadow-[0_3px_12px_rgba(29,78,216,0.10)] flex items-center justify-between gap-2">
+                      <div className="p-2.5 rounded-[8px] bg-white ring-1 ring-[#16181d] shadow-[0_3px_12px_rgba(13,15,18,0.08)] flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-3.5 h-3.5 rounded-full border-2 border-[#1d4ed8] bg-[#1d4ed8] shadow-[inset_0_0_0_2px_white] shrink-0" />
+                          <span className="w-3.5 h-3.5 rounded-full border-2 border-[#16181d] bg-[#16181d] shadow-[inset_0_0_0_2px_white] shrink-0" />
                           <div className="min-w-0">
                             <div className="text-[13px] font-semibold text-[#0d0f12] truncate">
                               Recambios Levante
@@ -666,8 +663,9 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           </div>
                         </div>
                         <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="px-2 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] text-[10.5px] font-semibold shrink-0">
-                            ✓ {lang === 'en' ? 'Best price' : 'Mejor precio'}
+                          <span className="inline-flex items-center gap-1 text-[#15803d] text-[10.5px] font-semibold shrink-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
+                            {lang === 'en' ? 'Best price' : 'Mejor precio'}
                           </span>
                           <div className="text-right font-data tabular shrink-0 min-w-[84px]">
                             <div className="text-[13.5px] font-semibold text-[#0d0f12]">431,97 €</div>
@@ -687,7 +685,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           </div>
                         </div>
                         <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="px-2 py-0.5 rounded-full bg-[#eef0f3] font-data text-[10.5px] text-[#69707b] shrink-0">+33,88 €</span>
+                          <span className="font-data text-[10.5px] text-[#69707b] shrink-0">+33,88 €</span>
                           <div className="text-right font-data tabular shrink-0 min-w-[84px]">
                             <div className="text-[12.5px] font-medium text-[#3e434b]">465,85 €</div>
                             <div className="text-[10.5px] text-[#98a0ab]">385,00 € sin IVA</div>
@@ -706,7 +704,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           </div>
                         </div>
                         <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="px-2 py-0.5 rounded-full bg-[#eef0f3] font-data text-[10.5px] text-[#69707b] shrink-0">+66,36 €</span>
+                          <span className="font-data text-[10.5px] text-[#69707b] shrink-0">+66,36 €</span>
                           <div className="text-right font-data tabular shrink-0 min-w-[84px]">
                             <div className="text-[12.5px] font-medium text-[#3e434b]">498,33 €</div>
                             <div className="text-[10.5px] text-[#98a0ab]">411,84 € sin IVA</div>
@@ -724,13 +722,13 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                       <span
                         className={`inline-flex items-center gap-1 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
                           microPhase === 1
-                            ? 'bg-[#eefbf3] text-[#15803d] ring-1 ring-[#15803d]/25'
-                            : 'bg-[#0d0f12] text-white'
+                            ? 'border border-[#e4e6ea] bg-white text-[#15803d]'
+                            : 'bg-[#16181d] text-white'
                         }`}
                       >
                         {microPhase === 1 ? (
                           <>
-                            <Check className="w-3 h-3" />
+                            <Check className="w-3 h-3 text-[#22c55e]" />
                             <span>{lang === 'en' ? 'Ordered' : 'Pedido'}</span>
                           </>
                         ) : (
@@ -750,8 +748,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           Cupra Formentor VZ
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] text-[11px] font-semibold">
-                        <Wrench className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1.5 text-[#111315] text-[11px] font-medium">
+                        <Wrench className="w-3.5 h-3.5 text-[#22c55e]" />
                         {lang === 'en' ? '2.5 panels · Ready' : '2,5 piezas · Listo'}
                       </span>
                     </div>

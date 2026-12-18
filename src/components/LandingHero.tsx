@@ -164,8 +164,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     </div>
                   </div>
 
-                  {/* Prominent Savings Badge */}
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#dcfce7] text-[#16181d] text-[13px] font-bold whitespace-nowrap shrink-0">
+                  {/* Prominent Savings Label */}
+                  <span className="inline-flex items-center gap-1.5 text-[#16181d] text-[13.5px] font-bold whitespace-nowrap shrink-0">
                     <span className="w-2 h-2 rounded-full bg-[#16a34a] shrink-0" aria-hidden="true" />
                     <span>{lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}</span>
                   </span>
@@ -208,12 +208,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
                       <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pl-6 sm:pl-0">
                         {q.best ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#dcfce7] text-[#16181d] text-[11px] font-semibold whitespace-nowrap">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] shrink-0" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-1.5 text-[#16181d] text-[12px] font-semibold whitespace-nowrap">
+                            <span className="w-2 h-2 rounded-full bg-[#16a34a] shrink-0" aria-hidden="true" />
                             <span>{lang === 'en' ? 'Best price' : 'Mejor precio'}</span>
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full bg-[#e2e4ea] font-data text-[11px] text-[#3e424c] whitespace-nowrap">
+                          <span className="font-data text-[11.5px] text-[#686e7a] whitespace-nowrap">
                             {q.diff}
                           </span>
                         )}

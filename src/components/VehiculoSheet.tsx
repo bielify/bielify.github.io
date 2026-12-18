@@ -570,10 +570,10 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     vehInspecciones.length + vehPedidos.length + vehHojas.length + vehCitas.length;
 
   const toneBadgeClass = (tone?: TimelineEntry['tone']) => {
-    if (tone === 'late') return 'bg-[var(--st-late-bg)] text-[var(--st-late-ink)]';
-    if (tone === 'warn') return 'bg-[var(--st-warn-bg)] text-[var(--st-warn-ink)]';
-    if (tone === 'ok') return 'bg-[var(--st-ok-bg)] text-[var(--st-ok-ink)]';
-    return 'bg-[var(--st-act-bg)] text-[var(--st-act-ink)]';
+    if (tone === 'late') return 'text-[var(--sig-late)]';
+    if (tone === 'warn') return 'text-[var(--sig-warn)]';
+    if (tone === 'ok') return 'text-[var(--sig-ok)]';
+    return 'text-[var(--sig-act)]';
   };
 
   const renderTimelineIcon = (kind: TimelineEntry['kind']) => {
@@ -1138,7 +1138,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <span
-                          className={`mt-0.5 w-6 h-6 rounded-full grid place-items-center shrink-0 ${toneBadgeClass(
+                          className={`mt-1 inline-flex items-center justify-center shrink-0 ${toneBadgeClass(
                             ev.tone
                           )}`}
                         >
@@ -1161,7 +1161,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                           </div>
                           {ev.badge && (
                             <span
-                              className={`mt-0.5 inline-block px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${toneBadgeClass(
+                              className={`mt-0.5 inline-block text-[11px] font-semibold ${toneBadgeClass(
                                 ev.tone
                               )}`}
                             >
@@ -1378,13 +1378,15 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                               <span className="text-[14px] font-semibold text-[var(--ink)]">
                                 {h.trabajador}
                               </span>
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                                  h.estado === 'terminada'
-                                    ? 'bg-[var(--st-ok-bg)] text-[var(--st-ok)]'
-                                    : 'bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                                }`}
-                              >
+                              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)]">
+                                <span
+                                  className={`w-2 h-2 rounded-full shrink-0 ${
+                                    h.estado === 'terminada'
+                                      ? 'bg-[var(--sig-ok)]'
+                                      : 'bg-[var(--sig-act)]'
+                                  }`}
+                                  aria-hidden="true"
+                                />
                                 {h.estado === 'terminada'
                                   ? lang === 'en'
                                     ? 'Completed'

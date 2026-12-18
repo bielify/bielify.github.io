@@ -442,13 +442,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <span>{lang === 'en' ? 'Yearly' : 'Anual'}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                    className={`text-[11px] font-semibold ${
                       billingCycle === 'annual'
-                        ? 'bg-white/20 text-white'
-                        : 'bg-[#e8f5ee] text-[#15803d]'
+                        ? 'text-white/75'
+                        : 'text-[#15803d]'
                     }`}
                   >
-                    {lang === 'en' ? '2 months free' : '2 meses gratis'}
+                    · {lang === 'en' ? '2 months free' : '2 meses gratis'}
                   </span>
                 </button>
               </div>
@@ -517,9 +517,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                             key={feat.labelEn}
                             className="flex items-start gap-2.5 text-[13.5px] text-[#272b33] leading-snug"
                           >
-                            <span className="w-5 h-5 rounded-full bg-[#e8f5ee] text-[#15803d] grid place-items-center shrink-0 mt-0.5">
-                              <Check className="w-3 h-3" strokeWidth={2.5} />
-                            </span>
+                            <Check className="w-4 h-4 text-[#16a34a] shrink-0 mt-0.5" strokeWidth={2.5} />
                             <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
                           </li>
                         ))}

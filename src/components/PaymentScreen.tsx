@@ -231,13 +231,13 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             >
               <span>{lang === 'en' ? 'Yearly' : 'Anual'}</span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                className={`text-[11px] font-semibold ${
                   cycle === 'annual'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[var(--st-ok-bg)] text-[var(--st-ok)]'
+                    ? 'text-white/75'
+                    : 'text-[var(--st-ok)]'
                 }`}
               >
-                {lang === 'en' ? '2 months free' : '2 meses gratis'}
+                · {lang === 'en' ? '2 months free' : '2 meses gratis'}
               </span>
             </button>
           </div>
@@ -315,9 +315,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                         key={feat.labelEn}
                         className="flex items-start gap-2.5 text-[13.5px] text-[var(--ink-secondary)] leading-snug"
                       >
-                        <span className="w-4.5 h-4.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] grid place-items-center shrink-0 mt-0.5">
-                          <Check className="w-3 h-3" strokeWidth={2.5} />
-                        </span>
+                        <Check className="w-4 h-4 text-[var(--sig-ok)] shrink-0 mt-0.5" strokeWidth={2.5} />
                         <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
                       </li>
                     ))}
@@ -353,9 +351,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
         >
           {activated ? (
             <div className="lg:col-span-12 py-6 text-center max-w-lg mx-auto space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] grid place-items-center mx-auto">
-                <Check className="w-6 h-6" strokeWidth={2.5} />
-              </div>
+              <Check className="w-8 h-8 text-[var(--sig-ok)] mx-auto" strokeWidth={2.5} />
               <h2 className="text-[22px] font-bold text-[var(--ink)]">
                 {redeemedResult?.unlimited
                   ? lang === 'en'

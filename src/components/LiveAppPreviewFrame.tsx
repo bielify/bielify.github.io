@@ -315,8 +315,9 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             </div>
                           </div>
                           <div className="flex items-center justify-end gap-2 shrink-0">
-                            <span className="px-2 py-0.5 rounded-full bg-[#eefbf3] text-[#15803d] text-[10.5px] font-semibold whitespace-nowrap">
-                              ✓ {lang === 'en' ? 'Best price' : 'Mejor precio'}
+                            <span className="inline-flex items-center gap-1 text-[#15803d] text-[11px] font-semibold whitespace-nowrap">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
+                              {lang === 'en' ? 'Best price' : 'Mejor precio'}
                             </span>
                             <div className="text-right font-data tabular shrink-0 min-w-[78px]">
                               <div className="text-[13px] font-semibold text-[#0d0f12]">333,96 €</div>
@@ -339,7 +340,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             </div>
                           </div>
                           <div className="flex items-center justify-end gap-2 shrink-0">
-                            <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
+                            <span className="font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
                               +30,25 €
                             </span>
                             <div className="text-right font-data tabular shrink-0 min-w-[78px]">
@@ -363,7 +364,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             </div>
                           </div>
                           <div className="flex items-center justify-end gap-2 shrink-0">
-                            <span className="px-2 py-0.5 rounded-full bg-[#f3f4f6] font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
+                            <span className="font-data text-[10.5px] text-[#69707b] whitespace-nowrap">
                               +47,19 €
                             </span>
                             <div className="text-right font-data tabular shrink-0 min-w-[78px]">
@@ -385,15 +386,15 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           }}
                           className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[12px] font-semibold transition-all duration-300 cursor-pointer ${
                             phase === 2
-                              ? 'bg-[#eefbf3] text-[#15803d] ring-1 ring-[#15803d]/25'
+                              ? 'border border-[#e4e6ea] bg-white text-[#15803d]'
                               : phase === 1
-                              ? 'bg-[#0d0f12] text-white ring-4 ring-[#1d4ed8]/20'
-                              : 'bg-[#0d0f12] text-white'
+                              ? 'bg-[#16181d] text-white ring-4 ring-black/10'
+                              : 'bg-[#16181d] text-white'
                           }`}
                         >
                           {phase === 2 ? (
                             <>
-                              <Check className="w-3.5 h-3.5" />
+                              <Check className="w-3.5 h-3.5 text-[#22c55e]" />
                               <span>{lang === 'en' ? 'Ordered' : 'Pedido'}</span>
                             </>
                           ) : (
@@ -448,17 +449,16 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           </div>
                         </div>
                       </div>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors ${
-                          phase >= 1
-                            ? 'bg-[#eefbf3] text-[#15803d]'
-                            : 'bg-[#eff4ff] text-[#1d4ed8]'
-                        }`}
-                      >
+                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#111315] transition-colors">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            phase >= 1 ? 'bg-[#22c55e]' : 'bg-[#3b82f6]'
+                          }`}
+                        />
                         {phase >= 1
                           ? lang === 'en'
-                            ? '✓ All received'
-                            : '✓ Todo recibido'
+                            ? 'All received'
+                            : 'Todo recibido'
                           : lang === 'en'
                           ? '1 in transit'
                           : '1 en camino'}
@@ -478,8 +478,8 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                         <span className="font-data text-[13px] font-semibold text-[#0d0f12] tabular">
                           275,64 €
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#eefbf3] text-[#15803d] text-[11px] font-semibold">
-                          <CheckCircle2 className="w-3 h-3" />
+                        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#111315]">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#22c55e]" />
                           {lang === 'en' ? 'Received' : 'Recibido'}
                         </span>
                       </div>
@@ -506,11 +506,11 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           }}
                           className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11.5px] font-semibold transition-all duration-300 cursor-pointer ${
                             phase >= 1
-                              ? 'bg-[#eefbf3] text-[#15803d]'
-                              : 'bg-[#0d0f12] text-white ring-4 ring-[#1d4ed8]/15'
+                              ? 'border border-[#e4e6ea] bg-white text-[#15803d]'
+                              : 'bg-[#16181d] text-white ring-4 ring-black/10'
                           }`}
                         >
-                          <Check className="w-3 h-3" />
+                          <Check className={`w-3 h-3 ${phase >= 1 ? 'text-[#22c55e]' : ''}`} />
                           <span>
                             {phase >= 1
                               ? lang === 'en'
@@ -571,11 +571,11 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           }}
                           className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11.5px] font-semibold transition-all duration-300 cursor-pointer ${
                             phase >= 1
-                              ? 'bg-[#eefbf3] text-[#15803d]'
-                              : 'bg-[#0d0f12] text-white'
+                              ? 'border border-[#e4e6ea] bg-white text-[#15803d]'
+                              : 'bg-[#16181d] text-white'
                           }`}
                         >
-                          <Check className="w-3 h-3" />
+                          <Check className={`w-3 h-3 ${phase >= 1 ? 'text-[#22c55e]' : ''}`} />
                           <span>
                             {phase >= 1
                               ? lang === 'en'

@@ -554,8 +554,8 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                           {getTopicLabel(tk.topic)} · {formatTicketTime(tk.createdAt)}
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--st-ok-bg)] text-[var(--st-ok)] text-[11px] font-semibold whitespace-nowrap shrink-0">
-                        <CheckCircle2 className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] text-[12px] font-medium whitespace-nowrap shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sig-ok)]" />
                         <span>{lang === 'en' ? 'Logged' : 'Recibida'}</span>
                       </span>
                     </div>
