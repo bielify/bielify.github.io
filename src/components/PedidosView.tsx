@@ -657,7 +657,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     )}
                   </span>
                   <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
-                  <span className="shrink-0">
+                  <span className="sm:w-[116px] shrink-0">
                     <Matricula valor={grp.matricula} tamano="md" />
                   </span>
                   <div className="min-w-0">
@@ -726,7 +726,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                  <div className="text-right">
+                  <div className="text-right min-w-[96px]">
                     <div className="font-data text-[14px] font-semibold text-[var(--ink)] tabular">
                       {formatEur(grp.totalVat)}
                     </div>
@@ -802,10 +802,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                                 )}
                               </div>
                             </td>
-                            <td className="py-2.5 px-3 align-middle whitespace-nowrap">
+                            <td className="py-2.5 px-3 align-middle whitespace-nowrap w-[160px]">
                               {renderStatusCell(p)}
                             </td>
-                            <td className="py-2.5 px-3 align-middle text-left whitespace-nowrap">
+                            <td className="py-2.5 px-3 align-middle text-right whitespace-nowrap w-[115px]">
                               <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                                 {formatEur(vat)}
                               </div>
@@ -813,7 +813,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                                 {formatEur(net)} {t.base}
                               </div>
                             </td>
-                            <td className="py-2.5 pl-3 pr-5 align-middle text-right whitespace-nowrap">
+                            <td className="py-2.5 pl-3 pr-5 align-middle text-right whitespace-nowrap w-[225px]">
                               {renderOrderActions(p)}
                             </td>
                           </tr>

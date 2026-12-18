@@ -11,8 +11,6 @@ import {
   ChevronRight,
   ClipboardCheck,
   Clock,
-  Eye,
-  EyeOff,
   HelpCircle,
   KeyRound,
   MapPin,
@@ -71,8 +69,6 @@ interface InicioViewProps {
   onClearDemo?: () => void;
   onOpenTour?: () => void;
   cloudSynced?: boolean;
-  showHints?: boolean;
-  onToggleHints?: () => void;
 }
 
 interface VehiclePipeline {
@@ -119,8 +115,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
   onClearDemo,
   onOpenTour,
   cloudSynced = false,
-  showHints = true,
-  onToggleHints,
 }) => {
   const t = COPY[lang];
   const tipkit = useOptionalTipKit();
@@ -588,45 +582,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
     },
   ];
 
-  const hintsToggleBtn = onToggleHints ? (
-    <button
-      type="button"
-      onClick={onToggleHints}
-      className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-      title={
-        showHints
-          ? lang === 'en'
-            ? 'Hide card hints across the app'
-            : 'Ocultar los consejos de ayuda en toda la app'
-          : lang === 'en'
-          ? 'Show card hints across the app'
-          : 'Mostrar los consejos de ayuda en toda la app'
-      }
-    >
-      {showHints ? (
-        <EyeOff className="w-3.5 h-3.5 text-[var(--muted)]" />
-      ) : (
-        <Eye className="w-3.5 h-3.5 text-[var(--accent)]" />
-      )}
-      <span>
-        {showHints
-          ? lang === 'en'
-            ? 'Hide hints'
-            : 'Ocultar consejos'
-          : lang === 'en'
-          ? 'Show hints'
-          : 'Mostrar consejos'}
-      </span>
-    </button>
-  ) : null;
-
   if (isEmptyWorkshop && !q) {
     return (
       <div className="space-y-6 animate-fade-in">
         <CabeceraPagina
           titulo={todayFormatted}
           descripcion={t.greeting}
-          accionesExtra={hintsToggleBtn}
           accion={{
             etiqueta: t.cta.inicio,
             onClick: onNewInspection,
@@ -765,7 +726,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
       <CabeceraPagina
         titulo={todayFormatted}
         descripcion={t.greeting}
-        accionesExtra={hintsToggleBtn}
         accion={{
           etiqueta: t.cta.inicio,
           onClick: onNewInspection,
@@ -1148,7 +1108,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                   key={v.matricula}
                                   type="button"
                                   onClick={() => onOpenVehicle(v.matricula)}
-                                  className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto_auto] xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.75fr)_minmax(0,1fr)_auto_auto] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
+                                  className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.95fr)_144px_48px] 2xl:grid-cols-[minmax(0,1.4fr)_110px_minmax(0,0.95fr)_144px_48px] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
                                 >
                                   {/* Plate + Model/Client */}
                                   <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
@@ -1163,7 +1123,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                         {v.cliente}
                                         <span className="sm:hidden"> · {v.detail}</span>
                                         {(bayLabel || loc.llave) && (
-                                          <span className="xl:hidden">
+                                          <span className="2xl:hidden">
                                             {' · '}
                                             {[bayLabel, loc.llave].filter(Boolean).join(' · ')}
                                           </span>
@@ -1172,8 +1132,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                     </div>
                                   </div>
 
-                                  {/* Bay / Key (xl+) */}
-                                  <div className="hidden xl:block min-w-0">
+                                  {/* Bay / Key (2xl+) */}
+                                  <div className="hidden 2xl:block min-w-0">
                                     {bayLabel || loc.llave ? (
                                       <div className="space-y-0.5">
                                         {bayLabel && (
@@ -1308,7 +1268,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     <span className="w-[96px] shrink-0 self-center">
                       <Matricula valor={c.matricula} tamano="sm" />
                     </span>
-                    <div className="shrink-0 w-11 self-center">
+                    <div className="shrink-0 w-12 self-center">
                       <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular leading-5">
                         {c.hora}
                       </div>

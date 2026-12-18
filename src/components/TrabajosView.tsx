@@ -217,7 +217,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                       <article key={h.id} className="tarjeta group overflow-hidden">
                         <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                           <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 min-w-0 flex-1">
-                            <span className="shrink-0">
+                            <span className="sm:w-[144px] shrink-0">
                               <Matricula valor={h.matricula} tamano="lg" />
                             </span>
                             <div className="min-w-0">

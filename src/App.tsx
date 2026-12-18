@@ -1491,8 +1491,6 @@ export default function App() {
               onClearDemo={canSyncCloud() ? undefined : handleClearDemo}
               onOpenTour={() => setTourOpen(true)}
               cloudSynced={cloudSynced}
-              showHints={showHints}
-              onToggleHints={() => handleSetShowHints(!showHints)}
             />
           )}
 

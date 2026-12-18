@@ -458,7 +458,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                       </span>
                       {/* Móvil: matrícula encima del texto; ordenador: al lado */}
                       <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
-                      <span className="shrink-0">
+                      <span className="sm:w-[116px] shrink-0">
                         <Matricula valor={insp.matricula} tamano="md" />
                       </span>
                       <div className="min-w-0">
@@ -529,7 +529,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                      <div className="hidden md:flex items-center gap-3 text-[12px]">
+                      <div className="hidden md:flex items-center justify-end gap-3 text-[12px] min-w-[110px]">
                         {insp.piezas.length === 0 ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] font-medium text-[var(--muted)]">
                             <CheckCircle2 className="w-3.5 h-3.5 text-[var(--muted)]" />
@@ -559,7 +559,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         )}
                       </div>
 
-                      <div className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
+                      <div className="font-data text-[13px] text-[var(--ink-secondary)] tabular min-w-[42px] text-right">
                         {insp.piezas.length === 0 ? (
                           <span className="text-[var(--faint)] md:hidden">
                             {lang === 'en' ? 'No parts' : 'Sin piezas'}
