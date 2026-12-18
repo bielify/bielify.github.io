@@ -71,7 +71,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-4xl animate-fade-in">
+    <div className="space-y-6 animate-fade-in">
       <CabeceraPagina
         titulo={t.nav.ajustes}
         descripcion={

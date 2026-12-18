@@ -406,7 +406,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => setOpenFaqId(isOpen ? null : item.id)}
-                      className="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)]/65 transition-colors"
+                      className="w-full px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                     >
                       <div className="min-w-0">
                         <div className="text-[14px] font-semibold text-[var(--ink)] leading-snug">

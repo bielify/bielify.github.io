@@ -265,19 +265,26 @@
   transition: opacity 120ms ease;
 }
 .tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(> [role="button"]:hover):not(:has(> .border-t))::after,
+.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(> button[class*="hover:bg-"]:only-child:hover)::after,
 .tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child)[class*="hover:bg-"]:hover::after,
 .tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(> [role="button"]:hover):not(:has(> .border-t))::after,
+.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(> button[class*="hover:bg-"]:only-child:hover)::after,
 .tarjeta.divide-y:not(.hoja-a4) > :not(:last-child)[class*="hover:bg-"]:hover::after,
 .tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ * > [role="button"]:hover)::after,
+.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ * > button[class*="hover:bg-"]:hover)::after,
 .tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
 .tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(+ * > [role="button"]:hover)::after,
+.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(+ * > button[class*="hover:bg-"]:hover)::after,
 .tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
 .tarjeta:not(.hoja-a4) .divide-y > div:has(> [role="button"]:hover) > .border-t::before,
+.tarjeta:not(.hoja-a4) .divide-y > div:has(> button[class*="hover:bg-"]:hover) > .border-t::before,
 .tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child > [role="button"]:hover)::after,
+.tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child > button[class*="hover:bg-"]:hover)::after,
 .tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child[class*="hover:bg-"]:hover)::after,
 .tarjeta:not(.hoja-a4) > .border-b:has(+ .overflow-x-auto > table > tbody:first-child > tr:first-child[class*="hover:bg-"]:hover)::after,
 .tarjeta:not(.hoja-a4) > .divide-y:has(> :last-child[class*="hover:bg-"]:hover) + .border-t::before,
 .tarjeta:not(.hoja-a4) > .divide-y:has(> :last-child > [role="button"]:hover) + .border-t::before,
+.tarjeta:not(.hoja-a4) > .divide-y:has(> :last-child > button[class*="hover:bg-"]:only-child:hover) + .border-t::before,
 .tarjeta:not(.hoja-a4) > .border-b[class*="hover:bg-"]:hover::after,
 .tarjeta:not(.hoja-a4) > .border-t[class*="hover:bg-"]:hover::before {
   opacity: 0;
