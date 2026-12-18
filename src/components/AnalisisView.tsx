@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
-import { InlineTipView } from '../tipkit';
+import { ContainerHoverInfo, InlineTipView } from '../tipkit';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
   AlertTriangle,
@@ -750,18 +750,28 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       {/* SECTION 1 & 2: Detailed Total Parts Spent + Monthly Spend & Discount Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Detailed Parts Spend Accounting Breakdown (5 cols) */}
-        <section className="lg:col-span-5 tarjeta group overflow-hidden">
-          <div className="px-5 py-4 border-b border-[var(--line)]">
-            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-              {lang === 'en'
-                ? 'Detailed parts spend & discounts'
-                : 'Desglose de gasto y descuentos'}
-            </h2>
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">
-              {lang === 'en'
-                ? 'Gross list value, negotiated supplier discounts, net base, and 21% VAT.'
-                : 'Desde el PVP bruto hasta el total con IVA, separando recibidos y en camino.'}
-            </p>
+        <section className="lg:col-span-5 tarjeta group">
+          <div className="px-5 py-4 border-b border-[var(--line)] flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en'
+                  ? 'Detailed parts spend & discounts'
+                  : 'Desglose de gasto y descuentos'}
+              </h2>
+              <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                {lang === 'en'
+                  ? 'Gross list value, negotiated supplier discounts, net base, and 21% VAT.'
+                  : 'Desde el PVP bruto hasta el total con IVA, separando recibidos y en camino.'}
+              </p>
+            </div>
+            <ContainerHoverInfo
+              title={lang === 'en' ? 'How it’s calculated' : 'Cómo se calcula'}
+              text={
+                lang === 'en'
+                  ? 'Built strictly from real supplier orders and discounts—never mixed with insurance adjuster estimates.'
+                  : 'Calculado solo con tus pedidos y descuentos reales de recambista, sin mezclar estimaciones del perito.'
+              }
+            />
           </div>
 
           <div className="divide-y divide-[var(--line-soft)] text-[13px]">

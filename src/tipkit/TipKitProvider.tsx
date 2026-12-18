@@ -28,12 +28,14 @@ interface TipKitDatastore {
   events: Record<string, number>;
   invalidated: Partial<Record<TipId, InvalidatedEntry>>;
   displayCounts: Partial<Record<TipId, number>>;
+  snoozedUntil: Record<string, number>;
 }
 
 const EMPTY_STORE: TipKitDatastore = {
   events: {},
   invalidated: {},
   displayCounts: {},
+  snoozedUntil: {},
 };
 
 function loadDatastore(): TipKitDatastore {
@@ -51,6 +53,10 @@ function loadDatastore(): TipKitDatastore {
         parsed.displayCounts && typeof parsed.displayCounts === 'object'
           ? parsed.displayCounts
           : {},
+      snoozedUntil:
+        parsed.snoozedUntil && typeof parsed.snoozedUntil === 'object'
+          ? parsed.snoozedUntil
+          : {},
     };
   } catch {
     return EMPTY_STORE;
@@ -66,14 +72,25 @@ function saveDatastore(store: TipKitDatastore) {
 }
 
 export interface TipKitContextValue {
+  /** Controls onboarding inline tips (#03) and hover details (#02). */
   enabled: boolean;
+  /** Controls urgent operational friction nudges (#07) independently of onboarding tips. */
+  alertsEnabled: boolean;
   lang: Lang;
   liveContext: TipLiveContext;
   /** Record a behavioral event (e.g., visiting a section or completing an action). */
   donateEvent: (eventName: string) => void;
   /** Permanently retire a tip because the user learned the action or dismissed it. */
   invalidateTip: (id: TipId, reason: TipInvalidationReason) => void;
-  /** Reset all tip invalidations & counters (like TipKit.resetDatastore()). */
+  /** Snooze a friction nudge (e.g., overdue part alert) for N hours so red borders never nag. */
+  snoozeNudge: (key: string, hours?: number) => void;
+  /** Check whether a friction nudge key is currently snoozed. */
+  isNudgeSnoozed: (key: string) => boolean;
+  /** Clear all active urgent-alert snoozes without resetting onboarding tip progress. */
+  clearSnoozes: () => void;
+  /** Reset onboarding tip invalidations & counters without clearing alert snoozes. */
+  resetTips: () => void;
+  /** Reset all tip invalidations, snoozes & counters (like TipKit.resetDatastore()). */
   resetDatastore: () => void;
   /** Record that a tip was presented in this session (max once per session per tip). */
   markDisplayed: (id: TipId) => void;
@@ -86,6 +103,7 @@ export interface TipKitContextValue {
     total: number;
     learnedOrDismissed: number;
     remaining: number;
+    activeSnoozes: number;
   };
 }
 
@@ -98,12 +116,13 @@ const TipKitContext = createContext<TipKitContextValue | null>(null);
 
 export const TipKitProvider: React.FC<{
   enabled: boolean;
+  alertsEnabled?: boolean;
   lang: Lang;
   liveContext: TipLiveContext;
   activeSection?: NavSection;
   apiRef?: React.MutableRefObject<TipKitHandle | null>;
   children: React.ReactNode;
-}> = ({ enabled, lang, liveContext, activeSection, apiRef, children }) => {
+}> = ({ enabled, alertsEnabled = true, lang, liveContext, activeSection, apiRef, children }) => {
   const [store, setStore] = useState<TipKitDatastore>(loadDatastore);
   // Ensure displayCount increments at most once per page session per tip
   const shownThisSessionRef = useRef<Set<TipId>>(new Set());
@@ -133,6 +152,40 @@ export const TipKitProvider: React.FC<{
         },
       };
     });
+  }, []);
+
+  const snoozeNudge = useCallback((key: string, hours = 48) => {
+    const until = Date.now() + hours * 60 * 60 * 1000;
+    setStore((prev) => ({
+      ...prev,
+      snoozedUntil: {
+        ...prev.snoozedUntil,
+        [key]: until,
+      },
+    }));
+  }, []);
+
+  const isNudgeSnoozed = useCallback(
+    (key: string) => {
+      const until = store.snoozedUntil[key];
+      return typeof until === 'number' && until > Date.now();
+    },
+    [store.snoozedUntil]
+  );
+
+  const clearSnoozes = useCallback(() => {
+    setStore((prev) => ({
+      ...prev,
+      snoozedUntil: {},
+    }));
+  }, []);
+
+  const resetTips = useCallback(() => {
+    shownThisSessionRef.current.clear();
+    setStore((prev) => ({
+      ...EMPTY_STORE,
+      snoozedUntil: prev.snoozedUntil,
+    }));
   }, []);
 
   const resetDatastore = useCallback(() => {
@@ -203,20 +256,28 @@ export const TipKitProvider: React.FC<{
   const stats = useMemo(() => {
     const total = BIELIFY_TIPS.length;
     const learnedOrDismissed = BIELIFY_TIPS.filter((t) => Boolean(store.invalidated[t.id])).length;
+    const now = Date.now();
+    const activeSnoozes = Object.values(store.snoozedUntil).filter((until) => until > now).length;
     return {
       total,
       learnedOrDismissed,
+      activeSnoozes,
       remaining: Math.max(0, total - learnedOrDismissed),
     };
-  }, [store.invalidated]);
+  }, [store.invalidated, store.snoozedUntil]);
 
   const value = useMemo<TipKitContextValue>(
     () => ({
       enabled,
+      alertsEnabled,
       lang,
       liveContext,
       donateEvent,
       invalidateTip,
+      snoozeNudge,
+      isNudgeSnoozed,
+      clearSnoozes,
+      resetTips,
       resetDatastore,
       markDisplayed,
       shouldShowTip,
@@ -225,10 +286,15 @@ export const TipKitProvider: React.FC<{
     }),
     [
       enabled,
+      alertsEnabled,
       lang,
       liveContext,
       donateEvent,
       invalidateTip,
+      snoozeNudge,
+      isNudgeSnoozed,
+      clearSnoozes,
+      resetTips,
       resetDatastore,
       markDisplayed,
       shouldShowTip,

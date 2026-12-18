@@ -12,7 +12,6 @@ import {
   PeritacionImportConfirmPayload,
   PeritacionImportSheet,
 } from './components/PeritacionImportSheet';
-import { HintsProvider } from './components/HintTooltip';
 import { TipKitHandle, TipKitProvider, TipLiveContext } from './tipkit';
 import { InteractiveTour } from './components/InteractiveTour';
 import {
@@ -275,11 +274,35 @@ export default function App() {
     showToast(
       next
         ? lang === 'en'
-          ? 'Helpful hints enabled.'
+          ? 'Help & learning tips enabled.'
           : 'Consejos de ayuda activados.'
         : lang === 'en'
-        ? 'Helpful hints hidden. You can re-enable them in Home or Settings.'
-        : 'Consejos ocultos. Puedes volver a activarlos en Inicio o Ajustes.'
+        ? 'Help & learning tips hidden. You can re-enable them anytime in Settings.'
+        : 'Consejos de ayuda ocultos. Puedes volver a activarlos cuando quieras en Ajustes.'
+    );
+  };
+  const [showUrgentAlerts, setShowUrgentAlerts] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('bielify_show_urgent_alerts_v1') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const handleSetShowUrgentAlerts = (next: boolean) => {
+    setShowUrgentAlerts(next);
+    try {
+      localStorage.setItem('bielify_show_urgent_alerts_v1', next ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
+    showToast(
+      next
+        ? lang === 'en'
+          ? 'Urgent delay & quote alerts enabled.'
+          : 'Avisos urgentes activados.'
+        : lang === 'en'
+        ? 'Urgent delay & quote alerts hidden. You can re-enable them anytime in Settings.'
+        : 'Avisos urgentes ocultos. Puedes volver a activarlos cuando quieras en Ajustes.'
     );
   };
   const [operatorName, setOperatorName] = useState<string>(initial.operatorName);
@@ -1414,14 +1437,14 @@ export default function App() {
   }
 
   return (
-    <HintsProvider showHints={showHints}>
-      <TipKitProvider
-        enabled={showHints}
-        lang={lang}
-        liveContext={tipLiveContext}
-        activeSection={active}
-        apiRef={tipKitRef}
-      >
+    <TipKitProvider
+      enabled={showHints}
+      alertsEnabled={showUrgentAlerts}
+      lang={lang}
+      liveContext={tipLiveContext}
+      activeSection={active}
+      apiRef={tipKitRef}
+    >
       <div className="min-h-screen flex bg-[var(--bg)] text-[var(--ink)]">
       <Sidebar
         active={active}
@@ -1735,8 +1758,17 @@ export default function App() {
               onResetTips={() =>
                 showToast(
                   lang === 'en'
-                    ? 'Contextual tips reset. They will appear as you visit each section.'
-                    : 'Consejos restablecidos. Volverán a mostrarse al visitar cada sección.'
+                    ? 'Help tips reset. They will appear as you visit each section.'
+                    : 'Consejos de ayuda restablecidos. Volverán a mostrarse al visitar cada sección.'
+                )
+              }
+              showUrgentAlerts={showUrgentAlerts}
+              onChangeShowUrgentAlerts={handleSetShowUrgentAlerts}
+              onClearSnoozes={() =>
+                showToast(
+                  lang === 'en'
+                    ? 'Snoozed urgent alerts restored.'
+                    : 'Avisos urgentes reactivados.'
                 )
               }
             />
@@ -1988,7 +2020,6 @@ export default function App() {
         </div>
       )}
       </div>
-      </TipKitProvider>
-    </HintsProvider>
+    </TipKitProvider>
   );
 }
