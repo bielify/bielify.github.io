@@ -1,9 +1,23 @@
 import React, { useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
-import { LogOut, Plus, RotateCcw, Users, X } from 'lucide-react';
+import { LogOut, Plus, RotateCcw, Sliders, Users, X } from 'lucide-react';
 import { COPY } from '../data/seedData';
-import { BackupSnapshot, DensityMode, Lang, ThemeId } from '../types/bielify';
+import {
+  AccionCarroceria,
+  BackupSnapshot,
+  ConfigTaller,
+  DensityMode,
+  Lang,
+  ThemeId,
+  TipoTaller,
+} from '../types/bielify';
 import { useOptionalTipKit } from '../tipkit';
+import {
+  ALL_WORK_TYPES,
+  buildShopPreset,
+  createCustomRole,
+  loadWorkshopConfig,
+} from '../utils/workshopConfig';
 
 interface AjustesViewProps {
   theme: ThemeId;
@@ -17,6 +31,8 @@ interface AjustesViewProps {
   technicians?: string[];
   onAddTechnician?: (name: string) => void;
   onRemoveTechnician?: (name: string) => void;
+  workshopConfig?: ConfigTaller;
+  onChangeWorkshopConfig?: (next: ConfigTaller) => void;
   backups: BackupSnapshot[];
   onCreateBackup: () => void;
   onRestoreBackup: (id: string) => void;
@@ -42,6 +58,8 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   technicians = [],
   onAddTechnician,
   onRemoveTechnician,
+  workshopConfig,
+  onChangeWorkshopConfig,
   sesionIniciada = false,
   signedInEmail,
   onSignOut,
@@ -56,6 +74,56 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   const tipkit = useOptionalTipKit();
   const [nameInput, setNameInput] = useState(operatorName);
   const [newTechInput, setNewTechInput] = useState('');
+  const [newRoleInput, setNewRoleInput] = useState('');
+  const [localWorkshopConfig, setLocalWorkshopConfig] = useState<ConfigTaller>(() =>
+    loadWorkshopConfig()
+  );
+  const activeWorkshopConfig = workshopConfig ?? localWorkshopConfig;
+
+  const commitWorkshopConfig = (next: ConfigTaller) => {
+    setLocalWorkshopConfig(next);
+    onChangeWorkshopConfig?.(next);
+  };
+
+  const handleSelectShopType = (tipo: TipoTaller) => {
+    commitWorkshopConfig(buildShopPreset(tipo));
+  };
+
+  const handleAddRole = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = newRoleInput.trim();
+    if (!clean) return;
+    const created = createCustomRole(clean);
+    if (activeWorkshopConfig.roles.some((r) => r.id === created.id)) {
+      setNewRoleInput('');
+      return;
+    }
+    commitWorkshopConfig({
+      ...activeWorkshopConfig,
+      roles: [...activeWorkshopConfig.roles, created],
+    });
+    setNewRoleInput('');
+  };
+
+  const handleRemoveRole = (roleId: string) => {
+    if (activeWorkshopConfig.roles.length <= 1) return;
+    commitWorkshopConfig({
+      ...activeWorkshopConfig,
+      roles: activeWorkshopConfig.roles.filter((r) => r.id !== roleId),
+    });
+  };
+
+  const handleToggleWorkType = (action: AccionCarroceria) => {
+    const exists = activeWorkshopConfig.tiposTrabajo.includes(action);
+    if (exists && activeWorkshopConfig.tiposTrabajo.length <= 1) return;
+    const next = exists
+      ? activeWorkshopConfig.tiposTrabajo.filter((a) => a !== action)
+      : [...activeWorkshopConfig.tiposTrabajo, action];
+    commitWorkshopConfig({
+      ...activeWorkshopConfig,
+      tiposTrabajo: next,
+    });
+  };
 
   const saveName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -372,6 +440,161 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
           )}
         </section>
       )}
+
+      {/* Configurable Shop Type, Roles & Work Types */}
+      <section className="tarjeta px-5 py-4 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
+              <Sliders className="w-4 h-4 text-[var(--muted)]" />
+              <span>
+                {lang === 'en'
+                  ? 'Shop type, roles & work types'
+                  : 'Tipo de taller, roles y tipos de trabajo'}
+              </span>
+            </div>
+            <div className="text-[12px] text-[var(--muted)] mt-0.5">
+              {lang === 'en'
+                ? 'Choose your shop preset or customize roles and work types. Work orders, analytics, and monthly payroll adapt automatically.'
+                : 'Elige el tipo de taller o personaliza los roles y trabajos. Las hojas de trabajo, el análisis y la nómina se adaptan automáticamente.'}
+            </div>
+          </div>
+
+          <div
+            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+            role="radiogroup"
+            aria-label={lang === 'en' ? 'Shop type' : 'Tipo de taller'}
+          >
+            {(
+              [
+                {
+                  id: 'carroceria' as TipoTaller,
+                  es: 'Chapa y pintura',
+                  en: 'Body & paint',
+                },
+                {
+                  id: 'mecanica' as TipoTaller,
+                  es: 'Mecánica',
+                  en: 'Mechanical',
+                },
+                {
+                  id: 'mixto' as TipoTaller,
+                  es: 'Mixto',
+                  en: 'Mixed',
+                },
+              ]
+            ).map((opt) => {
+              const active = activeWorkshopConfig.tipoTaller === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleSelectShopType(opt.id)}
+                  className={`px-3 py-1 rounded-full text-[12px] transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                  }`}
+                >
+                  {lang === 'en' ? opt.en : opt.es}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Active Roles */}
+        <div className="pt-4 border-t border-[var(--line-soft)] space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-[13px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Roles on work orders' : 'Roles en hojas de trabajo'}
+              </div>
+              <div className="text-[12px] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'Each role gets its own technician selector and separate tracking in Analytics.'
+                  : 'Cada rol tiene su propio selector de técnico y recuento separado en Análisis.'}
+              </div>
+            </div>
+            <form onSubmit={handleAddRole} className="flex items-center gap-2">
+              <input
+                type="text"
+                value={newRoleInput}
+                onChange={(e) => setNewRoleInput(e.target.value)}
+                placeholder={
+                  lang === 'en' ? 'e.g. Installer, Wrapping…' : 'Ej. Instalador, Lunas…'
+                }
+                className="h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] w-44"
+              />
+              <button
+                type="submit"
+                disabled={!newRoleInput.trim()}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-45 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Add role' : 'Añadir rol'}</span>
+              </button>
+            </form>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {activeWorkshopConfig.roles.map((r) => (
+              <span
+                key={r.id}
+                className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink)]"
+              >
+                <span>{lang === 'en' ? r.labelEn : r.labelEs}</span>
+                {activeWorkshopConfig.roles.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveRole(r.id)}
+                    className="p-0.5 rounded-full text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
+                    aria-label={
+                      lang === 'en' ? `Remove ${r.labelEn}` : `Quitar ${r.labelEs}`
+                    }
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Active Work Types */}
+        <div className="pt-4 border-t border-[var(--line-soft)] space-y-2.5">
+          <div>
+            <div className="text-[13px] font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Active work types' : 'Tipos de trabajo activos'}
+            </div>
+            <div className="text-[12px] text-[var(--muted)]">
+              {lang === 'en'
+                ? 'Choose which operations appear when logging a work order.'
+                : 'Elige qué operaciones aparecen al rellenar una hoja de trabajo.'}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {ALL_WORK_TYPES.map((wt) => {
+              const active = activeWorkshopConfig.tiposTrabajo.includes(wt.id);
+              return (
+                <button
+                  key={wt.id}
+                  type="button"
+                  onClick={() => handleToggleWorkType(wt.id)}
+                  className={`px-3 py-1.5 rounded-full text-[12.5px] font-medium border transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                      : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--field-border)]'
+                  }`}
+                >
+                  {lang === 'en' ? wt.labelEn : wt.labelEs}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

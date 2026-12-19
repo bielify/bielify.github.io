@@ -26,6 +26,7 @@ import { SupplierAutocomplete } from './SupplierAutocomplete';
 import {
   AccionCarroceria,
   CitaCalendario,
+  ConfigTaller,
   FotoVehiculo,
   HojaTrabajo,
   Inspeccion,
@@ -47,13 +48,20 @@ import { TechnicianSelect } from './TechnicianSelect';
 import {
   DEFAULT_WORKSHOP_TECHS,
   formatHojaTechnicians,
+  getNormalizedRoleMap,
   hasAnyPolishWork,
   hasBodyRepairWork,
   hasCountedPolishWork,
+  hasMechanicalWork,
   hasMultiRoleTechnicians,
   hasPaintWork,
   roleLabel,
 } from '../utils/workOrderRoles';
+import {
+  loadWorkshopConfig,
+  MECHANICAL_QUICK_JOBS,
+  WORK_TYPE_MAP,
+} from '../utils/workshopConfig';
 
 /* ==================== SHARED SLIDE-OVER SHELL ==================== */
 const SheetFrame: React.FC<{
@@ -939,6 +947,7 @@ export const WorkOrderSheet: React.FC<{
   operatorName: string;
   initialHoja?: HojaTrabajo | null;
   knownTechnicians?: string[];
+  workshopConfig?: ConfigTaller;
   onAddTechnician?: (name: string) => void;
   onRemoveTechnician?: (name: string) => void;
   prefill?: {
@@ -955,6 +964,7 @@ export const WorkOrderSheet: React.FC<{
   operatorName,
   initialHoja,
   knownTechnicians = DEFAULT_WORKSHOP_TECHS,
+  workshopConfig,
   onAddTechnician,
   onRemoveTechnician,
   prefill,
@@ -962,37 +972,33 @@ export const WorkOrderSheet: React.FC<{
   onClose,
   onSubmit,
 }) => {
+  const activeConfig = workshopConfig ?? loadWorkshopConfig();
   const initialPlate = initialHoja?.matricula || prefill?.matricula || '';
   const initialSavedLoc = initialPlate
     ? ubicaciones?.[normalizePlate(initialPlate)]
     : undefined;
-  const legacyOnlyTech =
-    initialHoja && !hasMultiRoleTechnicians(initialHoja) ? initialHoja.trabajador : '';
+
+  const buildInitialRolesMap = (hoja?: HojaTrabajo | null): Record<string, string> => {
+    if (!hoja) return {};
+    const map = getNormalizedRoleMap(hoja);
+    if (Object.keys(map).length > 0) return map;
+    const legacy = !hasMultiRoleTechnicians(hoja) ? (hoja.trabajador || '').trim() : '';
+    if (!legacy) return {};
+    const out: Record<string, string> = {};
+    if (hasBodyRepairWork(hoja.piezas)) out.chapista = legacy;
+    if (hasPaintWork(hoja.piezas)) {
+      out.preparador = legacy;
+      out.pintor = legacy;
+    }
+    if (hasCountedPolishWork(hoja.piezas)) out.pulidor = legacy;
+    if (hasMechanicalWork(hoja.piezas)) out.mecanico = legacy;
+    return out;
+  };
+
   const [matricula, setMatricula] = useState(initialPlate);
   const [marca, setMarca] = useState(initialHoja?.marca || prefill?.marca || '');
-  const [chapista, setChapista] = useState(
-    initialHoja?.chapista ||
-      (legacyOnlyTech && initialHoja && hasBodyRepairWork(initialHoja.piezas)
-        ? legacyOnlyTech
-        : '')
-  );
-  const [preparador, setPreparador] = useState(
-    initialHoja?.preparador ||
-      (legacyOnlyTech && initialHoja && hasPaintWork(initialHoja.piezas)
-        ? legacyOnlyTech
-        : '')
-  );
-  const [pintor, setPintor] = useState(
-    initialHoja?.pintor ||
-      (legacyOnlyTech && initialHoja && hasPaintWork(initialHoja.piezas)
-        ? legacyOnlyTech
-        : '')
-  );
-  const [pulidor, setPulidor] = useState(
-    initialHoja?.pulidor ||
-      (legacyOnlyTech && initialHoja && hasCountedPolishWork(initialHoja.piezas)
-        ? legacyOnlyTech
-        : '')
+  const [rolesMap, setRolesMap] = useState<Record<string, string>>(() =>
+    buildInitialRolesMap(initialHoja)
   );
   const [fechaRecepcion, setFechaRecepcion] = useState(
     initialHoja?.fechaRecepcion || isoDaysAgo(0)
@@ -1011,7 +1017,12 @@ export const WorkOrderSheet: React.FC<{
   );
   const [notas, setNotas] = useState(initialHoja?.notas || '');
   const [piezas, setPiezas] = useState<PiezaTrabajo[]>(initialHoja?.piezas || []);
-  const [showCustomComposer, setShowCustomComposer] = useState(false);
+  const [showCustomComposer, setShowCustomComposer] = useState(
+    () => activeConfig.tipoTaller === 'mecanica'
+  );
+  const [showDiagram, setShowDiagram] = useState(
+    () => activeConfig.tipoTaller !== 'mecanica'
+  );
   const [customPartName, setCustomPartName] = useState('');
   const [showTeamManager, setShowTeamManager] = useState(false);
   const [newTechName, setNewTechName] = useState('');
@@ -1019,25 +1030,9 @@ export const WorkOrderSheet: React.FC<{
   useEffect(() => {
     if (initialHoja) {
       const savedLoc = ubicaciones?.[normalizePlate(initialHoja.matricula)];
-      const legacy = !hasMultiRoleTechnicians(initialHoja) ? initialHoja.trabajador : '';
       setMatricula(initialHoja.matricula);
       setMarca(initialHoja.marca);
-      setChapista(
-        initialHoja.chapista ||
-          (legacy && hasBodyRepairWork(initialHoja.piezas) ? legacy : '')
-      );
-      setPreparador(
-        initialHoja.preparador ||
-          (legacy && hasPaintWork(initialHoja.piezas) ? legacy : '')
-      );
-      setPintor(
-        initialHoja.pintor ||
-          (legacy && hasPaintWork(initialHoja.piezas) ? legacy : '')
-      );
-      setPulidor(
-        initialHoja.pulidor ||
-          (legacy && hasCountedPolishWork(initialHoja.piezas) ? legacy : '')
-      );
+      setRolesMap(buildInitialRolesMap(initialHoja));
       setFechaRecepcion(initialHoja.fechaRecepcion);
       setFechaEntrega(initialHoja.fechaEntrega);
       setUbicacion(
@@ -1049,18 +1044,23 @@ export const WorkOrderSheet: React.FC<{
     }
   }, [initialHoja, ubicaciones, lang]);
 
+  const setRoleValue = (roleId: string, val: string) => {
+    setRolesMap((prev) => ({ ...prev, [roleId]: val }));
+  };
+
   const togglePanel = (panelId: string) => {
     setPiezas((prev) => {
       const exists = prev.find((p) => p.id === panelId);
       if (exists) return prev.filter((p) => p.id !== panelId);
       const def = BODY_PANELS.find((b) => b.id === panelId);
+      const defaultAction: AccionCarroceria =
+        activeConfig.tipoTaller === 'mecanica' ? 'sustituir' : 'pintar';
       return [
         ...prev,
         {
           id: panelId,
           nombre: def ? (lang === 'en' ? def.labelEn : def.labelEs) : panelId,
-          // Toda pieza marcada se pinta; reparar o sustituir se añaden si hace falta.
-          acciones: ['pintar'],
+          acciones: [defaultAction],
           nota: '',
         },
       ];
@@ -1071,14 +1071,22 @@ export const WorkOrderSheet: React.FC<{
     const clean = rawLabel.trim();
     if (!clean) return;
     const lower = clean.toLowerCase();
+    const fallbackAction: AccionCarroceria =
+      activeConfig.tipoTaller === 'mecanica' ? 'reparacion_mecanica' : 'pintar';
     const inferred: AccionCarroceria[] =
       presetActions ||
-      (/\b(pulir|pulido|pulimento|polish|faros?)\b/.test(lower) && !/\b(pintar|paint)\b/.test(lower)
+      (/\b(aceite|filtro|revisi[oó]n|service|oil|mant)\b/.test(lower)
+        ? ['mantenimiento']
+        : /\b(diagnos|obd|testigo|aver[ií]a|sensor|electr|bater[ií]a|alternador)\b/.test(lower)
+        ? ['diagnostico']
+        : /\b(freno|pastilla|disco|neum[aá]t|rueda|alineac|brake|tire)\b/.test(lower)
+        ? ['frenos_neumaticos']
+        : /\b(pulir|pulido|pulimento|polish|faros?)\b/.test(lower) && !/\b(pintar|paint)\b/.test(lower)
         ? ['pulir']
-        : /\b(cambiar|sustituir|rueda|neum[aá]t|llanta|cristal|luna|replace|wheel|tire)\b/.test(lower) &&
+        : /\b(cambiar|sustituir|llanta|cristal|luna|replace|wheel)\b/.test(lower) &&
           !/\b(pintar|paint)\b/.test(lower)
         ? ['sustituir']
-        : ['pintar']);
+        : [fallbackAction]);
     setPiezas((prev) => [
       ...prev,
       {
@@ -1098,7 +1106,6 @@ export const WorkOrderSheet: React.FC<{
   };
 
   // Todo el coche: todas las piezas del dibujo (no los bajos ni extras manuales).
-  // Las ya marcadas conservan su acabado actual (pintar, difuminar o pulir).
   const piezasCoche = BODY_PANELS.filter((b) => b.id !== 'bajos');
   const todoMarcado = piezasCoche.every((b) => piezas.some((p) => p.id === b.id));
   const totalPiezas = sumPanels(piezas);
@@ -1107,13 +1114,35 @@ export const WorkOrderSheet: React.FC<{
   const needsPaintTeam = piezas.length === 0 || hasPaintWork(piezas);
   const hasPolishInSheet = hasAnyPolishWork(piezas);
   const needsPolishTech = hasCountedPolishWork(piezas);
+  const needsMechTech = piezas.length === 0 || hasMechanicalWork(piezas);
+
+  // Visible roles: all configured roles (pulidor contextual) + any extra role already set on this sheet
+  const visibleRoles = (() => {
+    const list = activeConfig.roles.filter(
+      (r) => r.id !== 'pulidor' || hasPolishInSheet || Boolean(rolesMap.pulidor?.trim())
+    );
+    const seen = new Set(list.map((r) => r.id));
+    for (const [k, v] of Object.entries(rolesMap)) {
+      if (v?.trim() && !seen.has(k)) {
+        list.push({
+          id: k,
+          labelEs: roleLabel(k, 'es'),
+          labelEn: roleLabel(k, 'en'),
+          shortEs: roleLabel(k, 'es'),
+          shortEn: roleLabel(k, 'en'),
+        });
+        seen.add(k);
+      }
+    }
+    return list;
+  })();
+
   const techOptions = Array.from(
     new Set([
       ...knownTechnicians,
-      ...(chapista.trim() ? [chapista.trim()] : []),
-      ...(preparador.trim() ? [preparador.trim()] : []),
-      ...(pintor.trim() ? [pintor.trim()] : []),
-      ...(pulidor.trim() ? [pulidor.trim()] : []),
+      ...Object.values(rolesMap)
+        .map((v) => (v || '').trim())
+        .filter(Boolean),
     ])
   ).sort((a, b) => a.localeCompare(b, 'es'));
 
@@ -1126,10 +1155,13 @@ export const WorkOrderSheet: React.FC<{
 
   const handleRemoveTeamMember = (name: string) => {
     const key = name.trim().toLowerCase();
-    if (chapista.trim().toLowerCase() === key) setChapista('');
-    if (preparador.trim().toLowerCase() === key) setPreparador('');
-    if (pintor.trim().toLowerCase() === key) setPintor('');
-    if (pulidor.trim().toLowerCase() === key) setPulidor('');
+    setRolesMap((prev) => {
+      const next: Record<string, string> = {};
+      for (const [rk, rv] of Object.entries(prev)) {
+        if ((rv || '').trim().toLowerCase() !== key) next[rk] = rv;
+      }
+      return next;
+    });
     onRemoveTechnician?.(name);
   };
   const hasFinishAction = (acciones: AccionCarroceria[]) =>
@@ -1186,16 +1218,22 @@ export const WorkOrderSheet: React.FC<{
     e.preventDefault();
     if (!matricula.trim() || piezas.length === 0) return;
 
-    const cleanChapista = chapista.trim() || undefined;
-    const cleanPreparador = preparador.trim() || undefined;
-    const cleanPintor = pintor.trim() || undefined;
-    const cleanPulidor = needsPolishTech ? pulidor.trim() || undefined : pulidor.trim() || undefined;
+    const cleanRoles: Record<string, string> = {};
+    for (const [rk, rv] of Object.entries(rolesMap)) {
+      const cleanVal = (rv || '').trim();
+      if (rk.trim() && cleanVal) cleanRoles[rk.trim()] = cleanVal;
+    }
+    const cleanChapista = cleanRoles.chapista;
+    const cleanPreparador = cleanRoles.preparador;
+    const cleanPintor = cleanRoles.pintor;
+    const cleanPulidor = cleanRoles.pulidor;
     const summaryTrabajador = formatHojaTechnicians({
       trabajador: initialHoja?.trabajador || 'Taller',
       chapista: cleanChapista,
       preparador: cleanPreparador,
       pintor: cleanPintor,
       pulidor: cleanPulidor,
+      rolesAsignados: Object.keys(cleanRoles).length > 0 ? cleanRoles : undefined,
     });
 
     onSubmit({
@@ -1207,6 +1245,7 @@ export const WorkOrderSheet: React.FC<{
       preparador: cleanPreparador,
       pintor: cleanPintor,
       pulidor: cleanPulidor,
+      rolesAsignados: Object.keys(cleanRoles).length > 0 ? cleanRoles : undefined,
       fechaRecepcion,
       fechaEntrega,
       piezas,
@@ -1379,83 +1418,77 @@ export const WorkOrderSheet: React.FC<{
 
           <div
             className={`grid grid-cols-1 gap-3 ${
-              hasPolishInSheet || pulidor ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'
+              visibleRoles.length >= 4
+                ? 'sm:grid-cols-2 lg:grid-cols-4'
+                : visibleRoles.length === 2
+                ? 'sm:grid-cols-2'
+                : 'sm:grid-cols-3'
             }`}
           >
-            <TechnicianSelect
-              label={roleLabel('chapista', lang)}
-              hint={
-                needsBodyTech
+            {visibleRoles.map((r) => {
+              const val = rolesMap[r.id] || '';
+              let hint: string | undefined;
+              let dimmed = false;
+              if (r.id === 'chapista') {
+                hint = needsBodyTech
                   ? lang === 'en'
                     ? 'Body repair'
                     : 'Con chapa'
                   : lang === 'en'
                   ? 'Only if body repair'
-                  : 'Solo si hay chapa'
-              }
-              value={chapista}
-              options={techOptions}
-              lang={lang}
-              dimmed={!needsBodyTech && !chapista}
-              onChange={setChapista}
-              onCommitNewTechnician={onAddTechnician}
-            />
-            <TechnicianSelect
-              label={roleLabel('preparador', lang)}
-              hint={
-                needsPaintTeam
+                  : 'Solo si hay chapa';
+                dimmed = !needsBodyTech && !val;
+              } else if (r.id === 'preparador') {
+                hint = needsPaintTeam
                   ? lang === 'en'
                     ? 'Paint prep'
                     : 'Pintura'
                   : lang === 'en'
                   ? 'Optional'
-                  : 'Opcional'
-              }
-              value={preparador}
-              options={techOptions}
-              lang={lang}
-              dimmed={!needsPaintTeam && !preparador}
-              onChange={setPreparador}
-              onCommitNewTechnician={onAddTechnician}
-            />
-            <TechnicianSelect
-              label={roleLabel('pintor', lang)}
-              hint={
-                needsPaintTeam
+                  : 'Opcional';
+                dimmed = !needsPaintTeam && !val;
+              } else if (r.id === 'pintor') {
+                hint = needsPaintTeam
                   ? lang === 'en'
                     ? 'Paint booth'
                     : 'Pintura'
                   : lang === 'en'
                   ? 'Optional'
-                  : 'Opcional'
+                  : 'Opcional';
+                dimmed = !needsPaintTeam && !val;
+              } else if (r.id === 'pulidor') {
+                hint = needsPolishTech
+                  ? lang === 'en'
+                    ? 'Tracked separately'
+                    : 'Se cuenta aparte'
+                  : lang === 'en'
+                  ? 'Not counted'
+                  : 'No contado';
+                dimmed = !needsPolishTech && !val;
+              } else if (r.id === 'mecanico' || r.id === 'electricista' || r.id === 'diagnosis') {
+                hint = needsMechTech
+                  ? lang === 'en'
+                    ? 'Mechanical'
+                    : 'Mecánica'
+                  : lang === 'en'
+                  ? 'Optional'
+                  : 'Opcional';
+                dimmed = !needsMechTech && !val;
               }
-              value={pintor}
-              options={techOptions}
-              lang={lang}
-              dimmed={!needsPaintTeam && !pintor}
-              onChange={setPintor}
-              onCommitNewTechnician={onAddTechnician}
-            />
-            {(hasPolishInSheet || pulidor) && (
-              <TechnicianSelect
-                label={roleLabel('pulidor', lang)}
-                hint={
-                  needsPolishTech
-                    ? lang === 'en'
-                      ? 'Tracked separately'
-                      : 'Se cuenta aparte'
-                    : lang === 'en'
-                    ? 'Not counted'
-                    : 'No contado'
-                }
-                value={pulidor}
-                options={techOptions}
-                lang={lang}
-                dimmed={!needsPolishTech && !pulidor}
-                onChange={setPulidor}
-                onCommitNewTechnician={onAddTechnician}
-              />
-            )}
+              return (
+                <TechnicianSelect
+                  key={r.id}
+                  label={lang === 'en' ? r.labelEn : r.labelEs}
+                  hint={hint}
+                  value={val}
+                  options={techOptions}
+                  lang={lang}
+                  dimmed={dimmed}
+                  onChange={(nextVal) => setRoleValue(r.id, nextVal)}
+                  onCommitNewTechnician={onAddTechnician}
+                />
+              );
+            })}
           </div>
         </div>
 
@@ -1489,7 +1522,7 @@ export const WorkOrderSheet: React.FC<{
               value={ubicacion}
               onChange={(e) => setUbicacion(e.target.value)}
               placeholder={
-                lang === 'en' ? 'e.g. Prep bay, Paint booth…' : 'Ej. Preparación, Cabina pintura…'
+                lang === 'en' ? 'e.g. Lift 2, Prep bay…' : 'Ej. Elevador 2, Cabina pintura…'
               }
               className={inputCls}
             />
@@ -1515,7 +1548,13 @@ export const WorkOrderSheet: React.FC<{
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[13px] font-semibold text-[var(--ink)]">
-              {lang === 'en' ? 'Body panels & extra jobs' : 'Piezas de carrocería y trabajos'}
+              {activeConfig.tipoTaller === 'mecanica'
+                ? lang === 'en'
+                  ? 'Mechanical jobs & parts'
+                  : 'Trabajos de mecánica y piezas'
+                : lang === 'en'
+                ? 'Body panels & extra jobs'
+                : 'Piezas de carrocería y trabajos'}
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-data text-[12px] text-[var(--muted)] tabular">
@@ -1539,29 +1578,55 @@ export const WorkOrderSheet: React.FC<{
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>
-                  {lang === 'en' ? 'Add custom part / job' : 'Añadir otra pieza o trabajo'}
+                  {activeConfig.tipoTaller === 'mecanica'
+                    ? lang === 'en'
+                      ? 'Add job / part'
+                      : 'Añadir trabajo o pieza'
+                    : lang === 'en'
+                    ? 'Add custom part / job'
+                    : 'Añadir otra pieza o trabajo'}
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={marcarTodo}
-                className="px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                {todoMarcado
-                  ? lang === 'en'
-                    ? 'Clear all'
-                    : 'Desmarcar todo'
-                  : lang === 'en'
-                  ? 'Mark whole car'
-                  : 'Marcar todo el coche'}
-              </button>
+              {activeConfig.tipoTaller === 'mecanica' ? (
+                <button
+                  type="button"
+                  onClick={() => setShowDiagram((v) => !v)}
+                  className="px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  {showDiagram
+                    ? lang === 'en'
+                      ? 'Hide car diagram'
+                      : 'Ocultar esquema'
+                    : lang === 'en'
+                    ? 'Show car diagram'
+                    : 'Ver esquema del coche'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={marcarTodo}
+                  className="px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  {todoMarcado
+                    ? lang === 'en'
+                      ? 'Clear all'
+                      : 'Desmarcar todo'
+                    : lang === 'en'
+                    ? 'Mark whole car'
+                    : 'Marcar todo el coche'}
+                </button>
+              )}
             </div>
           </div>
 
           {showCustomComposer && (
             <div className="p-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] space-y-2.5 animate-fade-in">
               <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
-                {lang === 'en'
+                {activeConfig.tipoTaller === 'mecanica'
+                  ? lang === 'en'
+                    ? 'Add mechanical jobs, diagnostics, or parts to replace'
+                    : 'Anota trabajos de mecánica, diagnosis o piezas a sustituir'
+                  : lang === 'en'
                   ? 'Write any part or job not shown on the car schematic'
                   : 'Escribe cualquier pieza o trabajo que no salga en el esquema'}
               </div>
@@ -1577,7 +1642,11 @@ export const WorkOrderSheet: React.FC<{
                     }
                   }}
                   placeholder={
-                    lang === 'en'
+                    activeConfig.tipoTaller === 'mecanica'
+                      ? lang === 'en'
+                        ? 'e.g. Oil & filters, Front brake pads, OBD diagnosis…'
+                        : 'Ej. Revisión y aceite, Pastillas freno, Diagnosis OBD…'
+                      : lang === 'en'
                       ? 'e.g. Polish headlights, Paint wheels, Swap tires…'
                       : 'Ej. Pulir faros, Pintar faros, Cambiar ruedas, Pintar llantas…'
                   }
@@ -1596,56 +1665,72 @@ export const WorkOrderSheet: React.FC<{
                 <span className="text-[11px] text-[var(--muted)] mr-0.5">
                   {lang === 'en' ? 'Quick add:' : 'Frecuentes:'}
                 </span>
-                {(lang === 'en'
-                  ? [
-                      { label: 'Polish headlights', actions: ['pulir'] as AccionCarroceria[] },
-                      { label: 'Paint headlights', actions: ['pintar'] as AccionCarroceria[] },
-                      { label: 'Paint rims', actions: ['pintar'] as AccionCarroceria[] },
-                      { label: 'Change tires', actions: ['sustituir'] as AccionCarroceria[] },
-                      { label: 'Full car polish', actions: ['pulir'] as AccionCarroceria[] },
-                    ]
-                  : [
-                      { label: 'Pulir faros', actions: ['pulir'] as AccionCarroceria[] },
-                      { label: 'Pintar faros', actions: ['pintar'] as AccionCarroceria[] },
-                      { label: 'Pintar llantas', actions: ['pintar'] as AccionCarroceria[] },
-                      { label: 'Cambiar ruedas', actions: ['sustituir'] as AccionCarroceria[] },
-                      { label: 'Pulido completo', actions: ['pulir'] as AccionCarroceria[] },
-                    ]
-                ).map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => addCustomPart(preset.label, preset.actions)}
-                    className="px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[11.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
-                  >
-                    + {preset.label}
-                  </button>
-                ))}
+                {(activeConfig.tipoTaller === 'mecanica' ||
+                activeConfig.tipoTaller === 'mixto'
+                  ? MECHANICAL_QUICK_JOBS.map((m) => ({
+                      label: lang === 'en' ? m.labelEn : m.labelEs,
+                      actions: m.actions,
+                    }))
+                  : []
+                )
+                  .concat(
+                    activeConfig.tipoTaller !== 'mecanica'
+                      ? lang === 'en'
+                        ? [
+                            { label: 'Polish headlights', actions: ['pulir'] as AccionCarroceria[] },
+                            { label: 'Paint headlights', actions: ['pintar'] as AccionCarroceria[] },
+                            { label: 'Paint rims', actions: ['pintar'] as AccionCarroceria[] },
+                            { label: 'Change tires', actions: ['sustituir'] as AccionCarroceria[] },
+                            { label: 'Full car polish', actions: ['pulir'] as AccionCarroceria[] },
+                          ]
+                        : [
+                            { label: 'Pulir faros', actions: ['pulir'] as AccionCarroceria[] },
+                            { label: 'Pintar faros', actions: ['pintar'] as AccionCarroceria[] },
+                            { label: 'Pintar llantas', actions: ['pintar'] as AccionCarroceria[] },
+                            { label: 'Cambiar ruedas', actions: ['sustituir'] as AccionCarroceria[] },
+                            { label: 'Pulido completo', actions: ['pulir'] as AccionCarroceria[] },
+                          ]
+                      : []
+                  )
+                  .map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => addCustomPart(preset.label, preset.actions)}
+                      className="px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[11.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                    >
+                      + {preset.label}
+                    </button>
+                  ))}
               </div>
             </div>
           )}
 
-          <CarDiagram
-            selectedIds={piezas.map((p) => p.id)}
-            onToggle={togglePanel}
-            lang={lang}
-          />
+          {showDiagram && (
+            <CarDiagram
+              selectedIds={piezas.map((p) => p.id)}
+              onToggle={togglePanel}
+              lang={lang}
+            />
+          )}
         </div>
 
-        {/* Per-Panel Operations */}
+        {/* Per-Panel / Per-Job Operations */}
         {piezas.length > 0 && (
           <div className="space-y-2 border-t border-[var(--line)] pt-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div className="text-[13px] font-semibold text-[var(--ink)]">
                 {lang === 'en'
-                  ? 'Operations per selected part'
-                  : 'Qué hay que hacer en cada pieza'}
+                  ? 'Operations per selected item'
+                  : 'Qué hay que hacer en cada trabajo / pieza'}
               </div>
-              <span className="text-[11px] text-[var(--muted)]">
-                {lang === 'en'
-                  ? 'Mirrors & blend = 0.5 panel · Polish tracked separately'
-                  : 'Retrovisores y difuminar = 0,5 pieza · Pulido aparte'}
-              </span>
+              {activeConfig.tipoTaller !== 'mecanica' && (
+                <span className="text-[11px] text-[var(--muted)]">
+                  {lang === 'en'
+                    ? 'Mirrors & blend = 0.5 panel · Polish tracked separately'
+                    : 'Retrovisores y difuminar = 0,5 pieza · Pulido aparte'}
+                </span>
+              )}
             </div>
             <div className="divide-y divide-[var(--line-soft)] border border-[var(--line)] rounded-lg overflow-hidden">
               {piezas.map((pz, idx) => {
@@ -1653,6 +1738,12 @@ export const WorkOrderSheet: React.FC<{
                 const blendHalf = isBlendOnly(pz);
                 const hasPolish = pz.acciones.includes('pulir');
                 const polishCounted = isPolishCounted(pz);
+                const availableActionIds = Array.from(
+                  new Set<AccionCarroceria>([
+                    ...activeConfig.tiposTrabajo,
+                    ...pz.acciones,
+                  ])
+                );
                 return (
                   <div
                     key={pz.id}
@@ -1678,19 +1769,30 @@ export const WorkOrderSheet: React.FC<{
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {BODYWORK_ACTIONS.map((act) => {
-                          const active = pz.acciones.includes(act.id);
+                        {availableActionIds.map((actId) => {
+                          const meta = WORK_TYPE_MAP[actId];
+                          const bw = BODYWORK_ACTIONS.find((a) => a.id === actId);
+                          const label = meta
+                            ? lang === 'en'
+                              ? meta.shortEn
+                              : meta.shortEs
+                            : bw
+                            ? lang === 'en'
+                              ? bw.en
+                              : bw.es
+                            : actId;
+                          const active = pz.acciones.includes(actId);
                           return (
                             <button
-                              key={act.id}
+                              key={actId}
                               type="button"
-                              onClick={() => toggleAction(pz.id, act.id)}
+                              onClick={() => toggleAction(pz.id, actId)}
                               title={
-                                act.id === 'difuminar'
+                                actId === 'difuminar'
                                   ? lang === 'en'
                                     ? 'Blend only counts as 0.5 panel'
                                     : 'Solo difuminar cuenta como 0,5 pieza'
-                                  : act.id === 'pulir'
+                                  : actId === 'pulir'
                                   ? lang === 'en'
                                     ? 'Polishing is tracked separately (can be marked counted or not counted)'
                                     : 'El pulido se cuenta aparte (puedes marcarlo como contado o no contado)'
@@ -1698,11 +1800,11 @@ export const WorkOrderSheet: React.FC<{
                               }
                               className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
                                 active
-                                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
+                                  ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
                                   : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
                               }`}
                             >
-                              {lang === 'en' ? act.en : act.es}
+                              {label}
                             </button>
                           );
                         })}

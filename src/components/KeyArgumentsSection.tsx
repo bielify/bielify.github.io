@@ -498,15 +498,15 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                   ? 'Works alongside your accounting'
                   : 'Funciona junto a tu facturación actual'}
               </h3>
-              <blockquote className="pl-3.5 border-l-2 border-[#111315] text-[15.5px] font-semibold text-[#111315] leading-snug">
+              <blockquote className="pl-3.5 border-l-2 border-[#16181d] text-[15.5px] font-semibold text-[#16181d] leading-snug">
                 {lang === 'en'
-                  ? '“Nothing to change — just bring order to how you handle cars.”'
-                  : '«No tienes que cambiar nada — solo poner orden en cómo gestionas los coches.»'}
+                  ? '“Don’t change your invoicing software. Bielify handles everything that happens in the shop before the invoice.”'
+                  : '«No cambies tu programa de facturación. Bielify se encarga de todo lo que pasa en el taller antes de la factura.»'}
               </blockquote>
               <p className="text-[14px] text-[#525866] leading-relaxed">
                 {lang === 'en'
-                  ? 'Bielify is not invoicing or accounting software. Keep whatever invoicing system your shop already uses — Bielify is the daily management layer that replaces notebooks, calls “from memory”, Excel sheets, and verbal instructions to staff.'
-                  : 'Bielify no es un programa de facturación ni contabilidad. Mantén el sistema de facturas que ya usas — Bielify sustituye libretas, llamadas «de memoria», hojas de Excel e instrucciones verbales al equipo.'}
+                  ? 'Built in a shop, for shops — body, paint, mechanical, and mixed. It replaces notebooks, calls “from memory”, Excel sheets, and verbal instructions to staff. Works on computer, tablet, and phone with nothing to install.'
+                  : 'Hecho en un taller, para talleres de chapa, pintura y mecánica. Sustituye libretas, llamadas «de memoria», hojas de Excel e instrucciones verbales al equipo. Funciona en el ordenador, la tablet y el móvil. Sin instalar nada.'}
               </p>
             </div>
 

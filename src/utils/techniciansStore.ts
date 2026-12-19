@@ -107,6 +107,9 @@ export function getActiveWorkshopTechnicians(
       consider(h.preparador);
       consider(h.pintor);
       consider(h.pulidor);
+      if (h.rolesAsignados) {
+        Object.values(h.rolesAsignados).forEach((v) => consider(v));
+      }
     } else {
       consider(h.trabajador);
     }

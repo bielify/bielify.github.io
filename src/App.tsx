@@ -49,6 +49,10 @@ import {
   WorkshopTechniciansState,
 } from './utils/techniciansStore';
 import {
+  loadWorkshopConfig,
+  saveWorkshopConfig,
+} from './utils/workshopConfig';
+import {
   canSyncCloud,
   createBackupCloud,
   deleteCitaCloud,
@@ -79,6 +83,7 @@ import {
   BackupSnapshot,
   BillingCycle,
   CitaCalendario,
+  ConfigTaller,
   CotizacionProveedor,
   DensityMode,
   HojaTrabajo,
@@ -244,6 +249,14 @@ export default function App() {
     () => getActiveWorkshopTechnicians(hojas, techStoreState),
     [hojas, techStoreState]
   );
+
+  const [workshopConfig, setWorkshopConfig] = useState<ConfigTaller>(() =>
+    loadWorkshopConfig()
+  );
+  const handleChangeWorkshopConfig = (next: ConfigTaller) => {
+    setWorkshopConfig(next);
+    saveWorkshopConfig(next);
+  };
 
   const [payrollConfig, setPayrollConfig] = useState<ConfigNomina>(() =>
     loadPayrollConfig()
@@ -1689,6 +1702,15 @@ export default function App() {
               technicians={activeTechnicians}
               onAddTechnician={handleAddTechnician}
               onRemoveTechnician={handleRemoveTechnician}
+              workshopConfig={workshopConfig}
+              onChangeWorkshopConfig={(next) => {
+                handleChangeWorkshopConfig(next);
+                showToast(
+                  lang === 'en'
+                    ? 'Workshop roles & work types updated.'
+                    : 'Roles y tipos de trabajo actualizados.'
+                );
+              }}
               backups={backups}
               onCreateBackup={handleCreateBackup}
               onRestoreBackup={(id) => {
@@ -1897,6 +1919,7 @@ export default function App() {
           operatorName={operatorName}
           initialHoja={sheet.editing}
           knownTechnicians={activeTechnicians}
+          workshopConfig={workshopConfig}
           onAddTechnician={handleAddTechnician}
           onRemoveTechnician={handleRemoveTechnician}
           prefill={sheet.prefill}

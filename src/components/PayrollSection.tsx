@@ -37,13 +37,23 @@ interface PayrollSectionProps {
   payrollSyncing?: boolean;
 }
 
-const ACTION_FIELDS: { key: PayrollRateKey; es: string; en: string }[] = [
-  { key: 'pintar', es: 'Pintar', en: 'Paint' },
-  { key: 'preparar', es: 'Preparar', en: 'Prep' },
-  { key: 'reparar', es: 'Reparar chapa', en: 'Body repair' },
-  { key: 'sustituir', es: 'Sustituir', en: 'Replace' },
-  { key: 'difuminar', es: 'Difuminar', en: 'Blend' },
-  { key: 'pulir', es: 'Pulir', en: 'Polish' },
+const ACTION_FIELDS: {
+  key: PayrollRateKey;
+  es: string;
+  en: string;
+  category: 'carroceria' | 'mecanica' | 'both';
+}[] = [
+  { key: 'pintar', es: 'Pintar', en: 'Paint', category: 'carroceria' },
+  { key: 'preparar', es: 'Preparar', en: 'Prep', category: 'carroceria' },
+  { key: 'reparar', es: 'Reparar chapa', en: 'Body repair', category: 'carroceria' },
+  { key: 'sustituir', es: 'Sustituir', en: 'Replace', category: 'both' },
+  { key: 'difuminar', es: 'Difuminar', en: 'Blend', category: 'carroceria' },
+  { key: 'pulir', es: 'Pulir', en: 'Polish', category: 'carroceria' },
+  { key: 'mantenimiento', es: 'Mantenimiento', en: 'Service', category: 'mecanica' },
+  { key: 'diagnostico', es: 'Diagnosis', en: 'Diagnostics', category: 'mecanica' },
+  { key: 'reparacion_mecanica', es: 'Mecánica', en: 'Mech. repair', category: 'mecanica' },
+  { key: 'electricidad', es: 'Electricidad', en: 'Electrical', category: 'mecanica' },
+  { key: 'frenos_neumaticos', es: 'Frenos / Neum.', en: 'Brakes / Tires', category: 'mecanica' },
 ];
 
 export const PayrollSection: React.FC<PayrollSectionProps> = ({

@@ -10,6 +10,11 @@ export interface TarifasNomina {
   sustituir: number;
   difuminar: number;
   pulir: number;
+  mantenimiento: number;
+  diagnostico: number;
+  reparacion_mecanica: number;
+  electricidad: number;
+  frenos_neumaticos: number;
 }
 
 export interface ConfigNomina {
@@ -24,6 +29,11 @@ export const DEFAULT_PAYROLL_RATES: TarifasNomina = {
   sustituir: 22,
   difuminar: 17.5,
   pulir: 12,
+  mantenimiento: 25,
+  diagnostico: 20,
+  reparacion_mecanica: 35,
+  electricidad: 30,
+  frenos_neumaticos: 20,
 };
 
 const STORAGE_KEY = 'bielify_payroll_config_v1';
@@ -38,6 +48,21 @@ export function sanitizePayrollConfig(raw: unknown): ConfigNomina {
     sustituir: Number.isFinite(Number(obj?.sustituir)) ? Number(obj?.sustituir) : DEFAULT_PAYROLL_RATES.sustituir,
     difuminar: Number.isFinite(Number(obj?.difuminar)) ? Number(obj?.difuminar) : DEFAULT_PAYROLL_RATES.difuminar,
     pulir: Number.isFinite(Number(obj?.pulir)) ? Number(obj?.pulir) : DEFAULT_PAYROLL_RATES.pulir,
+    mantenimiento: Number.isFinite(Number(obj?.mantenimiento))
+      ? Number(obj?.mantenimiento)
+      : DEFAULT_PAYROLL_RATES.mantenimiento,
+    diagnostico: Number.isFinite(Number(obj?.diagnostico))
+      ? Number(obj?.diagnostico)
+      : DEFAULT_PAYROLL_RATES.diagnostico,
+    reparacion_mecanica: Number.isFinite(Number(obj?.reparacion_mecanica))
+      ? Number(obj?.reparacion_mecanica)
+      : DEFAULT_PAYROLL_RATES.reparacion_mecanica,
+    electricidad: Number.isFinite(Number(obj?.electricidad))
+      ? Number(obj?.electricidad)
+      : DEFAULT_PAYROLL_RATES.electricidad,
+    frenos_neumaticos: Number.isFinite(Number(obj?.frenos_neumaticos))
+      ? Number(obj?.frenos_neumaticos)
+      : DEFAULT_PAYROLL_RATES.frenos_neumaticos,
   });
   const byWorker: Record<string, TarifasNomina> = {};
   if (parsed?.byWorker && typeof parsed.byWorker === 'object') {
@@ -153,8 +178,32 @@ export function calculateMonthlyPayroll(
       rates,
       jobsCompleted: 0,
       jobsOpen: 0,
-      counts: { pintar: 0, preparar: 0, reparar: 0, sustituir: 0, difuminar: 0, pulir: 0 },
-      subtotals: { pintar: 0, preparar: 0, reparar: 0, sustituir: 0, difuminar: 0, pulir: 0 },
+      counts: {
+        pintar: 0,
+        preparar: 0,
+        reparar: 0,
+        sustituir: 0,
+        difuminar: 0,
+        pulir: 0,
+        mantenimiento: 0,
+        diagnostico: 0,
+        reparacion_mecanica: 0,
+        electricidad: 0,
+        frenos_neumaticos: 0,
+      },
+      subtotals: {
+        pintar: 0,
+        preparar: 0,
+        reparar: 0,
+        sustituir: 0,
+        difuminar: 0,
+        pulir: 0,
+        mantenimiento: 0,
+        diagnostico: 0,
+        reparacion_mecanica: 0,
+        electricidad: 0,
+        frenos_neumaticos: 0,
+      },
       totalPanels: 0,
       totalEur: 0,
       jobs: [],
@@ -199,6 +248,11 @@ export function calculateMonthlyPayroll(
         'sustituir',
         'difuminar',
         'pulir',
+        'mantenimiento',
+        'diagnostico',
+        'reparacion_mecanica',
+        'electricidad',
+        'frenos_neumaticos',
       ];
       for (const act of actionKeys) {
         const cnt = attr.actions[act];

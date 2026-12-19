@@ -148,10 +148,22 @@ export const BODYWORK_ACTIONS: {
   { id: 'pulir', es: 'Pulir', en: 'Polish', shortEs: 'PULIR', shortEn: 'POLISH' },
 ];
 
+const MECHANICAL_ACTION_SHORTS: Partial<
+  Record<AccionCarroceria, { es: string; en: string }>
+> = {
+  mantenimiento: { es: 'MANT.', en: 'MAINT.' },
+  diagnostico: { es: 'DIAG.', en: 'DIAG.' },
+  reparacion_mecanica: { es: 'MECÁN.', en: 'MECH.' },
+  electricidad: { es: 'ELECTR.', en: 'ELEC.' },
+  frenos_neumaticos: { es: 'FRENOS', en: 'BRAKES' },
+};
+
 export function actionShort(action: AccionCarroceria, lang: Lang): string {
   const found = BODYWORK_ACTIONS.find((a) => a.id === action);
-  if (!found) return String(action).toUpperCase();
-  return lang === 'en' ? found.shortEn : found.shortEs;
+  if (found) return lang === 'en' ? found.shortEn : found.shortEs;
+  const mech = MECHANICAL_ACTION_SHORTS[action];
+  if (mech) return lang === 'en' ? mech.en : mech.es;
+  return String(action).toUpperCase();
 }
 
 const PAINT_FINISH_ACTIONS: AccionCarroceria[] = ['pintar', 'difuminar'];

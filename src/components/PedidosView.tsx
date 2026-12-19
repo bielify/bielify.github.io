@@ -137,6 +137,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const [waIncludeVin, setWaIncludeVin] = useState<boolean>(true);
   const [waVin, setWaVin] = useState<string>('');
   const [waMessageEdited, setWaMessageEdited] = useState<string | null>(null);
+  const [showSupplierWaModal, setShowSupplierWaModal] = useState<boolean>(false);
 
   const q = searchQuery.trim().toLowerCase();
 
@@ -451,10 +452,17 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       lang === 'en'
         ? `${greet} for this car ${carLabel} I need:`
         : `${greet} para este coche ${carLabel} necesito:`;
-    const partLines = waTargetOrders.map((o) => {
-      const refTxt =
-        waIncludeRefs && o.referencia?.trim() ? ` (Ref. ${o.referencia.trim()})` : '';
-      return `- ${o.pieza}${refTxt}`;
+    const groupedParts = new Map<string, { name: string; ref: string; qty: number }>();
+    for (const o of waTargetOrders) {
+      const refVal = waIncludeRefs && o.referencia?.trim() ? o.referencia.trim() : '';
+      const key = `${o.pieza.trim().toLowerCase()}__${refVal.toLowerCase()}`;
+      const existing = groupedParts.get(key);
+      if (existing) existing.qty += 1;
+      else groupedParts.set(key, { name: o.pieza.trim(), ref: refVal, qty: 1 });
+    }
+    const partLines = [...groupedParts.values()].map((item) => {
+      const refTxt = item.ref ? ` · Ref. ${item.ref}` : '';
+      return `- ${plate} · ${waGroup.marca || ''} · ${item.name}${refTxt} ×${item.qty}`.replace(/\s+·\s+·/g, ' ·');
     });
     const cleanVin = waVin.trim().toUpperCase();
     const lines = [header, ...partLines];
@@ -467,6 +475,59 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   }, [waGroup, waSupplier, waTargetOrders, waIncludeRefs, waIncludeVin, waVin, lang]);
 
   const finalWaOrderMessage = waMessageEdited ?? generatedWaOrderMessage;
+
+  // Automatic grouping of all pending orders: one ready-to-send WhatsApp message per supplier
+  const pendingBySupplierMessages = useMemo(() => {
+    const pending = pedidos.filter((p) => p.estado === 'pedido');
+    const bySup = new Map<string, Pedido[]>();
+    for (const o of pending) {
+      const sup = (o.proveedor || '').trim() || (lang === 'en' ? 'Supplier' : 'Proveedor');
+      const arr = bySup.get(sup) || [];
+      arr.push(o);
+      bySup.set(sup, arr);
+    }
+    return [...bySup.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0], 'es'))
+      .map(([supplier, orders]) => {
+        const grouped = new Map<
+          string,
+          { plate: string; model: string; part: string; ref: string; qty: number }
+        >();
+        for (const o of orders) {
+          const plate = normalizePlate(o.matricula);
+          const ref = (o.referencia || '').trim();
+          const key = `${plate}__${o.pieza.trim().toLowerCase()}__${ref.toLowerCase()}`;
+          const prev = grouped.get(key);
+          if (prev) prev.qty += 1;
+          else
+            grouped.set(key, {
+              plate,
+              model: o.marca.trim(),
+              part: o.pieza.trim(),
+              ref,
+              qty: 1,
+            });
+        }
+        const greet =
+          lang === 'en'
+            ? `Hello ${supplier}, we need the following parts:`
+            : `Hola ${supplier}, necesitamos las siguientes piezas:`;
+        const lines = [...grouped.values()].map((item) => {
+          const modelTxt = item.model ? ` ${item.model}` : '';
+          const refTxt = item.ref ? ` · Ref. ${item.ref}` : '';
+          return `- ${item.plate}${modelTxt} · ${item.part}${refTxt} ×${item.qty}`;
+        });
+        const phone = proveedores.find(
+          (pr) => pr.nombre.toLowerCase() === supplier.toLowerCase()
+        )?.telefono;
+        return {
+          supplier,
+          phone: phone || '',
+          orderCount: orders.length,
+          message: [greet, ...lines].join('\n'),
+        };
+      });
+  }, [pedidos, proveedores, lang]);
 
   const waSupplierOptions = useMemo(() => {
     const set = new Set<string>();
@@ -879,6 +940,18 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 );
               })}
             </div>
+            {pendingBySupplierMessages.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowSupplierWaModal(true)}
+                className={claseBotonSecundario}
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>
+                  {lang === 'en' ? 'Send via WhatsApp' : 'Enviar por WhatsApp'}
+                </span>
+              </button>
+            )}
             <button type="button" onClick={handleExportCsv} className={claseBotonSecundario}>
               <Download className="w-4 h-4" />
               <span>CSV</span>
@@ -1521,7 +1594,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
-                  <span>{lang === 'en' ? 'Copy message' : 'Copiar mensaje'}</span>
+                  <span>{lang === 'en' ? 'Copy' : 'Copiar'}</span>
                 </button>
                 <a
                   href={buildWhatsAppUrl(
@@ -1533,9 +1606,109 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>{lang === 'en' ? 'Open WhatsApp' : 'Abrir WhatsApp'}</span>
+                  <span>{lang === 'en' ? 'Send via WhatsApp' : 'Enviar por WhatsApp'}</span>
                 </a>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Grouped-by-Supplier WhatsApp Orders Modal (one message per supplier) */}
+      {showSupplierWaModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => setShowSupplierWaModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[85vh] flex flex-col tarjeta overflow-hidden animate-fade-in"
+          >
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3 shrink-0">
+              <div>
+                <h3 className="text-[16px] font-semibold text-[var(--ink)]">
+                  {lang === 'en'
+                    ? 'Send orders via WhatsApp (by supplier)'
+                    : 'Enviar pedidos por WhatsApp (por proveedor)'}
+                </h3>
+                <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                  {lang === 'en'
+                    ? `${pendingBySupplierMessages.length} supplier messages grouped automatically — one line per part.`
+                    : `${pendingBySupplierMessages.length} mensajes agrupados automáticamente por proveedor — una línea por pieza.`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSupplierWaModal(false)}
+                className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto space-y-4">
+              {pendingBySupplierMessages.map((entry) => (
+                <div
+                  key={entry.supplier}
+                  className="p-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[14px] font-semibold text-[var(--ink)]">
+                        {entry.supplier}
+                      </div>
+                      <div className="text-[12px] text-[var(--muted)] font-data">
+                        {entry.orderCount}{' '}
+                        {lang === 'en'
+                          ? entry.orderCount === 1
+                            ? 'part'
+                            : 'parts'
+                          : entry.orderCount === 1
+                          ? 'pieza'
+                          : 'piezas'}
+                        {entry.phone ? ` · ${entry.phone}` : ''}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(entry.message);
+                          onToast(
+                            lang === 'en'
+                              ? `Message for ${entry.supplier} copied.`
+                              : `Mensaje para ${entry.supplier} copiado.`
+                          );
+                        }}
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>{lang === 'en' ? 'Copy' : 'Copiar'}</span>
+                      </button>
+                      <a
+                        href={buildWhatsAppUrl(
+                          entry.phone || '+34 600 000 000',
+                          entry.message
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>
+                          {lang === 'en' ? 'Send via WhatsApp' : 'Enviar por WhatsApp'}
+                        </span>
+                      </a>
+                    </div>
+                  </div>
+                  <pre className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line-soft)] text-[12.5px] text-[var(--ink)] whitespace-pre-wrap font-sans leading-relaxed">
+                    {entry.message}
+                  </pre>
+                </div>
+              ))}
             </div>
           </div>
         </div>

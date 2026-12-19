@@ -14,6 +14,7 @@ import {
 } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
 import { formatZoneLabel } from '../utils/companion';
+import { getHojaRoleEntries, roleLabel } from '../utils/workOrderRoles';
 import { CarDiagram } from './CarDiagram';
 
 // ============================================================
@@ -129,39 +130,27 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
               <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
               <dd className="font-data">{fechaHoja(hoja.fechaEntrega)}</dd>
             </div>
-            {hoja.chapista || hoja.preparador || hoja.pintor || hoja.pulidor ? (
-              <>
-                {hoja.chapista && (
-                  <div>
-                    <dt>{lang === 'en' ? 'Body tech' : 'Chapista'}</dt>
-                    <dd className="truncate">{hoja.chapista}</dd>
-                  </div>
-                )}
-                {hoja.preparador && (
-                  <div>
-                    <dt>{lang === 'en' ? 'Prep tech' : 'Preparador'}</dt>
-                    <dd className="truncate">{hoja.preparador}</dd>
-                  </div>
-                )}
-                {hoja.pintor && (
-                  <div>
-                    <dt>{lang === 'en' ? 'Painter' : 'Pintor'}</dt>
-                    <dd className="truncate">{hoja.pintor}</dd>
-                  </div>
-                )}
-                {hoja.pulidor && (
-                  <div>
-                    <dt>{lang === 'en' ? 'Polisher' : 'Pulidor'}</dt>
-                    <dd className="truncate">{hoja.pulidor}</dd>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div>
-                <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
-                <dd className="truncate">{hoja.trabajador || '—'}</dd>
-              </div>
-            )}
+            {(() => {
+              const roleEntries = getHojaRoleEntries(hoja);
+              if (roleEntries.length > 0) {
+                return (
+                  <>
+                    {roleEntries.map((entry) => (
+                      <div key={entry.role}>
+                        <dt>{roleLabel(entry.role, lang)}</dt>
+                        <dd className="truncate">{entry.name}</dd>
+                      </div>
+                    ))}
+                  </>
+                );
+              }
+              return (
+                <div>
+                  <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
+                  <dd className="truncate">{hoja.trabajador || '—'}</dd>
+                </div>
+              );
+            })()}
             {(hoja.ubicacion || hoja.llave) && (
               <>
                 <div>

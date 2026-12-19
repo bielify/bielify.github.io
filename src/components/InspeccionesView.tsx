@@ -67,7 +67,7 @@ interface InspeccionesViewProps {
   onOpenVehicle: (plate: string) => void;
 }
 
-type InspFilter = 'activas' | 'sin-precio' | 'listas' | 'hechas';
+type InspFilter = 'activas' | 'sin-precio' | 'listas' | 'sin-piezas' | 'hechas';
 
 export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   inspecciones,
@@ -223,7 +223,11 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
     let sinPrecio = 0;
     let listas = 0;
     let hechas = 0;
+    let sinPiezas = 0;
     inspecciones.forEach((i) => {
+      if (i.piezas.length === 0) {
+        sinPiezas++;
+      }
       if (isCompleted(i)) {
         hechas++;
       } else {
@@ -236,24 +240,29 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
         }
       }
     });
-    return { activas, sinPrecio, listas, hechas };
+    return { activas, sinPrecio, listas, sinPiezas, hechas };
   }, [inspecciones]);
 
   const filtered = useMemo(() => {
     return inspecciones.filter((insp) => {
       const done = isCompleted(insp);
-      if (filter === 'activas' && done) return false;
-      if (filter === 'hechas' && !done) return false;
-      if (
+      if (filter === 'sin-piezas') {
+        if (insp.piezas.length !== 0) return false;
+      } else if (filter === 'activas' && done) {
+        return false;
+      } else if (filter === 'hechas' && !done) {
+        return false;
+      } else if (
         filter === 'sin-precio' &&
         (done || !insp.piezas.some((p) => p.estado === 'pendiente' && p.precios.length === 0))
-      )
+      ) {
         return false;
-      if (
+      } else if (
         filter === 'listas' &&
         (done || !insp.piezas.some((p) => p.estado === 'pendiente' && p.precios.length > 0))
-      )
+      ) {
         return false;
+      }
 
       if (!q) return true;
       return (
@@ -316,6 +325,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
     { id: 'activas', label: lang === 'en' ? 'Active' : 'Activas', count: counts.activas },
     { id: 'sin-precio', label: lang === 'en' ? 'Needs quote' : 'Sin precio', count: counts.sinPrecio },
     { id: 'listas', label: lang === 'en' ? 'Ready to order' : 'Listas para pedir', count: counts.listas },
+    { id: 'sin-piezas', label: lang === 'en' ? 'No parts' : 'Sin piezas', count: counts.sinPiezas },
     { id: 'hechas', label: lang === 'en' ? 'Completed' : 'Completadas', count: counts.hechas },
   ];
 

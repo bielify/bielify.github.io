@@ -135,7 +135,12 @@ export type AccionCarroceria =
   | 'sustituir'
   | 'pintar'
   | 'difuminar'
-  | 'pulir';
+  | 'pulir'
+  | 'mantenimiento'
+  | 'diagnostico'
+  | 'reparacion_mecanica'
+  | 'electricidad'
+  | 'frenos_neumaticos';
 
 export interface PiezaTrabajo {
   id: string;
@@ -147,7 +152,33 @@ export interface PiezaTrabajo {
   contarPulido?: boolean;
 }
 
-export type RolTecnico = 'chapista' | 'preparador' | 'pintor' | 'pulidor';
+export type RolTecnicoBuiltin =
+  | 'chapista'
+  | 'preparador'
+  | 'pintor'
+  | 'pulidor'
+  | 'mecanico'
+  | 'electricista'
+  | 'diagnosis';
+
+export type RolTecnico = RolTecnicoBuiltin | (string & {});
+
+export type TipoTaller = 'carroceria' | 'mecanica' | 'mixto';
+
+export interface RolConfigurado {
+  id: string;
+  labelEs: string;
+  labelEn: string;
+  shortEs: string;
+  shortEn: string;
+  builtin?: boolean;
+}
+
+export interface ConfigTaller {
+  tipoTaller: TipoTaller;
+  roles: RolConfigurado[];
+  tiposTrabajo: AccionCarroceria[];
+}
 
 export interface HojaTrabajo {
   id: string;
@@ -158,6 +189,8 @@ export interface HojaTrabajo {
   preparador?: string;
   pintor?: string;
   pulidor?: string;
+  /** Asignaciones por rol configurable (incluye roles mecánicos y personalizados). */
+  rolesAsignados?: Record<string, string>;
   fechaRecepcion: string;
   fechaEntrega: string;
   piezas: PiezaTrabajo[];

@@ -87,13 +87,20 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             FIRST SCREEN: 2-COLUMN HERO (HEADLINE + CTAs LEFT | PROOF CARD RIGHT)
            ============================================================ */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Headline, Supporting Sentence, Primary CTA + Subtle Demo Link */}
+          {/* Left Column: Eyebrow, Headline, Supporting Sentence, Primary CTA + Secondary CTA */}
           <div className="lg:col-span-6 space-y-6">
-            <h1 className="font-heading text-[38px] sm:text-[48px] lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.06] text-[#16181d] balance">
-              {lang === 'en'
-                ? 'Every car in your shop, under control'
-                : 'Cada coche de tu taller, bajo control'}
-            </h1>
+            <div className="space-y-3">
+              <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
+                {lang === 'en'
+                  ? 'Software for body, paint & mechanical shops'
+                  : 'Programa para talleres de chapa, pintura y mecánica'}
+              </p>
+              <h1 className="font-heading text-[38px] sm:text-[48px] lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.06] text-[#16181d] balance">
+                {lang === 'en'
+                  ? 'Every car in your shop, under control'
+                  : 'Cada coche de tu taller, bajo control'}
+              </h1>
+            </div>
 
             <p className="max-w-[520px] text-[16.5px] sm:text-[18px] text-[#525866] leading-[1.55] font-normal">
               {lang === 'en'
@@ -132,11 +139,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </button>
             </div>
 
-            {/* Quiet Line Under Buttons (no prices here) */}
+            {/* Quiet Line Under Buttons */}
             <p className="pt-1 text-[13px] text-[#69707b]">
               {lang === 'en'
-                ? 'Works alongside your invoicing · No lock-in'
-                : 'Funciona junto a tu facturación · Sin permanencia'}
+                ? 'Works on computer, tablet & phone · Nothing to install · Built in a shop, for shops'
+                : 'Funciona en el ordenador, la tablet y el móvil · Sin instalar nada · Hecho en un taller, para talleres'}
             </p>
           </div>
 
