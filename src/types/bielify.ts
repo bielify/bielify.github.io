@@ -184,6 +184,8 @@ export interface HojaTrabajo {
   id: string;
   matricula: string;
   marca: string;
+  /** Departamento de la orden: permite separar órdenes de Chapa y pintura vs Mecánica para el mismo coche. */
+  departamento?: 'carroceria' | 'mecanica';
   trabajador: string;
   chapista?: string;
   preparador?: string;

@@ -91,6 +91,27 @@ export function hasMechanicalWork(piezas: PiezaTrabajo[]): boolean {
   return piezas.some((p) => p.acciones.some((a) => isMechanicalAction(a)));
 }
 
+export function getHojaDepartment(
+  h: Pick<
+    HojaTrabajo,
+    'departamento' | 'chapista' | 'preparador' | 'pintor' | 'pulidor' | 'rolesAsignados' | 'piezas'
+  >
+): 'carroceria' | 'mecanica' {
+  if (h.departamento === 'mecanica' || h.departamento === 'carroceria') {
+    return h.departamento;
+  }
+  const roleMap = getNormalizedRoleMap(h);
+  const hasMechRole = Boolean(
+    roleMap.mecanico || roleMap.electricista || roleMap.diagnosis
+  );
+  const hasBodyRole = Boolean(
+    roleMap.chapista || roleMap.preparador || roleMap.pintor || roleMap.pulidor
+  );
+  if (hasMechRole && !hasBodyRole) return 'mecanica';
+  if (hasMechanicalWork(h.piezas) && !hasBodyRole) return 'mecanica';
+  return 'carroceria';
+}
+
 export function getNormalizedRoleMap(
   h: Pick<
     HojaTrabajo,

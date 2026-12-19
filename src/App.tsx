@@ -1604,6 +1604,7 @@ export default function App() {
             <TrabajosView
               hojas={hojas}
               ubicaciones={ubicaciones}
+              workshopConfig={workshopConfig}
               searchQuery={searchQuery}
               lang={lang}
               onOpenNewHoja={() => setSheet({ type: 'hoja', editing: null })}

@@ -24,10 +24,11 @@ import {
   polishUnitLabel,
   sumPanels,
 } from '../data/seedData';
-import { HojaTrabajo, Lang, UbicacionVehiculo } from '../types/bielify';
+import { ConfigTaller, HojaTrabajo, Lang, UbicacionVehiculo } from '../types/bielify';
 import { formatZoneLabel, normalizePlate } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import {
+  getHojaDepartment,
   getHojaRoleEntries,
   hojaMatchesTechnicianQuery,
   roleLabel,
@@ -40,6 +41,7 @@ import { Matricula } from './Matricula';
 interface TrabajosViewProps {
   hojas: HojaTrabajo[];
   ubicaciones: Record<string, UbicacionVehiculo>;
+  workshopConfig?: ConfigTaller;
   searchQuery: string;
   lang: Lang;
   onOpenNewHoja: () => void;
@@ -52,6 +54,7 @@ interface TrabajosViewProps {
 export const TrabajosView: React.FC<TrabajosViewProps> = ({
   hojas,
   ubicaciones,
+  workshopConfig,
   searchQuery,
   lang,
   onOpenNewHoja,
@@ -63,9 +66,30 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
   const t = COPY[lang];
   const tipkit = useOptionalTipKit();
   const [filter, setFilter] = useState<'abierta' | 'terminada'>('abierta');
+  const [deptFilter, setDeptFilter] = useState<'todas' | 'carroceria' | 'mecanica'>('todas');
   const [sortOrder, setSortOrder] = useState<DateSortOrder>('desc');
   const [previewHoja, setPreviewHoja] = useState<HojaTrabajo | null>(null);
   const q = searchQuery.trim().toLowerCase();
+
+  const hasMechanicalOrders = useMemo(
+    () => hojas.some((h) => getHojaDepartment(h) === 'mecanica'),
+    [hojas]
+  );
+  const showDeptSeparation =
+    workshopConfig?.tipoTaller === 'mixto' || hasMechanicalOrders;
+
+  const statusScoped = useMemo(
+    () => hojas.filter((h) => h.estado === filter),
+    [hojas, filter]
+  );
+  const bodyCount = useMemo(
+    () => statusScoped.filter((h) => getHojaDepartment(h) === 'carroceria').length,
+    [statusScoped]
+  );
+  const mechCount = useMemo(
+    () => statusScoped.filter((h) => getHojaDepartment(h) === 'mecanica').length,
+    [statusScoped]
+  );
 
   const openCount = hojas.filter((h) => h.estado === 'abierta').length;
   const doneCount = hojas.filter((h) => h.estado === 'terminada').length;
@@ -73,6 +97,9 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
   const filtered = useMemo(() => {
     return hojas.filter((h) => {
       if (h.estado !== filter) return false;
+      if (showDeptSeparation && deptFilter !== 'todas') {
+        if (getHojaDepartment(h) !== deptFilter) return false;
+      }
       if (!q) return true;
       return (
         h.matricula.toLowerCase().includes(q) ||
@@ -81,7 +108,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         h.piezas.some((p) => p.nombre.toLowerCase().includes(q))
       );
     });
-  }, [hojas, filter, q]);
+  }, [hojas, filter, deptFilter, showDeptSeparation, q]);
 
   const groupedByDay = useMemo(
     () => agruparPorDia(filtered, (h) => h.fechaRecepcion, sortOrder),
@@ -99,13 +126,13 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Cabecera común: título; debajo pestañas + orden por fecha a la izquierda y «Nueva hoja» a la derecha */}
+      {/* Cabecera común: título; debajo pestañas + filtro departamento + orden por fecha */}
       <CabeceraPagina
         titulo={t.nav.trabajos}
         descripcion={
           lang === 'en'
-            ? 'Mark bodywork panels on the schematic, assign technicians by role, and print shop-floor sheets.'
-            : 'Marca las piezas de carrocería en el esquema, asigna técnicos por función e imprime la hoja para el taller.'
+            ? 'Separate body/paint and mechanical work orders, assign technicians by role, and print shop-floor sheets.'
+            : 'Separa órdenes de chapa/pintura y mecánica, asigna técnicos por función e imprime la hoja para el taller.'
         }
         accion={{ etiqueta: t.cta.trabajos, onClick: onOpenNewHoja }}
         herramientas={
@@ -119,7 +146,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 role="tab"
                 aria-selected={filter === 'abierta'}
                 onClick={() => setFilter('abierta')}
-                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 ${
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 cursor-pointer ${
                   filter === 'abierta'
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -133,7 +160,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 role="tab"
                 aria-selected={filter === 'terminada'}
                 onClick={() => setFilter('terminada')}
-                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 ${
+                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 cursor-pointer ${
                   filter === 'terminada'
                     ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
                     : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
@@ -143,6 +170,42 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 <span className="font-data text-[13px] opacity-60 tabular">{doneCount}</span>
               </button>
             </div>
+
+            {showDeptSeparation && (
+              <div
+                className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+                role="tablist"
+                aria-label={lang === 'en' ? 'Department filter' : 'Filtro de departamento'}
+              >
+                {(
+                  [
+                    { id: 'todas' as const, es: 'Todas', en: 'All', count: statusScoped.length },
+                    { id: 'carroceria' as const, es: 'Chapa y pintura', en: 'Body & paint', count: bodyCount },
+                    { id: 'mecanica' as const, es: 'Mecánica', en: 'Mechanical', count: mechCount },
+                  ]
+                ).map((tab) => {
+                  const active = deptFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setDeptFilter(tab.id)}
+                      className={`px-3 py-1.5 rounded-full text-[12.5px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 cursor-pointer ${
+                        active
+                          ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                          : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                      }`}
+                    >
+                      <span>{lang === 'en' ? tab.en : tab.es}</span>
+                      <span className="font-data text-[12px] opacity-60 tabular">{tab.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <DateSortToggle order={sortOrder} onChange={setSortOrder} lang={lang} />
           </div>
         }
@@ -213,6 +276,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     const bay = formatZoneLabel(h.ubicacion || loc?.ubicacion, lang);
                     const keyTag = h.llave || loc?.llave || '';
                     const roleEntries = getHojaRoleEntries(h);
+                    const hojaDept = getHojaDepartment(h);
                     return (
                       <article key={h.id} className="tarjeta group overflow-hidden">
                         <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -225,6 +289,27 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                                 <span className="text-[15px] font-semibold text-[var(--ink)]">
                                   {h.marca}
                                 </span>
+                                {showDeptSeparation && (
+                                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)] whitespace-nowrap">
+                                    <span
+                                      className={`w-2 h-2 rounded-full shrink-0 ${
+                                        hojaDept === 'mecanica'
+                                          ? 'bg-[var(--sig-warn)]'
+                                          : 'bg-[var(--sig-act)]'
+                                      }`}
+                                      aria-hidden="true"
+                                    />
+                                    <span>
+                                      {hojaDept === 'mecanica'
+                                        ? lang === 'en'
+                                          ? 'Mechanical'
+                                          : 'Mecánica'
+                                        : lang === 'en'
+                                        ? 'Body & paint'
+                                        : 'Chapa y pintura'}
+                                    </span>
+                                  </span>
+                                )}
                                 {roleEntries.length > 0 ? (
                                   <span className="inline-flex items-center gap-1.5 flex-wrap">
                                     {roleEntries.map(({ role, name }) => (
