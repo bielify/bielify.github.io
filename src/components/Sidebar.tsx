@@ -112,19 +112,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onSelect(item.id);
           onCloseMobile();
         }}
-        className={`relative overflow-hidden w-full flex items-center gap-3 px-3 py-2 rounded-[10px] text-[14px] border transition-all whitespace-nowrap cursor-pointer ${
+        className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-[200px] text-[14px] border transition-all whitespace-nowrap cursor-pointer ${
           isActive
             ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold shadow-[0_1px_3px_rgba(21,24,36,0.05)]'
-            : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] font-medium'
+            : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:border-[var(--line)] hover:text-[var(--ink)] font-medium'
         }`}
         aria-current={isActive ? 'page' : undefined}
       >
-        {isActive && (
-          <span
-            aria-hidden="true"
-            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[var(--accent)]"
-          />
-        )}
         <span
           className={
             isActive ? 'text-[var(--ink)]' : 'text-[var(--muted)]'
