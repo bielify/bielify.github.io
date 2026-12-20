@@ -217,9 +217,8 @@ export const RampShowcaseCard: React.FC<RampShowcaseCardProps> = ({
         {/* Top Editorial Header + Floating White Square ↗ Button */}
         <div className="relative z-10 px-6 sm:px-7 pt-6 sm:pt-7 pb-4 flex items-start justify-between gap-4">
           <div className="max-w-[440px] space-y-1.5">
-            <h3 className="font-heading text-[21px] sm:text-[23px] font-semibold tracking-[-0.02em] leading-[1.22]">
-              <span className="text-[var(--ink)]">{titlePrimary}</span>{' '}
-              <span className="text-[var(--muted)] font-medium">{titleMuted}</span>
+            <h3 className="font-heading text-[21px] sm:text-[23px] font-semibold tracking-[-0.02em] leading-[1.22] text-[var(--ink)]">
+              {titlePrimary} {titleMuted}
             </h3>
             {description && (
               <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">

@@ -810,10 +810,10 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             const rowClasses = `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[10px] text-left transition-all ${
                                               isOrdered
                                                 ? isBest
-                                                  ? 'bg-[var(--surface-subtle)] border border-[var(--line)]'
+                                                  ? 'bg-[var(--pastel-sage)] border border-[var(--line)]'
                                                   : 'bg-[var(--surface)] border border-[var(--line-soft)] opacity-75'
                                                 : isSelected
-                                                ? 'bg-[var(--surface-subtle)] border border-[var(--accent)] shadow-[var(--sombra-tarjeta)] cursor-pointer'
+                                                ? 'bg-[var(--pastel-sage)] border border-[var(--sig-ok)]/30 shadow-[var(--sombra-tarjeta)] cursor-pointer'
                                                 : 'bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] hover:bg-[var(--surface-hover)] cursor-pointer'
                                             }`;
 

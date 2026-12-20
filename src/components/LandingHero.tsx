@@ -185,13 +185,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 </span>
               </div>
 
-              <h1 className="font-heading text-[40px] sm:text-[50px] lg:text-[56px] font-bold tracking-[-0.028em] leading-[1.04] balance">
-                <span className="text-[var(--ink)]">
-                  {lang === 'en' ? 'Every car in your shop,' : 'Cada coche de tu taller,'}
-                </span>{' '}
-                <span className="text-[var(--muted)] font-semibold">
-                  {lang === 'en' ? 'under control.' : 'bajo control.'}
-                </span>
+              <h1 className="font-heading text-[40px] sm:text-[50px] lg:text-[56px] font-bold tracking-[-0.028em] leading-[1.04] text-[var(--ink)] balance">
+                {lang === 'en'
+                  ? 'Every car in your shop, under control.'
+                  : 'Cada coche de tu taller, bajo control.'}
               </h1>
             </div>
 
@@ -467,17 +464,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   : 'Creado y probado día a día durante 6 meses en un taller real'}
               </span>
             </div>
-            <h2 className="font-heading text-[24px] sm:text-[28px] lg:text-[32px] font-bold tracking-[-0.022em] leading-[1.18] balance">
-              <span className="text-[var(--ink)]">
-                {lang === 'en'
-                  ? '5× faster from car intake to parts ordered.'
-                  : '5× más rápido de la recepción al pedido.'}
-              </span>{' '}
-              <span className="text-[var(--muted)] font-semibold">
-                {lang === 'en'
-                  ? 'Every repair, supplier quote, and work order on one screen.'
-                  : 'Cada coche, precio de recambio y orden de trabajo en una sola pantalla.'}
-              </span>
+            <h2 className="font-heading text-[24px] sm:text-[28px] lg:text-[32px] font-bold tracking-[-0.022em] leading-[1.18] text-[var(--ink)] balance">
+              {lang === 'en'
+                ? '5× faster from car intake to parts ordered. Every repair, supplier quote, and work order on one screen.'
+                : '5× más rápido de la recepción al pedido. Cada coche, precio de recambio y orden de trabajo en una sola pantalla.'}
             </h2>
           </div>
 

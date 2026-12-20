@@ -553,17 +553,10 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
       <section className="border-t border-[var(--line)] py-20 sm:py-28">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-[780px]">
-            <h2 className="font-heading text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] balance">
-              <span className="text-[var(--ink)]">
-                {lang === 'en'
-                  ? 'From car intake to finished work.'
-                  : 'De la recepción al trabajo terminado.'}
-              </span>{' '}
-              <span className="text-[var(--muted)] font-semibold">
-                {lang === 'en'
-                  ? '5× faster in three steps.'
-                  : '5× más rápido en tres pasos.'}
-              </span>
+            <h2 className="font-heading text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] text-[var(--ink)] balance">
+              {lang === 'en'
+                ? 'From car intake to finished work. 5× faster in three steps.'
+                : 'De la recepción al trabajo terminado. 5× más rápido en tres pasos.'}
             </h2>
           </div>
 
@@ -899,17 +892,10 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="max-w-[720px] space-y-4">
-              <h2 className="font-heading text-[32px] sm:text-[44px] font-bold tracking-[-0.025em] leading-[1.06] balance">
-                <span className="text-[var(--ink)]">
-                  {lang === 'en'
-                    ? 'One platform for every job on the shop floor.'
-                    : 'Un solo programa para todo el taller.'}
-                </span>{' '}
-                <span className="text-[var(--muted)] font-semibold">
-                  {lang === 'en'
-                    ? 'Built to run every bay, every day.'
-                    : 'Cada coche, pieza y técnico al día.'}
-                </span>
+              <h2 className="font-heading text-[32px] sm:text-[44px] font-bold tracking-[-0.025em] leading-[1.06] text-[var(--ink)] balance">
+                {lang === 'en'
+                  ? 'One platform for every job on the shop floor. Built to run every bay, every day.'
+                  : 'Un solo programa para todo el taller. Cada coche, pieza y técnico al día.'}
               </h2>
             </div>
 

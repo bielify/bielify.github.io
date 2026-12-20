@@ -172,13 +172,10 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
               <div className="text-[12px] font-semibold uppercase tracking-[0.07em] text-[var(--muted)]">
                 {lang === 'en' ? 'Full car cycle' : 'Ciclo completo del coche'}
               </div>
-              <h2 className="font-heading text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] balance">
-                <span className="text-[var(--ink)]">
-                  {lang === 'en' ? 'The full car cycle' : 'Todo el ciclo del coche'}
-                </span>{' '}
-                <span className="text-[var(--muted)] font-semibold">
-                  {lang === 'en' ? 'in one place.' : 'en una sola ficha.'}
-                </span>
+              <h2 className="font-heading text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] text-[var(--ink)] balance">
+                {lang === 'en'
+                  ? 'The full car cycle in one place.'
+                  : 'Todo el ciclo del coche en una sola ficha.'}
               </h2>
               <p className="text-[16px] sm:text-[17.5px] font-medium text-[var(--ink-secondary)] leading-snug">
                 {lang === 'en'

@@ -407,15 +407,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
-                <h2 className="font-heading text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] balance">
-                  <span className="text-[var(--ink)]">
-                    {lang === 'en' ? 'Transparent plans.' : 'Precios claros.'}
-                  </span>{' '}
-                  <span className="text-[var(--muted)] font-semibold">
-                    {lang === 'en'
-                      ? 'First month free on Pro.'
-                      : 'Primer mes gratis con todo Pro.'}
-                  </span>
+                <h2 className="font-heading text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] text-[var(--ink)] balance">
+                  {lang === 'en'
+                    ? 'Transparent plans. First month free on Pro.'
+                    : 'Precios claros. Primer mes gratis con todo Pro.'}
                 </h2>
                 <p className="text-[15.5px] text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
@@ -625,15 +620,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="pointer-events-none absolute inset-0 ramp-dot-grid opacity-55 [mask-image:radial-gradient(ellipse_at_right,#000_0%,transparent_75%)]"
               />
               <div className="relative z-10 space-y-2.5 max-w-xl">
-                <h2 className="font-heading text-[26px] sm:text-[34px] font-bold tracking-[-0.025em] leading-[1.12]">
-                  <span className="text-[var(--ink)]">
-                    {lang === 'en'
-                      ? 'Want to see it with a real car'
-                      : '¿Quieres verlo con un coche real'}
-                  </span>{' '}
-                  <span className="text-[var(--muted)] font-semibold">
-                    {lang === 'en' ? 'from your bay?' : 'de tu taller?'}
-                  </span>
+                <h2 className="font-heading text-[26px] sm:text-[34px] font-bold tracking-[-0.025em] leading-[1.12] text-[var(--ink)]">
+                  {lang === 'en'
+                    ? 'Want to see it with a real car from your bay?'
+                    : '¿Quieres verlo con un coche real de tu taller?'}
                 </h2>
                 <p className="text-[14.5px] text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
