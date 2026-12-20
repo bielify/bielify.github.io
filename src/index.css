@@ -9,11 +9,11 @@
 
 :root,
 [data-theme="stone"] {
-  --bg: #f3f4f9;
+  --bg: #f8f9fc;
   --sidebar: #ffffff;
   --surface: #ffffff;
-  --surface-subtle: #ebedf5;
-  --surface-hover: #f0f2f8;
+  --surface-subtle: #f3f4f8;
+  --surface-hover: #f6f7fb;
   --line: #dee2ee;
   --line-soft: #eaedf5;
   --field-border: #c8cedf;
@@ -33,7 +33,7 @@
   --on-brand: #ffffff;
 
   --accent: #545c7a;
-  --accent-soft: #eceef6;
+  --accent-soft: #f3f4f9;
   --accent-ink: #252a3d;
   --diagram-fill: #24293d;
   --diagram-text: #ffffff;
