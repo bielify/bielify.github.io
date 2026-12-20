@@ -392,10 +392,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* FULL CAR CYCLE + MOVED LIVE INTERFACE + ACCOUNTING & PRODUCTIVITY */}
         <KeyArgumentsSection lang={lang} onEnterApp={onEnterApp} />
 
-        {/* PRODUCTS SECTION — 3-Step Animated Switcher & 6-Card Animated Bento Grid */}
+        {/* PRODUCTS SECTION — Ramp-Style 3-Step Switcher & 2×2 Pastel Animated Bento Grid */}
         <WorkflowShowcase
           lang={lang}
           onOpenProPlan={() => onOpenPayment('pro', billingCycle)}
+          onEnterApp={onEnterApp}
         />
 
         {/* PRICING SECTION — Basic €19 & Pro €39 + Yearly (2 Months Free) */}
@@ -406,10 +407,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
-                <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-[1.08] balance">
-                  {lang === 'en'
-                    ? 'Transparent plans. First month free on Pro.'
-                    : 'Precios claros. Primer mes gratis con todo Pro.'}
+                <h2 className="font-heading text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] balance">
+                  <span className="text-[var(--ink)]">
+                    {lang === 'en' ? 'Transparent plans.' : 'Precios claros.'}
+                  </span>{' '}
+                  <span className="text-[var(--muted)] font-semibold">
+                    {lang === 'en'
+                      ? 'First month free on Pro.'
+                      : 'Primer mes gratis con todo Pro.'}
+                  </span>
                 </h2>
                 <p className="text-[15.5px] text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
@@ -420,7 +426,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               {/* Monthly / Yearly (2 months free) Toggle */}
               <div
-                className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] self-start lg:self-auto shrink-0"
+                className="inline-flex items-center p-1 rounded-full bg-[var(--pastel-stone)] border border-[var(--pastel-border)] self-start lg:self-auto shrink-0"
                 role="group"
                 aria-label={lang === 'en' ? 'Billing cycle' : 'Ciclo de facturación'}
               >
@@ -468,10 +474,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 return (
                   <section
                     key={planKey}
-                    className={`rounded-[16px] bg-[var(--surface)] p-7 sm:p-8 flex flex-col justify-between gap-7 transition-all ${
+                    className={`rounded-[16px] p-7 sm:p-8 flex flex-col justify-between gap-7 transition-all ${
                       isPro
-                        ? 'border-2 border-[var(--brand)] shadow-[0_20px_50px_-24px_rgba(21,24,36,0.18)]'
-                        : 'border border-[var(--line)] shadow-[var(--sombra-tarjeta)]'
+                        ? 'bg-[var(--surface)] border-2 border-[var(--brand)] shadow-[0_20px_50px_-24px_rgba(21,24,36,0.18)]'
+                        : 'bg-[var(--pastel-stone)]/60 border border-[var(--pastel-border)]'
                     }`}
                   >
                     <div className="space-y-6">
@@ -535,7 +541,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         className={`w-full inline-flex items-center justify-center px-6 h-12 rounded-full text-[14px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
                           isPro
                             ? 'btn-brand'
-                            : 'bg-[var(--surface)] border border-[var(--field-border)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
+                            : 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
                         }`}
                       >
                         {lang === 'en' ? 'Start free month' : 'Empezar mes gratis'}
@@ -556,7 +562,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[var(--line)] bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink-secondary)]">
+                    <tr className="border-b border-[var(--line)] bg-[var(--pastel-stone)]/75 text-[12.5px] font-semibold text-[var(--ink-secondary)]">
                       <th className="py-3.5 px-5 sm:px-6">
                         {lang === 'en' ? 'Feature' : 'Función'}
                       </th>
@@ -607,18 +613,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </RevealBlock>
         </section>
 
-        {/* CONTACT / DEMO SECTION */}
+        {/* CONTACT / DEMO SECTION — Ramp-Style Warm-Stone Pastel Banner */}
         <section
           id="contact"
-          className="border-t border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 scroll-mt-16"
+          className="border-t border-[var(--line)] bg-[var(--surface)] py-16 sm:py-20 scroll-mt-16"
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-[20px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-xl">
-                <h2 className="font-heading text-[24px] sm:text-[30px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-                  {lang === 'en'
-                    ? 'Want to see it with a real car from your bay?'
-                    : '¿Quieres verlo con un coche real de tu taller?'}
+            <div className="ramp-card bg-[var(--pastel-stone)] p-8 sm:p-11 flex flex-col lg:flex-row lg:items-center justify-between gap-7">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 ramp-dot-grid opacity-55 [mask-image:radial-gradient(ellipse_at_right,#000_0%,transparent_75%)]"
+              />
+              <div className="relative z-10 space-y-2.5 max-w-xl">
+                <h2 className="font-heading text-[26px] sm:text-[34px] font-bold tracking-[-0.025em] leading-[1.12]">
+                  <span className="text-[var(--ink)]">
+                    {lang === 'en'
+                      ? 'Want to see it with a real car'
+                      : '¿Quieres verlo con un coche real'}
+                  </span>{' '}
+                  <span className="text-[var(--muted)] font-semibold">
+                    {lang === 'en' ? 'from your bay?' : 'de tu taller?'}
+                  </span>
                 </h2>
                 <p className="text-[14.5px] text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
@@ -627,7 +642,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 shrink-0">
+              <div className="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => openAuth('signup')}
@@ -641,16 +656,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={onEnterApp}
-                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer group"
+                  className="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-full bg-[var(--surface)] border border-[var(--line)] hover:bg-[var(--surface-hover)] text-[14px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer group"
                 >
-                  <span className="underline decoration-[var(--field-border)] underline-offset-4 group-hover:decoration-[var(--ink)] transition-colors">
+                  <span>
                     {lang === 'en' ? 'Try demo without sign-up' : 'Ver demo sin registro'}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                 </button>
                 <a
                   href="mailto:soporte@bielify.com?subject=Bielify%20-%20Demo%2010%20min"
-                  className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-2 text-[13.5px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
                 >
                   {lang === 'en' ? 'Book a 10-min demo' : 'Agenda una demo de 10 min'}
                 </a>

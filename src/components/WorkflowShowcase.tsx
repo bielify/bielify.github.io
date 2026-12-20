@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  ArrowUpRight,
   Check,
   FileText,
   FileUp,
@@ -11,27 +12,22 @@ import {
 } from 'lucide-react';
 import { Lang } from '../types/bielify';
 import { Matricula } from './Matricula';
+import {
+  RampDotLoader,
+  RampOrbitalBackdrop,
+  RampShowcaseCard,
+  useContainerScrollMotion,
+  usePrefersReducedMotion,
+} from './RampMotion';
 
 interface WorkflowShowcaseProps {
   lang: Lang;
   onOpenProPlan: () => void;
-}
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduced(mq.matches);
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
-  return reduced;
+  onEnterApp?: () => void;
 }
 
 function useCycleStep(count: number, intervalMs: number, paused = false): number {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const [step, setStep] = useState(0);
 
   useEffect(() => {
@@ -45,73 +41,80 @@ function useCycleStep(count: number, intervalMs: number, paused = false): number
   return step;
 }
 
-/* ==================== CLEAN SOFT-GRAY INTERFACE STAGE WELL ==================== */
-const StageWell: React.FC<{
-  className?: string;
-  children: React.ReactNode;
-}> = ({ className = '', children }) => (
-  <div
-    className={`relative rounded-[12px] overflow-hidden bg-[var(--surface-subtle)] ring-1 ring-black/[0.05] ${className}`}
-  >
-    <div className="relative z-10 w-full h-full flex items-center justify-center">
-      {children}
-    </div>
-  </div>
-);
-
-/* ==================== BENTO CARD 1: SUPPLIER QUOTE COMPARISON ==================== */
+/* ==================== BENTO CARD 1: SUPPLIER QUOTE COMPARISON (RAMP MACOS FRAME) ==================== */
 const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
-  // 0: comparing, 1: best price clicked/selected, 2: Pedir pressed -> Pedido!
-  const phase = useCycleStep(3, 2200);
+  // 0: comparing (dot loaders), 1: best price resolved, 2: Pedir -> Pedido!
+  const phase = useCycleStep(3, 2300);
 
   return (
-    <div className="w-full max-w-[440px] space-y-2.5">
-      <div className="rounded-[12px] bg-[var(--surface)]/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_12px_32px_rgba(13,15,18,0.10)] p-4 space-y-2.5">
+    <div className="ramp-window rounded-t-[14px] border-b-0 overflow-hidden">
+      {/* Subtle macOS window chrome like Ramp's Procure to pay */}
+      <div className="px-4 py-2.5 border-b border-[var(--line-soft)] flex items-center justify-between gap-2 bg-[var(--surface)]">
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+        </div>
+        <span className="text-[11px] font-medium text-[var(--muted)]">
+          Bielify · {lang === 'en' ? 'Inspections' : 'Inspecciones'}
+        </span>
+        <span className="w-8" aria-hidden="true" />
+      </div>
+
+      <div className="p-4 sm:p-5 space-y-2.5">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--line-soft)]">
           <div className="min-w-0">
-            <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
+            <div className="text-[13.5px] font-semibold text-[var(--ink)] truncate">
               {lang === 'en' ? 'Front right Full LED headlight' : 'Faro delantero derecho Full LED'}
             </div>
             <div className="text-[11px] font-data text-[var(--muted)]">
               6612 HVB · Ref. 5FF941008B
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink)] transition-all duration-300 shrink-0">
-            <span
-              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                phase === 2 ? 'bg-[var(--sig-ok)]' : 'bg-[var(--sig-act)]'
-              }`}
-            />
-            {phase === 2
-              ? lang === 'en'
-                ? 'Ordered'
-                : 'En Pedidos'
-              : phase === 1
-              ? lang === 'en'
-                ? 'Best quote picked'
-                : 'Mejor oferta elegida'
-              : lang === 'en'
-              ? 'Comparing 3 quotes'
-              : 'Comparando 3 tarifas'}
+          <span className="status-led-pill !text-[11.5px] shrink-0">
+            {phase === 0 ? (
+              <RampDotLoader className="text-[var(--accent)]" />
+            ) : (
+              <span
+                className={`status-led-dot ${
+                  phase === 2 ? 'bg-[var(--sig-ok)]' : 'bg-[var(--sig-act)]'
+                }`}
+              />
+            )}
+            <span>
+              {phase === 2
+                ? lang === 'en'
+                  ? 'Ordered'
+                  : 'En Pedidos'
+                : phase === 1
+                ? lang === 'en'
+                  ? 'Best quote picked'
+                  : 'Mejor oferta elegida'
+                : lang === 'en'
+                ? 'Comparing 3 quotes'
+                : 'Comparando 3 tarifas'}
+            </span>
           </span>
         </div>
 
         {/* Quote Row 1 (Best price) */}
         <div
-          className={`px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 transition-all duration-300 ${
+          className={`px-3 py-2.5 rounded-[10px] flex items-center justify-between gap-2 transition-all duration-400 ${
             phase >= 1
-              ? 'bg-[var(--surface)] ring-1 ring-[var(--accent)] shadow-[0_3px_12px_rgba(13,15,18,0.08)]'
-              : 'bg-[var(--bg)] ring-1 ring-black/[0.05]'
+              ? 'bg-[var(--pastel-sage)] border border-[var(--sig-ok)]/25'
+              : 'bg-[var(--surface)] border border-[var(--line-soft)]'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className={`w-3.5 h-3.5 rounded-full border-2 shrink-0 transition-all duration-300 ${
+              className={`w-3.5 h-3.5 rounded-full border-2 grid place-items-center shrink-0 transition-all duration-300 ${
                 phase >= 1
-                  ? 'border-[var(--brand)] bg-[var(--brand)] shadow-[inset_0_0_0_2px_white]'
+                  ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
                   : 'border-[var(--field-border)] bg-[var(--surface)]'
               }`}
-            />
+            >
+              {phase >= 1 && <span className="w-1 h-1 rounded-full bg-current" />}
+            </span>
             <div className="min-w-0">
               <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate">
                 Recambios Levante
@@ -122,20 +125,18 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 shrink-0">
-            <span
-              className={`inline-flex items-center gap-1 text-[10.5px] font-semibold whitespace-nowrap transition-opacity duration-300 ${
-                phase >= 1
-                  ? 'opacity-100 text-[var(--st-ok)]'
-                  : 'opacity-45 text-[var(--muted)]'
-              }`}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
-              {lang === 'en' ? 'Best price' : 'Mejor precio'}
-            </span>
+          <div className="flex items-center justify-end gap-2.5 shrink-0">
+            {phase >= 1 ? (
+              <span className="status-led-pill !text-[11px] font-semibold text-[var(--st-ok)]">
+                <span className="status-led-dot bg-[var(--sig-ok)]" />
+                <span>{lang === 'en' ? 'Best offer' : 'Mejor oferta'}</span>
+              </span>
+            ) : (
+              <RampDotLoader className="text-[var(--muted)]" />
+            )}
 
             <div className="text-right shrink-0 min-w-[78px]">
-              <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
+              <div className="font-data text-[13px] font-bold text-[var(--ink)] tabular">
                 431,97 €
               </div>
               <div className="font-data text-[10.5px] text-[var(--muted)] tabular">
@@ -146,7 +147,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         </div>
 
         {/* Quote Row 2 */}
-        <div className="px-3 py-1.5 rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.04] flex items-center justify-between gap-2 opacity-85">
+        <div className="px-3 py-2 rounded-[10px] border border-[var(--line-soft)] flex items-center justify-between gap-2 opacity-85">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-3.5 h-3.5 rounded-full border-2 border-[var(--field-border)] bg-[var(--surface)] shrink-0" />
             <div className="min-w-0">
@@ -158,8 +159,8 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               </div>
             </div>
           </div>
-          <div className="flex items-center justify-end gap-2 shrink-0">
-            <span className="font-data text-[10.5px] text-[var(--muted)] whitespace-nowrap">
+          <div className="flex items-center justify-end gap-2.5 shrink-0">
+            <span className="font-data text-[11px] text-[var(--muted)] whitespace-nowrap">
               +33,88 €
             </span>
             <div className="text-right shrink-0 min-w-[78px]">
@@ -173,37 +174,9 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
           </div>
         </div>
 
-        {/* Quote Row 3 */}
-        <div className="px-3 py-1.5 rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.04] flex items-center justify-between gap-2 opacity-75">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="w-3.5 h-3.5 rounded-full border-2 border-[var(--field-border)] bg-[var(--surface)] shrink-0" />
-            <div className="min-w-0">
-              <div className="text-[12px] font-medium text-[var(--ink-secondary)] truncate">
-                Recambios Oficial VAG
-              </div>
-              <div className="text-[10.5px] font-data text-[var(--faint)]">
-                -12% {lang === 'en' ? 'disc.' : 'dto.'}
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center justify-end gap-2 shrink-0">
-            <span className="font-data text-[10.5px] text-[var(--muted)] whitespace-nowrap">
-              +66,36 €
-            </span>
-            <div className="text-right shrink-0 min-w-[78px]">
-              <div className="font-data text-[12px] font-medium text-[var(--ink-secondary)] tabular">
-                498,33 €
-              </div>
-              <div className="font-data text-[10.5px] text-[var(--faint)] tabular">
-                411,84 € {lang === 'en' ? 'net' : 'sin IVA'}
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Action row inside card */}
-        <div className="pt-1 flex items-center justify-between gap-2">
-          <span className="text-[11.5px] font-data text-[var(--st-ok)] font-medium tabular">
+        <div className="pt-1.5 flex items-center justify-between gap-2">
+          <span className="text-[11.5px] font-data text-[var(--st-ok)] font-semibold tabular">
             {lang === 'en'
               ? 'Saves €66.36 — pays for 3+ months'
               : 'Ahorra 66,36 € — paga más de 3 meses'}
@@ -211,9 +184,9 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
           <span
             className={`inline-flex items-center gap-1.5 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
               phase === 2
-                ? 'border border-[var(--line)] bg-[var(--surface)] text-[var(--st-ok)] scale-100'
+                ? 'bg-[var(--pastel-sage)] text-[var(--st-ok)]'
                 : phase === 1
-                ? 'btn-brand scale-95 ring-4 ring-black/10'
+                ? 'btn-brand scale-95'
                 : 'btn-brand'
             }`}
           >
@@ -237,68 +210,94 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 
 /* ==================== BENTO CARD 2: WHATSAPP SUPPLIER ORDERS ==================== */
 const AnimatedWhatsAppOrderVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
-  // 0: grouped by supplier, 1: sent via WhatsApp
   const phase = useCycleStep(2, 2400);
 
   return (
-    <div className="w-full max-w-[290px] rounded-[12px] bg-[var(--surface)]/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_12px_32px_rgba(13,15,18,0.10)] p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--line-soft)]">
-        <div className="min-w-0">
-          <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
-            Recambios Levante
-          </div>
-          <div className="text-[11px] font-data text-[var(--muted)]">
-            {lang === 'en' ? '2 parts · 2 cars grouped' : '2 piezas · 2 coches'}
-          </div>
+    <div className="ramp-window rounded-t-[14px] border-b-0 overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-[var(--line-soft)] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--st-ok)] shrink-0">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
-          WhatsApp
+        <span className="text-[11px] font-medium text-[var(--muted)]">
+          Bielify · {lang === 'en' ? 'Orders' : 'Pedidos'}
         </span>
+        <span className="w-8" aria-hidden="true" />
       </div>
 
-      <div className="space-y-1.5 text-[11.5px]">
-        <div className="px-2.5 py-2 rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.04] space-y-0.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-data font-semibold text-[var(--ink)]">6612 HVB</span>
-            <span className="font-data text-[10.5px] text-[var(--muted)]">5FF807217GRU</span>
+      <div className="p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--line-soft)]">
+          <div className="min-w-0">
+            <div className="text-[13.5px] font-semibold text-[var(--ink)] truncate">
+              Recambios Levante
+            </div>
+            <div className="text-[11px] font-data text-[var(--muted)]">
+              {lang === 'en' ? '2 parts · 2 cars grouped automatically' : '2 piezas · 2 coches agrupados'}
+            </div>
           </div>
-          <div className="text-[var(--ink-secondary)] truncate">
-            {lang === 'en' ? 'Front bumper' : 'Paragolpes delantero'}
+          <span className="status-led-pill !text-[11.5px] text-[var(--st-ok)] font-semibold shrink-0">
+            <span className="status-led-dot bg-[var(--sig-ok)]" />
+            <span>WhatsApp</span>
+          </span>
+        </div>
+
+        <div className="space-y-2 text-[12px]">
+          <div className="px-3 py-2.5 rounded-[10px] bg-[var(--pastel-stone)]/75 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Matricula valor="6612 HVB" tamano="sm" />
+              <span className="font-medium text-[var(--ink)] truncate">
+                {lang === 'en' ? 'Front bumper' : 'Paragolpes delantero'}
+              </span>
+            </div>
+            <span className="font-data text-[11px] text-[var(--muted)] shrink-0">
+              5FF807217GRU
+            </span>
+          </div>
+
+          <div className="px-3 py-2.5 rounded-[10px] bg-[var(--pastel-stone)]/75 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Matricula valor="1945 MNP" tamano="sm" />
+              <span className="font-medium text-[var(--ink)] truncate">
+                {lang === 'en' ? 'Full LED headlight' : 'Faro Full LED'}
+              </span>
+            </div>
+            <span className="font-data text-[11px] text-[var(--muted)] shrink-0">
+              92102N7110
+            </span>
           </div>
         </div>
 
-        <div className="px-2.5 py-2 rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.04] space-y-0.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-data font-semibold text-[var(--ink)]">1945 MNP</span>
-            <span className="font-data text-[10.5px] text-[var(--muted)]">92102N7110</span>
-          </div>
-          <div className="text-[var(--ink-secondary)] truncate">
-            {lang === 'en' ? 'Full LED headlight' : 'Faro Full LED'}
-          </div>
+        <div className="pt-1 flex items-center justify-between gap-2">
+          <span className="text-[11.5px] text-[var(--muted)]">
+            {phase === 1
+              ? lang === 'en'
+                ? 'Ready in supplier chat'
+                : 'Listo en el chat del proveedor'
+              : lang === 'en'
+              ? 'Plate + OEM ref formatted'
+              : 'Matrícula y ref. OEM listas'}
+          </span>
+          <span
+            className={`inline-flex items-center gap-1.5 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
+              phase === 1
+                ? 'bg-[var(--pastel-sage)] text-[var(--st-ok)]'
+                : 'btn-brand'
+            }`}
+          >
+            {phase === 1 ? (
+              <>
+                <Check className="w-3 h-3 text-[var(--sig-ok)]" />
+                <span>{lang === 'en' ? 'Sent' : 'Enviado'}</span>
+              </>
+            ) : (
+              <>
+                <MessageSquare className="w-3 h-3" />
+                <span>{lang === 'en' ? 'Send via WhatsApp' : 'Enviar por WhatsApp'}</span>
+              </>
+            )}
+          </span>
         </div>
-      </div>
-
-      <div className="flex items-center justify-end">
-        <span
-          className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
-            phase === 1
-              ? 'border border-[var(--line)] bg-[var(--surface)] text-[var(--st-ok)]'
-              : 'btn-brand'
-          }`}
-        >
-          {phase === 1 ? (
-            <>
-              <Check className="w-3 h-3 text-[var(--sig-ok)]" />
-              <span>{lang === 'en' ? 'Sent' : 'Enviado'}</span>
-            </>
-          ) : (
-            <>
-              <MessageSquare className="w-3 h-3" />
-              <span>{lang === 'en' ? 'Send via WhatsApp' : 'Enviar por WhatsApp'}</span>
-            </>
-          )}
-        </span>
       </div>
     </div>
   );
@@ -308,50 +307,96 @@ const AnimatedWhatsAppOrderVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 const AnimatedTeamVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   const activeIdx = useCycleStep(3, 2100);
   const techs = [
-    { initials: 'MA', name: 'Miguel', panelsEs: '7,5 pzas', panelsEn: '7.5 panels', roleEs: 'Pintura', roleEn: 'Paint' },
-    { initials: 'RL', name: 'Raúl', panelsEs: '5 pzas', panelsEn: '5 panels', roleEs: 'Chapa', roleEn: 'Body' },
-    { initials: 'EL', name: 'Elena', panelsEs: '4 pzas', panelsEn: '4 panels', roleEs: 'Recepción', roleEn: 'Desk' },
+    {
+      initials: 'MA',
+      name: 'Miguel Ángel',
+      panelsEs: '42,5 pzas',
+      panelsEn: '42.5 parts',
+      roleEs: 'Pintor · Preparador',
+      roleEn: 'Paint · Prep',
+      pct: '88%',
+    },
+    {
+      initials: 'CR',
+      name: 'Carlos Ruiz',
+      panelsEs: '36,0 pzas',
+      panelsEn: '36.0 parts',
+      roleEs: 'Chapista',
+      roleEn: 'Body repair',
+      pct: '74%',
+    },
+    {
+      initials: 'RM',
+      name: 'Raúl Martín',
+      panelsEs: '27,0 pzas',
+      panelsEn: '27.0 parts',
+      roleEs: 'Mecánica',
+      roleEn: 'Mechanical',
+      pct: '56%',
+    },
   ];
 
   return (
-    <div className="w-full max-w-[285px] rounded-[12px] bg-[var(--surface)]/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_12px_32px_rgba(13,15,18,0.10)] p-4 space-y-4">
-      <div className="grid grid-cols-3 gap-2.5 items-start justify-items-center">
+    <div className="ramp-window rounded-t-[14px] border-b-0 overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-[var(--line-soft)] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+        </div>
+        <span className="text-[11px] font-medium text-[var(--muted)]">
+          Bielify · {lang === 'en' ? 'Analytics' : 'Análisis'}
+        </span>
+        <span className="w-8" aria-hidden="true" />
+      </div>
+
+      <div className="p-4 sm:p-5 space-y-2.5">
         {techs.map((tech, idx) => {
           const active = idx === activeIdx;
           return (
-            <div key={tech.name} className="flex flex-col items-center text-center">
-              <div
-                className={`relative w-12 h-12 rounded-full grid place-items-center text-[14px] font-bold transition-all duration-300 ${
-                  active
-                    ? 'btn-brand ring-4 ring-[var(--sig-act)]/15 scale-105'
-                    : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)] ring-1 ring-black/[0.06]'
-                }`}
-              >
-                {tech.initials}
-                <span
-                  className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white transition-all duration-300 ${
-                    active ? 'bg-[#1d4ed8] scale-100' : 'bg-[#d0d5dd] scale-75 opacity-60'
-                  }`}
+            <div
+              key={tech.name}
+              className={`px-3.5 py-2.5 rounded-[10px] transition-all duration-400 space-y-1.5 ${
+                active
+                  ? 'bg-[var(--pastel-sand)] border border-[var(--line)]'
+                  : 'border border-transparent'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`w-7 h-7 rounded-full grid place-items-center text-[11px] font-bold shrink-0 transition-colors ${
+                      active
+                        ? 'btn-brand'
+                        : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]'
+                    }`}
+                  >
+                    {tech.initials}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate">
+                      {tech.name}
+                    </div>
+                    <div className="text-[11px] text-[var(--muted)] truncate">
+                      {lang === 'en' ? tech.roleEn : tech.roleEs}
+                    </div>
+                  </div>
+                </div>
+
+                <span className="font-data text-[13px] font-bold text-[var(--ink)] tabular shrink-0">
+                  {lang === 'en' ? tech.panelsEn : tech.panelsEs}
+                </span>
+              </div>
+
+              <div className="h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[var(--brand)] transition-all duration-500"
+                  style={{ width: tech.pct }}
                 />
-              </div>
-              <div className="mt-2 text-[12px] font-semibold text-[var(--ink)]">
-                {tech.name}
-              </div>
-              <div className="font-data text-[11px] text-[var(--muted)] tabular">
-                {lang === 'en' ? tech.panelsEn : tech.panelsEs}
               </div>
             </div>
           );
         })}
-      </div>
-
-      <div className="rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.05] px-3 py-2 flex items-center justify-between text-[11.5px]">
-        <span className="text-[var(--muted)]">
-          {lang === 'en' ? 'Monthly output' : 'Producción mensual'}
-        </span>
-        <span className="font-semibold text-[var(--ink)]">
-          {techs[activeIdx].name} · {lang === 'en' ? techs[activeIdx].roleEn : techs[activeIdx].roleEs}
-        </span>
       </div>
     </div>
   );
@@ -370,6 +415,7 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         metaEn: 'Recambios Levante · €431.97',
         badgeEs: 'Listo para pedir',
         badgeEn: 'Ready to order',
+        dot: 'bg-[var(--sig-act)]',
       },
       {
         q: lang === 'en' ? 'Fender' : 'Aleta',
@@ -380,6 +426,7 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         metaEn: 'Oficial VAG · €275.64',
         badgeEs: 'En camino · 2d',
         badgeEn: 'In transit · 2d',
+        dot: 'bg-[var(--sig-warn)]',
       },
       {
         q: 'A. Ruiz',
@@ -388,8 +435,9 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         titleEn: 'Cupra Formentor VZ',
         metaEs: 'Mutua Madrileña · 3 piezas',
         metaEn: 'Mutua Madrileña · 3 parts',
-        badgeEs: 'Entrega Hoy',
-        badgeEn: 'Due Today',
+        badgeEs: 'Listo para montar',
+        badgeEn: 'Ready to fit',
+        dot: 'bg-[var(--sig-ok)]',
       },
     ],
     [lang]
@@ -399,36 +447,50 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   const current = queries[idx];
 
   return (
-    <div className="w-full max-w-[420px] rounded-[12px] bg-[var(--surface)] ring-1 ring-black/[0.08] shadow-[0_10px_28px_rgba(13,15,18,0.08)] p-4 space-y-3">
-      {/* Real TopBar pill search bar */}
-      <div className="h-9 px-3.5 rounded-full bg-[var(--surface-subtle)] ring-1 ring-[var(--sig-act)]/30 flex items-center gap-2">
-        <Search className="w-3.5 h-3.5 text-[var(--st-act)] shrink-0" />
-        <span className="text-[12.5px] font-medium text-[var(--ink)] truncate">
-          {current.q}
+    <div className="ramp-window rounded-t-[14px] border-b-0 overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-[var(--line-soft)] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+          <span className="w-2 h-2 rounded-full bg-[var(--line)]" />
+        </div>
+        <span className="text-[11px] font-medium text-[var(--muted)]">
+          Bielify · {lang === 'en' ? 'Global search' : 'Búsqueda rápida'}
         </span>
-        <span className="ml-auto font-data text-[10.5px] font-semibold text-[var(--st-ok)] shrink-0">
-          {lang === 'en' ? '< 5 sec' : '< 5 seg'}
-        </span>
+        <span className="w-8" aria-hidden="true" />
       </div>
 
-      {/* Instant Matched Card */}
-      <div
-        key={idx}
-        className="rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.06] p-3.5 space-y-2 animate-fade-in"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <Matricula valor={current.plate} tamano="sm" />
-          <span className="inline-flex items-center gap-1.5 text-[var(--ink)] text-[10.5px] font-medium whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)] shrink-0" />
-            {lang === 'en' ? current.badgeEn : current.badgeEs}
+      <div className="p-4 sm:p-5 space-y-3">
+        {/* TopBar pill search bar */}
+        <div className="h-10 px-3.5 rounded-full bg-[var(--pastel-sky)] flex items-center gap-2.5">
+          <Search className="w-3.5 h-3.5 text-[var(--st-act)] shrink-0" />
+          <span className="text-[13px] font-semibold text-[var(--ink)] truncate">
+            {current.q}
+          </span>
+          <span className="ml-auto font-data text-[11px] font-semibold text-[var(--st-ok)] shrink-0">
+            {lang === 'en' ? '< 5 sec' : '< 5 seg'}
           </span>
         </div>
-        <div className="flex items-baseline justify-between gap-3">
-          <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
-            {lang === 'en' ? current.titleEn : current.titleEs}
+
+        {/* Instant Matched Card */}
+        <div
+          key={idx}
+          className="rounded-[10px] border border-[var(--line-soft)] p-3.5 space-y-2.5 animate-fade-in"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <Matricula valor={current.plate} tamano="sm" />
+            <span className="status-led-pill !text-[11.5px]">
+              <span className={`status-led-dot ${current.dot}`} />
+              <span>{lang === 'en' ? current.badgeEn : current.badgeEs}</span>
+            </span>
           </div>
-          <div className="text-[11.5px] font-data text-[var(--muted)] shrink-0">
-            {lang === 'en' ? current.metaEn : current.metaEs}
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="text-[13.5px] font-semibold text-[var(--ink)] truncate">
+              {lang === 'en' ? current.titleEn : current.titleEs}
+            </div>
+            <div className="text-[11.5px] font-data text-[var(--muted)] shrink-0">
+              {lang === 'en' ? current.metaEn : current.metaEs}
+            </div>
           </div>
         </div>
       </div>
@@ -436,18 +498,22 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
   );
 };
 
-/* ==================== MAIN WORKFLOW SHOWCASE (3-STEP + ASYMMETRIC BENTO) ==================== */
+/* ==================== MAIN WORKFLOW SHOWCASE (3-STEP + RAMP 2×2 PASTEL BENTO) ==================== */
 export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
   lang,
   onOpenProPlan,
+  onEnterApp,
 }) => {
   const [activeStep, setActiveStep] = useState(0);
   const microPhase = useCycleStep(2, 2200);
+  const { ref: switcherRef, outerStyle: switcherStyle, innerParallaxStyle: switcherParallax } =
+    useContainerScrollMotion(50);
 
   const steps = useMemo(
     () => [
       {
         id: 'intake',
+        bg: 'bg-[var(--pastel-stone)]',
         titleEs: 'Anota un coche completo en menos de 1 minuto',
         titleEn: 'Log a full vehicle in under 1 minute',
         descEs:
@@ -457,6 +523,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
       },
       {
         id: 'quotes',
+        bg: 'bg-[var(--pastel-sky)]',
         titleEs: 'Compara proveedores y controla cada pedido',
         titleEn: 'Compare net quotes and track every order',
         descEs:
@@ -466,6 +533,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
       },
       {
         id: 'handoff',
+        bg: 'bg-[var(--pastel-sage)]',
         titleEs: 'Hoja A4 para cabina y aviso al cliente en 1 clic',
         titleEn: 'Print A4 bay sheets and notify clients in 1 click',
         descEs:
@@ -477,23 +545,32 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
     []
   );
 
+  const openDemo = onEnterApp || onOpenProPlan;
+
   return (
     <div id="products" className="scroll-mt-20 bg-[var(--surface)]">
       {/* PART 1: 3-STEP INTERACTIVE PROCESS SWITCHER */}
-      <section className="border-t border-[var(--line-soft)] py-16 sm:py-24">
+      <section className="border-t border-[var(--line)] py-20 sm:py-28">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-[740px]">
-            <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-[1.09] balance">
-              {lang === 'en'
-                ? 'From car intake to finished work — 5× faster in three steps.'
-                : 'De la recepción al trabajo terminado — 5× más rápido en tres pasos.'}
+          <div className="max-w-[780px]">
+            <h2 className="font-heading text-[32px] sm:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] balance">
+              <span className="text-[var(--ink)]">
+                {lang === 'en'
+                  ? 'From car intake to finished work.'
+                  : 'De la recepción al trabajo terminado.'}
+              </span>{' '}
+              <span className="text-[var(--muted)] font-semibold">
+                {lang === 'en'
+                  ? '5× faster in three steps.'
+                  : '5× más rápido en tres pasos.'}
+              </span>
             </h2>
           </div>
 
           <div className="mt-10 sm:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             {/* Left Column: 3 Interactive Step Cards */}
             <div className="lg:col-span-5 flex flex-col justify-between gap-6">
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {steps.map((s, idx) => {
                   const isActive = idx === activeStep;
                   return (
@@ -503,20 +580,25 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                       onClick={() => setActiveStep(idx)}
                       className={`relative w-full text-left rounded-[16px] px-6 py-5 overflow-hidden transition-all duration-300 cursor-pointer ${
                         isActive
-                          ? 'bg-[var(--surface)] ring-1 ring-black/[0.09] shadow-[0_6px_22px_rgba(13,15,18,0.06)]'
-                          : 'bg-[var(--surface-subtle)]/80 hover:bg-[#eceef1]'
+                          ? `${s.bg} border border-[var(--pastel-border)]`
+                          : 'bg-[var(--surface)] border border-transparent hover:bg-[var(--pastel-stone)]/60'
                       }`}
                     >
-                      <div
-                        className={`font-heading text-[17px] font-semibold tracking-[-0.015em] transition-colors ${
-                          isActive ? 'text-[var(--ink)]' : 'text-[var(--muted)]'
-                        }`}
-                      >
-                        {lang === 'en' ? s.titleEn : s.titleEs}
+                      <div className="flex items-baseline gap-2.5">
+                        <span className="font-data text-[12px] font-semibold text-[var(--faint)]">
+                          0{idx + 1}
+                        </span>
+                        <div
+                          className={`font-heading text-[17px] font-semibold tracking-[-0.015em] transition-colors ${
+                            isActive ? 'text-[var(--ink)]' : 'text-[var(--muted)]'
+                          }`}
+                        >
+                          {lang === 'en' ? s.titleEn : s.titleEs}
+                        </div>
                       </div>
 
                       {isActive && (
-                        <p className="mt-2 text-[14px] text-[var(--muted)] leading-relaxed animate-fade-in">
+                        <p className="mt-2 pl-6 text-[14px] text-[var(--ink-secondary)] leading-relaxed animate-fade-in">
                           {lang === 'en' ? s.descEn : s.descEs}
                         </p>
                       )}
@@ -525,7 +607,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                 })}
               </div>
 
-              <div className="px-1 text-[13.5px] text-[var(--muted)] leading-relaxed">
+              <div className="px-2 text-[13.5px] text-[var(--muted)] leading-relaxed">
                 <strong className="font-semibold text-[var(--ink)]">
                   {lang === 'en' ? 'Zero paper hunting.' : 'Cero papeles perdidos.'}
                 </strong>{' '}
@@ -535,426 +617,382 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               </div>
             </div>
 
-            {/* Right Column: Clean Soft-Gray Stage */}
-            <div className="lg:col-span-7 rounded-[16px] bg-[var(--surface-subtle)] ring-1 ring-black/[0.06] p-5 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[430px] relative overflow-hidden">
-              {/* Subtle top stage tag */}
-              <div className="relative z-10 flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[var(--ink-secondary)]">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)]">
-                  <span className="font-data text-[var(--st-act)]">0{activeStep + 1}</span>
-                  <span>
-                    {activeStep === 0
-                      ? lang === 'en'
-                        ? 'Reception & PDF Intake'
-                        : 'Recepción y peritación PDF'
-                      : activeStep === 1
-                      ? lang === 'en'
-                        ? 'Quotes & Parts Control'
-                        : 'Comparativa y pedidos'
-                      : lang === 'en'
-                      ? 'A4 Bay Sheet & WhatsApp'
-                      : 'Hoja A4 y WhatsApp'}
-                  </span>
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[11px] text-[var(--ink-secondary)]">
-                  {lang === 'en' ? 'Real UI' : 'Interfaz real'}
-                </span>
-              </div>
-
-              {/* Floating Animated Real-UI Card */}
+            {/* Right Column: Ramp Pastel Morphing Stage with Scroll Parallax */}
+            <div ref={switcherRef} style={switcherStyle} className="lg:col-span-7">
               <div
-                key={activeStep}
-                className="relative z-10 my-auto py-5 animate-fade-in w-full max-w-[540px] mx-auto"
+                className={`ramp-card h-full p-5 sm:p-8 flex flex-col justify-between min-h-[390px] sm:min-h-[440px] transition-colors duration-500 ${steps[activeStep].bg}`}
               >
-                {activeStep === 0 && (
-                  <div className="rounded-[16px] bg-[var(--surface)]/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_18px_44px_rgba(13,15,18,0.14)] p-5 space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <FileUp className="w-4 h-4 text-[var(--ink)] shrink-0" />
-                        <div>
-                          <div className="text-[13.5px] font-semibold text-[var(--ink)]">
-                            Valoracion_Audatex_1945MNP.pdf
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 ramp-dot-grid opacity-55 [mask-image:linear-gradient(to_bottom,#000_0%,rgba(0,0,0,0.4)_65%,transparent_100%)]"
+                />
+                <RampOrbitalBackdrop className="text-[var(--ink)] opacity-[0.14]" />
+
+                {/* Top stage bar */}
+                <div className="relative z-10 flex items-center justify-between gap-2 text-[12px] font-semibold text-[var(--ink-secondary)]">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--surface)] text-[var(--ink)]">
+                    <span className="font-data text-[var(--st-act)]">0{activeStep + 1}</span>
+                    <span>
+                      {activeStep === 0
+                        ? lang === 'en'
+                          ? 'Reception & PDF Intake'
+                          : 'Recepción y peritación PDF'
+                        : activeStep === 1
+                        ? lang === 'en'
+                          ? 'Quotes & Parts Control'
+                          : 'Comparativa y pedidos'
+                        : lang === 'en'
+                        ? 'A4 Bay Sheet & WhatsApp'
+                        : 'Hoja A4 y WhatsApp'}
+                    </span>
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={openDemo}
+                    aria-label={lang === 'en' ? 'Open demo' : 'Abrir demo'}
+                    className="w-8 h-8 rounded-[8px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_1px_3px_rgba(21,24,36,0.06)] grid place-items-center text-[var(--ink)] shrink-0 transition-transform duration-200 hover:-translate-y-0.5 hover:translate-x-0.5 cursor-pointer"
+                  >
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Live Animated Preview Card per Step */}
+                <div style={switcherParallax} className="relative z-10 my-5">
+                  <div key={activeStep} className="animate-fade-in">
+                    {activeStep === 0 && (
+                      <div className="ramp-window rounded-[14px] p-5 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line-soft)]">
+                          <div className="flex items-center gap-2.5">
+                            <span className="w-8 h-8 rounded-[8px] bg-[var(--pastel-sky)] text-[var(--st-act)] grid place-items-center">
+                              <FileUp className="w-4 h-4" />
+                            </span>
+                            <div>
+                              <div className="text-[13.5px] font-semibold text-[var(--ink)]">
+                                Audatex_6612HVB.pdf
+                              </div>
+                              <div className="text-[11.5px] text-[var(--muted)]">
+                                {microPhase === 0
+                                  ? lang === 'en'
+                                    ? 'Extracting plate, OEM refs & zones…'
+                                    : 'Extrayendo matrícula, ref. OEM y zonas…'
+                                  : lang === 'en'
+                                  ? '3 parts + 3 panels ready in 1 click'
+                                  : '3 piezas + 3 zonas listas en 1 clic'}
+                              </div>
+                            </div>
                           </div>
-                          <div className="text-[11.5px] text-[var(--muted)]">
-                            AXA Seguros · {lang === 'en' ? 'Logged in 40 sec' : 'Anotado en 40 seg'}
-                          </div>
+                          <span className="status-led-pill !text-[12px]">
+                            {microPhase === 0 ? (
+                              <RampDotLoader className="text-[var(--accent)]" />
+                            ) : (
+                              <span className="status-led-dot bg-[var(--sig-ok)]" />
+                            )}
+                            <span>
+                              {microPhase === 0
+                                ? lang === 'en'
+                                  ? 'Reading PDF'
+                                  : 'Leyendo PDF'
+                                : lang === 'en'
+                                ? 'Imported'
+                                : 'Importado'}
+                            </span>
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3">
+                          <Matricula valor="6612 HVB" tamano="sm" />
+                          <span className="text-[13.5px] font-semibold text-[var(--ink)]">
+                            Cupra Formentor VZ
+                          </span>
+                          <span className="text-[12px] text-[var(--muted)]">
+                            · Alejandro Ruiz · Mutua Madrileña
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[12px]">
+                          {[
+                            { name: lang === 'en' ? 'Front bumper' : 'Paragolpes del.', ref: '5FF807217GRU' },
+                            { name: lang === 'en' ? 'Full LED headlight' : 'Faro Full LED', ref: '5FF941008B' },
+                            { name: lang === 'en' ? 'FL fender' : 'Aleta del. izq.', ref: '5FF821105' },
+                          ].map((pt) => (
+                            <div
+                              key={pt.ref}
+                              className="px-3 py-2 rounded-[8px] bg-[var(--pastel-stone)]/75"
+                            >
+                              <div className="font-semibold text-[var(--ink)] truncate">{pt.name}</div>
+                              <div className="font-data text-[10.5px] text-[var(--muted)] mt-0.5">
+                                {pt.ref}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink)] shrink-0 transition-all duration-300">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            microPhase === 1 ? 'bg-[var(--sig-ok)]' : 'bg-[var(--sig-act)]'
-                          }`}
-                        />
-                        {microPhase === 1
-                          ? lang === 'en'
-                            ? '6 parts ready'
-                            : '6 piezas listas'
-                          : lang === 'en'
-                          ? 'Reading PDF…'
-                          : 'Leyendo PDF…'}
-                      </span>
-                    </div>
+                    )}
 
-                    <div className="p-3 rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.05] flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <Matricula valor="1945 MNP" tamano="sm" />
-                        <span className="text-[13px] font-semibold text-[var(--ink)]">
-                          Hyundai Tucson N-Line
-                        </span>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--ink-secondary)] font-medium font-data tabular">
-                        {lang === 'en' ? '6 OEM parts · Today' : '6 piezas OEM · Hoy'}
-                      </span>
-                    </div>
+                    {activeStep === 1 && (
+                      <div className="ramp-window rounded-[14px] p-5 space-y-3.5">
+                        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--line-soft)]">
+                          <div>
+                            <div className="text-[14px] font-semibold text-[var(--ink)]">
+                              {lang === 'en' ? 'Front bumper · 6612 HVB' : 'Paragolpes delantero · 6612 HVB'}
+                            </div>
+                            <div className="text-[11.5px] font-data text-[var(--muted)]">
+                              OEM 5FF807217GRU · 3 {lang === 'en' ? 'quotes' : 'tarifas'}
+                            </div>
+                          </div>
+                          <span className="font-data text-[12.5px] font-bold text-[var(--st-ok)]">
+                            {lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}
+                          </span>
+                        </div>
 
-                    <div className="divide-y divide-[var(--line-soft)] text-[12.5px]">
-                      {[
-                        {
-                          p: lang === 'en' ? 'Front bumper primed' : 'Paragolpes delantero imprimado',
-                          ref: '86511N7510',
-                          eur: '412,50 €',
-                        },
-                        {
-                          p: lang === 'en' ? 'Right Full LED headlight' : 'Faro delantero derecho Full LED',
-                          ref: '92102N7110',
-                          eur: '645,00 €',
-                        },
-                        {
-                          p: lang === 'en' ? 'Front right fender' : 'Aleta delantera derecha',
-                          ref: '66321N7000',
-                          eur: '218,80 €',
-                        },
-                      ].map((row) => (
-                        <div
-                          key={row.ref}
-                          className="py-2 flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <span className="font-medium text-[var(--ink)]">{row.p}</span>
-                            <span className="ml-2 font-data text-[11px] text-[var(--faint)]">
-                              {row.ref}
+                        <div className="space-y-1.5">
+                          <div className="px-3.5 py-2.5 rounded-[10px] bg-[var(--pastel-sage)] border border-[var(--sig-ok)]/25 flex items-center justify-between gap-2">
+                            <span className="text-[13px] font-semibold text-[var(--ink)]">
+                              Recambios Levante{' '}
+                              <span className="font-data text-[11px] text-[var(--muted)] font-normal">
+                                (-20%)
+                              </span>
+                            </span>
+                            <div className="flex items-center gap-3">
+                              <span className="status-led-pill !text-[11.5px] font-semibold text-[var(--st-ok)]">
+                                <span className="status-led-dot bg-[var(--sig-ok)]" />
+                                <span>{lang === 'en' ? 'Best offer' : 'Mejor oferta'}</span>
+                              </span>
+                              <span className="font-data text-[14px] font-bold text-[var(--ink)] tabular">
+                                333,96 €
+                              </span>
+                            </div>
+                          </div>
+                          <div className="px-3.5 py-2 rounded-[10px] border border-[var(--line-soft)] flex items-center justify-between gap-2 opacity-80">
+                            <span className="text-[12.5px] text-[var(--ink-secondary)]">
+                              AutoParts Iberia <span className="font-data text-[11px] text-[var(--muted)]">(-14%)</span>
+                            </span>
+                            <span className="font-data text-[13px] text-[var(--ink-secondary)] tabular">
+                              364,21 €
                             </span>
                           </div>
-                          <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-                            {row.eur} {lang === 'en' ? 'ref.' : 'perito'}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="text-[11.5px] text-[var(--muted)]">
+                            {lang === 'en'
+                              ? 'Automatic overdue alert after 5 days'
+                              : 'Aviso automático si supera 5 días'}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
+                              microPhase === 1
+                                ? 'bg-[var(--pastel-sage)] text-[var(--st-ok)]'
+                                : 'btn-brand'
+                            }`}
+                          >
+                            {microPhase === 1 ? (
+                              <>
+                                <Check className="w-3 h-3 text-[var(--sig-ok)]" />
+                                <span>{lang === 'en' ? 'Ordered' : 'Pedido'}</span>
+                              </>
+                            ) : (
+                              <span>{lang === 'en' ? 'Order · 1 click' : 'Pedir · 1 clic'}</span>
+                            )}
                           </span>
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {activeStep === 1 && (
-                  <div className="rounded-[16px] bg-[var(--surface)]/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_18px_44px_rgba(13,15,18,0.14)] p-5 space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <Matricula valor="6612 HVB" tamano="sm" />
-                        <span className="text-[13.5px] font-semibold text-[var(--ink)]">
-                          Cupra Formentor VZ
-                        </span>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink)] transition-colors">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            microPhase === 1 ? 'bg-[var(--sig-ok)]' : 'bg-[var(--sig-act)]'
-                          }`}
-                        />
-                        {microPhase === 1
-                          ? lang === 'en'
-                            ? 'Sent to Orders'
-                            : 'Pasado a Pedidos'
-                          : lang === 'en'
-                          ? '3 quotes compared'
-                          : '3 precios comparados'}
-                      </span>
-                    </div>
+                    )}
 
-                    <div className="space-y-2">
-                      <div className="p-2.5 rounded-[8px] bg-[var(--surface)] ring-1 ring-[var(--accent)] shadow-[0_3px_12px_rgba(13,15,18,0.08)] flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-3.5 h-3.5 rounded-full border-2 border-[var(--brand)] bg-[var(--brand)] shadow-[inset_0_0_0_2px_white] shrink-0" />
-                          <div className="min-w-0">
-                            <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
-                              Recambios Levante
-                            </div>
-                            <div className="text-[11px] text-[var(--muted)] font-data">
-                              -15% {lang === 'en' ? 'disc.' : 'dto.'}
-                            </div>
+                    {activeStep === 2 && (
+                      <div className="ramp-window rounded-[14px] p-5 space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <Matricula valor="6612 HVB" tamano="sm" />
+                            <span className="text-[13.5px] font-semibold text-[var(--ink)]">
+                              Cupra Formentor VZ
+                            </span>
                           </div>
-                        </div>
-                        <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="inline-flex items-center gap-1 text-[var(--st-ok)] text-[10.5px] font-semibold shrink-0">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
-                            {lang === 'en' ? 'Best price' : 'Mejor precio'}
+                          <span className="status-led-pill !text-[12px]">
+                            <span className="status-led-dot bg-[var(--sig-ok)]" />
+                            <span>{lang === 'en' ? '2.5 panels · Ready' : '2,5 piezas · Listo'}</span>
                           </span>
-                          <div className="text-right font-data tabular shrink-0 min-w-[84px]">
-                            <div className="text-[13.5px] font-semibold text-[var(--ink)]">431,97 €</div>
-                            <div className="text-[10.5px] text-[var(--muted)]">
-                              357,00 € {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[12px]">
+                          <div
+                            className={`p-3.5 rounded-[10px] transition-all duration-300 space-y-1 ${
+                              microPhase === 0 ? 'bg-[var(--pastel-sky)]' : 'bg-[var(--pastel-stone)]/70'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
+                              <span>{lang === 'en' ? 'Printable A4 sheet' : 'Hoja A4 taller'}</span>
+                              <FileText className="w-3.5 h-3.5 text-[var(--st-act)]" />
                             </div>
+                            <div className="font-semibold text-[var(--ink)]">
+                              {lang === 'en' ? 'Body, prep & paint · 3 zones' : 'Chapa, prep. y pintura · 3 zonas'}
+                            </div>
+                            <div className="text-[var(--muted)]">
+                              {lang === 'en' ? 'Blend (0.5) & polish included' : 'Difuminado (0,5) y pulir incl.'}
+                            </div>
+                          </div>
+
+                          <div
+                            className={`p-3.5 rounded-[10px] transition-all duration-300 space-y-1 ${
+                              microPhase === 1 ? 'bg-[var(--pastel-sage)]' : 'bg-[var(--pastel-stone)]/70'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[var(--st-ok)]">
+                              <span>{lang === 'en' ? 'Client WhatsApp' : 'WhatsApp cliente'}</span>
+                              <MessageSquare className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="font-semibold text-[var(--ink)]">
+                              {lang === 'en' ? '1-click pickup notice' : 'Aviso listo para recoger'}
+                            </div>
+                            <div className="text-[var(--ink-secondary)] italic truncate">
+                              {lang === 'en' ? '“Your Cupra is ready…”' : '“Tu Cupra ya está listo…”'}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--muted)]">
+                            <Wrench className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            {lang === 'en' ? 'Tech: Miguel Ángel' : 'Técnico: Miguel Ángel'}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full bg-[var(--pastel-stone)] text-[11.5px] font-semibold text-[var(--ink)]">
+                              <FileText className="w-3 h-3" />
+                              <span>{lang === 'en' ? 'View A4' : 'Ver hoja'}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full btn-brand text-[11.5px] font-semibold">
+                              <Check className="w-3 h-3" />
+                              <span>{lang === 'en' ? 'Finish' : 'Terminar'}</span>
+                            </span>
                           </div>
                         </div>
                       </div>
-
-                      <div className="p-2.5 rounded-[8px] bg-[var(--bg)] flex items-center justify-between gap-2 opacity-85">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-3.5 h-3.5 rounded-full border-2 border-[var(--field-border)] bg-[var(--surface)] shrink-0" />
-                          <div className="min-w-0">
-                            <div className="text-[12.5px] font-medium text-[var(--ink-secondary)] truncate">
-                              AutoParts Iberia
-                            </div>
-                            <div className="text-[11px] text-[var(--faint)] font-data">
-                              -10% {lang === 'en' ? 'disc.' : 'dto.'}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="font-data text-[10.5px] text-[var(--muted)] shrink-0">+33,88 €</span>
-                          <div className="text-right font-data tabular shrink-0 min-w-[84px]">
-                            <div className="text-[12.5px] font-medium text-[var(--ink-secondary)]">465,85 €</div>
-                            <div className="text-[10.5px] text-[var(--faint)]">
-                              385,00 € {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="p-2.5 rounded-[8px] bg-[var(--bg)] flex items-center justify-between gap-2 opacity-75">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-3.5 h-3.5 rounded-full border-2 border-[var(--field-border)] bg-[var(--surface)] shrink-0" />
-                          <div className="min-w-0">
-                            <div className="text-[12.5px] font-medium text-[var(--ink-secondary)] truncate">
-                              Recambios Oficial VAG
-                            </div>
-                            <div className="text-[11px] text-[var(--faint)] font-data">
-                              -12% {lang === 'en' ? 'disc.' : 'dto.'}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="font-data text-[10.5px] text-[var(--muted)] shrink-0">+66,36 €</span>
-                          <div className="text-right font-data tabular shrink-0 min-w-[84px]">
-                            <div className="text-[12.5px] font-medium text-[var(--ink-secondary)]">498,33 €</div>
-                            <div className="text-[10.5px] text-[var(--faint)]">
-                              411,84 € {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-1 flex items-center justify-between gap-2 text-[12px]">
-                      <span className="text-[var(--muted)]">
-                        {lang === 'en'
-                          ? 'Auto-alerts if delivery exceeds 5 days'
-                          : 'Aviso automático si supera 5 días'}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
-                          microPhase === 1
-                            ? 'border border-[var(--line)] bg-[var(--surface)] text-[var(--st-ok)]'
-                            : 'btn-brand'
-                        }`}
-                      >
-                        {microPhase === 1 ? (
-                          <>
-                            <Check className="w-3 h-3 text-[var(--sig-ok)]" />
-                            <span>{lang === 'en' ? 'Ordered' : 'Pedido'}</span>
-                          </>
-                        ) : (
-                          <span>{lang === 'en' ? 'Order · 1 click' : 'Pedir · 1 clic'}</span>
-                        )}
-                      </span>
-                    </div>
+                    )}
                   </div>
-                )}
+                </div>
 
-                {activeStep === 2 && (
-                  <div className="rounded-[16px] bg-[var(--surface)]/95 backdrop-blur-xs ring-1 ring-black/[0.08] shadow-[0_18px_44px_rgba(13,15,18,0.14)] p-5 space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <Matricula valor="6612 HVB" tamano="sm" />
-                        <span className="text-[13.5px] font-semibold text-[var(--ink)]">
-                          Cupra Formentor VZ
-                        </span>
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 text-[var(--ink)] text-[11px] font-medium">
-                        <Wrench className="w-3.5 h-3.5 text-[var(--sig-ok)]" />
-                        {lang === 'en' ? '2.5 panels · Ready' : '2,5 piezas · Listo'}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[12px]">
-                      <div
-                        className={`p-3 rounded-[8px] transition-all duration-300 space-y-1 ${
-                          microPhase === 0
-                            ? 'bg-[#eff4ff]/80 ring-1 ring-[var(--sig-act)]/30'
-                            : 'bg-[var(--bg)]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
-                          <span>{lang === 'en' ? 'Printable A4 sheet' : 'Hoja A4 taller'}</span>
-                          <FileText className="w-3.5 h-3.5 text-[var(--st-act)]" />
-                        </div>
-                        <div className="font-semibold text-[var(--ink)]">
-                          {lang === 'en' ? 'Body, prep & paint · 3 zones' : 'Chapa, prep. y pintura · 3 zonas'}
-                        </div>
-                        <div className="text-[var(--muted)]">
-                          {lang === 'en' ? 'Blend (0.5) & polish included' : 'Difuminado (0,5) y pulir incl.'}
-                        </div>
-                      </div>
-
-                      <div
-                        className={`p-3 rounded-[8px] transition-all duration-300 space-y-1 ${
-                          microPhase === 1
-                            ? 'bg-[#eefbf3] ring-1 ring-[#15803d]/30'
-                            : 'bg-[var(--bg)]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[var(--st-ok)]">
-                          <span>{lang === 'en' ? 'Client WhatsApp' : 'WhatsApp cliente'}</span>
-                          <MessageSquare className="w-3.5 h-3.5" />
-                        </div>
-                        <div className="font-semibold text-[var(--ink)]">
-                          {lang === 'en' ? '1-click pickup notice' : 'Aviso listo para recoger'}
-                        </div>
-                        <div className="text-[var(--ink-secondary)] italic truncate">
-                          {lang === 'en' ? '“Your Cupra is ready…”' : '“Tu Cupra ya está listo…”'}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="text-[12px] text-[var(--muted)]">
-                        {lang === 'en' ? 'Tech: Miguel Ángel' : 'Técnico: Miguel Ángel'}
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[11.5px] font-semibold text-[var(--ink)]">
-                          <FileText className="w-3 h-3" />
-                          <span>{lang === 'en' ? 'View A4' : 'Ver hoja'}</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full btn-brand text-[11.5px] font-semibold">
-                          <Check className="w-3 h-3" />
-                          <span>{lang === 'en' ? 'Finish' : 'Terminar'}</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Bottom Step Dots */}
-              <div className="relative z-10 flex items-center justify-center gap-1.5">
-                {steps.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setActiveStep(idx)}
-                    aria-label={`${lang === 'en' ? 'Step' : 'Paso'} ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      idx === activeStep ? 'w-6 bg-[var(--brand)]' : 'w-1.5 bg-black/20 hover:bg-black/40'
-                    }`}
-                  />
-                ))}
+                {/* Bottom Step Dots */}
+                <div className="relative z-10 flex items-center justify-center gap-1.5">
+                  {steps.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setActiveStep(idx)}
+                      aria-label={`${lang === 'en' ? 'Step' : 'Paso'} ${idx + 1}`}
+                      className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                        idx === activeStep
+                          ? 'w-7 bg-[var(--brand)]'
+                          : 'w-1.5 bg-[var(--ink)]/20 hover:bg-[var(--ink)]/40'
+                      }`}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* PART 2: FOCUSED 4-CARD ANIMATED BENTO GRID ([2+1], [1+2]) */}
-      <section className="border-t border-[var(--line-soft)] py-16 sm:py-24">
+      {/* PART 2: RAMP-STYLE 2×2 PASTEL ANIMATED BENTO SHOWCASE */}
+      <section className="border-t border-[var(--line)] py-20 sm:py-28">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="max-w-[660px]">
-              <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-[1.09] balance">
-                {lang === 'en'
-                  ? 'One program for every job on the shop floor.'
-                  : 'Un solo programa para cada proceso del taller.'}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div className="max-w-[720px] space-y-4">
+              <h2 className="font-heading text-[32px] sm:text-[44px] font-bold tracking-[-0.025em] leading-[1.06] balance">
+                <span className="text-[var(--ink)]">
+                  {lang === 'en'
+                    ? 'One platform for every job on the shop floor.'
+                    : 'Un solo programa para todo el taller.'}
+                </span>{' '}
+                <span className="text-[var(--muted)] font-semibold">
+                  {lang === 'en'
+                    ? 'Built to run every bay, every day.'
+                    : 'Cada coche, pieza y técnico al día.'}
+                </span>
               </h2>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenProPlan}
-              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--bg)] text-[13.5px] font-semibold text-[var(--ink)] transition-colors self-start sm:self-auto whitespace-nowrap cursor-pointer"
-            >
-              <span>{lang === 'en' ? 'From €19/mo · Free month' : 'Desde 19 €/mes · Mes gratis'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0">
+              <button
+                type="button"
+                onClick={onOpenProPlan}
+                className="btn-brand inline-flex items-center gap-1.5 h-10 px-5 rounded-full text-[13.5px] font-semibold transition-all whitespace-nowrap cursor-pointer"
+              >
+                <span>{lang === 'en' ? 'Start 30 days free' : 'Empieza 30 días gratis'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={openDemo}
+                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-[var(--pastel-stone)] hover:bg-[var(--surface-subtle)] text-[13.5px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>{lang === 'en' ? 'View demo' : 'Ver demo'}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Balanced 4-Card Bento Grid — Clean Soft-Gray Stages */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {/* Row 1, Left (col-span-2): Supplier Quote Comparison */}
-            <article className="lg:col-span-2 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <StageWell className="p-5 sm:p-6 min-h-[260px]">
-                <AnimatedQuotesVisual lang={lang} />
-              </StageWell>
-              <div className="px-4 pt-5 pb-4 space-y-1">
-                <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
-                  {lang === 'en' ? 'Live supplier comparison' : 'Comparativa real de recambistas'}
-                </h3>
-                <p className="text-[14px] text-[var(--muted)] leading-relaxed">
-                  {lang === 'en'
-                    ? 'Compare net prices, discounts, and 21% VAT across suppliers and turn the best quote into an order in one click.'
-                    : 'Enfrenta tarifas con descuento e IVA 21 %, detecta al instante el mejor precio y conviértelo en pedido en un clic.'}
-                </p>
-              </div>
-            </article>
+          {/* 2×2 Tall Pastel Bento Grid with Scroll-Linked Parallax & Top-Right ↗ Action */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <RampShowcaseCard
+              tone="stone"
+              titlePrimary={
+                lang === 'en' ? 'Supplier comparison' : 'Comparativa de recambios'
+              }
+              titleMuted={
+                lang === 'en' ? 'that pays for itself on one part' : 'que paga el mes sola'
+              }
+              onAction={openDemo}
+              delayMs={0}
+              stageClassName="pt-3"
+            >
+              <AnimatedQuotesVisual lang={lang} />
+            </RampShowcaseCard>
 
-            {/* Row 1, Right (col-span-1): Grouped WhatsApp Supplier Orders */}
-            <article className="lg:col-span-1 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <StageWell className="p-5 sm:p-6 min-h-[260px]">
-                <AnimatedWhatsAppOrderVisual lang={lang} />
-              </StageWell>
-              <div className="px-4 pt-5 pb-4 space-y-1">
-                <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
-                  {lang === 'en' ? '1-click WhatsApp supplier orders' : 'Pedidos a proveedores por WhatsApp'}
-                </h3>
-                <p className="text-[14px] text-[var(--muted)] leading-relaxed">
-                  {lang === 'en'
-                    ? 'Bielify groups parts by supplier with plate, model, and OEM reference — copy or send via WhatsApp in one tap.'
-                    : 'Agrupa automáticamente las piezas por proveedor con matrícula, modelo y referencia — copia o envía por WhatsApp en un clic.'}
-                </p>
-              </div>
-            </article>
+            <RampShowcaseCard
+              tone="sage"
+              titlePrimary={
+                lang === 'en' ? 'WhatsApp supplier orders' : 'Pedidos por WhatsApp'
+              }
+              titleMuted={
+                lang === 'en' ? 'grouped and ready in one tap' : 'agrupados en un solo clic'
+              }
+              onAction={openDemo}
+              delayMs={90}
+              stageClassName="pt-3"
+            >
+              <AnimatedWhatsAppOrderVisual lang={lang} />
+            </RampShowcaseCard>
 
-            {/* Row 2, Left (col-span-1): Technician Productivity by Role */}
-            <article className="lg:col-span-1 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <StageWell className="p-5 sm:p-6 min-h-[260px]">
-                <AnimatedTeamVisual lang={lang} />
-              </StageWell>
-              <div className="px-4 pt-5 pb-4 space-y-1">
-                <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
-                  {lang === 'en'
-                    ? 'Technician productivity by role'
-                    : 'Productividad por técnico y rol'}
-                </h3>
-                <p className="text-[14px] text-[var(--muted)] leading-relaxed">
-                  {lang === 'en'
-                    ? 'Automatically count completed parts and 0.5 blends per technician and role — without manual tally sheets at month-end.'
-                    : 'Cuenta automáticamente las piezas terminadas y difuminados (0,5) por técnico y rol — sin sumar partes a mano.'}
-                </p>
-              </div>
-            </article>
+            <RampShowcaseCard
+              tone="sand"
+              titlePrimary={
+                lang === 'en' ? 'Technician productivity' : 'Productividad por técnico'
+              }
+              titleMuted={
+                lang === 'en' ? 'tracked automatically by role' : 'calculada sola por rol'
+              }
+              onAction={openDemo}
+              delayMs={0}
+              stageClassName="pt-3"
+            >
+              <AnimatedTeamVisual lang={lang} />
+            </RampShowcaseCard>
 
-            {/* Row 2, Right (col-span-2): 5-Second Instant Search */}
-            <article className="lg:col-span-2 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] p-2 flex flex-col">
-              <StageWell className="p-5 sm:p-6 min-h-[260px]">
-                <AnimatedInstantSearchVisual lang={lang} />
-              </StageWell>
-              <div className="px-4 pt-5 pb-4 space-y-1">
-                <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
-                  {lang === 'en' ? 'Find any part in 5 seconds' : 'Encuentra cualquier pieza en 5 seg'}
-                </h3>
-                <p className="text-[14px] text-[var(--muted)] leading-relaxed">
-                  {lang === 'en'
-                    ? 'Search by plate, part, or client while on the phone — no more flipping through stacks of paper.'
-                    : 'Busca por matrícula, pieza o cliente mientras hablas por teléfono — sin volver a buscar entre montones de folios.'}
-                </p>
-              </div>
-            </article>
+            <RampShowcaseCard
+              tone="sky"
+              titlePrimary={
+                lang === 'en' ? '5-second global search' : 'Búsqueda en 5 segundos'
+              }
+              titleMuted={
+                lang === 'en' ? 'while the client is on the phone' : 'mientras hablas al teléfono'
+              }
+              onAction={openDemo}
+              delayMs={90}
+              stageClassName="pt-3"
+            >
+              <AnimatedInstantSearchVisual lang={lang} />
+            </RampShowcaseCard>
           </div>
         </div>
       </section>
