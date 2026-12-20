@@ -564,7 +564,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                      <div className="hidden md:flex items-center justify-end gap-2 min-w-[126px]">
+                      <div className="hidden md:flex items-center justify-start gap-3 w-[148px]">
                         {insp.piezas.length === 0 ? (
                           <span className="status-led-pill">
                             <span className="status-led-dot bg-[var(--faint)]" aria-hidden="true" />
@@ -598,7 +598,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         )}
                       </div>
 
-                      <div className="font-data text-[13px] text-[var(--ink-secondary)] tabular min-w-[42px] text-right">
+                      <div className="font-data text-[13px] text-[var(--ink-secondary)] tabular w-[44px] text-right">
                         {insp.piezas.length === 0 ? (
                           <span className="text-[var(--faint)] md:hidden">
                             {lang === 'en' ? 'No parts' : 'Sin piezas'}
@@ -644,7 +644,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                   {/* Expanded Parts Breakdown (Unified 3-column quote comparison) */}
                   {isOpen && (
-                    <div className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-4 py-4 space-y-3">
+                    <div className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-4 space-y-3">
                       {insp.piezas.length === 0 ? (
                         <div className="px-4 py-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center gap-2.5 text-[13px] text-[var(--muted)]">
                           <CheckCircle2 className="w-4 h-4 text-[var(--muted)] shrink-0" />
@@ -704,7 +704,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                 <React.Fragment key={pz.id}>
                                   <tr>
                                     <td className="py-3.5 pr-4 align-top">
-                                      <div className="flex items-start gap-1.5">
+                                      <div className="flex items-center gap-1.5">
                                         <div className="text-[14px] font-semibold text-[var(--ink)]">
                                           {pz.nombre}
                                         </div>
@@ -870,7 +870,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                           ? 'vs best'
                                                           : 'más que el mejor'
                                                       }`}
-                                                      className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line-soft)] text-[var(--muted)] text-[11px] font-data font-medium tabular whitespace-nowrap"
+                                                      className="font-data text-[12px] font-medium text-[var(--muted)] tabular whitespace-nowrap"
                                                     >
                                                       +{formatEur(deltaVat)}
                                                     </span>

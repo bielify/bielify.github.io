@@ -168,7 +168,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   </div>
                 </div>
 
-                <span className="status-led-pill font-data font-semibold text-[var(--ink)] tabular shrink-0">
+                <span className="status-led-pill font-data font-semibold text-[var(--st-ok)] tabular shrink-0">
                   <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
                   <span>{lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}</span>
                 </span>

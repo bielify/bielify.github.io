@@ -1800,7 +1800,7 @@ export const WorkOrderSheet: React.FC<{
                           {pz.nombre}
                         </span>
                         {pz.esPersonalizada && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--muted)] shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--muted)] shrink-0">
                             {lang === 'en' ? 'Custom' : 'Manual'}
                           </span>
                         )}

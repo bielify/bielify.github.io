@@ -620,7 +620,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
             <span>{lang === 'en' ? 'Received' : 'Recibido'}</span>
           </span>
-          <div className="text-[12px] text-[var(--faint)] mt-1">
+          <div className="text-[12px] text-[var(--faint)] mt-0.5">
             {formatShortDate(p.fechaRecibido, lang)}
           </div>
         </div>
@@ -629,13 +629,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     if (isLate) {
       return (
         <div>
-          <span className="status-led-pill">
+          <span className="status-led-pill status-led-pill--late">
             <span className="status-led-dot bg-[var(--sig-late)]" aria-hidden="true" />
-            <span className="font-semibold text-[var(--ink)]">
+            <span>
               {t.overdue} · {days}d
             </span>
           </span>
-          <div className="text-[12px] text-[var(--muted)] mt-1">
+          <div className="text-[12px] text-[var(--muted)] mt-0.5">
             {lang === 'en' ? 'Ordered' : 'Pedido'} {formatShortDate(p.fechaPedido, lang)}
           </div>
         </div>
@@ -649,7 +649,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             {t.inTransit} · {days}d
           </span>
         </span>
-        <div className="text-[12px] text-[var(--faint)] mt-1">
+        <div className="text-[12px] text-[var(--faint)] mt-0.5">
           {formatShortDate(p.fechaPedido, lang)}
         </div>
       </div>
@@ -817,7 +817,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                         const vat = withVat(net);
                         return (
                           <tr key={p.id}>
-                            <td className="py-2.5 pl-12 pr-3 align-middle">
+                            <td className="py-2.5 pl-[52px] pr-3 align-middle">
                               <div className="text-[14px] font-medium text-[var(--ink)]">
                                 {p.pieza}
                               </div>

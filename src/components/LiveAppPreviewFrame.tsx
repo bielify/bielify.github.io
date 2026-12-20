@@ -262,7 +262,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           </div>
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full border border-[var(--line)] text-[11.5px] font-semibold text-[var(--ink-secondary)]">
+                      <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] text-[11.5px] font-semibold text-[var(--ink-secondary)]">
                         {lang === 'en' ? 'Dossier' : 'Ficha'}
                       </span>
                     </div>
@@ -423,7 +423,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           : 'Agrupados por vehículo con plazo de entrega y recepción en un clic.'}
                       </div>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-[var(--surface)] ring-1 ring-[var(--line)] text-[12px] font-data font-semibold text-[var(--ink)] tabular">
+                    <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] text-[12px] font-data font-semibold text-[var(--ink)] tabular">
                       {lang === 'en' ? '2 parts · 609.60 €' : '2 piezas · 609,60 €'}
                     </span>
                   </div>

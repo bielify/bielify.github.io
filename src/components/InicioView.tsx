@@ -893,7 +893,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
             return (
               <section className="tarjeta group">
                 <div
-                  className={`px-5 py-3.5 flex items-center justify-between gap-3 rounded-t-[15px] ${
+                  className={`px-5 py-3.5 min-h-[52px] flex items-center justify-between gap-3 rounded-t-[15px] ${
                     attentionCollapsed ? 'rounded-b-[15px]' : 'border-b border-[var(--line)]'
                   }`}
                 >
@@ -971,7 +971,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                   <Matricula valor={item.plate} tamano="sm" />
                                 </span>
                                 {/* Icono en su propia columna: título y detalle empiezan en la misma línea */}
-                                <div className="flex items-start gap-3 min-w-0">
+                                <div className="flex items-center gap-3 min-w-0">
                                   <span
                                     className={`shrink-0 self-center ${toneIconColor[item.tone]}`}
                                   >
@@ -1040,7 +1040,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
             return (
               <section className="tarjeta group">
                 <div
-                  className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 rounded-t-[15px] ${
+                  className={`px-5 py-3.5 min-h-[52px] flex flex-wrap items-center justify-between gap-3 rounded-t-[15px] ${
                     vehiclesCollapsed ? 'rounded-b-[15px]' : 'border-b border-[var(--line)]'
                   }`}
                 >
@@ -1135,7 +1135,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                   key={v.matricula}
                                   type="button"
                                   onClick={() => onOpenVehicle(v.matricula)}
-                                  className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.95fr)_154px_48px] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
+                                  className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.95fr)_144px_48px] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
                                 >
                                   {/* Plate + Model/Client */}
                                   <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
@@ -1181,9 +1181,13 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                     </div>
                                   </div>
 
-                                  {/* Status (Minimal LED Dot pill) */}
+                                  {/* Status (stroke-free dot + label) */}
                                   <div className="whitespace-nowrap">
-                                    <span className="status-led-pill">
+                                    <span
+                                      className={`status-led-pill ${
+                                        v.statusTone === 'late' ? 'status-led-pill--late' : ''
+                                      }`}
+                                    >
                                       <span
                                         className={`status-led-dot ${toneDot[v.statusTone]}`}
                                         aria-hidden="true"
@@ -1240,7 +1244,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <aside className="lg:col-span-4 space-y-6 min-w-0">
           {/* Upcoming Schedule */}
           <section className="tarjeta group">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+            <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
                   {lang === 'en' ? 'Upcoming schedule' : 'Próximas citas'}
@@ -1273,7 +1277,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                     key={c.id}
                     type="button"
                     onClick={() => onEditCita(c)}
-                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-start gap-3"
+                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-center gap-3"
                   >
                     <span className="w-[96px] shrink-0 self-center">
                       <Matricula valor={c.matricula} tamano="sm" />
@@ -1302,7 +1306,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
           {/* Active Bodywork Summary */}
           <section className="tarjeta group">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+            <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
                   {lang === 'en' ? 'Active bodywork' : 'Chapa y pintura'}
@@ -1338,7 +1342,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       onClick={() => onNavigate('trabajos', h.matricula)}
                       className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-start justify-between gap-3"
                     >
-                      <div className="flex items-start gap-3 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
                         <span className="w-[96px] shrink-0 self-center">
                           <Matricula valor={h.matricula} tamano="sm" />
                         </span>
@@ -1363,7 +1367,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
           {/* Recent Activity Feed */}
           <section className="tarjeta group">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+            <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
                   {t.recentActivity}
@@ -1385,7 +1389,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   key={ev.id}
                   type="button"
                   onClick={() => onNavigate(ev.target, ev.plate)}
-                  className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-start gap-3"
+                  className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-center gap-3"
                 >
                   <span className="w-[96px] shrink-0 self-center">
                     <Matricula valor={ev.plate} tamano="sm" />

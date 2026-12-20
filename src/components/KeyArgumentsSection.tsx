@@ -233,7 +233,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                       </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--line)] font-data text-[11px] font-semibold text-[var(--ink-secondary)]">
+                  <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] font-data text-[11px] font-semibold text-[var(--ink-secondary)]">
                     {lang === 'en'
                       ? `Step ${cycleStep + 1} / 7`
                       : `Paso ${cycleStep + 1} / 7`}
@@ -528,7 +528,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
               ).map((item) => (
                 <span
                   key={item}
-                  className="px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[var(--ink-secondary)] font-medium"
+                  className="px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[var(--ink-secondary)] font-medium"
                 >
                   {item}
                 </span>

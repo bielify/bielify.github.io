@@ -1429,7 +1429,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                 {w.roles.map((role) => (
                                   <span
                                     key={role}
-                                    className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--ink-secondary)]"
+                                    className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--ink-secondary)]"
                                   >
                                     {roleLabel(role, lang)}
                                   </span>
@@ -1524,7 +1524,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                       {rolesInSheet.map((entry, idx) => (
                                         <span
                                           key={`${s.id}_${entry.role}_${idx}`}
-                                          className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--ink-secondary)] font-data tabular"
+                                          className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--ink-secondary)] font-data tabular"
                                         >
                                           {entry.role === 'general'
                                             ? `${formatPanelCount(entry.panels, lang)} ${lang === 'en' ? 'panels' : 'piezas'}`
@@ -1535,20 +1535,24 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                       ))}
                                     </div>
                                     <div className="flex items-center gap-3">
-                                      <span
-                                        className={`font-medium ${
-                                          s.estado === 'terminada'
-                                            ? 'text-[var(--st-ok)]'
-                                            : 'text-[var(--accent-ink)]'
-                                        }`}
-                                      >
-                                        {s.estado === 'terminada'
-                                          ? lang === 'en'
-                                            ? 'Completed'
-                                            : 'Terminada'
-                                          : lang === 'en'
-                                          ? 'Open'
-                                          : 'Abierta'}
+                                      <span className="status-led-pill !text-[12px]">
+                                        <span
+                                          className={`status-led-dot ${
+                                            s.estado === 'terminada'
+                                              ? 'bg-[var(--sig-ok)]'
+                                              : 'bg-[var(--sig-act)]'
+                                          }`}
+                                          aria-hidden="true"
+                                        />
+                                        <span>
+                                          {s.estado === 'terminada'
+                                            ? lang === 'en'
+                                              ? 'Completed'
+                                              : 'Terminada'
+                                            : lang === 'en'
+                                            ? 'Open'
+                                            : 'Abierta'}
+                                        </span>
                                       </span>
                                       <span className="font-data text-[var(--muted)]">
                                         {formatShortDate(s.fechaEntrega, lang)}

@@ -310,7 +310,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                                     {roleEntries.map(({ role, name }) => (
                                       <span
                                         key={`${role}_${name}`}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[11.5px] text-[var(--muted)] whitespace-nowrap"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[11.5px] text-[var(--muted)] whitespace-nowrap"
                                       >
                                         <span>{roleLabel(role, lang)}:</span>
                                         <strong className="font-semibold text-[var(--ink-secondary)]">

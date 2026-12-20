@@ -539,7 +539,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             <div className="lg:col-span-7 rounded-[16px] bg-[var(--surface-subtle)] ring-1 ring-black/[0.06] p-5 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[430px] relative overflow-hidden">
               {/* Subtle top stage tag */}
               <div className="relative z-10 flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[var(--ink-secondary)]">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface)] ring-1 ring-black/[0.07] text-[var(--ink)] shadow-2xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)]">
                   <span className="font-data text-[var(--st-act)]">0{activeStep + 1}</span>
                   <span>
                     {activeStep === 0
@@ -555,7 +555,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                       : 'Hoja A4 y WhatsApp'}
                   </span>
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[var(--surface)]/90 ring-1 ring-black/[0.05] font-data text-[11px] text-[var(--ink-secondary)]">
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[11px] text-[var(--ink-secondary)]">
                   {lang === 'en' ? 'Real UI' : 'Interfaz real'}
                 </span>
               </div>

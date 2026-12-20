@@ -467,7 +467,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                             {r.roles.map((role) => (
                               <span
                                 key={role}
-                                className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--ink-secondary)]"
+                                className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--ink-secondary)]"
                               >
                                 {roleLabel(role, lang)}
                               </span>
@@ -547,7 +547,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                                 {job.marca}
                               </span>
                               {job.role !== 'general' && (
-                                <span className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[10.5px] font-medium text-[var(--ink-secondary)]">
+                                <span className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--ink-secondary)]">
                                   {roleLabel(job.role, lang)}
                                 </span>
                               )}
