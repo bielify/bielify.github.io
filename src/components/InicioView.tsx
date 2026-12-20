@@ -893,7 +893,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
             return (
               <section className="tarjeta group">
                 <div
-                  className={`px-5 py-3.5 bg-[var(--surface-subtle)] flex items-center justify-between gap-3 rounded-t-[15px] ${
+                  className={`px-5 py-3.5 flex items-center justify-between gap-3 rounded-t-[15px] ${
                     attentionCollapsed ? 'rounded-b-[15px]' : 'border-b border-[var(--line)]'
                   }`}
                 >
@@ -996,7 +996,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setAttentionShowAll((v) => !v)}
-                            className="w-full px-5 py-3 bg-[var(--surface-subtle)] border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                            className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                           >
                             <span>
                               {attentionShowAll
@@ -1040,7 +1040,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
             return (
               <section className="tarjeta group">
                 <div
-                  className={`px-5 py-3.5 bg-[var(--surface-subtle)] flex flex-wrap items-center justify-between gap-3 rounded-t-[15px] ${
+                  className={`px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 rounded-t-[15px] ${
                     vehiclesCollapsed ? 'rounded-b-[15px]' : 'border-b border-[var(--line)]'
                   }`}
                 >
@@ -1113,7 +1113,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                           {groupedVehicles.flatMap(({ dia, items: dayVehicles }) => [
                             <div
                               key={`dia_veh_${dia}`}
-                              className="px-5 py-2.5 bg-[var(--surface-subtle)]/65 flex items-baseline gap-2 flex-wrap"
+                              className="px-5 py-2.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap"
                             >
                               <span className="text-[13px] font-semibold text-[var(--ink)]">
                                 {etiquetaDia(dia, lang)}
@@ -1209,7 +1209,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setVehiclesShowAll((v) => !v)}
-                            className="w-full px-5 py-3 bg-[var(--surface-subtle)] border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                            className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                           >
                             <span>
                               {vehiclesShowAll
@@ -1240,7 +1240,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <aside className="lg:col-span-4 space-y-6 min-w-0">
           {/* Upcoming Schedule */}
           <section className="tarjeta group">
-            <div className="px-5 py-4 bg-[var(--surface-subtle)] rounded-t-[15px] border-b border-[var(--line)] flex items-center justify-between gap-2">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
                   {lang === 'en' ? 'Upcoming schedule' : 'Próximas citas'}
@@ -1302,7 +1302,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
           {/* Active Bodywork Summary */}
           <section className="tarjeta group">
-            <div className="px-5 py-4 bg-[var(--surface-subtle)] rounded-t-[15px] border-b border-[var(--line)] flex items-center justify-between gap-2">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
                   {lang === 'en' ? 'Active bodywork' : 'Chapa y pintura'}
@@ -1363,7 +1363,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
           {/* Recent Activity Feed */}
           <section className="tarjeta group">
-            <div className="px-5 py-4 bg-[var(--surface-subtle)] rounded-t-[15px] border-b border-[var(--line)] flex items-center justify-between gap-2">
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
                   {t.recentActivity}

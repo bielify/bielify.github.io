@@ -679,7 +679,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     return (
       <div className="divide-y divide-[var(--line-soft)]">
         {agruparPorDia(groups, ultimaFecha).flatMap(({ dia, items: gruposDia }) => [
-          <div key={`dia_${scopeKey}_${dia}`} className="px-5 py-2.5 bg-[var(--surface-subtle)]">
+          <div key={`dia_${scopeKey}_${dia}`} className="px-5 py-2.5 bg-[var(--surface)]">
             {renderCabeceraDia(dia, gruposDia.flatMap((g) => g.orders.filter((p) => refDateOf(p).slice(0, 10) === dia)))}
           </div>,
           ...gruposDia.map((grp) => {

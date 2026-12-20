@@ -460,7 +460,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
             {agruparPorDia(filtered, (i) => i.creada, sortOrder).flatMap(({ dia, items: inspDia }) => [
               <div
                 key={`dia_insp_${dia}`}
-                className="px-5 py-2.5 bg-[var(--surface-subtle)] flex items-baseline gap-2 flex-wrap"
+                className="px-5 py-2.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap"
               >
                 <span className="text-[13px] font-semibold text-[var(--ink)]">
                   {etiquetaDia(dia, lang)}
