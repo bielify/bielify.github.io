@@ -211,9 +211,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         };
 
   return (
-    <div className="min-h-screen bg-white text-[#16181d] flex flex-col">
+    <div className="min-h-screen bg-[var(--surface)] text-[var(--ink)] flex flex-col">
       {/* Full-Width Edge-to-Edge Navigation Bar with Bottom Divider */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-black/[0.08]">
+      <header className="sticky top-0 z-40 bg-[var(--surface)]/95 backdrop-blur-md border-b border-[var(--line)]">
         <div className="max-w-[1200px] mx-auto h-16 sm:h-[72px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           {/* Left: Bold Heavy Wordmark */}
           <button
@@ -221,7 +221,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             className="flex items-center text-left whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="font-logo text-[30px] sm:text-[36px] text-[#16181d] leading-none">
+            <span className="font-logo text-[30px] sm:text-[36px] text-[var(--ink)] leading-none">
               BIELIFY
             </span>
           </button>
@@ -234,21 +234,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => scrollToSection('about')}
-              className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[#525866] hover:text-[#16181d] hover:bg-black/[0.04] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {navCopy.features}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('pricing')}
-              className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[#525866] hover:text-[#16181d] hover:bg-black/[0.04] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {navCopy.pricing}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('contact')}
-              className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[#525866] hover:text-[#16181d] hover:bg-black/[0.04] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {navCopy.contact}
             </button>
@@ -257,7 +257,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Right: Language switch + Sign In + Empieza gratis */}
           <div className="flex items-center gap-2 shrink-0">
             <div
-              className="hidden sm:inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.06] text-[11.5px] font-medium text-[#69707b]"
+              className="hidden sm:inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[11.5px] font-medium text-[var(--muted)]"
               role="group"
               aria-label={lang === 'en' ? 'Language' : 'Idioma'}
             >
@@ -266,8 +266,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => onChangeLang('es')}
                 className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                   lang === 'es'
-                    ? 'font-semibold text-[#16181d] bg-white shadow-2xs'
-                    : 'text-[#69707b] hover:text-[#16181d]'
+                    ? 'font-semibold text-[var(--ink)] bg-[var(--surface)] shadow-2xs'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 ES
@@ -277,8 +277,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onClick={() => onChangeLang('en')}
                 className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                   lang === 'en'
-                    ? 'font-semibold text-[#16181d] bg-white shadow-2xs'
-                    : 'text-[#69707b] hover:text-[#16181d]'
+                    ? 'font-semibold text-[var(--ink)] bg-[var(--surface)] shadow-2xs'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 EN
@@ -288,21 +288,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={() => openAuth('signin')}
-              className="hidden sm:inline-flex px-3.5 py-2 rounded-full text-[13px] font-semibold text-[#525866] hover:text-[#16181d] hover:bg-black/[0.04] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex px-3.5 py-2 rounded-full text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {navCopy.signIn}
             </button>
             <button
               type="button"
               onClick={() => openAuth('signup')}
-              className="px-4 sm:px-5 py-2 rounded-full bg-[#16181d] text-white text-[13px] font-semibold hover:bg-[#2a2e37] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_1px_2px_rgba(17,19,21,0.18)]"
+              className="btn-brand px-4 sm:px-5 py-2 rounded-full text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               {navCopy.startFree}
             </button>
             <button
               type="button"
               onClick={() => setMobileNavOpen((prev) => !prev)}
-              className="md:hidden p-2 rounded-full text-[#525866] hover:bg-black/[0.05] cursor-pointer"
+              className="md:hidden p-2 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] cursor-pointer"
               aria-label={lang === 'en' ? 'Open menu' : 'Abrir menú'}
             >
               {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -312,37 +312,37 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         {/* Mobile Nav Drawer (flush edge-to-edge) */}
         {mobileNavOpen && (
-          <div className="md:hidden bg-white border-t border-black/[0.06] px-4 py-3 space-y-1">
+          <div className="md:hidden bg-[var(--surface)] border-t border-[var(--line)] px-4 py-3 space-y-1">
             <button
               type="button"
               onClick={() => scrollToSection('about')}
-              className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[#374151] hover:bg-[#f4f4f5]"
+              className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
             >
               {navCopy.features}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('pricing')}
-              className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[#374151] hover:bg-[#f4f4f5]"
+              className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
             >
               {navCopy.pricing}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('contact')}
-              className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[#374151] hover:bg-[#f4f4f5]"
+              className="w-full text-left px-3.5 py-2 rounded-full text-[14px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]"
             >
               {navCopy.contact}
             </button>
             <button
               type="button"
               onClick={() => openAuth('signin')}
-              className="sm:hidden w-full text-left px-3.5 py-2 rounded-full text-[14px] font-semibold text-[#16181d] hover:bg-[#f4f4f5]"
+              className="sm:hidden w-full text-left px-3.5 py-2 rounded-full text-[14px] font-semibold text-[var(--ink)] hover:bg-[var(--surface-hover)]"
             >
               {navCopy.signIn}
             </button>
-            <div className="sm:hidden pt-2 mt-1 border-t border-black/[0.06] flex items-center justify-between px-3 py-1.5">
-              <span className="text-[12px] font-medium text-[#69707b]">
+            <div className="sm:hidden pt-2 mt-1 border-t border-[var(--line-soft)] flex items-center justify-between px-3 py-1.5">
+              <span className="text-[12px] font-medium text-[var(--muted)]">
                 {lang === 'en' ? 'Language' : 'Idioma'}
               </span>
               <div className="inline-flex items-center gap-1 text-[12px]">
@@ -353,7 +353,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     setMobileNavOpen(false);
                   }}
                   className={`px-3 py-1 rounded-full ${
-                    lang === 'es' ? 'font-semibold text-[#16181d] bg-[#f4f4f5]' : 'text-[#69707b]'
+                    lang === 'es'
+                      ? 'font-semibold text-[var(--ink)] bg-[var(--surface-subtle)]'
+                      : 'text-[var(--muted)]'
                   }`}
                 >
                   ES
@@ -365,7 +367,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     setMobileNavOpen(false);
                   }}
                   className={`px-3 py-1 rounded-full ${
-                    lang === 'en' ? 'font-semibold text-[#16181d] bg-[#f4f4f5]' : 'text-[#69707b]'
+                    lang === 'en'
+                      ? 'font-semibold text-[var(--ink)] bg-[var(--surface-subtle)]'
+                      : 'text-[var(--muted)]'
                   }`}
                 >
                   EN
@@ -397,17 +401,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* PRICING SECTION — Basic €19 & Pro €39 + Yearly (2 Months Free) */}
         <section
           id="pricing"
-          className="border-t border-black/[0.06] bg-white py-20 sm:py-28 scroll-mt-20"
+          className="border-t border-[var(--line)] bg-[var(--surface)] py-20 sm:py-28 scroll-mt-20"
         >
           <RevealBlock className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
-                <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.025em] text-[#16181d] leading-[1.08] balance">
+                <h2 className="text-[30px] sm:text-[40px] font-bold tracking-[-0.025em] text-[var(--ink)] leading-[1.08] balance">
                   {lang === 'en'
                     ? 'Transparent plans. First month free on Pro.'
                     : 'Precios claros. Primer mes gratis con todo Pro.'}
                 </h2>
-                <p className="text-[15.5px] text-[#525866] leading-relaxed">
+                <p className="text-[15.5px] text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
                     ? 'Supplier price comparison is included in Basic because one saved part pays for the month. Start with 30 days on Pro — if you do not upgrade, you automatically move to Basic (€19/mo).'
                     : 'La comparativa de proveedores viene en Basic porque ahorrar en una sola pieza paga el mes. Empieza 30 días con todo Pro — si no cambias, pasas a Basic (19 €/mes) automáticamente.'}
@@ -416,7 +420,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               {/* Monthly / Yearly (2 months free) Toggle */}
               <div
-                className="inline-flex items-center p-1 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.07] self-start lg:self-auto shrink-0"
+                className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] self-start lg:self-auto shrink-0"
                 role="group"
                 aria-label={lang === 'en' ? 'Billing cycle' : 'Ciclo de facturación'}
               >
@@ -425,8 +429,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => setBillingCycle('monthly')}
                   className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
                     billingCycle === 'monthly'
-                      ? 'bg-[#16181d] text-white font-semibold'
-                      : 'text-[#525866] hover:text-[#16181d] font-medium'
+                      ? 'btn-brand font-semibold'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {lang === 'en' ? 'Monthly' : 'Mensual'}
@@ -436,16 +440,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   onClick={() => setBillingCycle('annual')}
                   className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
                     billingCycle === 'annual'
-                      ? 'bg-[#16181d] text-white font-semibold'
-                      : 'text-[#525866] hover:text-[#16181d] font-medium'
+                      ? 'btn-brand font-semibold'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   <span>{lang === 'en' ? 'Yearly' : 'Anual'}</span>
                   <span
                     className={`text-[11px] font-semibold ${
                       billingCycle === 'annual'
-                        ? 'text-white/75'
-                        : 'text-[#15803d]'
+                        ? 'opacity-80'
+                        : 'text-[var(--st-ok)]'
                     }`}
                   >
                     · {lang === 'en' ? '2 months free' : '2 meses gratis'}
@@ -464,19 +468,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 return (
                   <section
                     key={planKey}
-                    className={`rounded-[16px] bg-white p-7 sm:p-8 flex flex-col justify-between gap-7 transition-all ${
+                    className={`rounded-[16px] bg-[var(--surface)] p-7 sm:p-8 flex flex-col justify-between gap-7 transition-all ${
                       isPro
-                        ? 'ring-2 ring-[#16181d] shadow-[0_20px_50px_-24px_rgba(17,19,21,0.18)]'
-                        : 'ring-1 ring-black/[0.09] shadow-[0_12px_36px_-22px_rgba(17,19,21,0.10)]'
+                        ? 'border-2 border-[var(--brand)] shadow-[0_20px_50px_-24px_rgba(21,24,36,0.18)]'
+                        : 'border border-[var(--line)] shadow-[var(--sombra-tarjeta)]'
                     }`}
                   >
                     <div className="space-y-6">
                       <div>
                         <div className="flex items-baseline justify-between gap-3">
-                          <h3 className="text-[25px] font-bold tracking-[-0.02em] text-[#16181d]">
+                          <h3 className="text-[25px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                             {lang === 'en' ? plan.nameEn : plan.nameEs}
                           </h3>
-                          <span className="text-[12.5px] font-medium text-[#525866]">
+                          <span className="text-[12.5px] font-medium text-[var(--ink-secondary)]">
                             {isPro
                               ? lang === 'en'
                                 ? 'Shop with a team'
@@ -486,21 +490,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                               : 'Taller pequeño · 1–3 técnicos'}
                           </span>
                         </div>
-                        <p className="text-[14px] text-[#525866] mt-1.5 leading-relaxed">
+                        <p className="text-[14px] text-[var(--ink-secondary)] mt-1.5 leading-relaxed">
                           {lang === 'en' ? plan.audienceEn : plan.audienceEs}
                         </p>
                       </div>
 
-                      <div className="pb-6 border-b border-black/[0.08]">
+                      <div className="pb-6 border-b border-[var(--line)]">
                         <div className="flex items-baseline gap-2">
-                          <span className="font-data text-[44px] font-bold tracking-[-0.01em] text-[#16181d] tabular leading-none">
+                          <span className="font-data text-[44px] font-bold tracking-[-0.01em] text-[var(--ink)] tabular leading-none">
                             {formatEur(pricing.effectiveMonthly)}
                           </span>
-                          <span className="text-[14px] text-[#69707b]">
+                          <span className="text-[14px] text-[var(--muted)]">
                             {lang === 'en' ? '/ month excl. VAT' : '/ mes + IVA'}
                           </span>
                         </div>
-                        <div className="text-[12.5px] text-[#69707b] mt-2 font-data tabular">
+                        <div className="text-[12.5px] text-[var(--muted)] mt-2 font-data tabular">
                           {billingCycle === 'annual'
                             ? lang === 'en'
                               ? `Billed yearly (${formatEur(pricing.subtotal)} + VAT) · Save ${formatEur(pricing.annualSavings)} (2 months free)`
@@ -515,9 +519,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         {plan.features.map((feat) => (
                           <li
                             key={feat.labelEn}
-                            className="flex items-start gap-2.5 text-[13.5px] text-[#272b33] leading-snug"
+                            className="flex items-start gap-2.5 text-[13.5px] text-[var(--ink-secondary)] leading-snug"
                           >
-                            <Check className="w-4 h-4 text-[#16a34a] shrink-0 mt-0.5" strokeWidth={2.5} />
+                            <Check className="w-4 h-4 text-[var(--sig-ok)] shrink-0 mt-0.5" strokeWidth={2.5} />
                             <span>{lang === 'en' ? feat.labelEn : feat.labelEs}</span>
                           </li>
                         ))}
@@ -528,15 +532,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenPayment(planKey, billingCycle)}
-                        className={`w-full inline-flex items-center justify-center px-6 h-12 rounded-full text-[14px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                        className={`w-full inline-flex items-center justify-center px-6 h-12 rounded-full text-[14px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
                           isPro
-                            ? 'bg-[#16181d] text-white hover:bg-[#2a2e37] shadow-[0_1px_2px_rgba(17,19,21,0.18)]'
-                            : 'bg-white ring-1 ring-black/[0.14] text-[#16181d] hover:bg-[#f7f8fa]'
+                            ? 'btn-brand'
+                            : 'bg-[var(--surface)] border border-[var(--field-border)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
                         }`}
                       >
                         {lang === 'en' ? 'Start free month' : 'Empezar mes gratis'}
                       </button>
-                      <p className="text-[11.5px] text-[#69707b] text-center">
+                      <p className="text-[11.5px] text-[var(--muted)] text-center">
                         {lang === 'en'
                           ? 'Month 1 runs with full Pro features + setup help.'
                           : 'Mes 1 con todo Pro + ayuda para meter tus primeros coches.'}
@@ -548,35 +552,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Clean Side-by-Side Comparison Table */}
-            <div className="rounded-[16px] bg-white ring-1 ring-black/[0.08] overflow-hidden">
+            <div className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-black/[0.07] bg-[#f8f9fb] text-[12.5px] font-semibold text-[#525866]">
+                    <tr className="border-b border-[var(--line)] bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink-secondary)]">
                       <th className="py-3.5 px-5 sm:px-6">
                         {lang === 'en' ? 'Feature' : 'Función'}
                       </th>
                       <th className="py-3.5 px-4 sm:px-6 w-48">
                         Basic — 19 €
                       </th>
-                      <th className="py-3.5 px-4 sm:px-6 w-56 text-[#16181d]">
+                      <th className="py-3.5 px-4 sm:px-6 w-56 text-[var(--ink)]">
                         Pro — 39 €
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-black/[0.06] text-[13.5px]">
+                  <tbody className="divide-y divide-[var(--line-soft)] text-[13.5px]">
                     {PLAN_COMPARISON_ROWS.map((row) => (
                       <tr key={row.featureEn}>
-                        <td className="py-3 px-5 sm:px-6 font-medium text-[#16181d]">
+                        <td className="py-3 px-5 sm:px-6 font-medium text-[var(--ink)]">
                           {lang === 'en' ? row.featureEn : row.featureEs}
                         </td>
                         <td
                           className={`py-3 px-4 sm:px-6 ${
-                            row.starterIncluded ? 'text-[#272b33]' : 'text-[#98a0ab]'
+                            row.starterIncluded ? 'text-[var(--ink-secondary)]' : 'text-[var(--faint)]'
                           }`}
                         >
                           {row.starterEs === 'Incluido' ? (
-                            <span className="inline-flex items-center gap-1.5 text-[#15803d] font-medium">
+                            <span className="inline-flex items-center gap-1.5 text-[var(--st-ok)] font-medium">
                               <Check className="w-4 h-4" strokeWidth={2.5} />
                               <span>{lang === 'en' ? 'Included' : 'Incluido'}</span>
                             </span>
@@ -584,9 +588,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                             <span>{lang === 'en' ? row.starterEn : row.starterEs}</span>
                           )}
                         </td>
-                        <td className="py-3 px-4 sm:px-6 text-[#16181d] font-medium">
+                        <td className="py-3 px-4 sm:px-6 text-[var(--ink)] font-medium">
                           {row.proEs === 'Incluido' ? (
-                            <span className="inline-flex items-center gap-1.5 text-[#15803d] font-medium">
+                            <span className="inline-flex items-center gap-1.5 text-[var(--st-ok)] font-medium">
                               <Check className="w-4 h-4" strokeWidth={2.5} />
                               <span>{lang === 'en' ? 'Included' : 'Incluido'}</span>
                             </span>
@@ -606,17 +610,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* CONTACT / DEMO SECTION */}
         <section
           id="contact"
-          className="border-t border-black/[0.06] bg-[#fafafa] py-16 sm:py-20 scroll-mt-16"
+          className="border-t border-[var(--line)] bg-[var(--bg)] py-16 sm:py-20 scroll-mt-16"
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-[20px] bg-white ring-1 ring-black/[0.08] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="rounded-[20px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
-                <h2 className="font-heading text-[24px] sm:text-[30px] font-bold tracking-[-0.02em] text-[#16181d] leading-tight">
+                <h2 className="font-heading text-[24px] sm:text-[30px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-tight">
                   {lang === 'en'
                     ? 'Want to see it with a real car from your bay?'
                     : '¿Quieres verlo con un coche real de tu taller?'}
                 </h2>
-                <p className="text-[14.5px] text-[#525866] leading-relaxed">
+                <p className="text-[14.5px] text-[var(--ink-secondary)] leading-relaxed">
                   {lang === 'en'
                     ? 'Start your 30-day free trial and we will help you enter your first cars and set everything up — or try the live demo right now.'
                     : 'Empieza tus 30 días gratis y te ayudamos a meter tus primeros coches y dejarlo todo listo — o prueba la demo interactiva ahora mismo.'}
@@ -627,7 +631,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => openAuth('signup')}
-                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-[#16181d] hover:bg-[#2a2e37] text-white text-[14.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                  className="btn-brand inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full text-[14.5px] font-semibold transition-all whitespace-nowrap cursor-pointer"
                 >
                   <span>
                     {lang === 'en' ? 'Start 30 days free' : 'Empieza gratis 30 días'}
@@ -637,16 +641,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={onEnterApp}
-                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#3e424c] hover:text-[#16181d] transition-colors whitespace-nowrap cursor-pointer group"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer group"
                 >
-                  <span className="underline decoration-[#d0d5dd] underline-offset-4 group-hover:decoration-[#16181d] transition-colors">
+                  <span className="underline decoration-[var(--field-border)] underline-offset-4 group-hover:decoration-[var(--ink)] transition-colors">
                     {lang === 'en' ? 'Try demo without sign-up' : 'Ver demo sin registro'}
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                 </button>
                 <a
                   href="mailto:soporte@bielify.com?subject=Bielify%20-%20Demo%2010%20min"
-                  className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#69707b] hover:text-[#16181d] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors whitespace-nowrap"
                 >
                   {lang === 'en' ? 'Book a 10-min demo' : 'Agenda una demo de 10 min'}
                 </a>
@@ -657,43 +661,43 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </main>
 
       {/* QUIET FOOTER */}
-      <footer className="border-t border-black/[0.07] bg-white">
+      <footer className="border-t border-[var(--line)] bg-[var(--surface)]">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <span className="font-logo text-[24px] text-[#16181d]">
+            <span className="font-logo text-[24px] text-[var(--ink)]">
               BIELIFY
             </span>
-            <span className="text-[12px] text-[#69707b]">
+            <span className="text-[12px] text-[var(--muted)]">
               © {new Date().getFullYear()} Bielify Workshop Systems
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-[13px] text-[#69707b]">
+          <div className="flex flex-wrap items-center gap-5 text-[13px] text-[var(--muted)]">
             <button
               type="button"
               onClick={() => scrollToSection('about')}
-              className="hover:text-[#16181d] transition-colors cursor-pointer"
+              className="hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
               {navCopy.features}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('pricing')}
-              className="hover:text-[#16181d] transition-colors cursor-pointer"
+              className="hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
               {navCopy.pricing}
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('contact')}
-              className="hover:text-[#16181d] transition-colors cursor-pointer"
+              className="hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
               {navCopy.contact}
             </button>
             <button
               type="button"
               onClick={() => onChangeLang(lang === 'es' ? 'en' : 'es')}
-              className="font-semibold text-[#16181d] hover:opacity-75 transition-opacity cursor-pointer"
+              className="font-semibold text-[var(--ink)] hover:opacity-75 transition-opacity cursor-pointer"
             >
               {lang === 'es' ? 'EN' : 'ES'}
             </button>
@@ -715,18 +719,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             aria-hidden="true"
           />
 
-          <div className="relative z-10 w-full max-w-md bg-white rounded-[16px] ring-1 ring-black/[0.08] overflow-hidden shadow-2xl animate-fade-in">
-            <div className="px-6 py-4 border-b border-black/[0.07] flex items-center justify-between gap-3">
+          <div className="relative z-10 w-full max-w-md bg-[var(--surface)] rounded-[16px] border border-[var(--line)] overflow-hidden shadow-2xl animate-fade-in">
+            <div className="px-6 py-4 bg-[var(--surface-subtle)] border-b border-[var(--line)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="font-logo text-[24px] text-[#16181d]">
+                <span className="font-logo text-[24px] text-[var(--ink)]">
                   BIELIFY
                 </span>
-                <span className="text-black/20" aria-hidden="true">
+                <span className="text-[var(--faint)]" aria-hidden="true">
                   /
                 </span>
                 <h2
                   id="bielify-auth-title"
-                  className="text-[14px] font-semibold text-[#16181d]"
+                  className="text-[14px] font-semibold text-[var(--ink)]"
                 >
                   {authModal === 'signin' ? navCopy.signIn : navCopy.startFree}
                 </h2>
@@ -735,7 +739,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 type="button"
                 onClick={() => setAuthModal(null)}
-                className="p-1.5 rounded-full text-[#69707b] hover:text-[#16181d] hover:bg-[#f4f4f5] cursor-pointer"
+                className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] cursor-pointer"
                 aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
               >
                 <X className="w-4 h-4" />
@@ -744,7 +748,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             <form onSubmit={(e) => handleAuthSubmit(e, false)} className="p-6 space-y-4">
               {/* Mode Switch Tabs */}
-              <div className="grid grid-cols-2 p-1 rounded-full bg-[#f4f4f5] ring-1 ring-black/[0.06]">
+              <div className="grid grid-cols-2 p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
                 <button
                   type="button"
                   onClick={() => {
@@ -753,8 +757,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   }}
                   className={`py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
                     authModal === 'signin'
-                      ? 'bg-white text-[#16181d] font-semibold shadow-xs'
-                      : 'text-[#69707b] hover:text-[#16181d] font-medium'
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {navCopy.signIn}
@@ -767,8 +771,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   }}
                   className={`py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
                     authModal === 'signup'
-                      ? 'bg-white text-[#16181d] font-semibold shadow-xs'
-                      : 'text-[#69707b] hover:text-[#16181d] font-medium'
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {navCopy.startFree}
@@ -842,7 +846,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="submit"
                   disabled={authSubmitting}
-                  className="w-full py-2.5 px-5 rounded-full bg-[#16181d] text-white text-[13.5px] font-semibold hover:bg-[#2a2e37] transition-colors disabled:opacity-60 cursor-pointer"
+                  className="btn-brand w-full py-2.5 px-5 rounded-full text-[13.5px] font-semibold transition-all disabled:opacity-60 cursor-pointer"
                 >
                   {authSubmitting
                     ? lang === 'en'

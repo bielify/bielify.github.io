@@ -76,7 +76,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   ];
 
   return (
-    <section className="bg-white pt-10 sm:pt-14 lg:pt-18 pb-16 sm:pb-24">
+    <section className="bg-[var(--surface)] pt-10 sm:pt-14 lg:pt-18 pb-16 sm:pb-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* ============================================================
             FIRST SCREEN: 2-COLUMN HERO (HEADLINE + CTAs LEFT | PROOF CARD RIGHT)
@@ -85,19 +85,19 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           {/* Left Column: Eyebrow, Headline, Subheadline, Primary CTA + Secondary Text Link */}
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-3.5">
-              <p className="text-[12.5px] font-semibold uppercase tracking-[0.07em] text-[#525866]">
+              <p className="text-[12.5px] font-semibold uppercase tracking-[0.07em] text-[var(--ink-secondary)]">
                 {lang === 'en'
                   ? 'Software for body, paint & mechanical shops'
                   : 'Programa para talleres de chapa, pintura y mecánica'}
               </p>
-              <h1 className="font-heading text-[38px] sm:text-[48px] lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.06] text-[#16181d] balance">
+              <h1 className="font-heading text-[38px] sm:text-[48px] lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.06] text-[var(--ink)] balance">
                 {lang === 'en'
                   ? 'Every car in your shop, under control'
                   : 'Cada coche de tu taller, bajo control'}
               </h1>
             </div>
 
-            <p className="max-w-[510px] text-[16.5px] sm:text-[18px] text-[#525866] leading-[1.55] font-normal">
+            <p className="max-w-[510px] text-[16.5px] sm:text-[18px] text-[var(--ink-secondary)] leading-[1.55] font-normal">
               {lang === 'en'
                 ? 'From intake to delivery: you know what’s happening with every car and pay less for every part.'
                 : 'Desde la recepción hasta la entrega: sabes qué pasa con cada coche y pagas menos por cada pieza.'}
@@ -109,7 +109,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <button
                   type="button"
                   onClick={onOpenSignUp}
-                  className="inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-full bg-[#16181d] hover:bg-[#2a2e37] text-white text-[15px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_10px_rgba(22,24,29,0.14)] transition-all cursor-pointer whitespace-nowrap"
+                  className="btn-brand inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-full text-[15px] font-semibold transition-all cursor-pointer whitespace-nowrap"
                 >
                   <span>
                     {lang === 'en' ? 'Start 30 days free' : 'Empieza gratis 30 días'}
@@ -120,9 +120,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <button
                   type="button"
                   onClick={onEnterApp}
-                  className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#3e424c] hover:text-[#16181d] transition-colors cursor-pointer whitespace-nowrap group"
+                  className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap group"
                 >
-                  <span className="underline decoration-[#d0d5dd] underline-offset-4 group-hover:decoration-[#16181d] transition-colors">
+                  <span className="underline decoration-[var(--field-border)] underline-offset-4 group-hover:decoration-[var(--ink)] transition-colors">
                     {lang === 'en'
                       ? 'Try demo without sign-up'
                       : 'Ver demo sin registro'}
@@ -131,7 +131,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 </button>
               </div>
 
-              <p className="text-[13px] text-[#69707b] leading-relaxed">
+              <p className="text-[13px] text-[var(--muted)] leading-relaxed">
                 {lang === 'en'
                   ? 'We’ll help you set it up · Works alongside your invoicing · No lock-in'
                   : 'Te ayudamos a configurarlo · Funciona junto a tu facturación · Sin permanencia'}
@@ -141,16 +141,16 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
           {/* Right Column: Elevated Single-Card 3-Supplier Proof Dossier */}
           <div className="lg:col-span-6">
-            <div className="rounded-[16px] bg-white ring-1 ring-[#e2e5ec] shadow-[0_22px_54px_-18px_rgba(16,18,23,0.16)] overflow-hidden">
+            <div className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_22px_54px_-18px_rgba(21,24,36,0.14)] overflow-hidden">
               {/* Top Metadata Strip */}
-              <div className="bg-[#f8f9fb] border-b border-[#eceef2] px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="bg-[var(--surface-subtle)] border-b border-[var(--line)] px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Matricula valor="6612 HVB" tamano="sm" />
-                  <span className="text-[13px] font-semibold text-[#16181d] truncate">
+                  <span className="text-[13px] font-semibold text-[var(--ink)] truncate">
                     Cupra Formentor VZ
                   </span>
                 </div>
-                <span className="text-[11.5px] font-data font-medium text-[#69707b] tabular">
+                <span className="text-[11.5px] font-data font-medium text-[var(--muted)] tabular">
                   OEM 5FF807217GRU
                 </span>
               </div>
@@ -158,18 +158,19 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               {/* Part Header + Prominent Savings Callout */}
               <div className="px-5 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[17px] font-bold tracking-[-0.015em] text-[#16181d] leading-snug">
+                  <div className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink)] leading-snug">
                     {lang === 'en' ? 'Front bumper' : 'Paragolpes delantero'}
                   </div>
-                  <div className="text-[12.5px] text-[#69707b] mt-0.5">
+                  <div className="text-[12.5px] text-[var(--muted)] mt-0.5">
                     {lang === 'en'
                       ? '3 supplier quotes compared'
                       : '3 precios de recambistas comparados'}
                   </div>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf3] text-[#15803d] ring-1 ring-[#16a34a]/20 text-[13px] font-bold font-data tabular whitespace-nowrap shrink-0">
-                  {lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}
+                <span className="status-led-pill font-data font-semibold text-[var(--ink)] tabular shrink-0">
+                  <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
+                  <span>{lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}</span>
                 </span>
               </div>
 
@@ -180,31 +181,35 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     key={q.supplier}
                     className={`px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 ${
                       q.best
-                        ? 'bg-[#f6fbf8] ring-1 ring-[#16a34a]/30 rounded-[10px]'
+                        ? 'bg-[var(--surface-subtle)] border border-[var(--accent)] rounded-[10px]'
                         : idx === 2
-                        ? 'border-t border-[#eff1f4]'
+                        ? 'border-t border-[var(--line-soft)]'
                         : ''
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className={`w-4 h-4 rounded-full border-2 shrink-0 ${
+                        className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 ${
                           q.best
-                            ? 'border-[#15803d] bg-[#15803d] shadow-[inset_0_0_0_2.5px_#f6fbf8]'
-                            : 'border-[#ced1db] bg-white'
+                            ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                            : 'border-[var(--field-border)] bg-[var(--surface)]'
                         }`}
-                      />
+                      >
+                        {q.best && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        )}
+                      </span>
                       <div className="min-w-0">
                         <div
                           className={`text-[13.5px] leading-snug truncate ${
                             q.best
-                              ? 'font-bold text-[#16181d]'
-                              : 'font-medium text-[#3e424c]'
+                              ? 'font-bold text-[var(--ink)]'
+                              : 'font-medium text-[var(--ink-secondary)]'
                           }`}
                         >
                           {q.supplier}
                         </div>
-                        <div className="text-[11.5px] font-data text-[#686e7a] tabular">
+                        <div className="text-[11.5px] font-data text-[var(--muted)] tabular">
                           {q.disc} {lang === 'en' ? 'discount' : 'dto.'} · {q.lead}
                         </div>
                       </div>
@@ -212,12 +217,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-6 sm:pl-0">
                       {q.best ? (
-                        <span className="inline-flex items-center gap-1.5 text-[#15803d] text-[12px] font-semibold whitespace-nowrap">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] shrink-0" aria-hidden="true" />
-                          <span>{lang === 'en' ? 'Best offer' : 'Mejor oferta'}</span>
+                        <span className="status-led-pill">
+                          <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
+                          <span className="font-semibold text-[var(--ink)]">
+                            {lang === 'en' ? 'Best offer' : 'Mejor oferta'}
+                          </span>
                         </span>
                       ) : (
-                        <span className="font-data text-[12px] text-[#686e7a] whitespace-nowrap tabular">
+                        <span className="font-data text-[12px] text-[var(--muted)] whitespace-nowrap tabular">
                           {q.diff}
                         </span>
                       )}
@@ -226,13 +233,13 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         <div
                           className={`font-data text-[15px] tabular leading-tight ${
                             q.best
-                              ? 'font-bold text-[#16181d]'
-                              : 'font-medium text-[#3e424c]'
+                              ? 'font-bold text-[var(--ink)]'
+                              : 'font-medium text-[var(--ink-secondary)]'
                           }`}
                         >
                           {q.total}
                         </div>
-                        <div className="font-data text-[11px] text-[#686e7a] tabular mt-0.5">
+                        <div className="font-data text-[11px] text-[var(--muted)] tabular mt-0.5">
                           {q.net} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                         </div>
                       </div>
@@ -242,8 +249,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </div>
 
               {/* Footer Payoff Strip */}
-              <div className="bg-[#fafafa] border-t border-[#eceef2] px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-                <span className="text-[#3e424c] font-medium">
+              <div className="bg-[var(--surface-subtle)] border-t border-[var(--line)] px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                <span className="text-[var(--ink-secondary)] font-medium">
                   {lang === 'en'
                     ? 'Save on one part and the month (€19) pays for itself.'
                     : 'Ahorra en una sola pieza y el mes (19 €) ya está pagado.'}
@@ -251,7 +258,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <button
                   type="button"
                   onClick={onEnterApp}
-                  className="font-semibold text-[#16181d] hover:underline cursor-pointer whitespace-nowrap"
+                  className="font-semibold text-[var(--ink)] hover:underline cursor-pointer whitespace-nowrap"
                 >
                   {lang === 'en' ? 'Try in demo →' : 'Ver en la demo →'}
                 </button>
@@ -263,24 +270,24 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         {/* ============================================================
             OPEN EDITORIAL 6-MONTH PROOF & 3 SCULPTURAL METRICS
            ============================================================ */}
-        <div className="mt-16 sm:mt-20 pt-10 sm:pt-12 border-t border-[#e6e8ec]">
+        <div className="mt-16 sm:mt-20 pt-10 sm:pt-12 border-t border-[var(--line)]">
           <div className="max-w-[820px] space-y-2.5">
-            <div className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#15803d] shrink-0" aria-hidden="true" />
+            <div className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-secondary)]">
+              <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
               <span>
                 {lang === 'en'
                   ? 'Built & proven daily over 6 months on a real shop floor'
                   : 'Creado y probado día a día durante 6 meses en un taller real'}
               </span>
             </div>
-            <h2 className="font-heading text-[22px] sm:text-[26px] lg:text-[28px] font-bold tracking-[-0.02em] text-[#16181d] leading-[1.2] balance">
+            <h2 className="font-heading text-[22px] sm:text-[26px] lg:text-[28px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-[1.2] balance">
               {lang === 'en'
                 ? '5× faster from car intake to parts ordered — every repair, supplier quote, and work order on one screen.'
                 : '5× más rápido desde la recepción hasta el pedido — cada coche, precio de recambio y orden de trabajo en una sola pantalla.'}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-0 sm:divide-x sm:divide-[#e6e8ec] pt-8 sm:pt-10">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-0 sm:divide-x sm:divide-[var(--line)] pt-8 sm:pt-10">
             {proofMetrics.map((item, idx) => (
               <div
                 key={item.value}
@@ -294,15 +301,15 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               >
                 <div
                   className={`font-heading font-data text-[36px] sm:text-[42px] font-bold tracking-[-0.02em] tabular leading-none ${
-                    item.accent ? 'text-[#15803d]' : 'text-[#16181d]'
+                    item.accent ? 'text-[var(--st-ok)]' : 'text-[var(--ink)]'
                   }`}
                 >
                   {item.value}
                 </div>
-                <div className="mt-1 text-[14.5px] font-semibold text-[#16181d] leading-snug">
+                <div className="mt-1 text-[14.5px] font-semibold text-[var(--ink)] leading-snug">
                   {item.title}
                 </div>
-                <p className="text-[13px] text-[#69707b] leading-relaxed max-w-[280px]">
+                <p className="text-[13px] text-[var(--muted)] leading-relaxed max-w-[280px]">
                   {item.detail}
                 </p>
               </div>

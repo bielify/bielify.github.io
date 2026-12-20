@@ -1314,22 +1314,24 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                               <span className="text-[14px] font-semibold text-[var(--ink)]">
                                 {h.trabajador}
                               </span>
-                              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)]">
+                              <span className="status-led-pill">
                                 <span
-                                  className={`w-2 h-2 rounded-full shrink-0 ${
+                                  className={`status-led-dot ${
                                     h.estado === 'terminada'
                                       ? 'bg-[var(--sig-ok)]'
                                       : 'bg-[var(--sig-act)]'
                                   }`}
                                   aria-hidden="true"
                                 />
-                                {h.estado === 'terminada'
-                                  ? lang === 'en'
-                                    ? 'Completed'
-                                    : 'Terminada'
-                                  : lang === 'en'
-                                  ? 'Open'
-                                  : 'Abierta'}
+                                <span>
+                                  {h.estado === 'terminada'
+                                    ? lang === 'en'
+                                      ? 'Completed'
+                                      : 'Terminada'
+                                    : lang === 'en'
+                                    ? 'Open'
+                                    : 'Abierta'}
+                                </span>
                               </span>
                             </div>
                             <div className="text-[12px] text-[var(--muted)] mt-0.5">

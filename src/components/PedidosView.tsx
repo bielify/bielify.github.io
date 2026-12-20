@@ -616,11 +616,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     if (p.estado === 'recibido') {
       return (
         <div>
-          <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink)]">
-            <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+          <span className="status-led-pill">
+            <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
             <span>{lang === 'en' ? 'Received' : 'Recibido'}</span>
           </span>
-          <div className="text-[12px] text-[var(--faint)] mt-0.5">
+          <div className="text-[12px] text-[var(--faint)] mt-1">
             {formatShortDate(p.fechaRecibido, lang)}
           </div>
         </div>
@@ -629,13 +629,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     if (isLate) {
       return (
         <div>
-          <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--st-late)]">
-            <span className="w-2 h-2 rounded-full bg-[var(--sig-late)] shrink-0" aria-hidden="true" />
-            <span>
+          <span className="status-led-pill">
+            <span className="status-led-dot bg-[var(--sig-late)]" aria-hidden="true" />
+            <span className="font-semibold text-[var(--ink)]">
               {t.overdue} · {days}d
             </span>
           </span>
-          <div className="text-[12px] text-[var(--muted)] mt-0.5">
+          <div className="text-[12px] text-[var(--muted)] mt-1">
             {lang === 'en' ? 'Ordered' : 'Pedido'} {formatShortDate(p.fechaPedido, lang)}
           </div>
         </div>
@@ -643,13 +643,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     }
     return (
       <div>
-        <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink)]">
-          <span className="w-2 h-2 rounded-full bg-[var(--sig-act)] shrink-0" aria-hidden="true" />
+        <span className="status-led-pill">
+          <span className="status-led-dot bg-[var(--sig-act)]" aria-hidden="true" />
           <span>
             {t.inTransit} · {days}d
           </span>
         </span>
-        <div className="text-[12px] text-[var(--faint)] mt-0.5">
+        <div className="text-[12px] text-[var(--faint)] mt-1">
           {formatShortDate(p.fechaPedido, lang)}
         </div>
       </div>
@@ -679,7 +679,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     return (
       <div className="divide-y divide-[var(--line-soft)]">
         {agruparPorDia(groups, ultimaFecha).flatMap(({ dia, items: gruposDia }) => [
-          <div key={`dia_${scopeKey}_${dia}`} className="px-5 py-3 bg-[var(--surface)]">
+          <div key={`dia_${scopeKey}_${dia}`} className="px-5 py-2.5 bg-[var(--surface-subtle)]">
             {renderCabeceraDia(dia, gruposDia.flatMap((g) => g.orders.filter((p) => refDateOf(p).slice(0, 10) === dia)))}
           </div>,
           ...gruposDia.map((grp) => {

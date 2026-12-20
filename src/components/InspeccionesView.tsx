@@ -460,7 +460,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
             {agruparPorDia(filtered, (i) => i.creada, sortOrder).flatMap(({ dia, items: inspDia }) => [
               <div
                 key={`dia_insp_${dia}`}
-                className="px-5 py-3 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap"
+                className="px-5 py-2.5 bg-[var(--surface-subtle)] flex items-baseline gap-2 flex-wrap"
               >
                 <span className="text-[13px] font-semibold text-[var(--ink)]">
                   {etiquetaDia(dia, lang)}
@@ -564,30 +564,34 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                      <div className="hidden md:flex items-center justify-end gap-3 text-[12.5px] min-w-[118px]">
+                      <div className="hidden md:flex items-center justify-end gap-2 min-w-[126px]">
                         {insp.piezas.length === 0 ? (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--muted)] whitespace-nowrap">
-                            <span className="w-2 h-2 rounded-full bg-[var(--faint)] shrink-0" aria-hidden="true" />
-                            {lang === 'en' ? 'No parts' : 'Sin piezas'}
+                          <span className="status-led-pill">
+                            <span className="status-led-dot bg-[var(--faint)]" aria-hidden="true" />
+                            <span>{lang === 'en' ? 'No parts' : 'Sin piezas'}</span>
                           </span>
                         ) : (
                           <>
                             {missingQuoteCount > 0 && (
-                              <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium whitespace-nowrap">
-                                <span className="w-2 h-2 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
-                                {missingQuoteCount} {lang === 'en' ? 'no quote' : 'sin precio'}
+                              <span className="status-led-pill">
+                                <span className="status-led-dot bg-[var(--sig-warn)]" aria-hidden="true" />
+                                <span>
+                                  {missingQuoteCount} {lang === 'en' ? 'no quote' : 'sin precio'}
+                                </span>
                               </span>
                             )}
                             {readyCount > 0 && (
-                              <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium whitespace-nowrap">
-                                <span className="w-2 h-2 rounded-full bg-[var(--sig-act)] shrink-0" aria-hidden="true" />
-                                {readyCount} {lang === 'en' ? 'ready' : 'por pedir'}
+                              <span className="status-led-pill">
+                                <span className="status-led-dot bg-[var(--sig-act)]" aria-hidden="true" />
+                                <span>
+                                  {readyCount} {lang === 'en' ? 'ready' : 'por pedir'}
+                                </span>
                               </span>
                             )}
                             {missingQuoteCount === 0 && readyCount === 0 && (
-                              <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium whitespace-nowrap">
-                                <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
-                                {lang === 'en' ? 'All ordered' : 'Todo pedido'}
+                              <span className="status-led-pill">
+                                <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
+                                <span>{lang === 'en' ? 'All ordered' : 'Todo pedido'}</span>
                               </span>
                             )}
                           </>
@@ -781,8 +785,8 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                                     <td className="py-3.5 px-3 align-top">
                                       {sortedQuotes.length === 0 ? (
-                                        <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink-secondary)]">
-                                          <span className="w-2 h-2 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
+                                        <span className="status-led-pill">
+                                          <span className="status-led-dot bg-[var(--sig-warn)]" aria-hidden="true" />
                                           <span>
                                             {lang === 'en'
                                               ? 'No supplier quotes yet'
@@ -803,14 +807,14 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             const isSelected =
                                               !isOrdered && chosenQuote?.id === qt.id;
 
-                                            const rowClasses = `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[8px] text-left transition-all ${
+                                            const rowClasses = `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[10px] text-left transition-all ${
                                               isOrdered
                                                 ? isBest
-                                                  ? 'bg-[var(--surface)] shadow-[0_1px_8px_rgba(22,24,29,0.06)]'
+                                                  ? 'bg-[var(--surface-subtle)] border border-[var(--line)]'
                                                   : 'bg-[var(--surface)] border border-[var(--line-soft)] opacity-75'
                                                 : isSelected
-                                                ? 'bg-[var(--surface)] ring-2 ring-[var(--accent)] shadow-[0_4px_14px_-6px_rgba(22,24,29,0.22)] cursor-pointer'
-                                                : 'bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] hover:shadow-[0_2px_10px_rgba(22,24,29,0.06)] cursor-pointer'
+                                                ? 'bg-[var(--surface-subtle)] border border-[var(--accent)] shadow-[var(--sombra-tarjeta)] cursor-pointer'
+                                                : 'bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] hover:bg-[var(--surface-hover)] cursor-pointer'
                                             }`;
 
                                             const rowBody = (
@@ -818,9 +822,9 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 <div className="flex items-center gap-2.5 min-w-0">
                                                   {!isOrdered && (
                                                     <span
-                                                      className={`w-4 h-4 rounded-full border grid place-items-center shrink-0 transition-colors ${
+                                                      className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 transition-colors ${
                                                         isSelected
-                                                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-brand)]'
+                                                          ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
                                                           : 'border-[var(--field-border)] bg-[var(--surface)]'
                                                       }`}
                                                       aria-hidden="true"
@@ -851,12 +855,12 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                                                 <div className="flex items-center justify-end gap-2.5 sm:gap-3 shrink-0">
                                                   {isBest ? (
-                                                    <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap">
-                                                      <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
-                                                      <span>
+                                                    <span className="status-led-pill">
+                                                      <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
+                                                      <span className="font-semibold text-[var(--ink)]">
                                                         {lang === 'en'
-                                                          ? 'Best price'
-                                                          : 'Mejor precio'}
+                                                          ? 'Best offer'
+                                                          : 'Mejor oferta'}
                                                       </span>
                                                     </span>
                                                   ) : (
@@ -866,7 +870,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                           ? 'vs best'
                                                           : 'más que el mejor'
                                                       }`}
-                                                      className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-black/[0.045] text-[var(--muted)] text-[11px] font-data font-medium tabular whitespace-nowrap"
+                                                      className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line-soft)] text-[var(--muted)] text-[11px] font-data font-medium tabular whitespace-nowrap"
                                                     >
                                                       +{formatEur(deltaVat)}
                                                     </span>

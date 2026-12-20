@@ -112,13 +112,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onSelect(item.id);
           onCloseMobile();
         }}
-        className={`w-full flex items-center gap-3 px-3 py-2 rounded-full text-[14px] transition-colors whitespace-nowrap cursor-pointer ${
+        className={`relative overflow-hidden w-full flex items-center gap-3 px-3 py-2 rounded-[10px] text-[14px] border transition-all whitespace-nowrap cursor-pointer ${
           isActive
-            ? 'bg-[var(--surface-subtle)] text-[var(--ink)] font-semibold'
-            : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] font-medium'
+            ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold shadow-[0_1px_3px_rgba(21,24,36,0.05)]'
+            : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] font-medium'
         }`}
         aria-current={isActive ? 'page' : undefined}
       >
+        {isActive && (
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[var(--accent)]"
+          />
+        )}
         <span
           className={
             isActive ? 'text-[var(--ink)]' : 'text-[var(--muted)]'
@@ -143,7 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const content = (
-    <div className="flex flex-col h-full bg-[var(--surface)]">
+    <div className="flex flex-col h-full bg-[var(--sidebar)]">
       {/* Brand Header (flows seamlessly into the top bar with no vertical divider) */}
       <div className="h-16 px-5 flex items-center justify-between border-b border-[var(--line)] shrink-0">
         <button

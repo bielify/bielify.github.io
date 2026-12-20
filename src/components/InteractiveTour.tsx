@@ -213,7 +213,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
   }
 
   const renderIcon = () => {
-    const cls = 'w-4 h-4 text-[#1d4ed8]';
+    const cls = 'w-4 h-4 text-[var(--st-act)]';
     if (step.icon === 'today') return <Calendar className={cls} />;
     if (step.icon === 'insp') return <ClipboardCheck className={cls} />;
     if (step.icon === 'orders') return <Package className={cls} />;
@@ -238,7 +238,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
           />
           <div
             aria-hidden="true"
-            className="fixed pointer-events-none transition-all duration-300 ease-out rounded-full ring-2 ring-[#1d4ed8] ring-offset-2 ring-offset-white"
+            className="fixed pointer-events-none transition-all duration-300 ease-out rounded-full ring-2 ring-[var(--sig-act)] ring-offset-2 ring-offset-white"
             style={{
               top: rect.top - 4,
               left: rect.left - 4,
@@ -259,17 +259,17 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
       {/* Floating Coachmark Card */}
       <div
         style={cardStyle}
-        className="z-10 rounded-[16px] bg-white ring-1 ring-black/[0.08] shadow-[0_24px_60px_rgba(13,15,18,0.22)] p-6 space-y-4 animate-fade-in"
+        className="z-10 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] shadow-[0_24px_60px_rgba(13,15,18,0.22)] p-6 space-y-4 animate-fade-in"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[#525866]">
-            <span className="text-[#16181d]">{renderIcon()}</span>
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[var(--ink-secondary)]">
+            <span className="text-[var(--ink)]">{renderIcon()}</span>
             <span>{lang === 'en' ? step.badgeEn : step.badgeEs}</span>
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-[#69707b] hover:text-[#111315] hover:bg-[#f4f4f5] transition-colors cursor-pointer"
+            className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
             aria-label={lang === 'en' ? 'Close guide' : 'Cerrar guía'}
           >
             <X className="w-4 h-4" />
@@ -279,14 +279,14 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
         <div className="space-y-2">
           <h3
             id="bielify-tour-title"
-            className="text-[19px] font-bold tracking-[-0.02em] text-[#111315] leading-snug"
+            className="text-[19px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-snug"
           >
             {lang === 'en' ? step.titleEn : step.titleEs}
           </h3>
-          <p className="text-[14px] text-[#3e434b] leading-relaxed">
+          <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
             {lang === 'en' ? step.bodyEn : step.bodyEs}
           </p>
-          <p className="text-[12.5px] text-[#69707b] bg-[#f4f4f5] rounded-[8px] px-3.5 py-2.5 leading-snug">
+          <p className="text-[12.5px] text-[var(--muted)] bg-[var(--surface-subtle)] rounded-[8px] px-3.5 py-2.5 leading-snug">
             {lang === 'en' ? step.tipEn : step.tipEs}
           </p>
         </div>
@@ -301,7 +301,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
                   onClose();
                   onNewInspection();
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-[#111315] text-white text-[13px] font-semibold hover:bg-[#23272e] transition-colors cursor-pointer whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full btn-brand text-[13px] font-semibold  transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>{lang === 'en' ? 'Add first car' : 'Añadir primer coche'}</span>
@@ -314,7 +314,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
                   onClose();
                   onLoadExampleCar();
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-white ring-1 ring-black/[0.12] text-[#111315] text-[13px] font-semibold hover:bg-[#f4f4f5] transition-colors cursor-pointer whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-[var(--surface)] ring-1 ring-black/[0.12] text-[var(--ink)] text-[13px] font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>{lang === 'en' ? 'Load 1 example' : 'Cargar 1 ejemplo'}</span>
               </button>
@@ -330,7 +330,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
               <span
                 key={s.id}
                 className={`h-1.5 rounded-full transition-all ${
-                  i === stepIdx ? 'w-5 bg-[#111315]' : 'w-1.5 bg-black/15'
+                  i === stepIdx ? 'w-5 bg-[var(--brand)]' : 'w-1.5 bg-black/15'
                 }`}
               />
             ))}
@@ -341,7 +341,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
               <button
                 type="button"
                 onClick={() => setStepIdx((i) => i - 1)}
-                className="inline-flex items-center gap-1 h-9 px-3.5 rounded-full text-[13px] font-medium text-[#525866] hover:text-[#111315] hover:bg-[#f4f4f5] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 h-9 px-3.5 rounded-full text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{lang === 'en' ? 'Back' : 'Atrás'}</span>
@@ -350,7 +350,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex items-center h-9 px-3.5 rounded-full text-[13px] font-medium text-[#69707b] hover:text-[#111315] hover:bg-[#f4f4f5] transition-colors cursor-pointer"
+                className="inline-flex items-center h-9 px-3.5 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
               >
                 {lang === 'en' ? 'Skip' : 'Saltar'}
               </button>
@@ -360,7 +360,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
               <button
                 type="button"
                 onClick={() => setStepIdx((i) => i + 1)}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#111315] text-white text-[13px] font-semibold hover:bg-[#23272e] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full btn-brand text-[13px] font-semibold  transition-colors cursor-pointer"
               >
                 <span>{lang === 'en' ? 'Next' : 'Siguiente'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -369,7 +369,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex items-center h-9 px-4 rounded-full bg-[#f4f4f5] text-[#111315] text-[13px] font-semibold hover:bg-[#e5e7eb] transition-colors cursor-pointer"
+                className="inline-flex items-center h-9 px-4 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[13px] font-semibold hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
               >
                 {lang === 'en' ? 'Done' : 'Entendido'}
               </button>

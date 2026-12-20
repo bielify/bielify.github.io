@@ -285,9 +285,9 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                                   {h.marca}
                                 </span>
                                 {showDeptSeparation && (
-                                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)] whitespace-nowrap">
+                                  <span className="status-led-pill">
                                     <span
-                                      className={`w-2 h-2 rounded-full shrink-0 ${
+                                      className={`status-led-dot ${
                                         hojaDept === 'mecanica'
                                           ? 'bg-[var(--sig-warn)]'
                                           : 'bg-[var(--sig-act)]'

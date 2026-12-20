@@ -137,7 +137,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
   return (
     <section
       id="about"
-      className="border-t border-black/[0.06] bg-white py-20 sm:py-28 scroll-mt-16"
+      className="border-t border-[var(--line)] bg-[var(--surface)] py-20 sm:py-28 scroll-mt-16"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20">
         {/* ============================================================
@@ -146,21 +146,21 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
         <div className="space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-7 space-y-4">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#69707b]">
+              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
                 {lang === 'en' ? 'Full car cycle' : 'Ciclo completo del coche'}
               </div>
-              <h2 className="font-heading text-[30px] sm:text-[40px] font-bold tracking-[-0.025em] leading-[1.08] text-[#111315] balance">
+              <h2 className="font-heading text-[30px] sm:text-[40px] font-bold tracking-[-0.025em] leading-[1.08] text-[var(--ink)] balance">
                 {lang === 'en'
                   ? 'The full car cycle in one place'
                   : 'Todo el ciclo del coche en una sola ficha'}
               </h2>
-              <blockquote className="pl-4 border-l-2 border-[#111315] text-[17px] sm:text-[18.5px] font-semibold text-[#111315] leading-snug">
+              <blockquote className="pl-4 border-l-2 border-[var(--accent)] text-[17px] sm:text-[18.5px] font-semibold text-[var(--ink)] leading-snug">
                 {lang === 'en'
                   ? '“You always know what is happening with every car in the bay.”'
                   : '«Siempre sabes qué está pasando con cada coche en el taller.»'}
               </blockquote>
             </div>
-            <p className="lg:col-span-5 text-[14.5px] text-[#525866] leading-relaxed">
+            <p className="lg:col-span-5 text-[14.5px] text-[var(--ink-secondary)] leading-relaxed">
               {lang === 'en'
                 ? 'Intake inspection, visual car damage diagram, parts to replace, supplier prices, technician work order, completion, and monthly analytics — all in one car record. Nothing gets lost between phone calls, notebooks, and verbal instructions.'
                 : 'Recepción, esquema visual de daños del coche, piezas a sustituir, precios de proveedores, orden para el técnico, trabajo terminado y analítica mensual — todo en la misma ficha. Nada se pierde entre llamadas, libretas e instrucciones de palabra.'}
@@ -181,34 +181,34 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                     onClick={() => setCycleStep(idx)}
                     className={`w-full text-left px-4 py-3 rounded-[12px] transition-all cursor-pointer flex items-start gap-3 ${
                       active
-                        ? 'bg-white ring-1 ring-black/[0.10] shadow-[0_6px_20px_-6px_rgba(13,15,18,0.08)]'
-                        : 'hover:bg-[#f4f5f7]'
+                        ? 'bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)]'
+                        : 'border border-transparent hover:bg-[var(--surface-hover)]'
                     }`}
                   >
                     <span
                       className={`mt-0.5 w-7 h-7 rounded-[8px] grid place-items-center shrink-0 transition-colors ${
                         active
-                          ? 'bg-[#111315] text-white'
-                          : 'bg-[#f3f4f6] text-[#525866]'
+                          ? 'bg-[var(--brand)] text-[var(--on-brand)]'
+                          : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-data text-[11px] font-semibold text-[#8a919c]">
+                        <span className="font-data text-[11px] font-semibold text-[var(--faint)]">
                           {step.num}
                         </span>
                         <span
                           className={`text-[14px] font-semibold ${
-                            active ? 'text-[#111315]' : 'text-[#3e434b]'
+                            active ? 'text-[var(--ink)]' : 'text-[var(--ink-secondary)]'
                           }`}
                         >
                           {lang === 'en' ? step.titleEn : step.titleEs}
                         </span>
                       </div>
                       {active && (
-                        <p className="mt-1 text-[13px] text-[#525866] leading-relaxed">
+                        <p className="mt-1 text-[13px] text-[var(--ink-secondary)] leading-relaxed">
                           {lang === 'en' ? step.descEn : step.descEs}
                         </p>
                       )}
@@ -219,21 +219,21 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
             </div>
 
             {/* Right: Live Car Record Preview with Real 18-Zone Visual Car Diagram */}
-            <div className="lg:col-span-7 rounded-[20px] bg-[#f3f4f6] ring-1 ring-black/[0.06] p-4 sm:p-6">
-              <div className="rounded-[16px] bg-white ring-1 ring-black/[0.08] shadow-[0_14px_36px_-14px_rgba(13,15,18,0.12)] overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#eff1f4] flex flex-wrap items-center justify-between gap-3">
+            <div className="lg:col-span-7 rounded-[20px] bg-[var(--bg)] border border-[var(--line)] p-4 sm:p-6">
+              <div className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] overflow-hidden">
+                <div className="px-5 py-4 bg-[var(--surface-subtle)] border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <Matricula valor="6612 HVB" tamano="sm" />
                     <div className="min-w-0">
-                      <div className="text-[14.5px] font-semibold text-[#111315] truncate">
+                      <div className="text-[14.5px] font-semibold text-[var(--ink)] truncate">
                         Cupra Formentor VZ · Alejandro Ruiz
                       </div>
-                      <div className="text-[12px] text-[#69707b]">
+                      <div className="text-[12px] text-[var(--muted)]">
                         +34 639 815 440 · Mutua Madrileña
                       </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[#f3f4f6] font-data text-[11px] font-semibold text-[#3e434b]">
+                  <span className="px-2.5 py-1 rounded-full bg-[var(--surface)] border border-[var(--line)] font-data text-[11px] font-semibold text-[var(--ink-secondary)]">
                     {lang === 'en'
                       ? `Step ${cycleStep + 1} / 7`
                       : `Paso ${cycleStep + 1} / 7`}
@@ -244,17 +244,17 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                   {(cycleStep === 0 || cycleStep === 1 || cycleStep === 4) && (
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                        <span className="font-semibold text-[#111315]">
+                        <span className="font-semibold text-[var(--ink)]">
                           {lang === 'en'
                             ? 'Visual car diagram (click any panel to toggle)'
                             : 'Esquema visual del coche (pulsa cualquier zona)'}
                         </span>
-                        <span className="font-data text-[#69707b]">
+                        <span className="font-data text-[var(--muted)]">
                           {demoPanels.length}{' '}
                           {lang === 'en' ? 'marked zones' : 'zonas marcadas'}
                         </span>
                       </div>
-                      <div className="rounded-[12px] border border-[#eff1f4] bg-white p-3">
+                      <div className="rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-3">
                         <CarDiagram
                           selectedIds={demoPanels}
                           onToggle={toggleDemoPanel}
@@ -263,31 +263,31 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                         />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[12px]">
-                        <div className="px-3 py-2 rounded-[8px] border border-[#eff1f4] flex items-center justify-between gap-2">
-                          <span className="font-medium text-[#111315]">
+                        <div className="px-3 py-2 rounded-[8px] border border-[var(--line)] flex items-center justify-between gap-2">
+                          <span className="font-medium text-[var(--ink)]">
                             {lang === 'en' ? 'Front bumper' : 'Paragolpes del.'}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 text-[#111315] font-medium text-[11px] whitespace-nowrap">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#3b82f6] shrink-0" />
-                            {lang === 'en' ? 'Replace' : 'Sustituir'}
+                          <span className="status-led-pill !text-[11px]">
+                            <span className="status-led-dot bg-[var(--sig-act)]" />
+                            <span>{lang === 'en' ? 'Replace' : 'Sustituir'}</span>
                           </span>
                         </div>
-                        <div className="px-3 py-2 rounded-[8px] border border-[#eff1f4] flex items-center justify-between gap-2">
-                          <span className="font-medium text-[#111315]">
+                        <div className="px-3 py-2 rounded-[8px] border border-[var(--line)] flex items-center justify-between gap-2">
+                          <span className="font-medium text-[var(--ink)]">
                             {lang === 'en' ? 'FR fender' : 'Aleta del. der.'}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 text-[#111315] font-medium text-[11px] whitespace-nowrap">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#eab308] shrink-0" />
-                            {lang === 'en' ? 'Repair + Paint' : 'Reparar + Pintar'}
+                          <span className="status-led-pill !text-[11px]">
+                            <span className="status-led-dot bg-[var(--sig-warn)]" />
+                            <span>{lang === 'en' ? 'Repair + Paint' : 'Reparar + Pintar'}</span>
                           </span>
                         </div>
-                        <div className="px-3 py-2 rounded-[8px] border border-[#eff1f4] flex items-center justify-between gap-2">
-                          <span className="font-medium text-[#111315]">
+                        <div className="px-3 py-2 rounded-[8px] border border-[var(--line)] flex items-center justify-between gap-2">
+                          <span className="font-medium text-[var(--ink)]">
                             {lang === 'en' ? 'FR door' : 'Puerta del. der.'}
                           </span>
-                          <span className="inline-flex items-center gap-1.5 text-[#111315] font-medium text-[11px] whitespace-nowrap">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
-                            {lang === 'en' ? 'Blend (0.5)' : 'Difuminar (0,5)'}
+                          <span className="status-led-pill !text-[11px]">
+                            <span className="status-led-dot bg-[var(--sig-ok)]" />
+                            <span>{lang === 'en' ? 'Blend (0.5)' : 'Difuminar (0,5)'}</span>
                           </span>
                         </div>
                       </div>
@@ -296,7 +296,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
 
                   {cycleStep === 2 && (
                     <div className="space-y-2.5">
-                      <div className="text-[12.5px] font-semibold text-[#111315]">
+                      <div className="text-[12.5px] font-semibold text-[var(--ink)]">
                         {lang === 'en'
                           ? 'Parts to replace linked to 6612 HVB'
                           : 'Piezas a sustituir asociadas a 6612 HVB'}
@@ -305,7 +305,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                         {
                           name: lang === 'en' ? 'Front bumper' : 'Paragolpes delantero',
                           ref: '5FF807217GRU',
-                          dot: 'bg-[#eab308]',
+                          dot: 'bg-[var(--sig-warn)]',
                           status: lang === 'en' ? '3 quotes ready' : '3 precios cargados',
                         },
                         {
@@ -314,7 +314,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                               ? 'Front right Full LED headlight'
                               : 'Faro delantero derecho Full LED',
                           ref: '5FF941008B',
-                          dot: 'bg-[#3b82f6]',
+                          dot: 'bg-[var(--sig-act)]',
                           status: lang === 'en' ? 'Ordered · In transit' : 'Pedido · En camino',
                         },
                         {
@@ -323,25 +323,25 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                               ? 'Front left fender'
                               : 'Aleta delantera izquierda',
                           ref: '5FF821105',
-                          dot: 'bg-[#22c55e]',
+                          dot: 'bg-[var(--sig-ok)]',
                           status: lang === 'en' ? 'Received' : 'Recibido',
                         },
                       ].map((row) => (
                         <div
                           key={row.ref}
-                          className="px-3.5 py-2.5 rounded-[10px] border border-[#eff1f4] flex items-center justify-between gap-3"
+                          className="px-3.5 py-2.5 rounded-[10px] border border-[var(--line)] flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <div className="text-[13.5px] font-semibold text-[#111315] truncate">
+                            <div className="text-[13.5px] font-semibold text-[var(--ink)] truncate">
                               {row.name}
                             </div>
-                            <div className="text-[11.5px] font-data text-[#69707b]">
+                            <div className="text-[11.5px] font-data text-[var(--muted)]">
                               Ref. {row.ref}
                             </div>
                           </div>
-                          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#111315] shrink-0">
-                            <span className={`w-1.5 h-1.5 rounded-full ${row.dot} shrink-0`} />
-                            {row.status}
+                          <span className="status-led-pill shrink-0">
+                            <span className={`status-led-dot ${row.dot}`} />
+                            <span>{row.status}</span>
                           </span>
                         </div>
                       ))}
@@ -351,12 +351,12 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                   {cycleStep === 3 && (
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-[12.5px]">
-                        <span className="font-semibold text-[#111315]">
+                        <span className="font-semibold text-[var(--ink)]">
                           {lang === 'en'
                             ? 'Front bumper — 3 supplier prices'
                             : 'Paragolpes delantero — 3 proveedores'}
                         </span>
-                        <span className="font-data font-semibold text-[#15803d]">
+                        <span className="font-data font-semibold text-[var(--st-ok)]">
                           {lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}
                         </span>
                       </div>
@@ -365,24 +365,26 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           key={q.supplier}
                           className={`px-3.5 py-2.5 rounded-[10px] flex items-center justify-between gap-2 ${
                             q.best
-                              ? 'ring-2 ring-[#16181d] bg-white'
-                              : 'border border-[#eff1f4] bg-[#f8f9fb]'
+                              ? 'bg-[var(--surface-subtle)] border border-[var(--accent)]'
+                              : 'border border-[var(--line)] bg-[var(--surface)]'
                           }`}
                         >
-                          <span className="text-[13px] font-semibold text-[#111315]">
+                          <span className="text-[13px] font-semibold text-[var(--ink)]">
                             {q.supplier}{' '}
-                            <span className="font-data text-[11.5px] font-normal text-[#69707b]">
+                            <span className="font-data text-[11.5px] font-normal text-[var(--muted)]">
                               ({q.disc})
                             </span>
                           </span>
                           <div className="flex items-center gap-2.5">
                             {q.best && (
-                              <span className="inline-flex items-center gap-1 text-[#15803d] text-[11px] font-semibold">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
-                                {lang === 'en' ? 'Best' : 'Mejor'}
+                              <span className="status-led-pill">
+                                <span className="status-led-dot bg-[var(--sig-ok)]" />
+                                <span className="font-semibold text-[var(--ink)]">
+                                  {lang === 'en' ? 'Best offer' : 'Mejor oferta'}
+                                </span>
                               </span>
                             )}
-                            <span className="font-data text-[13.5px] font-bold text-[#111315]">
+                            <span className="font-data text-[13.5px] font-bold text-[var(--ink)]">
                               {q.total}
                             </span>
                           </div>
@@ -392,29 +394,31 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                   )}
 
                   {cycleStep === 5 && (
-                    <div className="p-4 rounded-[12px] border border-[#eff1f4] space-y-2">
+                    <div className="p-4 rounded-[12px] border border-[var(--line)] space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[13px] font-semibold text-[#111315]">
+                        <span className="text-[13px] font-semibold text-[var(--ink)]">
                           {lang === 'en'
                             ? 'Work completed by Miguel Ángel'
                             : 'Trabajo completado por Miguel Ángel'}
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-[#15803d] text-[11.5px] font-semibold">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
-                          {lang === 'en' ? '2.5 panels logged' : '2,5 piezas registradas'}
+                        <span className="status-led-pill">
+                          <span className="status-led-dot bg-[var(--sig-ok)]" />
+                          <span>
+                            {lang === 'en' ? '2.5 panels logged' : '2,5 piezas registradas'}
+                          </span>
                         </span>
                       </div>
-                      <p className="text-[13px] text-[#525866] leading-relaxed">
+                      <p className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
                         {lang === 'en'
                           ? '“Hi Alejandro, your Cupra Formentor VZ (6612 HVB) is finished and ready for pickup at Bielify Workshop. Let us know what time works best.”'
                           : '«Hola Alejandro, tu Cupra Formentor VZ (6612 HVB) ya está terminado y listo para recoger en el taller. Confírmanos a qué hora te viene bien pasar.»'}
                       </p>
                       <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111315] text-white text-[12px] font-semibold">
+                        <span className="btn-brand inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold">
                           <MessageSquare className="w-3 h-3" />
                           <span>WhatsApp</span>
                         </span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#d9dce1] bg-white text-[#111315] text-[12px] font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink)] text-[12px] font-semibold">
                           <span>SMS</span>
                         </span>
                       </div>
@@ -424,12 +428,12 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                   {cycleStep === 6 && (
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-[12.5px]">
-                        <span className="font-semibold text-[#111315]">
+                        <span className="font-semibold text-[var(--ink)]">
                           {lang === 'en'
                             ? 'Monthly productivity by technician'
                             : 'Productividad mensual por técnico'}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#1d4ed8]">
+                        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--st-act)]">
                           <FileText className="w-3.5 h-3.5" />
                           <span>{lang === 'en' ? 'CSV export' : 'Exportar CSV'}</span>
                         </span>
@@ -450,19 +454,19 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                       ].map((w) => (
                         <div
                           key={w.tech}
-                          className="px-3.5 py-2.5 rounded-[10px] border border-[#eff1f4] flex items-center justify-between gap-3"
+                          className="px-3.5 py-2.5 rounded-[10px] border border-[var(--line)] flex items-center justify-between gap-3"
                         >
                           <div>
-                            <div className="text-[13.5px] font-semibold text-[#111315]">
+                            <div className="text-[13.5px] font-semibold text-[var(--ink)]">
                               {w.tech}
                             </div>
-                            <div className="text-[12px] text-[#69707b]">{w.role}</div>
+                            <div className="text-[12px] text-[var(--muted)]">{w.role}</div>
                           </div>
                           <div className="text-right">
-                            <div className="font-data text-[14.5px] font-bold text-[#111315] tabular">
+                            <div className="font-data text-[14.5px] font-bold text-[var(--ink)] tabular">
                               {w.parts}
                             </div>
-                            <div className="text-[11.5px] text-[#69707b] font-data tabular">
+                            <div className="text-[11.5px] text-[var(--muted)] font-data tabular">
                               {w.cars}
                             </div>
                           </div>
@@ -478,7 +482,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
           {/* Full Interactive Interface Window (moved here from Hero where it fits the full car cycle) */}
           <div className="pt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[13px] font-semibold text-[#525866]">
+              <div className="text-[13px] font-semibold text-[var(--ink-secondary)]">
                 {lang === 'en'
                   ? 'Live workspace preview — click Inspections, Parts Orders, or Work area'
                   : 'Vista real del programa — cambia entre Inspecciones, Pedidos y Área de trabajo'}
@@ -491,31 +495,31 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
         {/* ============================================================
             WORKS ALONGSIDE YOUR ACCOUNTING + TEAM PRODUCTIVITY
            ============================================================ */}
-        <div className="pt-14 sm:pt-16 border-t border-black/[0.06] grid grid-cols-1 md:grid-cols-2 gap-6">
-          <article className="rounded-[16px] bg-white ring-1 ring-black/[0.08] p-6 sm:p-8 flex flex-col justify-between gap-5">
+        <div className="pt-14 sm:pt-16 border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-2 gap-6">
+          <article className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div className="space-y-4">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#69707b]">
+              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
                 {lang === 'en' ? 'Zero disruption' : 'Sin cambiar tu programa'}
               </div>
-              <h3 className="font-heading text-[23px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#111315] leading-tight">
+              <h3 className="font-heading text-[23px] sm:text-[26px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-tight">
                 {lang === 'en'
                   ? 'Works alongside your accounting'
                   : 'Funciona junto a tu facturación actual'}
               </h3>
-              <blockquote className="pl-3.5 border-l-2 border-[#16181d] text-[15.5px] font-semibold text-[#16181d] leading-snug">
+              <blockquote className="pl-3.5 border-l-2 border-[var(--accent)] text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
                 {lang === 'en'
                   ? '“Don’t change your invoicing software. Bielify handles everything that happens in the shop before the invoice.”'
                   : '«No cambies tu programa de facturación. Bielify se encarga de todo lo que pasa en el taller antes de la factura.»'}
               </blockquote>
-              <p className="text-[14px] text-[#525866] leading-relaxed">
+              <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
                 {lang === 'en'
                   ? 'Built in a shop, for shops — body, paint, mechanical, and mixed. It replaces notebooks, calls “from memory”, Excel sheets, and verbal instructions to staff. Works on computer, tablet, and phone with nothing to install.'
                   : 'Hecho en un taller, para talleres de chapa, pintura y mecánica. Sustituye libretas, llamadas «de memoria», hojas de Excel e instrucciones verbales al equipo. Funciona en el ordenador, la tablet y el móvil. Sin instalar nada.'}
               </p>
             </div>
 
-            <div className="pt-4 border-t border-[#eff1f4] flex flex-wrap items-center gap-2 text-[12px]">
-              <span className="text-[#69707b] font-medium">
+            <div className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center gap-2 text-[12px]">
+              <span className="text-[var(--muted)] font-medium">
                 {lang === 'en' ? 'Replaces:' : 'Sustituye:'}
               </span>
               {(lang === 'en'
@@ -524,7 +528,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
               ).map((item) => (
                 <span
                   key={item}
-                  className="px-2.5 py-0.5 rounded-full bg-[#f4f5f7] text-[#3e434b] font-medium"
+                  className="px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[var(--ink-secondary)] font-medium"
                 >
                   {item}
                 </span>
@@ -532,29 +536,29 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
             </div>
           </article>
 
-          <article className="rounded-[16px] bg-white ring-1 ring-black/[0.08] p-6 sm:p-8 flex flex-col justify-between gap-5">
+          <article className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div className="space-y-4">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#69707b]">
+              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
                 {lang === 'en' ? 'Team productivity' : 'Productividad del equipo'}
               </div>
-              <h3 className="font-heading text-[23px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#111315] leading-tight">
+              <h3 className="font-heading text-[23px] sm:text-[26px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-tight">
                 {lang === 'en'
                   ? 'Technician productivity & parts count'
                   : 'Productividad del equipo y recuento de piezas'}
               </h3>
-              <blockquote className="pl-3.5 border-l-2 border-[#111315] text-[15.5px] font-semibold text-[#111315] leading-snug">
+              <blockquote className="pl-3.5 border-l-2 border-[var(--accent)] text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
                 {lang === 'en'
                   ? '“See each technician’s real workload and completed parts — without counting work orders by hand at month-end.”'
                   : '«Conoce la carga real y las piezas completadas por cada técnico — sin contar órdenes a mano a final de mes.»'}
               </blockquote>
-              <p className="text-[14px] text-[#525866] leading-relaxed">
+              <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
                 {lang === 'en'
                   ? 'Every finished work order counts completed parts automatically per technician and role — body repair, prep, paint, or mechanical (with 0.5 blends counted accurately). Export clean monthly CSV summaries anytime.'
                   : 'Cada orden terminada suma automáticamente las piezas completadas por técnico y rol — chapa, preparación, pintura o mecánica (con difuminados a 0,5 exactos). Exporta resúmenes mensuales en CSV cuando quieras.'}
               </p>
             </div>
 
-            <div className="pt-4 border-t border-[#eff1f4] flex flex-wrap items-center gap-3 text-[12px]">
+            <div className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center gap-2 text-[12px]">
               {(lang === 'en'
                 ? [
                     'Parts completed per month',
@@ -569,12 +573,9 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                     'Exportación CSV',
                   ]
               ).map((item) => (
-                <span
-                  key={item}
-                  className="inline-flex items-center gap-1.5 text-[#111315] font-medium"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0" />
-                  {item}
+                <span key={item} className="status-led-pill">
+                  <span className="status-led-dot bg-[var(--sig-ok)]" />
+                  <span>{item}</span>
                 </span>
               ))}
             </div>

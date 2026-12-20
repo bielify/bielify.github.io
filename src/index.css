@@ -1,104 +1,113 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   BIELIFY DESIGN SYSTEM TOKENS
+   BIELIFY DESIGN SYSTEM TOKENS — LIQUID SILVER SLATE
    2 workshop themes:
-   - stone  (Default: Warm Workshop Neutral + Crisp Amber Accent)
-   - carbon (Garage Dark Mode + High-Contrast Warm Amber)
+   - stone  (Default: Liquid Silver Slate Light + Brushed Metallic Charcoal)
+   - carbon (Liquid Silver Slate Dark + Brushed Platinum Metallic)
    ========================================================================== */
 
 :root,
 [data-theme="stone"] {
-  --bg: #f5f6f8;
+  --bg: #f3f4f9;
+  --sidebar: #ffffff;
   --surface: #ffffff;
-  --surface-subtle: #edeef2;
-  --surface-hover: #f1f2f5;
-  --line: #e2e4ea;
-  --sombra-tarjeta: 0 2px 14px rgba(22, 24, 29, 0.06);
-  --sombra-tarjeta-hover: 0 4px 20px rgba(22, 24, 29, 0.1);
-  --line-soft: #ecedf2;
-  --field-border: #ced1db;
+  --surface-subtle: #ebedf5;
+  --surface-hover: #f0f2f8;
+  --line: #dee2ee;
+  --line-soft: #eaedf5;
+  --field-border: #c8cedf;
+  --sombra-tarjeta: 0 2px 12px rgba(21, 24, 36, 0.045);
+  --sombra-tarjeta-hover: 0 4px 18px rgba(21, 24, 36, 0.085);
 
-  --ink: #16181d;
-  --ink-secondary: #3e424c;
-  --muted: #686e7a;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23686e7a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --faint: #959ba6;
+  --ink: #151824;
+  --ink-secondary: #444a61;
+  --muted: #717891;
+  --faint: #989fb6;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23717891' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
-  --brand: #16181d;
-  --brand-hover: #2a2e37;
+  --brand: #1e2233;
+  --brand-hover: #2c324a;
+  --brand-bg: linear-gradient(180deg, #272c42 0%, #191d2c 100%);
+  --brand-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 8px rgba(20, 24, 42, 0.15);
   --on-brand: #ffffff;
-  --accent: #16181d;
-  --accent-soft: #edeef2;
-  --accent-ink: #16181d;
 
-  /* Luminous automotive cockpit signal indicators (dots, bars, small icons) */
+  --accent: #545c7a;
+  --accent-soft: #eceef6;
+  --accent-ink: #252a3d;
+  --diagram-fill: #24293d;
+  --diagram-text: #ffffff;
+
   --sig-ok: #16a34a;
-  --sig-warn: #eab308;
+  --sig-warn: #d97706;
   --sig-act: #3b82f6;
-  --sig-late: #ef4444;
+  --sig-late: #dc2626;
 
-  /* Semantic status — crisp readable text & soft signal pill fills */
   --st-late: #b91c1c;
-  --st-late-bg: #fee2e2;
-  --st-late-ink: #b91c1c;
+  --st-late-bg: #fef2f2;
+  --st-late-ink: #991b1b;
   --st-warn: #b45309;
-  --st-warn-bg: #fef9c3;
-  --st-warn-ink: #16181d;
+  --st-warn-bg: #fffbeb;
+  --st-warn-ink: #92400e;
   --st-act: #2563eb;
-  --st-act-bg: #dbeafe;
-  --st-act-ink: #16181d;
+  --st-act-bg: #eff6ff;
+  --st-act-ink: #1e40af;
   --st-ok: #15803d;
-  --st-ok-bg: #dcfce7;
-  --st-ok-ink: #16181d;
+  --st-ok-bg: #ecfdf5;
+  --st-ok-ink: #166534;
 
-  --focus-ring: rgba(22, 24, 29, 0.22);
+  --focus-ring: rgba(84, 92, 122, 0.28);
 }
 
 [data-theme="carbon"] {
-  --bg: #0e1012;
-  --surface: #16191d;
-  --surface-subtle: #1e2228;
-  --surface-hover: #1c2026;
-  --line: #282d35;
-  /* En oscuro la sombra no se ve: un filo fino separa la tarjeta del fondo */
-  --sombra-tarjeta: 0 0 0 1px var(--line);
-  --sombra-tarjeta-hover: 0 0 0 1px var(--field-border, var(--line));
-  --line-soft: #20242b;
-  --field-border: #363c46;
+  --bg: #0e1018;
+  --sidebar: #121520;
+  --surface: #161a26;
+  --surface-subtle: #1e2333;
+  --surface-hover: #1b202f;
+  --line: #282e42;
+  --line-soft: #202536;
+  --field-border: #373f59;
+  --sombra-tarjeta: 0 0 0 1px var(--line), inset 0 1px 0 rgba(235, 240, 255, 0.06);
+  --sombra-tarjeta-hover: 0 0 0 1px var(--field-border), inset 0 1px 0 rgba(235, 240, 255, 0.09);
 
-  --ink: #f3f4f6;
-  --ink-secondary: #c5cad2;
-  --muted: #939aa6;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23939aa6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --faint: #6c7380;
+  --ink: #f2f4fa;
+  --ink-secondary: #bdc3d6;
+  --muted: #858ca6;
+  --faint: #626982;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858ca6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
-  --brand: #f3f4f6;
+  --brand: #eceef6;
   --brand-hover: #ffffff;
-  --on-brand: #121417;
-  --accent: #f3f4f6;
-  --accent-soft: rgba(243, 244, 246, 0.12);
-  --accent-ink: #f3f4f6;
+  --brand-bg: linear-gradient(180deg, #f5f7fc 0%, #dfe3ef 100%);
+  --brand-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 2px 8px rgba(0, 0, 0, 0.30);
+  --on-brand: #141724;
 
-  --sig-ok: #22c55e;
-  --sig-warn: #facc15;
+  --accent: #a6aec9;
+  --accent-soft: #23283b;
+  --accent-ink: #e6e9f5;
+  --diagram-fill: #e2e6f2;
+  --diagram-text: #141724;
+
+  --sig-ok: #34d399;
+  --sig-warn: #fbbf24;
   --sig-act: #60a5fa;
   --sig-late: #f87171;
 
   --st-late: #f87171;
-  --st-late-bg: rgba(248, 113, 113, 0.14);
+  --st-late-bg: rgba(248, 113, 113, 0.13);
   --st-late-ink: #fecaca;
-  --st-warn: #facc15;
-  --st-warn-bg: rgba(250, 204, 21, 0.14);
-  --st-warn-ink: #fef08a;
+  --st-warn: #fbbf24;
+  --st-warn-bg: rgba(251, 191, 36, 0.13);
+  --st-warn-ink: #fde68a;
   --st-act: #60a5fa;
-  --st-act-bg: rgba(96, 165, 250, 0.14);
-  --st-act-ink: #dbeafe;
-  --st-ok: #4ade80;
-  --st-ok-bg: rgba(74, 222, 128, 0.14);
-  --st-ok-ink: #dcfce7;
+  --st-act-bg: rgba(96, 165, 250, 0.13);
+  --st-act-ink: #bfdbfe;
+  --st-ok: #34d399;
+  --st-ok-bg: rgba(52, 211, 153, 0.13);
+  --st-ok-ink: #a7f3d0;
 
-  --focus-ring: rgba(243, 244, 246, 0.35);
+  --focus-ring: rgba(166, 174, 201, 0.35);
 }
 
 @layer base {
@@ -182,15 +191,19 @@
   .tarjeta {
     position: relative;
     background: var(--surface);
-    border: 0;
+    border: 1px solid var(--line);
     border-radius: 16px;
     box-shadow: var(--sombra-tarjeta);
   }
+  [data-theme="carbon"] .tarjeta:not(.hoja-a4) {
+    border: 0;
+  }
   .tarjeta.hoja-a4 {
+    border: 0;
     border-radius: 8px;
   }
   .tarjeta-pulsable {
-    transition: box-shadow 0.15s ease;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
   }
   .tarjeta-pulsable:hover {
     box-shadow: var(--sombra-tarjeta-hover);
@@ -202,6 +215,44 @@
     .tarjeta.hoja-a4 {
       border-radius: 8px;
     }
+  }
+
+  /* Primary metallic pill CTAs (Liquid Silver Slate sheen) */
+  .btn-brand,
+  button[class~="bg-[var(--brand)]"],
+  a[class~="bg-[var(--brand)]"] {
+    background-color: var(--brand);
+    background-image: var(--brand-bg);
+    color: var(--on-brand);
+    box-shadow: var(--brand-shadow);
+  }
+  .btn-brand:hover:not(:disabled),
+  button[class~="bg-[var(--brand)]"]:hover:not(:disabled),
+  a[class~="bg-[var(--brand)]"]:hover {
+    background-color: var(--brand-hover);
+    background-image: none;
+  }
+
+  /* Minimal LED Dot status badges */
+  .status-led-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .status-led-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    flex-shrink: 0;
   }
 }
 
@@ -400,9 +451,13 @@
   --ink-secondary: #3e424c;
   --muted: #686e7a;
   --faint: #959ba6;
+  --brand: #16181d;
+  --on-brand: #ffffff;
   --accent: #16181d;
   --accent-soft: #edeef2;
   --accent-ink: #16181d;
+  --diagram-fill: #16181d;
+  --diagram-text: #ffffff;
 }
 /* Filas amplias y legibles en A4: las 18 piezas llenan la página con equilibrio en una sola hoja */
 .hoja-a4 .hoja-tabla tbody,
@@ -551,18 +606,18 @@
   transition: fill 0.12s ease;
 }
 .car-dibujo .z-deco { fill: none; stroke: var(--muted); stroke-width: 0.8px; }
-.car-dibujo .zsel .z-deco { stroke: color-mix(in srgb, var(--surface) 50%, transparent); }
+.car-dibujo .zsel .z-deco { stroke: color-mix(in srgb, var(--diagram-text) 55%, transparent); }
 .car-dibujo .d-linea { fill: none; stroke: var(--ink); stroke-width: 1.1px; }
 .car-dibujo .d-suave { fill: none; stroke: var(--faint); stroke-width: 0.8px; }
 .car-dibujo .d-rueda { fill: var(--surface); stroke: var(--ink); stroke-width: 1.1px; }
 .car-dibujo .d-rotulo { fill: var(--faint); font-weight: 600; letter-spacing: 0.08em; }
-.car-dibujo .d-num { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5px; }
-.car-dibujo .d-num-t { fill: #ffffff; font-weight: 700; text-anchor: middle; }
-.car-dibujo .zona:hover .z-fill { fill: color-mix(in srgb, var(--ink) 12%, var(--surface)); }
+.car-dibujo .d-num { fill: var(--diagram-fill); stroke: var(--surface); stroke-width: 1.5px; }
+.car-dibujo .d-num-t { fill: var(--diagram-text); font-weight: 700; text-anchor: middle; }
+.car-dibujo .zona:hover .z-fill { fill: color-mix(in srgb, var(--diagram-fill) 12%, var(--surface)); }
 .car-dibujo .zona:focus-visible .z-fill { fill: var(--st-act-bg); }
-.car-dibujo .zsel .z-fill { fill: var(--ink); stroke: var(--surface); }
+.car-dibujo .zsel .z-fill { fill: var(--diagram-fill); stroke: var(--surface); }
 .car-dibujo .zona.zsel:hover .z-fill,
-.car-dibujo .zona.zsel:focus-visible .z-fill { fill: color-mix(in srgb, var(--ink) 72%, var(--surface)); }
+.car-dibujo .zona.zsel:focus-visible .z-fill { fill: color-mix(in srgb, var(--diagram-fill) 82%, var(--surface)); }
 
 /* Ficha de la hoja de trabajo: cada dato con su nombre encima */
 @layer components {
