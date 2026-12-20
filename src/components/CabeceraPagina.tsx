@@ -38,7 +38,7 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
       type="button"
       data-tour={accion.dataTour}
       onClick={accion.onClick}
-      className="ml-auto inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+      className="ml-auto inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[14px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
     >
       {accion.icono ?? <Plus className="w-4 h-4 shrink-0" strokeWidth={2.2} />}
       <span>{accion.etiqueta}</span>
