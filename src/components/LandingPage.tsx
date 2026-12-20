@@ -385,7 +385,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           onScrollToProducts={() => scrollToSection('products')}
         />
 
-        {/* FULL CAR CYCLE + MOVED LIVE INTERFACE + ACCOUNTING & PAYROLL */}
+        {/* FULL CAR CYCLE + MOVED LIVE INTERFACE + ACCOUNTING & PRODUCTIVITY */}
         <KeyArgumentsSection lang={lang} onEnterApp={onEnterApp} />
 
         {/* PRODUCTS SECTION — 3-Step Animated Switcher & 6-Card Animated Bento Grid */}
@@ -623,7 +623,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => openAuth('signup')}
@@ -637,12 +637,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={onEnterApp}
-                  className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-white hover:bg-[#f7f8fa] text-[#16181d] text-[14.5px] font-semibold border border-[#d9dce1] hover:border-[#b8bec7] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#3e424c] hover:text-[#16181d] transition-colors whitespace-nowrap cursor-pointer group"
                 >
-                  <span>
-                    {lang === 'en' ? 'Try demo (no sign-up)' : 'Ver demo sin registro'}
+                  <span className="underline decoration-[#d0d5dd] underline-offset-4 group-hover:decoration-[#16181d] transition-colors">
+                    {lang === 'en' ? 'Try demo without sign-up' : 'Ver demo sin registro'}
                   </span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                 </button>
+                <a
+                  href="mailto:soporte@bielify.com?subject=Bielify%20-%20Demo%2010%20min"
+                  className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#69707b] hover:text-[#16181d] transition-colors whitespace-nowrap"
+                >
+                  {lang === 'en' ? 'Book a 10-min demo' : 'Agenda una demo de 10 min'}
+                </a>
               </div>
             </div>
           </div>

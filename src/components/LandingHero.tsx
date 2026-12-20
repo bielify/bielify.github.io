@@ -47,50 +47,45 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 }) => {
   const proofMetrics = [
     {
-      value: '100 +',
-      title: lang === 'en' ? 'Client inspections' : 'Inspecciones reales',
+      value: '250+',
+      accent: false,
+      title: lang === 'en' ? 'Client inspections' : 'Inspecciones de clientes',
       detail:
         lang === 'en'
-          ? 'Real client cars logged & tracked'
-          : 'Coches reales de clientes gestionados',
+          ? 'Real client cars managed from intake to delivery'
+          : 'Coches reales gestionados de la recepción a la entrega',
     },
     {
-      value: '240 +',
+      value: '400+',
+      accent: false,
       title: lang === 'en' ? 'Parts ordered' : 'Piezas pedidas',
       detail:
         lang === 'en'
-          ? 'Quoted, ordered & tracked by plate'
-          : 'Presupuestadas y controladas por matrícula',
+          ? 'Quoted across suppliers and tracked by license plate'
+          : 'Presupuestadas entre recambistas y controladas por matrícula',
     },
     {
-      value: '50 000 + €',
-      title: lang === 'en' ? 'Net parts volume' : 'Volumen neto gestionado',
+      value: '20 000+ €',
+      accent: true,
+      title: lang === 'en' ? 'Saved on parts' : 'Ahorrados en recambios',
       detail:
         lang === 'en'
-          ? 'Tracked across workshop suppliers'
-          : 'Compras netas de recambio sin IVA',
-    },
-    {
-      value: '20 %',
-      title: lang === 'en' ? 'Supplier discounts' : 'Descuento medio',
-      detail:
-        lang === 'en'
-          ? 'Captured comparing live quotes'
-          : 'Conseguido comparando recambistas',
+          ? 'Saved in 6 months using live supplier price comparison'
+          : 'Ahorrados en 6 meses comparando precios de proveedores',
     },
   ];
 
   return (
-    <section className="bg-white pt-12 sm:pt-16 lg:pt-20 pb-16 sm:pb-24">
+    <section className="bg-white pt-10 sm:pt-14 lg:pt-18 pb-16 sm:pb-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* ============================================================
             FIRST SCREEN: 2-COLUMN HERO (HEADLINE + CTAs LEFT | PROOF CARD RIGHT)
            ============================================================ */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Eyebrow, Headline, Supporting Sentence, Primary CTA + Secondary CTA */}
+          {/* Left Column: Eyebrow, Headline, Subheadline, Primary CTA + Secondary Text Link */}
           <div className="lg:col-span-6 space-y-6">
-            <div className="space-y-3">
-              <p className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
+            <div className="space-y-3.5">
+              <p className="text-[12.5px] font-semibold uppercase tracking-[0.07em] text-[#525866]">
                 {lang === 'en'
                   ? 'Software for body, paint & mechanical shops'
                   : 'Programa para talleres de chapa, pintura y mecánica'}
@@ -102,203 +97,214 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </h1>
             </div>
 
-            <p className="max-w-[520px] text-[16.5px] sm:text-[18px] text-[#525866] leading-[1.55] font-normal">
+            <p className="max-w-[510px] text-[16.5px] sm:text-[18px] text-[#525866] leading-[1.55] font-normal">
               {lang === 'en'
                 ? 'From intake to delivery: you know what’s happening with every car and pay less for every part.'
                 : 'Desde la recepción hasta la entrega: sabes qué pasa con cada coche y pagas menos por cada pieza.'}
             </p>
 
-            {/* Primary CTA (with small helper underneath) + Secondary CTA Button */}
-            <div className="pt-1 flex flex-col sm:flex-row sm:items-start gap-3">
-              <div className="flex flex-col items-stretch sm:items-start gap-2">
+            {/* Primary CTA Button + Secondary Lighter Inline Text Link */}
+            <div className="pt-1 space-y-3">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <button
                   type="button"
                   onClick={onOpenSignUp}
-                  className="inline-flex items-center justify-center gap-2.5 h-13 px-7 rounded-full bg-[#16181d] hover:bg-[#2a2e37] text-white text-[15px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_8px_rgba(22,24,29,0.12)] transition-all cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2.5 h-12 px-7 rounded-full bg-[#16181d] hover:bg-[#2a2e37] text-white text-[15px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_10px_rgba(22,24,29,0.14)] transition-all cursor-pointer whitespace-nowrap"
                 >
                   <span>
                     {lang === 'en' ? 'Start 30 days free' : 'Empieza gratis 30 días'}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
-                <span className="text-[12.5px] text-[#69707b] text-center sm:text-left sm:pl-3">
-                  {lang === 'en'
-                    ? 'We’ll help you set it up'
-                    : 'Te ayudamos a configurarlo'}
+
+                <button
+                  type="button"
+                  onClick={onEnterApp}
+                  className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[#3e424c] hover:text-[#16181d] transition-colors cursor-pointer whitespace-nowrap group"
+                >
+                  <span className="underline decoration-[#d0d5dd] underline-offset-4 group-hover:decoration-[#16181d] transition-colors">
+                    {lang === 'en'
+                      ? 'Try demo without sign-up'
+                      : 'Ver demo sin registro'}
+                  </span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              </div>
+
+              <p className="text-[13px] text-[#69707b] leading-relaxed">
+                {lang === 'en'
+                  ? 'We’ll help you set it up · Works alongside your invoicing · No lock-in'
+                  : 'Te ayudamos a configurarlo · Funciona junto a tu facturación · Sin permanencia'}
+              </p>
+            </div>
+          </div>
+
+          {/* Right Column: Elevated Single-Card 3-Supplier Proof Dossier */}
+          <div className="lg:col-span-6">
+            <div className="rounded-[16px] bg-white ring-1 ring-[#e2e5ec] shadow-[0_22px_54px_-18px_rgba(16,18,23,0.16)] overflow-hidden">
+              {/* Top Metadata Strip */}
+              <div className="bg-[#f8f9fb] border-b border-[#eceef2] px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Matricula valor="6612 HVB" tamano="sm" />
+                  <span className="text-[13px] font-semibold text-[#16181d] truncate">
+                    Cupra Formentor VZ
+                  </span>
+                </div>
+                <span className="text-[11.5px] font-data font-medium text-[#69707b] tabular">
+                  OEM 5FF807217GRU
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={onEnterApp}
-                className="inline-flex items-center justify-center gap-2 h-13 px-6 rounded-full bg-white hover:bg-[#f7f8fa] text-[#16181d] text-[14.5px] font-semibold border border-[#d9dce1] hover:border-[#b8bec7] shadow-[0_1px_2px_rgba(13,15,18,0.04)] transition-all cursor-pointer whitespace-nowrap"
-              >
-                <span>
-                  {lang === 'en' ? 'Try demo (no sign-up)' : 'Ver demo sin registro'}
+              {/* Part Header + Prominent Savings Callout */}
+              <div className="px-5 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[17px] font-bold tracking-[-0.015em] text-[#16181d] leading-snug">
+                    {lang === 'en' ? 'Front bumper' : 'Paragolpes delantero'}
+                  </div>
+                  <div className="text-[12.5px] text-[#69707b] mt-0.5">
+                    {lang === 'en'
+                      ? '3 supplier quotes compared'
+                      : '3 precios de recambistas comparados'}
+                  </div>
+                </div>
+
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ecfdf3] text-[#15803d] ring-1 ring-[#16a34a]/20 text-[13px] font-bold font-data tabular whitespace-nowrap shrink-0">
+                  {lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}
                 </span>
-              </button>
-            </div>
+              </div>
 
-            {/* Quiet Line Under Buttons */}
-            <p className="pt-1 text-[13px] text-[#69707b]">
-              {lang === 'en'
-                ? 'Works on computer, tablet & phone · Nothing to install · Built in a shop, for shops'
-                : 'Funciona en el ordenador, la tablet y el móvil · Sin instalar nada · Hecho en un taller, para talleres'}
-            </p>
-          </div>
-
-          {/* Right Column: Live 3-Supplier Proof Card (Real Demo Figures — Paragolpes delantero) */}
-          <div className="lg:col-span-6">
-            <div className="rounded-[20px] bg-[#f3f4f6] ring-1 ring-black/[0.06] p-3.5 sm:p-5">
-              <div className="rounded-[16px] bg-white ring-1 ring-black/[0.08] shadow-[0_16px_40px_-14px_rgba(13,15,18,0.14)] p-4 sm:p-5 space-y-3.5">
-                {/* Part Header + Real Savings Badge */}
-                <div className="pb-3 border-b border-[#eff1f4] flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <Matricula valor="6612 HVB" tamano="sm" />
-                      <span className="text-[12.5px] font-medium text-[#69707b]">
-                        Cupra Formentor VZ
-                      </span>
-                    </div>
-                    <div>
-                      <div className="text-[16px] font-bold tracking-[-0.015em] text-[#16181d]">
-                        {lang === 'en' ? 'Front bumper' : 'Paragolpes delantero'}
+              {/* 3 Supplier Quotes List */}
+              <div className="px-5 pb-4 space-y-1.5">
+                {PROOF_QUOTES.map((q, idx) => (
+                  <div
+                    key={q.supplier}
+                    className={`px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 ${
+                      q.best
+                        ? 'bg-[#f6fbf8] ring-1 ring-[#16a34a]/30 rounded-[10px]'
+                        : idx === 2
+                        ? 'border-t border-[#eff1f4]'
+                        : ''
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`w-4 h-4 rounded-full border-2 shrink-0 ${
+                          q.best
+                            ? 'border-[#15803d] bg-[#15803d] shadow-[inset_0_0_0_2.5px_#f6fbf8]'
+                            : 'border-[#ced1db] bg-white'
+                        }`}
+                      />
+                      <div className="min-w-0">
+                        <div
+                          className={`text-[13.5px] leading-snug truncate ${
+                            q.best
+                              ? 'font-bold text-[#16181d]'
+                              : 'font-medium text-[#3e424c]'
+                          }`}
+                        >
+                          {q.supplier}
+                        </div>
+                        <div className="text-[11.5px] font-data text-[#686e7a] tabular">
+                          {q.disc} {lang === 'en' ? 'discount' : 'dto.'} · {q.lead}
+                        </div>
                       </div>
-                      <div className="text-[11.5px] font-data text-[#69707b] mt-0.5">
-                        Ref. 5FF807217GRU ·{' '}
-                        {lang === 'en' ? '3 supplier quotes' : '3 proveedores comparados'}
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-6 sm:pl-0">
+                      {q.best ? (
+                        <span className="inline-flex items-center gap-1.5 text-[#15803d] text-[12px] font-semibold whitespace-nowrap">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] shrink-0" aria-hidden="true" />
+                          <span>{lang === 'en' ? 'Best offer' : 'Mejor oferta'}</span>
+                        </span>
+                      ) : (
+                        <span className="font-data text-[12px] text-[#686e7a] whitespace-nowrap tabular">
+                          {q.diff}
+                        </span>
+                      )}
+
+                      <div className="text-right min-w-[88px]">
+                        <div
+                          className={`font-data text-[15px] tabular leading-tight ${
+                            q.best
+                              ? 'font-bold text-[#16181d]'
+                              : 'font-medium text-[#3e424c]'
+                          }`}
+                        >
+                          {q.total}
+                        </div>
+                        <div className="font-data text-[11px] text-[#686e7a] tabular mt-0.5">
+                          {q.net} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                        </div>
                       </div>
                     </div>
                   </div>
+                ))}
+              </div>
 
-                  {/* Prominent Savings Label */}
-                  <span className="inline-flex items-center gap-1.5 text-[#16181d] text-[13.5px] font-bold whitespace-nowrap shrink-0">
-                    <span className="w-2 h-2 rounded-full bg-[#16a34a] shrink-0" aria-hidden="true" />
-                    <span>{lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}</span>
-                  </span>
-                </div>
-
-                {/* 3 Suppliers List */}
-                <div className="space-y-2">
-                  {PROOF_QUOTES.map((q) => (
-                    <div
-                      key={q.supplier}
-                      className={`px-3.5 py-3 rounded-[12px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 transition-all ${
-                        q.best
-                          ? 'bg-white ring-2 ring-[#16181d] shadow-[0_6px_18px_-8px_rgba(22,24,29,0.22)]'
-                          : 'bg-[#f5f6f8] ring-1 ring-black/[0.05]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={`w-4 h-4 rounded-full border-2 shrink-0 ${
-                            q.best
-                              ? 'border-[#16181d] bg-[#16181d] shadow-[inset_0_0_0_2.5px_white]'
-                              : 'border-[#ced1db] bg-white'
-                          }`}
-                        />
-                        <div className="min-w-0">
-                          <div
-                            className={`text-[13.5px] leading-snug ${
-                              q.best
-                                ? 'font-semibold text-[#16181d]'
-                                : 'font-medium text-[#3e424c]'
-                            }`}
-                          >
-                            {q.supplier}
-                          </div>
-                          <div className="text-[11.5px] font-data text-[#686e7a]">
-                            {q.disc} {lang === 'en' ? 'discount' : 'dto.'} · {q.lead}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pl-6 sm:pl-0">
-                        {q.best ? (
-                          <span className="inline-flex items-center gap-1.5 text-[#16181d] text-[12px] font-semibold whitespace-nowrap">
-                            <span className="w-2 h-2 rounded-full bg-[#16a34a] shrink-0" aria-hidden="true" />
-                            <span>{lang === 'en' ? 'Best price' : 'Mejor precio'}</span>
-                          </span>
-                        ) : (
-                          <span className="font-data text-[11.5px] text-[#686e7a] whitespace-nowrap">
-                            {q.diff}
-                          </span>
-                        )}
-
-                        <div className="text-right min-w-[84px]">
-                          <div
-                            className={`font-data text-[14.5px] tabular ${
-                              q.best
-                                ? 'font-bold text-[#16181d]'
-                                : 'font-medium text-[#3e424c]'
-                            }`}
-                          >
-                            {q.total}
-                          </div>
-                          <div className="font-data text-[11px] text-[#686e7a] tabular">
-                            {q.net} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Quiet Footer Bar Inside Proof Card */}
-                <div className="pt-2.5 border-t border-[#ecedf2] flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#3e424c]">
-                  <span>
-                    {lang === 'en'
-                      ? 'Best offer highlighted automatically with 21% VAT'
-                      : 'Mejor oferta marcada al instante con IVA 21 %'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={onEnterApp}
-                    className="font-semibold text-[#16181d] hover:underline cursor-pointer"
-                  >
-                    {lang === 'en' ? 'Try this car in demo →' : 'Ver este coche en la demo →'}
-                  </button>
-                </div>
+              {/* Footer Payoff Strip */}
+              <div className="bg-[#fafafa] border-t border-[#eceef2] px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                <span className="text-[#3e424c] font-medium">
+                  {lang === 'en'
+                    ? 'Save on one part and the month (€19) pays for itself.'
+                    : 'Ahorra en una sola pieza y el mes (19 €) ya está pagado.'}
+                </span>
+                <button
+                  type="button"
+                  onClick={onEnterApp}
+                  className="font-semibold text-[#16181d] hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  {lang === 'en' ? 'Try in demo →' : 'Ver en la demo →'}
+                </button>
               </div>
             </div>
           </div>
         </div>
 
         {/* ============================================================
-            6-MONTH REAL WORKSHOP PROOF METRICS
+            OPEN EDITORIAL 6-MONTH PROOF & 3 SCULPTURAL METRICS
            ============================================================ */}
-        <div className="mt-14 sm:mt-16 rounded-[20px] bg-white ring-1 ring-black/[0.08] overflow-hidden shadow-[0_8px_28px_-14px_rgba(13,15,18,0.08)]">
-          <div className="px-6 py-5 sm:px-7 sm:py-6 bg-[#f8f9fb] border-b border-black/[0.07]">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#15803d]" aria-hidden="true" />
-                <span>
-                  {lang === 'en'
-                    ? '6 months tested in a real workshop'
-                    : '6 meses probado en un taller real'}
-                </span>
-              </div>
-              <h2 className="font-heading text-[20px] sm:text-[23px] font-bold tracking-[-0.02em] text-[#111315] leading-snug">
+        <div className="mt-16 sm:mt-20 pt-10 sm:pt-12 border-t border-[#e6e8ec]">
+          <div className="max-w-[820px] space-y-2.5">
+            <div className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#525866]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#15803d] shrink-0" aria-hidden="true" />
+              <span>
                 {lang === 'en'
-                  ? '5× faster from paperwork to screen — every active car in one clear view.'
-                  : '5× más rápido del papel a la pantalla — todos tus coches en una sola vista.'}
-              </h2>
+                  ? 'Built & proven daily over 6 months on a real shop floor'
+                  : 'Creado y probado día a día durante 6 meses en un taller real'}
+              </span>
             </div>
+            <h2 className="font-heading text-[22px] sm:text-[26px] lg:text-[28px] font-bold tracking-[-0.02em] text-[#16181d] leading-[1.2] balance">
+              {lang === 'en'
+                ? '5× faster from car intake to parts ordered — every repair, supplier quote, and work order on one screen.'
+                : '5× más rápido desde la recepción hasta el pedido — cada coche, precio de recambio y orden de trabajo en una sola pantalla.'}
+            </h2>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-black/[0.07]">
-            {proofMetrics.map((item) => (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-0 sm:divide-x sm:divide-[#e6e8ec] pt-8 sm:pt-10">
+            {proofMetrics.map((item, idx) => (
               <div
                 key={item.value}
-                className="bg-white px-5 py-5 sm:px-6 sm:py-6 flex flex-col gap-1"
+                className={`flex flex-col gap-1.5 ${
+                  idx === 0
+                    ? 'sm:pr-8 lg:pr-10'
+                    : idx === 1
+                    ? 'sm:px-8 lg:px-10'
+                    : 'sm:pl-8 lg:pl-10'
+                }`}
               >
-                <div className="font-heading text-[28px] sm:text-[32px] font-bold tracking-normal text-[#111315] leading-none">
+                <div
+                  className={`font-heading font-data text-[36px] sm:text-[42px] font-bold tracking-[-0.02em] tabular leading-none ${
+                    item.accent ? 'text-[#15803d]' : 'text-[#16181d]'
+                  }`}
+                >
                   {item.value}
                 </div>
-                <div className="mt-1 text-[13.5px] font-semibold text-[#111315] leading-snug">
+                <div className="mt-1 text-[14.5px] font-semibold text-[#16181d] leading-snug">
                   {item.title}
                 </div>
-                <p className="text-[12.5px] text-[#69707b] leading-snug">{item.detail}</p>
+                <p className="text-[13px] text-[#69707b] leading-relaxed max-w-[280px]">
+                  {item.detail}
+                </p>
               </div>
             ))}
           </div>

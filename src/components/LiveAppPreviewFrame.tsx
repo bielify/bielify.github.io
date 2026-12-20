@@ -5,8 +5,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FileText,
-  KeyRound,
-  MapPin,
   Package,
   Search,
   ShoppingCart,
@@ -258,14 +256,8 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             </span>
                           </div>
                           <div className="text-[11.5px] text-[#69707b] flex items-center gap-2 mt-0.5">
-                            <span className="inline-flex items-center gap-1 text-[#1d4ed8] font-medium">
-                              <MapPin className="w-3 h-3" />
-                              {lang === 'en' ? 'Prep bay' : 'Preparación'}
-                            </span>
-                            <span>·</span>
-                            <span className="inline-flex items-center gap-1 font-data">
-                              <KeyRound className="w-3 h-3" />
-                              #04
+                            <span>
+                              {lang === 'en' ? 'Today · 3 supplier quotes' : 'Hoy · 3 presupuestos'}
                             </span>
                           </div>
                         </div>

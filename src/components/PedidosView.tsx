@@ -8,8 +8,6 @@ import {
   Download,
   ExternalLink,
   File as FileIcon,
-  KeyRound,
-  MapPin,
   MessageSquare,
   Plus,
   RotateCcw,
@@ -34,7 +32,6 @@ import {
 } from '../types/bielify';
 import {
   buildWhatsAppUrl,
-  formatZoneLabel,
   normalizePlate,
 } from '../utils/companion';
 import { FrictionNudgeCard, InlineTipView, useOptionalTipKit } from '../tipkit';
@@ -691,9 +688,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             selectedPlate === grp.matricula ||
             groups.length === 1 ||
             expandedVehicles.has(vKey);
-          const loc = ubicaciones[normalizePlate(grp.matricula)];
-          const bay = formatZoneLabel(loc?.ubicacion, lang);
-          const keyTag = loc?.llave || '';
 
           return (
             <div key={vKey}>
@@ -762,24 +756,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                           <span aria-hidden="true">·</span>
                           <span className="text-[var(--st-ok)] font-medium">
                             {lang === 'en' ? 'All received' : 'Todo recibido'}
-                          </span>
-                        </>
-                      )}
-                      {bay && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)]">
-                            <MapPin className="w-3 h-3 text-[var(--accent)]" />
-                            <span>{bay}</span>
-                          </span>
-                        </>
-                      )}
-                      {keyTag && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 font-data tabular">
-                            <KeyRound className="w-3 h-3 text-[var(--faint)]" />
-                            <span>{keyTag}</span>
                           </span>
                         </>
                       )}

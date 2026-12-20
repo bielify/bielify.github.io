@@ -597,8 +597,8 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                   <ShieldCheck className="w-4 h-4 text-[var(--st-ok)] shrink-0 mt-0.5" />
                   <span>
                     {lang === 'en'
-                      ? 'Month 1 runs with all Pro features (payroll, analytics, photos & WhatsApp/SMS). Cancel or switch anytime — defaults to Basic €19 if unchanged.'
-                      : 'El mes 1 incluye todo Pro (nómina, analítica, fotos y avisos). Cancela o cambia cuando quieras — si no eliges, pasas a Basic 19 €.'}
+                      ? 'Month 1 runs with all Pro features (team productivity, analytics, photos & WhatsApp/SMS). Cancel or switch anytime — defaults to Basic €19 if unchanged.'
+                      : 'El mes 1 incluye todo Pro (productividad del equipo, analítica, fotos y avisos). Cancela o cambia cuando quieras — si no eliges, pasas a Basic 19 €.'}
                   </span>
                 </div>
               </aside>

@@ -455,8 +455,8 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             </div>
             <div className="text-[12px] text-[var(--muted)] mt-0.5">
               {lang === 'en'
-                ? 'Choose your shop preset or customize roles and work types. Work orders, analytics, and monthly payroll adapt automatically.'
-                : 'Elige el tipo de taller o personaliza los roles y trabajos. Las hojas de trabajo, el análisis y la nómina se adaptan automáticamente.'}
+                ? 'Choose your shop preset or customize roles and work types. Work orders and technician productivity analytics adapt automatically.'
+                : 'Elige el tipo de taller o personaliza los roles y trabajos. Las hojas de trabajo y el análisis de productividad por técnico se adaptan automáticamente.'}
             </div>
           </div>
 

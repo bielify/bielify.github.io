@@ -13,7 +13,6 @@ import {
   sumPanels,
 } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
-import { formatZoneLabel } from '../utils/companion';
 import { getHojaRoleEntries, roleLabel } from '../utils/workOrderRoles';
 import { CarDiagram } from './CarDiagram';
 
@@ -151,20 +150,6 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                 </div>
               );
             })()}
-            {(hoja.ubicacion || hoja.llave) && (
-              <>
-                <div>
-                  <dt>{lang === 'en' ? 'Location' : 'Ubicación'}</dt>
-                  <dd className="truncate">
-                    {formatZoneLabel(hoja.ubicacion, lang) || '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{lang === 'en' ? 'Key' : 'Llave'}</dt>
-                  <dd className="font-data whitespace-nowrap">{hoja.llave || '—'}</dd>
-                </div>
-              </>
-            )}
           </dl>
 
           {hoja.notas && (
@@ -193,7 +178,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
         </h4>
         <table
           className={`hoja-tabla ${
-            hoja.piezas.length >= 16 && (hoja.ubicacion || hoja.llave)
+            hoja.piezas.length >= 16
               ? 'hoja-tabla--densa'
               : ''
           } w-full text-left border-collapse border-t border-[var(--line)]`}

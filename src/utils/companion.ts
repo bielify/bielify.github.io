@@ -313,24 +313,6 @@ export function buildVehicleErpCsv(data: VehicleErpData): string {
       ])
     );
   }
-  if (data.ubicacion?.ubicacion) {
-    lines.push(
-      row([
-        lang === 'en' ? 'Workshop' : 'Taller',
-        lang === 'en' ? 'Location' : 'Ubicación',
-        formatZoneLabel(data.ubicacion.ubicacion, lang),
-      ])
-    );
-  }
-  if (data.ubicacion?.llave) {
-    lines.push(
-      row([
-        lang === 'en' ? 'Workshop' : 'Taller',
-        lang === 'en' ? 'Key tag' : 'Llave',
-        data.ubicacion.llave,
-      ])
-    );
-  }
   lines.push(
     row([
       lang === 'en' ? 'Export' : 'Exportación',

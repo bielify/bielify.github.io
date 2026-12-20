@@ -6,8 +6,6 @@ import {
   ChevronRight,
   Edit3,
   File as FileIcon,
-  KeyRound,
-  MapPin,
   Plus,
   Trash2,
   X,
@@ -33,7 +31,7 @@ import {
   Proveedor,
   UbicacionVehiculo,
 } from '../types/bielify';
-import { compressIntakePhoto, formatZoneLabel, normalizePlate } from '../utils/companion';
+import { compressIntakePhoto, normalizePlate } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { FrictionNudgeCard, InlineTipView, SourceProofHint } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
@@ -487,9 +485,6 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                 const readyCount = insp.piezas.filter(
                   (p) => p.estado === 'pendiente' && p.precios.length > 0
                 ).length;
-                const loc = ubicaciones[normalizePlate(insp.matricula)];
-                const bay = formatZoneLabel(loc?.ubicacion, lang);
-                const keyTag = loc?.llave || '';
 
                 return (
                   <div key={insp.id}>
@@ -563,24 +558,6 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                             {formatShortDate(insp.creada, lang)}
                             {insp.anotadoPor ? ` · ${insp.anotadoPor}` : ''}
                           </span>
-                          {bay && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)]">
-                                <MapPin className="w-3 h-3 text-[var(--accent)]" />
-                                <span>{bay}</span>
-                              </span>
-                            </>
-                          )}
-                          {keyTag && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="inline-flex items-center gap-1 font-data tabular">
-                                <KeyRound className="w-3 h-3 text-[var(--faint)]" />
-                                <span>{keyTag}</span>
-                              </span>
-                            </>
-                          )}
                         </div>
                       </div>
                       </div>

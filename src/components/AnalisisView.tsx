@@ -25,7 +25,6 @@ import { ConfigNomina } from '../data/payroll';
 import { attributeHojaWork, roleLabel } from '../utils/workOrderRoles';
 import { Matricula } from './Matricula';
 import { PiezasPorMes } from './PiezasPorMes';
-import { PayrollSection } from './PayrollSection';
 import { SupplierSavingsCard } from './SupplierSavingsCard';
 
 interface AnalisisViewProps {
@@ -1316,16 +1315,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           </div>
         ))}
       </section>
-
-      {/* SECTION 4B: Automatic Technician Payroll Calculation & Accountant Export */}
-      <PayrollSection
-        hojas={hojas}
-        lang={lang}
-        payrollConfig={payrollConfig}
-        onChangePayrollConfig={onChangePayrollConfig}
-        payrollCloudSynced={payrollCloudSynced}
-        payrollSyncing={payrollSyncing}
-      />
 
       {/* SECTION 5: Bodywork by Workers (Collapsible) */}
       <section className="tarjeta group overflow-hidden">

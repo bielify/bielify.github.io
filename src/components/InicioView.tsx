@@ -12,8 +12,6 @@ import {
   ClipboardCheck,
   Clock,
   HelpCircle,
-  KeyRound,
-  MapPin,
   Package,
   Plus,
   ShoppingCart,
@@ -45,7 +43,7 @@ import {
   Pedido,
   UbicacionVehiculo,
 } from '../types/bielify';
-import { formatZoneLabel, normalizePlate } from '../utils/companion';
+import { normalizePlate } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { ContainerHoverInfo, InlineTipView, useOptionalTipKit } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
@@ -1079,8 +1077,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       title={lang === 'en' ? 'Unified vehicle dossier' : 'Ficha completa del coche'}
                       text={
                         lang === 'en'
-                          ? 'Click any row to open bay location, key tag, client WhatsApp templates, and CSV export.'
-                          : 'Pulsa cualquier coche para abrir ubicación, llave, WhatsApp al cliente y exportación CSV.'
+                          ? 'Click any row to open client contact, WhatsApp templates, and CSV export.'
+                          : 'Pulsa cualquier coche para abrir contacto del cliente, WhatsApp y exportación CSV.'
                       }
                     />
                     {!vehiclesCollapsed && vehicles.length > 1 && (
@@ -1139,14 +1137,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               </span>
                             </div>,
                             ...dayVehicles.map((v) => {
-                              const loc = resolveLoc(v.matricula);
-                              const bayLabel = formatZoneLabel(loc.ubicacion, lang);
                               return (
                                 <button
                                   key={v.matricula}
                                   type="button"
                                   onClick={() => onOpenVehicle(v.matricula)}
-                                  className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.95fr)_144px_48px] 2xl:grid-cols-[minmax(0,1.4fr)_110px_minmax(0,0.95fr)_144px_48px] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
+                                  className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.95fr)_144px_48px] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
                                 >
                                   {/* Plate + Model/Client */}
                                   <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
@@ -1160,36 +1156,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                       <div className="text-[12.5px] text-[var(--muted)] mt-0.5 truncate">
                                         {v.cliente}
                                         <span className="sm:hidden"> · {v.detail}</span>
-                                        {(bayLabel || loc.llave) && (
-                                          <span className="2xl:hidden">
-                                            {' · '}
-                                            {[bayLabel, loc.llave].filter(Boolean).join(' · ')}
-                                          </span>
-                                        )}
                                       </div>
                                     </div>
-                                  </div>
-
-                                  {/* Bay / Key (2xl+) */}
-                                  <div className="hidden 2xl:block min-w-0">
-                                    {bayLabel || loc.llave ? (
-                                      <div className="space-y-0.5">
-                                        {bayLabel && (
-                                          <div className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--ink-secondary)] truncate max-w-full">
-                                            <MapPin className="w-3 h-3 text-[var(--accent)] shrink-0" />
-                                            <span className="truncate">{bayLabel}</span>
-                                          </div>
-                                        )}
-                                        {loc.llave && (
-                                          <div className="flex items-center gap-1 font-data text-[11.5px] text-[var(--muted)] tabular">
-                                            <KeyRound className="w-3 h-3 text-[var(--faint)] shrink-0" />
-                                            <span>{loc.llave}</span>
-                                          </div>
-                                        )}
-                                      </div>
-                                    ) : (
-                                      <span className="text-[12px] text-[var(--faint)]">—</span>
-                                    )}
                                   </div>
 
                                   {/* 4-Step Progress Bar (sm+) */}
@@ -1374,10 +1342,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 </div>
               ) : (
                 openHojas.map((h) => {
-                  const loc = resolveLoc(h.matricula);
-                  const bay = formatZoneLabel(h.ubicacion || loc.ubicacion, lang);
-                  const keyTag = h.llave || loc.llave;
-                  const locStr = [bay, keyTag].filter(Boolean).join(' · ');
                   return (
                     <button
                       key={h.id}
@@ -1398,9 +1362,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
                             {h.trabajador} · {formatPanelCount(sumPanels(h.piezas), lang)}{' '}
                             {panelUnitLabel(sumPanels(h.piezas), lang)} ·{' '}
                             {lang === 'en' ? 'Due' : 'Entrega'} {formatShortDate(h.fechaEntrega, lang)}
-                            {locStr && (
-                              <span className="text-[var(--ink-secondary)]"> · {locStr}</span>
-                            )}
                           </div>
                         </div>
                       </div>

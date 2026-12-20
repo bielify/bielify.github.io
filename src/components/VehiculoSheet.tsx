@@ -11,14 +11,13 @@ import {
   Edit3,
   ExternalLink,
   FileText,
-  KeyRound,
-  MapPin,
   MessageSquare,
   Package,
   Phone,
   Plus,
   ShoppingCart,
   Smartphone,
+  User,
   Wrench,
   X,
 } from 'lucide-react';
@@ -58,7 +57,6 @@ import {
   downloadTextFile,
   formatZoneLabel,
   normalizePlate,
-  WORKSHOP_ZONES,
 } from '../utils/companion';
 import { HojaTrabajoModal } from './HojaTrabajoModal';
 import { Matricula } from './Matricula';
@@ -674,18 +672,16 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-          {/* Client, Location & Key Quick Editor */}
+          {/* Client Contact Quick Editor */}
           <form
             onSubmit={handleLocSubmit}
             className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
-                <MapPin className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <User className="w-3.5 h-3.5 text-[var(--accent)]" />
                 <span>
-                  {lang === 'en'
-                    ? 'Client, workshop bay & key'
-                    : 'Cliente, ubicación y llave'}
+                  {lang === 'en' ? 'Client contact' : 'Contacto del cliente'}
                 </span>
               </div>
               {savedUbicacion?.updatedAt && (
@@ -696,7 +692,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-              <label className="sm:col-span-7 text-[12px] font-medium text-[var(--ink-secondary)]">
+              <label className="sm:col-span-5 text-[12px] font-medium text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Client name' : 'Nombre del cliente'}
                 <input
                   type="text"
@@ -718,37 +714,6 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                 />
               </label>
 
-              <label className="sm:col-span-7 text-[12px] font-medium text-[var(--ink-secondary)]">
-                {lang === 'en' ? 'Zone / Bay' : 'Ubicación'}
-                <input
-                  type="text"
-                  list="veh-sheet-zones"
-                  value={ubicacionInput}
-                  onChange={(e) => setUbicacionInput(e.target.value)}
-                  placeholder={lang === 'en' ? 'e.g. Lift 1, Prep bay…' : 'Ej. Elevador 1, Preparación…'}
-                  className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
-                />
-                <datalist id="veh-sheet-zones">
-                  {WORKSHOP_ZONES.map((z) => (
-                    <option key={z.id} value={z[lang]} />
-                  ))}
-                </datalist>
-              </label>
-
-              <label className="sm:col-span-3 text-[12px] font-medium text-[var(--ink-secondary)]">
-                <span className="inline-flex items-center gap-1">
-                  <KeyRound className="w-3 h-3 text-[var(--muted)]" />
-                  <span>{lang === 'en' ? 'Key #' : 'Llave #'}</span>
-                </span>
-                <input
-                  type="text"
-                  value={llaveInput}
-                  onChange={(e) => setLlaveInput(e.target.value)}
-                  placeholder="#04"
-                  className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
-                />
-              </label>
-
               <div className="sm:col-span-2 flex items-end">
                 <button
                   type="submit"
@@ -762,35 +727,6 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   {lang === 'en' ? 'Save' : 'Guardar'}
                 </button>
               </div>
-            </div>
-
-            {/* 1-Row Quick Zone Preset Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              {WORKSHOP_ZONES.map((z) => {
-                const isSelected = activeZoneCanonical.toLowerCase() === z.es.toLowerCase();
-                return (
-                  <button
-                    key={z.id}
-                    type="button"
-                    onClick={() => {
-                      setUbicacionInput(z[lang]);
-                      commitUbicacion(z.es);
-                      onToast(
-                        lang === 'en'
-                          ? `${normPlate} moved to ${z.en}.`
-                          : `${normPlate} → ${z.es}.`
-                      );
-                    }}
-                    className={`px-2.5 py-1 rounded-full text-[11.5px] font-medium border transition-colors whitespace-nowrap ${
-                      isSelected
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold'
-                        : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {z[lang]}
-                  </button>
-                );
-              })}
             </div>
           </form>
 

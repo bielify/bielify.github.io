@@ -5,8 +5,6 @@ import {
   Edit3,
   File as FileIcon,
   FileText,
-  KeyRound,
-  MapPin,
   Plus,
   RotateCcw,
   Trash2,
@@ -25,7 +23,7 @@ import {
   sumPanels,
 } from '../data/seedData';
 import { ConfigTaller, HojaTrabajo, Lang, UbicacionVehiculo } from '../types/bielify';
-import { formatZoneLabel, normalizePlate } from '../utils/companion';
+import { normalizePlate } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import {
   getHojaDepartment,
@@ -272,9 +270,6 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                   {hojasDia.map((h) => {
                     const totalPiezas = sumPanels(h.piezas);
                     const totalPulidos = countCountedPolishes(h.piezas);
-                    const loc = ubicaciones[normalizePlate(h.matricula)];
-                    const bay = formatZoneLabel(h.ubicacion || loc?.ubicacion, lang);
-                    const keyTag = h.llave || loc?.llave || '';
                     const roleEntries = getHojaRoleEntries(h);
                     const hojaDept = getHojaDepartment(h);
                     return (
@@ -357,24 +352,6 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                                     </>
                                   )}
                                 </span>
-                                {bay && (
-                                  <>
-                                    <span aria-hidden="true">·</span>
-                                    <span className="inline-flex items-center gap-1 font-medium text-[var(--ink-secondary)]">
-                                      <MapPin className="w-3 h-3 text-[var(--accent)]" />
-                                      <span>{bay}</span>
-                                    </span>
-                                  </>
-                                )}
-                                {keyTag && (
-                                  <>
-                                    <span aria-hidden="true">·</span>
-                                    <span className="inline-flex items-center gap-1 font-data text-[var(--muted)] tabular">
-                                      <KeyRound className="w-3 h-3 text-[var(--faint)]" />
-                                      <span>{keyTag}</span>
-                                    </span>
-                                  </>
-                                )}
                               </div>
                             </div>
                           </div>

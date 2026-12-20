@@ -66,9 +66,9 @@ export const BIELIFY_TIPS: TipDefinition[] = [
     titleEs: 'Abre la ficha completa de cualquier coche',
     titleEn: 'Open any vehicle’s unified dossier',
     messageEs:
-      'Pulsa cualquier vehículo de la tabla para gestionar ubicación, llave, WhatsApp al cliente y exportación CSV.',
+      'Pulsa cualquier vehículo de la tabla para gestionar contacto del cliente, WhatsApp y exportación CSV.',
     messageEn:
-      'Click any vehicle row to manage bay location, key tag, 1-click client WhatsApp, and ERP CSV export.',
+      'Click any vehicle row to manage client contact, 1-click client WhatsApp, and ERP CSV export.',
     maxDisplayCount: 12,
     isEligible: ({ live }) => (live.activeVehiclesCount ?? 0) > 0,
   },

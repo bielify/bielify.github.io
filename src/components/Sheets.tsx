@@ -41,7 +41,6 @@ import {
   compressIntakePhoto,
   formatZoneLabel,
   normalizePlate,
-  WORKSHOP_ZONES,
 } from '../utils/companion';
 import { CarDiagram } from './CarDiagram';
 import { TechnicianSelect } from './TechnicianSelect';
@@ -1403,8 +1402,8 @@ export const WorkOrderSheet: React.FC<{
               </span>
               <span className="ml-2 text-[11.5px] text-[var(--muted)]">
                 {lang === 'en'
-                  ? 'Logged separately to analytics & payroll'
-                  : 'Se registra por separado en análisis y nómina'}
+                  ? 'Logged separately to technician productivity'
+                  : 'Se registra por separado en productividad por técnico'}
               </span>
             </div>
             {(onAddTechnician || onRemoveTechnician) && (
@@ -1590,37 +1589,6 @@ export const WorkOrderSheet: React.FC<{
               value={fechaEntrega}
               onChange={(e) => setFechaEntrega(e.target.value)}
               className={`${inputCls} font-data text-[13px]`}
-            />
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'Workshop location' : 'Ubicación en taller'}
-            <input
-              type="text"
-              list="wo-zones-list"
-              value={ubicacion}
-              onChange={(e) => setUbicacion(e.target.value)}
-              placeholder={
-                lang === 'en' ? 'e.g. Lift 2, Prep bay…' : 'Ej. Elevador 2, Cabina pintura…'
-              }
-              className={inputCls}
-            />
-            <datalist id="wo-zones-list">
-              {WORKSHOP_ZONES.map((z) => (
-                <option key={z.id} value={z[lang]} />
-              ))}
-            </datalist>
-          </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'Key # (optional)' : 'Nº de llave (opcional)'}
-            <input
-              type="text"
-              value={llave}
-              onChange={(e) => setLlave(e.target.value)}
-              placeholder="#04"
-              className={`${inputCls} font-data`}
             />
           </label>
         </div>

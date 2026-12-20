@@ -91,9 +91,9 @@ const TOUR_STEPS: TourStep[] = [
     titleEs: 'Área de trabajo: hojas A4 de chapa y pintura',
     titleEn: 'Work area: printable A4 bodywork sheets',
     bodyEs:
-      'Toca las zonas en el dibujo del coche (reparar, sustituir, pintar, pulir o difuminar 0,5 pieza), asigna técnico y llave, e imprime una hoja A4 limpia para cabina.',
+      'Toca las zonas en el dibujo del coche (reparar, sustituir, pintar, pulir o difuminar 0,5 pieza), asigna técnicos por rol e imprime una hoja A4 limpia para cabina.',
     bodyEn:
-      'Tap panels on the 18-zone car diagram (repair, replace, paint, polish, or 0.5 blend), assign a technician and key tag, and print a single-page A4 bay sheet.',
+      'Tap panels on the 18-zone car diagram (repair, replace, paint, polish, or 0.5 blend), assign technicians by role, and print a single-page A4 bay sheet.',
     tipEs: 'También puedes exportar el resumen del coche en CSV para tu programa de facturación.',
     tipEn: 'You can also export a clean CSV billing summary per car for your invoicing ERP.',
     icon: 'body',

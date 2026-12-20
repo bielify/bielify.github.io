@@ -58,11 +58,6 @@ export const PRO_FEATURES: PlanFeatureItem[] = [
     included: true,
   },
   {
-    labelEs: 'Cálculo automático de nómina por técnico y tipo de trabajo',
-    labelEn: 'Automatic payroll calculation by technician & work type',
-    included: true,
-  },
-  {
     labelEs: 'Exportación de resúmenes para tu gestoría (CSV)',
     labelEn: 'Summary export for your accountant (CSV)',
     included: true,
@@ -73,8 +68,8 @@ export const PRO_FEATURES: PlanFeatureItem[] = [
     included: true,
   },
   {
-    labelEs: 'Analítica avanzada por técnico, proveedor y tendencias',
-    labelEn: 'Advanced analytics by technician, supplier & trends',
+    labelEs: 'Analítica avanzada: piezas completadas por técnico y rol, proveedores y ahorro',
+    labelEn: 'Advanced analytics: completed parts per technician & role, supplier stats & savings',
     included: true,
   },
   {
@@ -104,8 +99,8 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     id: 'pro',
     nameEs: 'Pro',
     nameEn: 'Pro',
-    audienceEs: 'Taller con equipo. Nómina automática, analítica de ahorro, avisos y fotos.',
-    audienceEn: 'Shop with a team. Automatic payroll, savings analytics, notifications & photos.',
+    audienceEs: 'Taller con equipo. Productividad por técnico, estadísticas de ahorro, avisos y fotos.',
+    audienceEn: 'Shop with a team. Technician productivity, supplier savings stats, notifications & photos.',
     monthlyEur: PRO_MONTHLY_EUR,
     recommended: true,
     features: PRO_FEATURES,
@@ -164,8 +159,8 @@ export const PLAN_COMPARISON_ROWS: ComparisonRow[] = [
     featureEn: 'Analytics',
     starterEs: 'Básica: trabajo por mes',
     starterEn: 'Basic: work done per month',
-    proEs: 'Avanzada: técnico, proveedor, tendencias',
-    proEn: 'Advanced: by technician, supplier, trends',
+    proEs: 'Avanzada: piezas por técnico, proveedores y ahorro',
+    proEn: 'Advanced: parts per technician, suppliers & savings',
     starterIncluded: true,
   },
   {
@@ -176,15 +171,6 @@ export const PLAN_COMPARISON_ROWS: ComparisonRow[] = [
     proEs: 'Ilimitados',
     proEn: 'Unlimited',
     starterIncluded: true,
-  },
-  {
-    featureEs: 'Cálculo automático de nómina',
-    featureEn: 'Automatic payroll calculation',
-    starterEs: '—',
-    starterEn: '—',
-    proEs: 'Incluido',
-    proEn: 'Included',
-    starterIncluded: false,
   },
   {
     featureEs: 'Exportación de resúmenes para gestoría',

@@ -125,12 +125,12 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
     {
       num: '07',
       icon: BarChart3,
-      titleEn: 'Monthly analytics & payroll',
-      titleEs: 'Analítica mensual y nómina',
+      titleEn: 'Monthly technician productivity',
+      titleEs: 'Productividad mensual del equipo',
       descEn:
-        'See how many parts each technician completed, automatic piecework payroll, and export a summary for your accountant.',
+        'See automatically how many parts and jobs each technician completed over the month — without counting sheets by hand.',
       descEs:
-        'Ve cuántas piezas completó cada técnico, calcula su nómina por pieza y exporta el resumen para la gestoría.',
+        'Consulta al instante cuántas piezas y trabajos completó cada técnico en el mes — sin contar partes a mano.',
     },
   ];
 
@@ -229,8 +229,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                         Cupra Formentor VZ · Alejandro Ruiz
                       </div>
                       <div className="text-[12px] text-[#69707b]">
-                        +34 639 815 440 · Mutua Madrileña ·{' '}
-                        {lang === 'en' ? 'Bay: Prep · Key #04' : 'Zona: Preparación · Llave #04'}
+                        +34 639 815 440 · Mutua Madrileña
                       </div>
                     </div>
                   </div>
@@ -427,26 +426,26 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                       <div className="flex items-center justify-between gap-2 text-[12.5px]">
                         <span className="font-semibold text-[#111315]">
                           {lang === 'en'
-                            ? 'Monthly technician summary & payroll'
-                            : 'Resumen mensual por técnico y nómina'}
+                            ? 'Monthly productivity by technician'
+                            : 'Productividad mensual por técnico'}
                         </span>
                         <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#1d4ed8]">
                           <FileText className="w-3.5 h-3.5" />
-                          <span>{lang === 'en' ? 'CSV for accountant' : 'CSV gestoría'}</span>
+                          <span>{lang === 'en' ? 'CSV export' : 'Exportar CSV'}</span>
                         </span>
                       </div>
                       {[
                         {
                           tech: 'Miguel Ángel',
-                          panels:
-                            lang === 'en' ? '42.5 panels · 14 cars' : '42,5 piezas · 14 coches',
-                          eur: '1 685,00 €',
+                          role: lang === 'en' ? 'Painter · Prep' : 'Pintor · Preparador',
+                          parts: lang === 'en' ? '42.5 parts' : '42,5 piezas',
+                          cars: lang === 'en' ? '14 cars' : '14 coches',
                         },
                         {
                           tech: 'Carlos Ruiz',
-                          panels:
-                            lang === 'en' ? '36.0 panels · 11 cars' : '36,0 piezas · 11 coches',
-                          eur: '1 420,00 €',
+                          role: lang === 'en' ? 'Body repair' : 'Chapista',
+                          parts: lang === 'en' ? '36.0 parts' : '36,0 piezas',
+                          cars: lang === 'en' ? '11 cars' : '11 coches',
                         },
                       ].map((w) => (
                         <div
@@ -457,10 +456,15 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                             <div className="text-[13.5px] font-semibold text-[#111315]">
                               {w.tech}
                             </div>
-                            <div className="text-[12px] text-[#69707b]">{w.panels}</div>
+                            <div className="text-[12px] text-[#69707b]">{w.role}</div>
                           </div>
-                          <div className="font-data text-[14.5px] font-bold text-[#111315] tabular">
-                            {w.eur}
+                          <div className="text-right">
+                            <div className="font-data text-[14.5px] font-bold text-[#111315] tabular">
+                              {w.parts}
+                            </div>
+                            <div className="text-[11.5px] text-[#69707b] font-data tabular">
+                              {w.cars}
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -485,7 +489,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
         </div>
 
         {/* ============================================================
-            WORKS ALONGSIDE YOUR ACCOUNTING + STAFF PERFORMANCE & PAYROLL
+            WORKS ALONGSIDE YOUR ACCOUNTING + TEAM PRODUCTIVITY
            ============================================================ */}
         <div className="pt-14 sm:pt-16 border-t border-black/[0.06] grid grid-cols-1 md:grid-cols-2 gap-6">
           <article className="rounded-[16px] bg-white ring-1 ring-black/[0.08] p-6 sm:p-8 flex flex-col justify-between gap-5">
@@ -531,38 +535,38 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
           <article className="rounded-[16px] bg-white ring-1 ring-black/[0.08] p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#69707b]">
-                {lang === 'en' ? 'Team & payroll' : 'Equipo y nóminas'}
+                {lang === 'en' ? 'Team productivity' : 'Productividad del equipo'}
               </div>
               <h3 className="font-heading text-[23px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#111315] leading-tight">
                 {lang === 'en'
-                  ? 'Staff performance tracking & automatic payroll'
-                  : 'Control del equipo y cálculo automático de nómina'}
+                  ? 'Technician productivity & parts count'
+                  : 'Productividad del equipo y recuento de piezas'}
               </h3>
               <blockquote className="pl-3.5 border-l-2 border-[#111315] text-[15.5px] font-semibold text-[#111315] leading-snug">
                 {lang === 'en'
-                  ? '“Body and paint shops pay per piece — stop counting panels by hand at month-end.”'
-                  : '«En chapa y pintura se paga por pieza — deja de contar trabajos a mano a final de mes.»'}
+                  ? '“See each technician’s real workload and completed parts — without counting work orders by hand at month-end.”'
+                  : '«Conoce la carga real y las piezas completadas por cada técnico — sin contar órdenes a mano a final de mes.»'}
               </blockquote>
               <p className="text-[14px] text-[#525866] leading-relaxed">
                 {lang === 'en'
-                  ? 'Monthly analytics show how many parts each technician completed so you see workload and productivity without manual counting. On Pro, set rates by work type (paint, body repair, replacement) per technician and export the monthly summary directly for your accountant.'
-                  : 'La analítica mensual muestra cuántas piezas completó cada técnico para ver carga y productividad sin contar a mano. En Pro, fija tarifas por trabajo (pintar, reparar, sustituir) por técnico y exporta el resumen mensual listo para tu gestoría.'}
+                  ? 'Every finished work order counts completed parts automatically per technician and role — body repair, prep, paint, or mechanical (with 0.5 blends counted accurately). Export clean monthly CSV summaries anytime.'
+                  : 'Cada orden terminada suma automáticamente las piezas completadas por técnico y rol — chapa, preparación, pintura o mecánica (con difuminados a 0,5 exactos). Exporta resúmenes mensuales en CSV cuando quieras.'}
               </p>
             </div>
 
-            <div className="pt-4 border-t border-[#eff1f4] flex flex-wrap items-center gap-2 text-[12px]">
+            <div className="pt-4 border-t border-[#eff1f4] flex flex-wrap items-center gap-3 text-[12px]">
               {(lang === 'en'
                 ? [
-                    'Rate per work type',
-                    'Custom rates per technician',
-                    'Monthly summary',
-                    'Accountant CSV export',
+                    'Parts completed per month',
+                    'Split by role (body, prep, paint, mech)',
+                    '0.5 blend accuracy',
+                    'CSV summary export',
                   ]
                 : [
-                    'Tarifa por tipo de trabajo',
-                    'Tarifas por técnico',
-                    'Resumen mensual',
-                    'Exportación CSV gestoría',
+                    'Piezas completadas al mes',
+                    'Desglose por rol (chapa, pintura, mecánica)',
+                    'Difuminados a 0,5',
+                    'Exportación CSV',
                   ]
               ).map((item) => (
                 <span
