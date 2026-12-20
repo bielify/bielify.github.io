@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { formatEur } from '../data/seedData';
 import { useOptionalTipKit } from '../tipkit';
 
@@ -50,22 +50,12 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
       <div className="p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <div className="text-[13px] text-[var(--muted)] font-medium truncate">{etiqueta}</div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            {visiblePista && (
-              <Info
-                className="w-3.5 h-3.5 text-[var(--accent)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 shrink-0"
-                aria-hidden="true"
-              />
-            )}
-            {onClick && (
-              <span
-                aria-hidden="true"
-                className="w-6 h-6 rounded-[7px] bg-[var(--surface-subtle)] group-hover:bg-[var(--surface)] border border-transparent group-hover:border-[var(--line)] grid place-items-center text-[var(--muted)] group-hover:text-[var(--ink)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              >
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </span>
-            )}
-          </div>
+          {visiblePista && (
+            <Info
+              className="w-3.5 h-3.5 text-[var(--accent)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 shrink-0"
+              aria-hidden="true"
+            />
+          )}
         </div>
         <div
           className={`mt-2 font-data text-[22px] sm:text-[26px] font-semibold leading-none tabular whitespace-nowrap ${COLOR_CIFRA[tono]}`}
