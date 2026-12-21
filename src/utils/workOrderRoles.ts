@@ -250,7 +250,7 @@ export function parseHojaRolesFromRow(r: {
 
   const raw = (r.trabajador || '').trim();
 
-  if (Object.keys(rolesAsignados).length === 0 && raw.includes(':')) {
+  if (raw.includes(':')) {
     const segs = raw.split('|');
     let parsedAny = false;
     for (const seg of segs) {
@@ -261,14 +261,16 @@ export function parseHojaRolesFromRow(r: {
       if (!val) continue;
       const normalizedKey =
         LABEL_TO_CANONICAL_ROLE[rawRole.toLowerCase()] || slugifyRoleId(rawRole);
-      rolesAsignados[normalizedKey] = val;
-      if (normalizedKey === 'chapista') chapista = val;
-      else if (normalizedKey === 'preparador') preparador = val;
-      else if (normalizedKey === 'pintor') pintor = val;
-      else if (normalizedKey === 'pulidor') pulidor = val;
+      if (!rolesAsignados[normalizedKey]) {
+        rolesAsignados[normalizedKey] = val;
+      }
+      if (normalizedKey === 'chapista' && !chapista) chapista = val;
+      else if (normalizedKey === 'preparador' && !preparador) preparador = val;
+      else if (normalizedKey === 'pintor' && !pintor) pintor = val;
+      else if (normalizedKey === 'pulidor' && !pulidor) pulidor = val;
       parsedAny = true;
     }
-    if (!parsedAny) {
+    if (!parsedAny && Object.keys(rolesAsignados).length === 0) {
       return { trabajador: raw };
     }
   }

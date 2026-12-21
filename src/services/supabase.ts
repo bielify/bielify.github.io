@@ -23,6 +23,7 @@ import {
 } from '../utils/techniciansStore';
 import {
   encodeHojaTrabajadorForDb,
+  getHojaDepartment,
   parseHojaRolesFromRow,
 } from '../utils/workOrderRoles';
 
@@ -362,6 +363,7 @@ const OPTIONAL_COLS = [
   'pulidor',
   'telefono',
   'tipo',
+  'citas',
   'updated_at',
 ];
 
@@ -561,6 +563,19 @@ function normalizePiezaInsp(raw: any, idx: number): PiezaInspeccion {
   };
 }
 
+const VALID_HOJA_ACTIONS = new Set<AccionCarroceria>([
+  'reparar',
+  'sustituir',
+  'pintar',
+  'difuminar',
+  'pulir',
+  'mantenimiento',
+  'diagnostico',
+  'reparacion_mecanica',
+  'electricidad',
+  'frenos_neumaticos',
+]);
+
 function inspToRow(insp: Inspeccion): Record<string, any> {
   const row: Record<string, any> = {
     id: insp.id,
@@ -572,12 +587,10 @@ function inspToRow(insp: Inspeccion): Record<string, any> {
     fecha_matriculacion: insp.fechaMatriculacion || null,
     creada: insp.creada || null,
     seguro: insp.seguro || null,
+    fotos: insp.fotos && insp.fotos.length > 0 ? insp.fotos : null,
     piezas: insp.piezas || [],
     updated_at: new Date().toISOString(),
   };
-  if (insp.fotos && insp.fotos.length > 0) {
-    row.fotos = insp.fotos;
-  }
   return withWorkshopId(row);
 }
 
@@ -597,7 +610,11 @@ function rowToInsp(r: any): Inspeccion {
   try {
     const rawSeg =
       typeof r.seguro === 'string' ? JSON.parse(r.seguro) : r.seguro;
-    if (rawSeg && typeof rawSeg === 'object' && rawSeg.compania) {
+    if (
+      rawSeg &&
+      typeof rawSeg === 'object' &&
+      (rawSeg.compania || rawSeg.numeroSiniestro || rawSeg.perito)
+    ) {
       seguro = rawSeg as DatosSeguro;
     }
   } catch {
@@ -609,9 +626,12 @@ function rowToInsp(r: any): Inspeccion {
     const rawFotos =
       typeof r.fotos === 'string' ? JSON.parse(r.fotos) : r.fotos;
     if (Array.isArray(rawFotos) && rawFotos.length > 0) {
-      fotos = rawFotos.filter(
+      const valid = rawFotos.filter(
         (f: any) => f && typeof f.dataUrl === 'string' && f.dataUrl.length > 0
       );
+      if (valid.length > 0) {
+        fotos = valid;
+      }
     }
   } catch {
     fotos = undefined;
@@ -638,6 +658,10 @@ function hojaToRow(h: HojaTrabajo): Record<string, any> {
     matricula: h.matricula,
     marca: h.marca || null,
     trabajador: encodeHojaTrabajadorForDb(h),
+    chapista: h.chapista?.trim() || null,
+    preparador: h.preparador?.trim() || null,
+    pintor: h.pintor?.trim() || null,
+    pulidor: h.pulidor?.trim() || null,
     fecha_recepcion: h.fechaRecepcion || null,
     fecha_entrega: h.fechaEntrega || null,
     piezas: h.piezas || [],
@@ -649,10 +673,6 @@ function hojaToRow(h: HojaTrabajo): Record<string, any> {
     llave: h.llave || null,
     updated_at: new Date().toISOString(),
   };
-  if (h.chapista?.trim()) row.chapista = h.chapista.trim();
-  if (h.preparador?.trim()) row.preparador = h.preparador.trim();
-  if (h.pintor?.trim()) row.pintor = h.pintor.trim();
-  if (h.pulidor?.trim()) row.pulidor = h.pulidor.trim();
   return withWorkshopId(row);
 }
 
@@ -671,13 +691,8 @@ function rowToHoja(r: any): HojaTrabajo {
   const piezas: PiezaTrabajo[] = rawPiezas.map((p: any, idx: number) => ({
     id: String(p?.id || `panel_${idx}`),
     nombre: String(p?.nombre || p?.id || ''),
-    acciones: (Array.isArray(p?.acciones) ? p.acciones : []).filter(
-      (a: string) =>
-        a === 'reparar' ||
-        a === 'sustituir' ||
-        a === 'pintar' ||
-        a === 'difuminar' ||
-        a === 'pulir'
+    acciones: (Array.isArray(p?.acciones) ? p.acciones : []).filter((a: any) =>
+      VALID_HOJA_ACTIONS.has(a as AccionCarroceria)
     ) as AccionCarroceria[],
     nota: p?.nota ? String(p.nota) : undefined,
     esPersonalizada: p?.esPersonalizada === true ? true : undefined,
@@ -695,6 +710,15 @@ function rowToHoja(r: any): HojaTrabajo {
     preparador: roles.preparador,
     pintor: roles.pintor,
     pulidor: roles.pulidor,
+    rolesAsignados: roles.rolesAsignados,
+    departamento: getHojaDepartment({
+      piezas,
+      chapista: roles.chapista,
+      preparador: roles.preparador,
+      pintor: roles.pintor,
+      pulidor: roles.pulidor,
+      rolesAsignados: roles.rolesAsignados,
+    }),
     fechaRecepcion: r.fecha_recepcion || '',
     fechaEntrega: r.fecha_entrega || '',
     piezas,
@@ -957,6 +981,7 @@ export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
                 h.fecha_recepcion !== undefined ? rowToHoja(h) : h
               )
             : [];
+          const hasCitas = Array.isArray(b.citas);
           return {
             id: String(b.id),
             createdAt: b.created_at
@@ -971,6 +996,7 @@ export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
             pedidosCount: bPed.length,
             inspeccionesCount: bIns.length,
             hojasCount: bHoj.length,
+            citasIncluded: hasCitas,
             payload: {
               pedidos: bPed.map((p: any) =>
                 p.fecha_pedido !== undefined ? rowToPedido(p) : p
@@ -979,7 +1005,7 @@ export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
                 i.fecha_matriculacion !== undefined ? rowToInsp(i) : i
               ),
               hojas: bHoj,
-              citas: Array.isArray(b.citas) ? b.citas : [],
+              citas: hasCitas ? b.citas.map((c: any) => rowToCita(c)) : [],
             },
           };
         })
@@ -1225,6 +1251,7 @@ export async function createBackupCloud(
     pedidos: Pedido[];
     inspecciones: Inspeccion[];
     hojas: HojaTrabajo[];
+    citas?: CitaCalendario[];
   }
 ): Promise<void> {
   if (!canSyncCloud()) return;
@@ -1233,6 +1260,7 @@ export async function createBackupCloud(
     pedidos: data.pedidos,
     inspecciones: data.inspecciones,
     ...(tablaHojas ? { hojas: data.hojas.map(hojaToRow) } : {}),
+    ...(tablaCitas && data.citas ? { citas: data.citas.map(citaToRow) } : {}),
   });
   await withAvailableCols(T_BAK, async () => {
     const guardada = await sbFetch(`${SUPABASE_URL}/rest/v1/${T_BAK}`, {
@@ -1288,6 +1316,7 @@ export async function restoreBackupCloud(
     pedidos: Pedido[];
     inspecciones: Inspeccion[];
     hojas: HojaTrabajo[];
+    citas?: CitaCalendario[];
   }
 ): Promise<void> {
   if (!canSyncCloud()) return;
@@ -1315,11 +1344,26 @@ export async function restoreBackupCloud(
       )
     );
   }
+  const conCitas =
+    tablaCitas &&
+    Array.isArray(snap.payload.citas) &&
+    (snap.citasIncluded === true || snap.payload.citas.length > 0);
+  if (conCitas) {
+    await withAvailableCols(T_CIT, () =>
+      sbInsertMany(
+        T_CIT,
+        snap.payload.citas.map((c) => stripMissingCols(T_CIT, citaToRow(c)))
+      )
+    );
+  }
   // 3) ...y solo cuando todo eso ha ido bien se quitan las filas que no
   // estaban en la copia. Si algo falla antes, no se ha borrado nada.
   await borrarLasQueSobran(T_PED, snap.payload.pedidos.map((p) => p.id));
   await borrarLasQueSobran(T_INS, snap.payload.inspecciones.map((i) => i.id));
   if (conHojas) {
     await borrarLasQueSobran(T_HOJ, snap.payload.hojas.map((h) => h.id));
+  }
+  if (conCitas) {
+    await borrarLasQueSobran(T_CIT, snap.payload.citas.map((c) => c.id));
   }
 }

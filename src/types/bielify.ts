@@ -229,6 +229,7 @@ export interface BackupSnapshot {
   pedidosCount: number;
   inspeccionesCount: number;
   hojasCount: number;
+  citasIncluded?: boolean;
   payload: {
     pedidos: Pedido[];
     inspecciones: Inspeccion[];

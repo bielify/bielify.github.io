@@ -336,9 +336,6 @@ export function saveWorkshopConfig(config: ConfigTaller, scopeId?: string): void
   try {
     const serialized = JSON.stringify(config);
     localStorage.setItem(storageKey(scopeId), serialized);
-    if (scopeId) {
-      localStorage.setItem(STORAGE_KEY_PREFIX, serialized);
-    }
   } catch {
     // Ignore storage quota errors
   }

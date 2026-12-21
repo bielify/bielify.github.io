@@ -49,9 +49,11 @@ import {
   WorkshopTechniciansState,
 } from './utils/techniciansStore';
 import {
+  buildShopPreset,
   loadWorkshopConfig,
   saveWorkshopConfig,
 } from './utils/workshopConfig';
+import { getHojaRoleEntries } from './utils/workOrderRoles';
 import {
   canSyncCloud,
   createBackupCloud,
@@ -59,6 +61,7 @@ import {
   deleteHojaCloud,
   deleteInspeccionCloud,
   deletePedidoCloud,
+  getCurrentWorkshop,
   getStoredSession,
   hasValidSession,
   isSupabaseConfigured,
@@ -255,7 +258,7 @@ export default function App() {
   );
   const handleChangeWorkshopConfig = (next: ConfigTaller) => {
     setWorkshopConfig(next);
-    saveWorkshopConfig(next);
+    saveWorkshopConfig(next, getCurrentWorkshop()?.id);
   };
 
   const [payrollConfig, setPayrollConfig] = useState<ConfigNomina>(() =>
@@ -264,6 +267,7 @@ export default function App() {
   const [settingsCloudSynced, setSettingsCloudSynced] = useState(false);
   const [payrollSyncing, setPayrollSyncing] = useState(false);
   const payrollSaveTimerRef = useRef<number | null>(null);
+  const pendingCloudWritesRef = useRef<number>(0);
 
   const [theme] = useState<ThemeId>('stone');
   const [density] = useState<DensityMode>('comfortable');
@@ -488,8 +492,8 @@ export default function App() {
   };
 
   const syncTechsFromHoja = (hoja: HojaTrabajo) => {
-    const names = [hoja.chapista, hoja.preparador, hoja.pintor, hoja.pulidor]
-      .map((n) => (n || '').trim())
+    const names = getHojaRoleEntries(hoja)
+      .map((e) => (e.name || '').trim())
       .filter(Boolean);
     if (names.length === 0) return;
     let next = techStoreState;
@@ -525,6 +529,7 @@ export default function App() {
     setProveedores(INITIAL_PROVEEDORES);
     setPayrollConfig({ defaultRates: { ...DEFAULT_PAYROLL_RATES }, byWorker: {} });
     setTechStoreState({ added: [], removed: [] });
+    setWorkshopConfig(buildShopPreset('carroceria'));
     setSettingsCloudSynced(false);
     setPayrollSyncing(false);
     clearPayrollConfig();
@@ -548,25 +553,35 @@ export default function App() {
       surface === 'app' ? theme : 'stone'
     );
     document.documentElement.lang = lang;
+    const payload: PersistedState = {
+      seedVersion: CURRENT_SEED_VERSION,
+      inspecciones,
+      pedidos,
+      hojas,
+      citas,
+      ubicaciones,
+      theme,
+      density,
+      lang,
+      operatorName,
+      plan,
+      billingCycle,
+      account,
+    };
     try {
-      const payload: PersistedState = {
-        seedVersion: CURRENT_SEED_VERSION,
-        inspecciones,
-        pedidos,
-        hojas,
-        citas,
-        ubicaciones,
-        theme,
-        density,
-        lang,
-        operatorName,
-        plan,
-        billingCycle,
-        account,
-      };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
-      // Ignore storage quota issues
+      // Browser ~5 MB localStorage quota reached (typically from Base64 intake photos):
+      // persist latest workshop state without inline photo blobs so localStorage never freezes on stale data.
+      try {
+        const slimPayload: PersistedState = {
+          ...payload,
+          inspecciones: inspecciones.map((i) => ({ ...i, fotos: undefined })),
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slimPayload));
+      } catch {
+        // Ignore if storage is disabled completely
+      }
     }
   }, [
     inspecciones,
@@ -589,6 +604,9 @@ export default function App() {
     try {
       const remote = await loadAllWorkshopData(workshopNameHint || account.workshopName);
       if (remote.workshop) {
+        if (remote.workshop.id) {
+          setWorkshopConfig(loadWorkshopConfig(remote.workshop.id));
+        }
         if (remote.workshop.name) {
           setAccount((prev) => ({
             ...prev,
@@ -730,7 +748,12 @@ export default function App() {
 
   useEffect(() => {
     const onVis = () => {
-      if (document.visibilityState === 'visible' && canSyncCloud() && !sheet) {
+      if (
+        document.visibilityState === 'visible' &&
+        canSyncCloud() &&
+        !sheet &&
+        pendingCloudWritesRef.current === 0
+      ) {
         void syncFromCloud(true);
       }
     };
@@ -751,14 +774,19 @@ export default function App() {
 
   const runCloud = (task: Promise<void>) => {
     if (!canSyncCloud()) return;
-    task.catch((err) => {
-      console.error('[Bielify] Supabase sync failed:', err);
-      showToast(
-        lang === 'en'
-          ? 'Saved locally, but cloud sync failed.'
-          : 'Guardado en local; no se pudo sincronizar con Supabase.'
-      );
-    });
+    pendingCloudWritesRef.current += 1;
+    task
+      .catch((err) => {
+        console.error('[Bielify] Supabase sync failed:', err);
+        showToast(
+          lang === 'en'
+            ? 'Saved locally, but cloud sync failed.'
+            : 'Guardado en local; no se pudo sincronizar con Supabase.'
+        );
+      })
+      .finally(() => {
+        pendingCloudWritesRef.current = Math.max(0, pendingCloudWritesRef.current - 1);
+      });
   };
 
   const counts = useMemo(() => {
@@ -981,6 +1009,7 @@ export default function App() {
       pedidosCount: pedidos.length,
       inspeccionesCount: inspecciones.length,
       hojasCount: hojas.length,
+      citasIncluded: true,
       payload: { pedidos, inspecciones, hojas, citas, ubicaciones },
     };
     if (canSyncCloud()) {
@@ -992,7 +1021,7 @@ export default function App() {
         );
         return;
       }
-      createBackupCloud(etiqueta, { pedidos, inspecciones, hojas })
+      createBackupCloud(etiqueta, { pedidos, inspecciones, hojas, citas })
         .then(() => syncFromCloud(true))
         .then(() =>
           showToast(lang === 'en' ? 'Backup snapshot saved.' : 'Copia de seguridad guardada.')
@@ -1720,7 +1749,7 @@ export default function App() {
               onRestoreBackup={(id) => {
                 const snap = backups.find((b) => b.id === id);
                 if (!snap) return;
-                const currentSnapshot = { pedidos, inspecciones, hojas };
+                const currentSnapshot = { pedidos, inspecciones, hojas, citas };
                 if (canSyncCloud()) {
                   if (!cloudSynced) {
                     showToast(
@@ -1733,9 +1762,13 @@ export default function App() {
                   const vacia =
                     snap.payload.pedidos.length === 0 &&
                     snap.payload.inspecciones.length === 0 &&
-                    snap.payload.hojas.length === 0;
+                    snap.payload.hojas.length === 0 &&
+                    snap.payload.citas.length === 0;
                   const hayDatos =
-                    pedidos.length > 0 || inspecciones.length > 0 || hojas.length > 0;
+                    pedidos.length > 0 ||
+                    inspecciones.length > 0 ||
+                    hojas.length > 0 ||
+                    citas.length > 0;
                   if (vacia && hayDatos) {
                     showToast(
                       lang === 'en'
@@ -1765,7 +1798,9 @@ export default function App() {
                 setPedidos(snap.payload.pedidos);
                 setInspecciones(snap.payload.inspecciones);
                 setHojas(snap.payload.hojas);
-                if (snap.payload.citas.length > 0) setCitas(snap.payload.citas);
+                if (snap.citasIncluded || snap.payload.citas.length > 0) {
+                  setCitas(snap.payload.citas);
+                }
                 if (snap.payload.ubicaciones) {
                   setUbicaciones(snap.payload.ubicaciones);
                 }
