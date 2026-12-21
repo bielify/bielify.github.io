@@ -1470,10 +1470,6 @@ export default function App() {
         cloudSynced={cloudSynced}
         signedInEmail={account.email}
         onCycleTheme={cycleTheme}
-        onOpenLanding={() => {
-          setSurface('landing');
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }}
         onOpenPayment={(targetPlan) =>
           openPaymentScreen(targetPlan ?? plan, billingCycle, 'app')
         }

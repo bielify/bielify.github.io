@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   CreditCard,
-  Globe,
   LogOut,
   X,
 } from 'lucide-react';
@@ -25,7 +24,6 @@ interface SidebarProps {
   cloudSynced?: boolean;
   signedInEmail?: string;
   onCycleTheme: () => void;
-  onOpenLanding: () => void;
   onOpenPayment: (plan?: PlanId) => void;
   onSignOut?: () => void;
   mobileOpen: boolean;
@@ -43,7 +41,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   cloudSynced = false,
   signedInEmail,
   onCycleTheme,
-  onOpenLanding,
   onOpenPayment,
   onSignOut,
   mobileOpen,
@@ -237,22 +234,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               : lang === 'en'
               ? '€39/mo'
               : '39 €/mes'}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            onOpenLanding();
-            onCloseMobile();
-          }}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors"
-        >
-          <span className="flex items-center gap-2.5 min-w-0">
-            <Globe className="w-4 h-4 text-[var(--muted)] shrink-0" />
-            <span className="truncate">
-              {lang === 'en' ? 'Public landing' : 'Página principal'}
-            </span>
           </span>
         </button>
 
