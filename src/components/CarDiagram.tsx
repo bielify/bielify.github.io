@@ -15,6 +15,8 @@ interface CarDiagramProps {
   /** Papel (hoja A4 / PDF): el dibujo lleva sus propios estilos dentro, en claro,
    *  para que salga igual al convertirlo en imagen o PDF. */
   papel?: boolean;
+  /** Oculta el marco exterior cuando el dibujo ya va integrado dentro de un contenedor único. */
+  sinBorde?: boolean;
 }
 
 // Estilos del dibujo en papel (colores fijos en claro), metidos dentro del propio SVG
@@ -47,6 +49,7 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
   horizontal = false,
   anchoMax,
   papel = false,
+  sinBorde = false,
 }) => {
   const vertical = !horizontal;
 
@@ -79,7 +82,13 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
 
   return (
     <div className="space-y-3">
-      <div className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3">
+      <div
+        className={
+          sinBorde
+            ? 'w-full'
+            : 'w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3'
+        }
+      >
         <svg
           viewBox={`-4 -4 ${VW + 8} ${VH + 8}`}
           className={`car-dibujo ${papel ? 'car-papel ' : ''}block w-full h-auto mx-auto select-none ${

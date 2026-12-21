@@ -229,17 +229,25 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
           </div>
         </div>
       ) : (
-        <div
-          className={`grid gap-4 items-start ${
-            fijo ? 'grid-cols-[minmax(0,1fr)_318px]' : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_290px]'
-          }`}
-        >
-          {/* Izquierda: lista completa de piezas de carrocería con casillas (las elegidas salen marcadas) */}
-          <div className="min-w-0 space-y-1.5">
-            <div className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
-              {lang === 'en' ? 'Parts summary' : 'Resumen de piezas'}
-            </div>
-            <ul className="border border-[var(--line)] rounded-lg divide-y divide-[var(--line-soft)] overflow-hidden">
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
+            {lang === 'en' ? 'Parts summary' : 'Resumen de piezas'}
+          </div>
+          <div
+            className={`grid rounded-lg border border-[var(--line)] bg-[var(--surface)] overflow-hidden ${
+              fijo
+                ? 'grid-cols-[minmax(0,1fr)_326px]'
+                : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_300px]'
+            }`}
+          >
+            {/* Izquierda: lista completa de piezas de carrocería con casillas (las elegidas salen marcadas) */}
+            <ul
+              className={`min-w-0 divide-y divide-[var(--line-soft)] ${
+                fijo
+                  ? 'border-r border-[var(--line)]'
+                  : 'border-b sm:border-b-0 sm:border-r border-[var(--line)]'
+              }`}
+            >
               {PANELES_ORDENADOS.map((panel) => {
                 const chosen = selectedById.get(panel.id);
                 const checked = Boolean(chosen);
@@ -250,7 +258,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                 return (
                   <li
                     key={panel.id}
-                    className={`px-2.5 py-[4px] flex items-center justify-between gap-2 text-[11px] leading-tight ${
+                    className={`px-3 py-[4.5px] flex items-center justify-between gap-2 text-[11px] leading-tight ${
                       checked ? 'bg-[var(--surface-subtle)]/55' : 'bg-[var(--surface)]'
                     }`}
                   >
@@ -299,7 +307,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                 return (
                   <li
                     key={pz.id}
-                    className="px-2.5 py-[4px] flex items-center justify-between gap-2 text-[11px] leading-tight bg-[var(--surface-subtle)]/55"
+                    className="px-3 py-[4.5px] flex items-center justify-between gap-2 text-[11px] leading-tight bg-[var(--surface-subtle)]/55"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
@@ -329,17 +337,18 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                 );
               })}
             </ul>
-          </div>
 
-          {/* Derecha: esquema vertical del coche con las zonas marcadas */}
-          <div className="min-w-0 pt-[21px]">
-            <CarDiagram
-              selectedIds={hoja.piezas.map((p) => p.id)}
-              readOnly
-              anchoMax={fijo ? 'max-w-[318px]' : 'max-w-[290px]'}
-              papel={fijo}
-              lang={lang}
-            />
+            {/* Derecha: esquema vertical del coche integrado en el mismo contenedor */}
+            <div className="min-w-0 flex items-center justify-center p-3.5 bg-[var(--surface)]">
+              <CarDiagram
+                selectedIds={hoja.piezas.map((p) => p.id)}
+                readOnly
+                sinBorde
+                anchoMax={fijo ? 'max-w-[298px]' : 'max-w-[272px]'}
+                papel={fijo}
+                lang={lang}
+              />
+            </div>
           </div>
         </div>
       )}
