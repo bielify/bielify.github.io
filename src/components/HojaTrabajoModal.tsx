@@ -137,7 +137,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
   return (
     <div className="space-y-4">
       {/* Cabecera: título de la orden a la izquierda, marca BIELIFY a la derecha */}
-      <div className="flex items-baseline justify-between gap-4 pb-2 border-b-2 border-[var(--ink)]">
+      <div className="flex items-baseline justify-between gap-4">
         <div className="flex items-baseline gap-2.5 min-w-0">
           <h2 className="text-[16px] font-bold tracking-[0.04em] uppercase text-[var(--ink)]">
             {hoja.departamento === 'mecanica'

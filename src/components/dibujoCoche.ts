@@ -247,7 +247,6 @@ export const DIB = (() => {
     LADO_DECO.forEach(([k, pts, cerrado]) => adorno(id(k), v, pts, cerrado));
     rueda(v, RD);
     rueda(v, RT);
-    linea(v, [[-20, 170], [620, 170]]); // el suelo
   });
 
   Object.keys(ARRIBA).forEach((k) => forma(k, V.arriba, ARRIBA[k]));
