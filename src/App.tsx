@@ -407,6 +407,7 @@ export default function App() {
         type: 'cita';
         defaultDate?: string;
         defaultHora?: string;
+        defaultTipo?: CitaCalendario['tipo'];
         editing?: CitaCalendario | null;
         prefill?: {
           matricula?: string;
@@ -1635,8 +1636,14 @@ export default function App() {
               focusDate={calendarFocusDate}
               workshopName={account.workshopName}
               lang={lang}
-              onOpenNewCita={(defaultDate, defaultHora) =>
-                setSheet({ type: 'cita', defaultDate, defaultHora, editing: null })
+              onOpenNewCita={(defaultDate, defaultHora, defaultTipo) =>
+                setSheet({
+                  type: 'cita',
+                  defaultDate,
+                  defaultHora,
+                  defaultTipo,
+                  editing: null,
+                })
               }
               onEditCita={(cita) => setSheet({ type: 'cita', editing: cita })}
               onCreateInspectionFromCita={(cita) => {
@@ -1965,6 +1972,7 @@ export default function App() {
           lang={lang}
           defaultDate={sheet.defaultDate}
           defaultHora={sheet.defaultHora}
+          defaultTipo={sheet.defaultTipo}
           initialCita={sheet.editing}
           prefill={sheet.prefill}
           onClose={() => setSheet(null)}
@@ -1976,8 +1984,17 @@ export default function App() {
             );
             runCloud(saveCitaCloud(cita));
             setCalendarFocusDate(cita.fecha);
+            const isNote = cita.tipo === 'nota';
             showToast(
-              exists
+              isNote
+                ? exists
+                  ? lang === 'en'
+                    ? 'Calendar note updated.'
+                    : 'Nota del calendario actualizada.'
+                  : lang === 'en'
+                  ? 'Calendar note saved.'
+                  : 'Nota guardada en el calendario.'
+                : exists
                 ? lang === 'en'
                   ? `Appointment updated for ${cita.matricula}.`
                   : `Cita actualizada (${cita.matricula} · ${cita.hora}).`

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CabeceraPagina } from './CabeceraPagina';
+import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 import {
   ChevronLeft,
   ChevronRight,
@@ -8,6 +8,7 @@ import {
   MessageSquare,
   Phone,
   Plus,
+  StickyNote,
   Trash2,
 } from 'lucide-react';
 import { COPY, isoDaysAgo } from '../data/seedData';
@@ -22,7 +23,11 @@ interface CalendarioViewProps {
   focusDate?: string;
   workshopName: string;
   lang: Lang;
-  onOpenNewCita: (defaultDate?: string, defaultHora?: string) => void;
+  onOpenNewCita: (
+    defaultDate?: string,
+    defaultHora?: string,
+    defaultTipo?: CitaCalendario['tipo']
+  ) => void;
   onEditCita: (cita: CitaCalendario) => void;
   onCreateInspectionFromCita: (cita: CitaCalendario) => void;
   onOpenVehicle: (plate: string) => void;
@@ -36,6 +41,7 @@ const TIPO_LABEL: Record<CitaCalendario['tipo'], { es: string; en: string }> = {
   entrega: { es: 'Entrega', en: 'Handover' },
   carroceria: { es: 'Chapa y pintura', en: 'Bodywork' },
   mantenimiento: { es: 'Mantenimiento', en: 'Maintenance' },
+  nota: { es: 'Nota', en: 'Note' },
 };
 
 const VISTAS: { id: Vista; es: string; en: string }[] = [
@@ -71,7 +77,7 @@ const leerVista = (): Vista => {
   }
 };
 
-// ---------- Tarjeta de cita (panel del día y vista Día) ----------
+// ---------- Tarjeta de cita o nota (panel del día y vista Día) ----------
 const TarjetaCita: React.FC<{
   c: CitaCalendario;
   workshopName: string;
@@ -92,162 +98,232 @@ const TarjetaCita: React.FC<{
   onDelete,
   onCreateInspection,
   onOpenVehicle,
-}) => (
-  <div
-    onClick={() => onEdit(c)}
-    role="button"
-    tabIndex={0}
-    onKeyDown={(e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        onEdit(c);
-      }
-    }}
-    className={`transition-colors cursor-pointer ${className}`}
-  >
-    {/* 1. Header bar: time + type badge on left, subtle delete on right */}
-    <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line-soft)]">
-      <div className="flex items-center gap-2 min-w-0">
-        <span className="font-data text-[12.5px] font-bold text-[var(--ink)] tabular">
-          {c.hora}
-        </span>
-        <span className="text-[var(--faint)]">·</span>
-        <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)] whitespace-nowrap">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)] shrink-0" />
-          {TIPO_LABEL[c.tipo][lang]}
-        </span>
-      </div>
-
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete(c.id);
-        }}
-        onKeyDown={(e) => e.stopPropagation()}
-        className="p-1.5 -mr-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] shrink-0 transition-colors cursor-pointer"
-        aria-label={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
-        title={lang === 'en' ? 'Delete appointment' : 'Eliminar cita'}
-      >
-        <Trash2 className="w-3.5 h-3.5" />
-      </button>
-    </div>
-
-    {/* 2. Vehicle + Client structured identity block */}
-    {compact ? (
-      <div className="py-3 space-y-2.5">
-        <div className="space-y-1.5">
-          <Matricula valor={c.matricula} tamano="md" />
-          <div className="text-[14px] font-semibold text-[var(--ink)] leading-snug">
-            {c.marca}
-          </div>
-        </div>
-
-        {(c.cliente || c.telefono) && (
-          <div className="rounded-[8px] bg-[var(--surface-subtle)]/75 px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
-            <span
-              className="font-medium text-[var(--ink-secondary)] truncate min-w-0"
-              title={c.cliente}
-            >
-              {c.cliente || '—'}
-            </span>
-            {c.telefono && (
-              <span className="inline-flex items-center gap-1 font-data text-[var(--muted)] tabular whitespace-nowrap shrink-0">
-                <Phone className="w-3 h-3 text-[var(--faint)] shrink-0" />
-                <span>{c.telefono}</span>
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-    ) : (
-      <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <span className="shrink-0">
-            <Matricula valor={c.matricula} tamano="md" />
-          </span>
-          <div className="min-w-0">
-            <div className="text-[14.5px] font-semibold text-[var(--ink)] leading-snug truncate">
-              {c.marca}
-            </div>
-            {(c.cliente || c.telefono) && (
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12.5px] text-[var(--muted)]">
-                {c.cliente && (
-                  <span className="font-medium text-[var(--ink-secondary)]">{c.cliente}</span>
-                )}
-                {c.telefono && (
-                  <span className="inline-flex items-center gap-1 font-data tabular whitespace-nowrap">
-                    <Phone className="w-3 h-3 text-[var(--faint)] shrink-0" />
-                    <span>{c.telefono}</span>
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    )}
-
-    {/* 3. Reason & notes */}
-    <div className="py-3 border-t border-[var(--line-soft)] space-y-1">
-      <div className="text-[13px] font-medium text-[var(--ink)] leading-snug">{c.motivo}</div>
-      {c.notas && (
-        <div className="text-[12px] text-[var(--muted)] italic leading-snug">
-          “{c.notas}”
-        </div>
-      )}
-    </div>
-
-    {/* 4. Clean aligned action footer */}
+}) => {
+  const isNota = c.tipo === 'nota';
+  return (
     <div
-      className={`pt-3 border-t border-[var(--line-soft)] ${
-        compact ? 'space-y-2' : 'flex flex-wrap items-center gap-2'
-      }`}
-      onClick={(e) => e.stopPropagation()}
-      onKeyDown={(e) => e.stopPropagation()}
+      onClick={() => onEdit(c)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onEdit(c);
+        }
+      }}
+      className={`transition-colors cursor-pointer ${className}`}
     >
-      <button
-        type="button"
-        onClick={() => onCreateInspection(c)}
-        className={`inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-          compact ? 'w-full' : ''
-        }`}
-      >
-        <ClipboardCheck className="w-3.5 h-3.5" />
-        <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
-      </button>
-
-      <div className={compact ? 'grid grid-cols-2 gap-2' : 'contents'}>
-        <a
-          href={buildWhatsAppUrl(
-            c.telefono,
-            buildAppointmentWaMessage(c, workshopName, lang)
-          )}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
-          title={lang === 'en' ? 'Send WhatsApp reminder' : 'Recordatorio por WhatsApp'}
-        >
-          <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
-          <span>WhatsApp</span>
-        </a>
+      {/* 1. Header bar: time + type indicator on left, subtle delete on right */}
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line-soft)]">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-data text-[12.5px] font-bold text-[var(--ink)] tabular">
+            {c.hora || (lang === 'en' ? 'All day' : 'Todo el día')}
+          </span>
+          <span className="text-[var(--faint)]">·</span>
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-secondary)] whitespace-nowrap">
+            <span
+              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                isNota ? 'bg-[var(--sig-warn)]' : 'bg-[var(--sig-act)]'
+              }`}
+            />
+            {TIPO_LABEL[c.tipo][lang]}
+          </span>
+        </div>
 
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            onOpenVehicle(c.matricula);
+            onDelete(c.id);
           }}
-          className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
-          title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
+          onKeyDown={(e) => e.stopPropagation()}
+          className="p-1.5 -mr-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] shrink-0 transition-colors cursor-pointer"
+          aria-label={
+            isNota
+              ? lang === 'en'
+                ? 'Delete note'
+                : 'Eliminar nota'
+              : lang === 'en'
+              ? 'Delete appointment'
+              : 'Eliminar cita'
+          }
+          title={
+            isNota
+              ? lang === 'en'
+                ? 'Delete note'
+                : 'Eliminar nota'
+              : lang === 'en'
+              ? 'Delete appointment'
+              : 'Eliminar cita'
+          }
         >
-          <FileIcon className="w-3.5 h-3.5 text-[var(--accent)]" />
-          <span>{lang === 'en' ? 'Dossier' : 'Ficha'}</span>
+          <Trash2 className="w-3.5 h-3.5" />
         </button>
       </div>
+
+      {isNota ? (
+        <>
+          <div className="py-3 space-y-2.5">
+            <div className="text-[13.5px] font-medium text-[var(--ink)] leading-relaxed whitespace-pre-wrap">
+              {c.motivo}
+            </div>
+            {(c.matricula || c.marca) && (
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {c.matricula && <Matricula valor={c.matricula} tamano="sm" />}
+                {c.marca && (
+                  <span className="text-[12.5px] font-medium text-[var(--ink-secondary)] truncate">
+                    {c.marca}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+          {c.matricula && (
+            <div
+              className="pt-2.5 border-t border-[var(--line-soft)] flex flex-wrap items-center gap-2"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenVehicle(c.matricula);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
+                title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
+              >
+                <FileIcon className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>{lang === 'en' ? 'Dossier' : 'Ficha'}</span>
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {/* 2. Vehicle + Client structured identity block */}
+          {compact ? (
+            <div className="py-3 space-y-2.5">
+              <div className="space-y-1.5">
+                <Matricula valor={c.matricula} tamano="md" />
+                <div className="text-[14px] font-semibold text-[var(--ink)] leading-snug">
+                  {c.marca}
+                </div>
+              </div>
+
+              {(c.cliente || c.telefono) && (
+                <div className="rounded-[8px] bg-[var(--surface-subtle)]/75 px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
+                  <span
+                    className="font-medium text-[var(--ink-secondary)] truncate min-w-0"
+                    title={c.cliente}
+                  >
+                    {c.cliente || '—'}
+                  </span>
+                  {c.telefono && (
+                    <span className="inline-flex items-center gap-1 font-data text-[var(--muted)] tabular whitespace-nowrap shrink-0">
+                      <Phone className="w-3 h-3 text-[var(--faint)] shrink-0" />
+                      <span>{c.telefono}</span>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className="shrink-0">
+                  <Matricula valor={c.matricula} tamano="md" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[14.5px] font-semibold text-[var(--ink)] leading-snug truncate">
+                    {c.marca}
+                  </div>
+                  {(c.cliente || c.telefono) && (
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12.5px] text-[var(--muted)]">
+                      {c.cliente && (
+                        <span className="font-medium text-[var(--ink-secondary)]">
+                          {c.cliente}
+                        </span>
+                      )}
+                      {c.telefono && (
+                        <span className="inline-flex items-center gap-1 font-data tabular whitespace-nowrap">
+                          <Phone className="w-3 h-3 text-[var(--faint)] shrink-0" />
+                          <span>{c.telefono}</span>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 3. Reason & notes */}
+          <div className="py-3 border-t border-[var(--line-soft)] space-y-1">
+            <div className="text-[13px] font-medium text-[var(--ink)] leading-snug">
+              {c.motivo}
+            </div>
+            {c.notas && (
+              <div className="text-[12px] text-[var(--muted)] italic leading-snug">
+                “{c.notas}”
+              </div>
+            )}
+          </div>
+
+          {/* 4. Clean aligned action footer */}
+          <div
+            className={`pt-3 border-t border-[var(--line-soft)] ${
+              compact ? 'space-y-2' : 'flex flex-wrap items-center gap-2'
+            }`}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => onCreateInspection(c)}
+              className={`inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                compact ? 'w-full' : ''
+              }`}
+            >
+              <ClipboardCheck className="w-3.5 h-3.5" />
+              <span>{lang === 'en' ? 'Create inspection' : 'Crear inspección'}</span>
+            </button>
+
+            <div className={compact ? 'grid grid-cols-2 gap-2' : 'contents'}>
+              <a
+                href={buildWhatsAppUrl(
+                  c.telefono,
+                  buildAppointmentWaMessage(c, workshopName, lang)
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+                title={lang === 'en' ? 'Send WhatsApp reminder' : 'Recordatorio por WhatsApp'}
+              >
+                <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
+                <span>WhatsApp</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenVehicle(c.matricula);
+                }}
+                className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
+                title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
+              >
+                <FileIcon className="w-3.5 h-3.5 text-[var(--accent)]" />
+                <span>{lang === 'en' ? 'Dossier' : 'Ficha'}</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </div>
-  </div>
-);
+  );
+};
 
 export const CalendarioView: React.FC<CalendarioViewProps> = ({
   citas,
@@ -442,13 +518,23 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Cabecera común: título a la izquierda, «Nueva cita» a la derecha */}
+      {/* Cabecera común: título a la izquierda, «Nueva nota» + «Nueva cita» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.calendario}
         descripcion={
           lang === 'en'
-            ? 'Schedule vehicle drop-offs in 24-hour time. Click any appointment to edit, reschedule, or start an inspection.'
-            : 'Organiza recepciones en horario europeo (24 h). Pulsa cualquier cita para editarla, cambiar la hora o abrir una inspección.'
+            ? 'Schedule vehicle drop-offs and workshop notes in 24-hour time. Click any item to edit or start an inspection.'
+            : 'Organiza citas y notas del taller en horario europeo (24 h). Pulsa cualquier apunte para editarlo o abrir una inspección.'
+        }
+        accionesExtra={
+          <button
+            type="button"
+            onClick={() => onOpenNewCita(selectedDate, '', 'nota')}
+            className={`${claseBotonSecundario} !h-11 !px-5 cursor-pointer`}
+          >
+            <StickyNote className="w-4 h-4 text-[var(--sig-warn)] shrink-0" />
+            <span>{lang === 'en' ? 'New note' : 'Nueva nota'}</span>
+          </button>
         }
         accion={{ etiqueta: t.cta.calendario, onClick: () => onOpenNewCita(selectedDate) }}
       />
@@ -662,22 +748,47 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
                       {items.length > 0 && (
                         <div className="mt-1 space-y-0.5 overflow-hidden">
-                          {items.slice(0, 2).map((c) => (
-                            <button
-                              key={c.id}
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedDate(cell.iso);
-                                onEditCita(c);
-                              }}
-                              title={`${c.hora} · ${c.matricula} · ${c.motivo}`}
-                              className="w-full text-left px-1 py-0.5 -mx-1 rounded hover:bg-[var(--surface)] text-[11px] text-[var(--ink)] truncate leading-tight transition-colors block"
-                            >
-                              <span className="font-data text-[var(--muted)]">{c.hora}</span>{' '}
-                              <span className="font-plate font-bold">{c.matricula}</span>
-                            </button>
-                          ))}
+                          {items.slice(0, 2).map((c) => {
+                            const isNota = c.tipo === 'nota';
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedDate(cell.iso);
+                                  onEditCita(c);
+                                }}
+                                title={
+                                  isNota
+                                    ? `${c.hora ? `${c.hora} · ` : ''}${
+                                        c.matricula ? `${c.matricula} · ` : ''
+                                      }${c.motivo}`
+                                    : `${c.hora} · ${c.matricula} · ${c.motivo}`
+                                }
+                                className="w-full text-left px-1 py-0.5 -mx-1 rounded hover:bg-[var(--surface)] text-[11px] text-[var(--ink)] truncate leading-tight transition-colors flex items-center gap-1"
+                              >
+                                {isNota && (
+                                  <span
+                                    className="w-1.5 h-1.5 rounded-full bg-[var(--sig-warn)] shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                {c.hora && (
+                                  <span className="font-data text-[var(--muted)] shrink-0">
+                                    {c.hora}
+                                  </span>
+                                )}
+                                {c.matricula ? (
+                                  <span className="font-plate font-bold truncate">
+                                    {c.matricula}
+                                  </span>
+                                ) : (
+                                  <span className="font-medium truncate">{c.motivo}</span>
+                                )}
+                              </button>
+                            );
+                          })}
                           {items.length > 2 && (
                             <div className="text-[10px] text-[var(--muted)]">
                               +{items.length - 2} {lang === 'en' ? 'more' : 'más'}
@@ -733,29 +844,52 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                     </button>
 
                     <div className={`p-2 space-y-1.5 flex-1 ${items.length === 0 ? 'hidden md:block' : ''}`}>
-                      {items.map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedDate(iso);
-                            onEditCita(c);
-                          }}
-                          title={`${c.hora} · ${c.matricula} · ${c.marca} · ${c.motivo}`}
-                          className="w-full text-left rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--field-border)] hover:shadow-xs px-2.5 py-2 transition-all space-y-1"
-                        >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-data text-[12px] font-semibold text-[var(--ink)] tabular">{c.hora}</span>
-                            <span className="text-[11px] font-medium text-[var(--accent-ink)] truncate">
-                              {TIPO_LABEL[c.tipo][lang]}
-                            </span>
-                          </div>
-                          <div className="font-plate font-bold text-[14px] text-[var(--ink)] leading-none tracking-wide">
-                            {c.matricula}
-                          </div>
-                          <div className="text-[11px] text-[var(--muted)] truncate">{c.marca}</div>
-                        </button>
-                      ))}
+                      {items.map((c) => {
+                        const isNota = c.tipo === 'nota';
+                        return (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedDate(iso);
+                              onEditCita(c);
+                            }}
+                            title={
+                              isNota
+                                ? `${c.hora ? `${c.hora} · ` : ''}${
+                                    c.matricula ? `${c.matricula} · ` : ''
+                                  }${c.motivo}`
+                                : `${c.hora} · ${c.matricula} · ${c.marca} · ${c.motivo}`
+                            }
+                            className="w-full text-left rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--field-border)] hover:shadow-xs px-2.5 py-2 transition-all space-y-1"
+                          >
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                  isNota ? 'bg-[var(--sig-warn)]' : 'bg-[var(--sig-act)]'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              {c.hora && (
+                                <span className="font-data text-[12px] font-semibold text-[var(--ink)] tabular">
+                                  {c.hora}
+                                </span>
+                              )}
+                              <span className="text-[11px] font-medium text-[var(--accent-ink)] truncate">
+                                {TIPO_LABEL[c.tipo][lang]}
+                              </span>
+                            </div>
+                            {c.matricula && (
+                              <div className="font-plate font-bold text-[14px] text-[var(--ink)] leading-none tracking-wide">
+                                {c.matricula}
+                              </div>
+                            )}
+                            <div className="text-[11px] text-[var(--muted)] line-clamp-2">
+                              {isNota ? c.motivo : c.marca}
+                            </div>
+                          </button>
+                        );
+                      })}
                       {items.length === 0 && (
                         <button
                           type="button"
@@ -773,111 +907,184 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
           )}
 
           {/* ===================== DÍA ===================== */}
-          {vista === 'dia' && (
-            <div className="divide-y divide-[var(--line-soft)]">
-              {horasDia.map((h) => {
-                const hh = `${String(h).padStart(2, '0')}:00`;
-                const items = dayCitas.filter((c) => parseInt(c.hora, 10) === h);
-                const esAhora = selectedDate === todayIso && h === horaActual;
-                const etiquetaHora = (
-                  <span
-                    className={`w-12 shrink-0 font-data text-[12px] tabular ${
-                      esAhora ? 'text-[var(--accent-ink)] font-semibold' : 'text-[var(--muted)]'
-                    }`}
-                  >
-                    {hh}
-                  </span>
-                );
-                if (items.length === 0) {
-                  return (
-                    <button
-                      key={h}
-                      type="button"
-                      onClick={() => onOpenNewCita(selectedDate, hh)}
-                      className="group w-full flex items-center gap-3 sm:gap-4 px-3 sm:px-5 min-h-[48px] text-left hover:bg-[var(--surface-hover)] transition-colors"
-                    >
-                      {etiquetaHora}
-                      <span className="text-[12px] text-transparent group-hover:text-[var(--muted)] group-focus-visible:text-[var(--muted)] transition-colors">
-                        + {lang === 'en' ? `Add appointment at ${hh}` : `Añadir cita a las ${hh}`}
+          {vista === 'dia' && (() => {
+            const allDayItems = dayCitas.filter((c) => Number.isNaN(parseInt(c.hora, 10)));
+            return (
+              <div className="divide-y divide-[var(--line-soft)]">
+                {allDayItems.length > 0 && (
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 px-3 sm:px-5 py-3 bg-[var(--surface-subtle)]/40">
+                    <div className="w-12 shrink-0 pt-2">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--muted)]">
+                        {lang === 'en' ? 'Notes' : 'Notas'}
                       </span>
-                    </button>
-                  );
-                }
-                return (
-                  <div key={h} className="flex flex-col sm:flex-row gap-1 sm:gap-4 px-3 sm:px-5 py-2">
-                    <div className="pt-2 sm:pt-3">{etiquetaHora}</div>
+                    </div>
                     <div className="flex-1 min-w-0 space-y-2">
-                      {items.map((c) => (
+                      {allDayItems.map((c) => (
                         <TarjetaCita
                           key={c.id}
                           c={c}
                           {...tarjetaProps}
-                          className="rounded-[16px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.09)] px-4 py-3.5"
+                          className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_2px_10px_rgba(13,15,18,0.05)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.08)] px-4 py-3.5"
                         />
                       ))}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                )}
+
+                {horasDia.map((h) => {
+                  const hh = `${String(h).padStart(2, '0')}:00`;
+                  const items = dayCitas.filter((c) => parseInt(c.hora, 10) === h);
+                  const esAhora = selectedDate === todayIso && h === horaActual;
+                  const etiquetaHora = (
+                    <span
+                      className={`w-12 shrink-0 font-data text-[12px] tabular ${
+                        esAhora ? 'text-[var(--accent-ink)] font-semibold' : 'text-[var(--muted)]'
+                      }`}
+                    >
+                      {hh}
+                    </span>
+                  );
+                  if (items.length === 0) {
+                    return (
+                      <button
+                        key={h}
+                        type="button"
+                        onClick={() => onOpenNewCita(selectedDate, hh)}
+                        className="group w-full flex items-center gap-3 sm:gap-4 px-3 sm:px-5 min-h-[48px] text-left hover:bg-[var(--surface-hover)] transition-colors"
+                      >
+                        {etiquetaHora}
+                        <span className="text-[12px] text-transparent group-hover:text-[var(--muted)] group-focus-visible:text-[var(--muted)] transition-colors">
+                          + {lang === 'en' ? `Add appointment at ${hh}` : `Añadir cita a las ${hh}`}
+                        </span>
+                      </button>
+                    );
+                  }
+                  return (
+                    <div key={h} className="flex flex-col sm:flex-row gap-1 sm:gap-4 px-3 sm:px-5 py-2">
+                      <div className="pt-2 sm:pt-3">{etiquetaHora}</div>
+                      <div className="flex-1 min-w-0 space-y-2">
+                        {items.map((c) => (
+                          <TarjetaCita
+                            key={c.id}
+                            c={c}
+                            {...tarjetaProps}
+                            className="rounded-[16px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.09)] px-4 py-3.5"
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </section>
 
         {/* Agenda del día seleccionado: solo en «Mes» (en Semana y Día el calendario ya enseña las citas) */}
-        {vista === 'mes' && (
-          <aside className="lg:col-span-4 tarjeta group overflow-hidden">
-            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">{selectedDayLabel}</h2>
-                <p className="text-[12px] text-[var(--muted)]">
-                  {dayCitas.length}{' '}
-                  {lang === 'en'
-                    ? dayCitas.length === 1
-                      ? 'appointment'
-                      : 'appointments'
-                    : dayCitas.length === 1
-                    ? 'cita programada'
-                    : 'citas programadas'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenNewCita(selectedDate)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
-              </button>
-            </div>
+        {vista === 'mes' && (() => {
+          const citasCount = dayCitas.filter((c) => c.tipo !== 'nota').length;
+          const notasCount = dayCitas.filter((c) => c.tipo === 'nota').length;
+          const summaryParts: string[] = [];
+          if (citasCount > 0 || notasCount === 0) {
+            summaryParts.push(
+              `${citasCount} ${
+                lang === 'en'
+                  ? citasCount === 1
+                    ? 'appointment'
+                    : 'appointments'
+                  : citasCount === 1
+                  ? 'cita'
+                  : 'citas'
+              }`
+            );
+          }
+          if (notasCount > 0) {
+            summaryParts.push(
+              `${notasCount} ${
+                lang === 'en'
+                  ? notasCount === 1
+                    ? 'note'
+                    : 'notes'
+                  : notasCount === 1
+                  ? 'nota'
+                  : 'notas'
+              }`
+            );
+          }
 
-            {dayCitas.length === 0 ? (
-              <div className="px-5 py-10 text-center">
-                <p className="text-[13px] text-[var(--muted)]">
-                  {lang === 'en' ? 'No appointments on this day.' : 'Sin citas para este día.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => onOpenNewCita(selectedDate)}
-                  className="mt-3 text-[13px] font-semibold text-[var(--accent-ink)] hover:underline"
-                >
-                  + {lang === 'en' ? 'Schedule vehicle' : 'Programar vehículo'}
-                </button>
+          return (
+            <aside className="lg:col-span-4 tarjeta group overflow-hidden">
+              <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
+                    {selectedDayLabel}
+                  </h2>
+                  <p className="text-[12px] text-[var(--muted)]">
+                    {summaryParts.join(' · ')}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onOpenNewCita(selectedDate, '', 'nota')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] whitespace-nowrap cursor-pointer"
+                    title={lang === 'en' ? 'Add note on this day' : 'Añadir nota para este día'}
+                  >
+                    <StickyNote className="w-3.5 h-3.5 text-[var(--sig-warn)]" />
+                    <span>{lang === 'en' ? 'Note' : 'Nota'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenNewCita(selectedDate)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{lang === 'en' ? 'Add' : 'Cita'}</span>
+                  </button>
+                </div>
               </div>
-            ) : (
-              <div className="divide-y divide-[var(--line-soft)]">
-                {dayCitas.map((c) => (
-                  <TarjetaCita
-                    key={c.id}
-                    c={c}
-                    compact
-                    {...tarjetaProps}
-                    className="px-5 py-4 hover:bg-[var(--surface-hover)]"
-                  />
-                ))}
-              </div>
-            )}
-          </aside>
-        )}
+
+              {dayCitas.length === 0 ? (
+                <div className="px-5 py-10 text-center space-y-2.5">
+                  <p className="text-[13px] text-[var(--muted)]">
+                    {lang === 'en'
+                      ? 'No appointments or notes on this day.'
+                      : 'Sin citas ni notas para este día.'}
+                  </p>
+                  <div className="flex items-center justify-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => onOpenNewCita(selectedDate)}
+                      className="text-[13px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+                    >
+                      + {lang === 'en' ? 'Schedule vehicle' : 'Programar vehículo'}
+                    </button>
+                    <span className="text-[var(--faint)]">·</span>
+                    <button
+                      type="button"
+                      onClick={() => onOpenNewCita(selectedDate, '', 'nota')}
+                      className="text-[13px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+                    >
+                      + {lang === 'en' ? 'Add note' : 'Añadir nota'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="divide-y divide-[var(--line-soft)]">
+                  {dayCitas.map((c) => (
+                    <TarjetaCita
+                      key={c.id}
+                      c={c}
+                      compact
+                      {...tarjetaProps}
+                      className="px-5 py-4 hover:bg-[var(--surface-hover)]"
+                    />
+                  ))}
+                </div>
+              )}
+            </aside>
+          );
+        })()}
       </div>
     </div>
   );

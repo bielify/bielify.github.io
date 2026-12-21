@@ -214,7 +214,7 @@ export interface CitaCalendario {
   telefono?: string;
   motivo: string;
   notas?: string;
-  tipo: 'inspeccion' | 'entrega' | 'carroceria' | 'mantenimiento';
+  tipo: 'inspeccion' | 'entrega' | 'carroceria' | 'mantenimiento' | 'nota';
 }
 
 export interface Proveedor {

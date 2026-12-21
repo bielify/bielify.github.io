@@ -711,8 +711,8 @@ function citaToRow(c: CitaCalendario): Record<string, any> {
   return withWorkshopId({
     id: c.id,
     fecha: c.fecha,
-    hora: c.hora,
-    matricula: c.matricula,
+    hora: c.hora ?? '',
+    matricula: c.matricula ?? '',
     marca: c.marca || null,
     cliente: c.cliente || null,
     telefono: c.telefono || null,
@@ -727,16 +727,17 @@ function rowToCita(r: any): CitaCalendario {
   const tipo =
     r.tipo === 'entrega' ||
     r.tipo === 'carroceria' ||
-    r.tipo === 'mantenimiento'
+    r.tipo === 'mantenimiento' ||
+    r.tipo === 'nota'
       ? r.tipo
       : 'inspeccion';
   return {
     id: String(r.id),
     fecha: r.fecha || new Date().toISOString().slice(0, 10),
-    hora: r.hora || '09:00',
+    hora: typeof r.hora === 'string' ? r.hora : tipo === 'nota' ? '' : '09:00',
     matricula: r.matricula || '',
     marca: r.marca || '',
-    cliente: r.cliente || '—',
+    cliente: r.cliente || (tipo === 'nota' ? '' : '—'),
     telefono: r.telefono || undefined,
     motivo: r.motivo || '',
     notas: r.notas || undefined,

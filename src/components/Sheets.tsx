@@ -1942,11 +1942,12 @@ export const WorkOrderSheet: React.FC<{
   );
 };
 
-/* ==================== 4. NUEVA / EDITAR CITA ==================== */
+/* ==================== 4. NUEVA / EDITAR CITA O NOTA ==================== */
 export const AppointmentSheet: React.FC<{
   lang: Lang;
   defaultDate?: string;
   defaultHora?: string;
+  defaultTipo?: CitaCalendario['tipo'];
   initialCita?: CitaCalendario | null;
   prefill?: {
     matricula?: string;
@@ -1962,6 +1963,7 @@ export const AppointmentSheet: React.FC<{
   lang,
   defaultDate,
   defaultHora,
+  defaultTipo,
   initialCita,
   prefill,
   onClose,
@@ -1970,54 +1972,98 @@ export const AppointmentSheet: React.FC<{
   onCreateInspection,
 }) => {
   const isEditing = !!initialCita;
+  const initialMode: 'cita' | 'nota' =
+    (initialCita?.tipo ?? defaultTipo) === 'nota' ? 'nota' : 'cita';
+  const [entryMode, setEntryMode] = useState<'cita' | 'nota'>(initialMode);
   const [fecha, setFecha] = useState(initialCita?.fecha || defaultDate || isoDaysAgo(0));
-  const [hora, setHora] = useState(initialCita?.hora || defaultHora || '09:00');
+  const [hora, setHora] = useState(
+    initialCita
+      ? initialCita.hora
+      : initialMode === 'nota'
+      ? defaultHora || ''
+      : defaultHora || '09:00'
+  );
   const [matricula, setMatricula] = useState(
     initialCita?.matricula || prefill?.matricula || ''
   );
   const [marca, setMarca] = useState(initialCita?.marca || prefill?.marca || '');
-  const [cliente, setCliente] = useState(initialCita?.cliente || prefill?.cliente || '');
+  const [cliente, setCliente] = useState(
+    initialCita?.cliente && initialCita.cliente !== '—'
+      ? initialCita.cliente
+      : prefill?.cliente || ''
+  );
   const [telefono, setTelefono] = useState(
     initialCita?.telefono || prefill?.telefono || ''
   );
-  const [tipo, setTipo] = useState<CitaCalendario['tipo']>(
-    initialCita?.tipo || 'inspeccion'
+  const [tipo, setTipo] = useState<Exclude<CitaCalendario['tipo'], 'nota'>>(
+    initialCita?.tipo && initialCita.tipo !== 'nota'
+      ? initialCita.tipo
+      : defaultTipo && defaultTipo !== 'nota'
+      ? defaultTipo
+      : 'inspeccion'
   );
   const [motivo, setMotivo] = useState(initialCita?.motivo || '');
   const [notas, setNotas] = useState(initialCita?.notas || '');
 
   useEffect(() => {
     if (initialCita) {
+      const m = initialCita.tipo === 'nota' ? 'nota' : 'cita';
+      setEntryMode(m);
       setFecha(initialCita.fecha);
       setHora(initialCita.hora);
       setMatricula(initialCita.matricula);
       setMarca(initialCita.marca);
-      setCliente(initialCita.cliente);
+      setCliente(initialCita.cliente === '—' ? '' : initialCita.cliente);
       setTelefono(initialCita.telefono || '');
-      setTipo(initialCita.tipo);
+      if (initialCita.tipo !== 'nota') setTipo(initialCita.tipo);
       setMotivo(initialCita.motivo);
       setNotas(initialCita.notas || '');
     }
   }, [initialCita]);
 
-  const timeSlots = getEuropeanTimeSlots(hora);
+  const isNota = entryMode === 'nota';
+  const timeSlots = getEuropeanTimeSlots(hora || undefined);
 
-  const buildCurrentCita = (): CitaCalendario => ({
-    id: initialCita?.id || `cita_${Date.now()}`,
-    fecha,
-    hora,
-    matricula: normalizePlate(matricula),
-    marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
-    cliente: cliente.trim() || '—',
-    telefono: telefono.trim() || undefined,
-    tipo,
-    motivo: motivo.trim(),
-    notas: notas.trim() || undefined,
-  });
+  const switchMode = (next: 'cita' | 'nota') => {
+    setEntryMode(next);
+    if (next === 'cita' && !hora) {
+      setHora(defaultHora || '09:00');
+    }
+  };
+
+  const buildCurrentCita = (): CitaCalendario => {
+    if (isNota) {
+      return {
+        id: initialCita?.id || `nota_${Date.now()}`,
+        fecha,
+        hora: hora.trim(),
+        matricula: matricula.trim() ? normalizePlate(matricula) : '',
+        marca: marca.trim(),
+        cliente: cliente.trim(),
+        telefono: telefono.trim() || undefined,
+        tipo: 'nota',
+        motivo: motivo.trim(),
+        notas: notas.trim() || undefined,
+      };
+    }
+    return {
+      id: initialCita?.id || `cita_${Date.now()}`,
+      fecha,
+      hora: hora || '09:00',
+      matricula: normalizePlate(matricula),
+      marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
+      cliente: cliente.trim() || '—',
+      telefono: telefono.trim() || undefined,
+      tipo,
+      motivo: motivo.trim(),
+      notas: notas.trim() || undefined,
+    };
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!matricula.trim() || !motivo.trim()) return;
+    if (!motivo.trim()) return;
+    if (!isNota && !matricula.trim()) return;
     onSubmit(buildCurrentCita());
     onClose();
   };
@@ -2025,7 +2071,15 @@ export const AppointmentSheet: React.FC<{
   return (
     <SheetFrame
       title={
-        isEditing
+        isNota
+          ? isEditing
+            ? lang === 'en'
+              ? 'Edit note'
+              : 'Editar nota'
+            : lang === 'en'
+            ? 'New calendar note'
+            : 'Nueva nota de calendario'
+          : isEditing
           ? lang === 'en'
             ? 'Edit appointment'
             : 'Editar cita'
@@ -2034,7 +2088,11 @@ export const AppointmentSheet: React.FC<{
           : 'Nueva cita de taller'
       }
       subtitle={
-        isEditing
+        isNota
+          ? lang === 'en'
+            ? 'Jot down a reminder for this date — linked to a car or any general shop task.'
+            : 'Apunta un recordatorio para esta fecha — sobre un coche o cualquier asunto del taller.'
+          : isEditing
           ? lang === 'en'
             ? 'Update time, date, requested repair, or client details.'
             : 'Modifica la fecha, hora (24 h), reparación solicitada o datos del cliente.'
@@ -2045,7 +2103,41 @@ export const AppointmentSheet: React.FC<{
       onClose={onClose}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        {isEditing && onCreateInspection && (
+        {/* Selector Cita / Nota */}
+        <div
+          className="grid grid-cols-2 p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+          role="tablist"
+          aria-label={lang === 'en' ? 'Entry type' : 'Tipo de apunte'}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isNota}
+            onClick={() => switchMode('cita')}
+            className={`py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+              !isNota
+                ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+            }`}
+          >
+            {lang === 'en' ? 'Appointment' : 'Cita de coche'}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isNota}
+            onClick={() => switchMode('nota')}
+            className={`py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+              isNota
+                ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
+                : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+            }`}
+          >
+            {lang === 'en' ? 'Note / Reminder' : 'Nota / Recordatorio'}
+          </button>
+        </div>
+
+        {isEditing && !isNota && onCreateInspection && (
           <div className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-[var(--ink)]">
@@ -2080,13 +2172,25 @@ export const AppointmentSheet: React.FC<{
             />
           </label>
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'Time (24h)' : 'Hora (24 h)'} *
+            {isNota
+              ? lang === 'en'
+                ? 'Time (optional)'
+                : 'Hora (opcional)'
+              : lang === 'en'
+              ? 'Time (24h)'
+              : 'Hora (24 h)'}
+            {!isNota ? ' *' : ''}
             <select
-              required
+              required={!isNota}
               value={hora}
               onChange={(e) => setHora(e.target.value)}
               className={`${inputCls} font-data text-[14px] tabular`}
             >
+              {isNota && (
+                <option value="">
+                  {lang === 'en' ? 'All day (no time)' : 'Todo el día (sin hora)'}
+                </option>
+              )}
               {timeSlots.map((slot) => (
                 <option key={slot} value={slot}>
                   {slot}
@@ -2096,105 +2200,160 @@ export const AppointmentSheet: React.FC<{
           </label>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'License plate' : 'Matrícula'} *
-            <input
-              type="text"
-              required
-              value={matricula}
-              onChange={(e) => setMatricula(e.target.value)}
-              placeholder="1234 ABC"
-              className={`${inputCls} font-plate uppercase text-[15px]`}
-            />
-          </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
-            <input
-              type="text"
-              value={marca}
-              onChange={(e) => setMarca(e.target.value)}
-              placeholder="Peugeot 3008"
-              className={inputCls}
-            />
-          </label>
-        </div>
+        {isNota ? (
+          <>
+            <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+              {lang === 'en' ? 'Note' : 'Nota'} *
+              <textarea
+                rows={4}
+                required
+                autoFocus
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+                placeholder={
+                  lang === 'en'
+                    ? 'e.g. Call paint supplier, follow up with Mapfre adjuster, pick up invoice…'
+                    : 'Ej. Llamar al proveedor de pintura, confirmar cita con perito, recoger factura…'
+                }
+                className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+              />
+            </label>
 
-        <div className="grid grid-cols-2 gap-4">
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'Client' : 'Cliente'}
-            <input
-              type="text"
-              value={cliente}
-              onChange={(e) => setCliente(e.target.value)}
-              placeholder={lang === 'en' ? 'Client name' : 'Nombre del cliente'}
-              className={inputCls}
-            />
-          </label>
-          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
-            {lang === 'en' ? 'Phone (optional)' : 'Teléfono (opcional)'}
-            <input
-              type="tel"
-              value={telefono}
-              onChange={(e) => setTelefono(e.target.value)}
-              placeholder="+34 600 000 000"
-              className={`${inputCls} font-data text-[13px]`}
-            />
-          </label>
-        </div>
+            <div className="pt-1 space-y-2.5">
+              <div className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'Related vehicle (optional)'
+                  : 'Coche relacionado (opcional)'}
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                  {lang === 'en' ? 'License plate' : 'Matrícula'}
+                  <input
+                    type="text"
+                    value={matricula}
+                    onChange={(e) => setMatricula(e.target.value)}
+                    placeholder="1234 ABC"
+                    className={`${inputCls} font-plate uppercase text-[15px]`}
+                  />
+                </label>
+                <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                  {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
+                  <input
+                    type="text"
+                    value={marca}
+                    onChange={(e) => setMarca(e.target.value)}
+                    placeholder="Peugeot 3008"
+                    className={inputCls}
+                  />
+                </label>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-4">
+              <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                {lang === 'en' ? 'License plate' : 'Matrícula'} *
+                <input
+                  type="text"
+                  required
+                  value={matricula}
+                  onChange={(e) => setMatricula(e.target.value)}
+                  placeholder="1234 ABC"
+                  className={`${inputCls} font-plate uppercase text-[15px]`}
+                />
+              </label>
+              <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
+                <input
+                  type="text"
+                  value={marca}
+                  onChange={(e) => setMarca(e.target.value)}
+                  placeholder="Peugeot 3008"
+                  className={inputCls}
+                />
+              </label>
+            </div>
 
-        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
-          {lang === 'en' ? 'Category' : 'Tipo de cita'}
-          <select
-            value={tipo}
-            onChange={(e) => setTipo(e.target.value as CitaCalendario['tipo'])}
-            className={inputCls}
-          >
-            <option value="inspeccion">
-              {lang === 'en' ? 'Inspection' : 'Inspección'}
-            </option>
-            <option value="carroceria">
-              {lang === 'en' ? 'Bodywork' : 'Chapa y pintura'}
-            </option>
-            <option value="mantenimiento">
-              {lang === 'en' ? 'Maintenance' : 'Mantenimiento'}
-            </option>
-            <option value="entrega">
-              {lang === 'en' ? 'Handover' : 'Entrega'}
-            </option>
-          </select>
-        </label>
+            <div className="grid grid-cols-2 gap-4">
+              <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                {lang === 'en' ? 'Client' : 'Cliente'}
+                <input
+                  type="text"
+                  value={cliente}
+                  onChange={(e) => setCliente(e.target.value)}
+                  placeholder={lang === 'en' ? 'Client name' : 'Nombre del cliente'}
+                  className={inputCls}
+                />
+              </label>
+              <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                {lang === 'en' ? 'Phone (optional)' : 'Teléfono (opcional)'}
+                <input
+                  type="tel"
+                  value={telefono}
+                  onChange={(e) => setTelefono(e.target.value)}
+                  placeholder="+34 600 000 000"
+                  className={`${inputCls} font-data text-[13px]`}
+                />
+              </label>
+            </div>
 
-        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
-          {lang === 'en' ? 'Service reason' : 'Motivo de la cita'} *
-          <input
-            type="text"
-            required
-            value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
-            placeholder={
-              lang === 'en'
-                ? 'e.g. Front brake inspection and estimate'
-                : 'Ej. Peritación golpe lateral y presupuesto'
-            }
-            className={inputCls}
-          />
-        </label>
+            <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+              {lang === 'en' ? 'Category' : 'Tipo de cita'}
+              <select
+                value={tipo}
+                onChange={(e) =>
+                  setTipo(e.target.value as Exclude<CitaCalendario['tipo'], 'nota'>)
+                }
+                className={inputCls}
+              >
+                <option value="inspeccion">
+                  {lang === 'en' ? 'Inspection' : 'Inspección'}
+                </option>
+                <option value="carroceria">
+                  {lang === 'en' ? 'Bodywork' : 'Chapa y pintura'}
+                </option>
+                <option value="mantenimiento">
+                  {lang === 'en' ? 'Maintenance' : 'Mantenimiento'}
+                </option>
+                <option value="entrega">
+                  {lang === 'en' ? 'Handover' : 'Entrega'}
+                </option>
+              </select>
+            </label>
 
-        <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
-          {lang === 'en' ? 'Extra notes (optional)' : 'Notas adicionales (opcional)'}
-          <textarea
-            rows={3}
-            value={notas}
-            onChange={(e) => setNotas(e.target.value)}
-            placeholder={
-              lang === 'en'
-                ? 'Client requests, insurer adjuster details, pickup deadline…'
-                : 'Avisos del cliente, cita con perito, hora límite de entrega…'
-            }
-            className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
-          />
-        </label>
+            <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+              {lang === 'en' ? 'Service reason' : 'Motivo de la cita'} *
+              <input
+                type="text"
+                required
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+                placeholder={
+                  lang === 'en'
+                    ? 'e.g. Front brake inspection and estimate'
+                    : 'Ej. Peritación golpe lateral y presupuesto'
+                }
+                className={inputCls}
+              />
+            </label>
+
+            <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
+              {lang === 'en' ? 'Extra notes (optional)' : 'Notas adicionales (opcional)'}
+              <textarea
+                rows={3}
+                value={notas}
+                onChange={(e) => setNotas(e.target.value)}
+                placeholder={
+                  lang === 'en'
+                    ? 'Client requests, insurer adjuster details, pickup deadline…'
+                    : 'Avisos del cliente, cita con perito, hora límite de entrega…'
+                }
+                className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+              />
+            </label>
+          </>
+        )}
 
         <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between gap-2">
           <div>
@@ -2224,7 +2383,15 @@ export const AppointmentSheet: React.FC<{
               type="submit"
               className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
             >
-              {isEditing
+              {isNota
+                ? isEditing
+                  ? lang === 'en'
+                    ? 'Save note'
+                    : 'Guardar nota'
+                  : lang === 'en'
+                  ? 'Add note'
+                  : 'Guardar nota'
+                : isEditing
                 ? lang === 'en'
                   ? 'Save changes'
                   : 'Guardar cambios'

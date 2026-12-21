@@ -1272,34 +1272,63 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   {lang === 'en' ? 'No upcoming appointments.' : 'Sin citas próximas.'}
                 </div>
               ) : (
-                upcomingCitas.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => onEditCita(c)}
-                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-center gap-3"
-                  >
-                    <span className="w-[96px] shrink-0 self-center">
-                      <Matricula valor={c.matricula} tamano="sm" />
-                    </span>
-                    <div className="shrink-0 w-12 self-center">
-                      <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular leading-5">
-                        {c.hora}
+                upcomingCitas.map((c) => {
+                  const isNote = c.tipo === 'nota';
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => onEditCita(c)}
+                      className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-center gap-3"
+                    >
+                      <span className="w-[96px] shrink-0 self-center">
+                        {c.matricula ? (
+                          <Matricula valor={c.matricula} tamano="sm" />
+                        ) : (
+                          <span className="status-led-pill !text-[12.5px] font-semibold text-[var(--ink)]">
+                            <span
+                              className="status-led-dot bg-[var(--sig-warn)]"
+                              aria-hidden="true"
+                            />
+                            <span>{lang === 'en' ? 'Note' : 'Nota'}</span>
+                          </span>
+                        )}
+                      </span>
+                      <div className="shrink-0 w-12 self-center">
+                        <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular leading-5">
+                          {c.hora || '—'}
+                        </div>
+                        <div className="text-[11px] text-[var(--faint)]">
+                          {formatShortDate(c.fecha, lang)}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-[var(--faint)]">
-                        {formatShortDate(c.fecha, lang)}
+                      <div className="min-w-0 flex-1">
+                        {isNote && !c.marca ? (
+                          <div className="text-[13px] font-medium text-[var(--ink)] line-clamp-2 leading-snug">
+                            {c.motivo}
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              {isNote && (
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full bg-[var(--sig-warn)] shrink-0"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <div className="text-[13px] font-semibold text-[var(--ink)] truncate leading-5">
+                                {c.marca}
+                              </div>
+                            </div>
+                            <div className="text-[12px] text-[var(--muted)] line-clamp-2 mt-0.5">
+                              {c.motivo}
+                            </div>
+                          </>
+                        )}
                       </div>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-[13px] font-semibold text-[var(--ink)] truncate leading-5">
-                        {c.marca}
-                      </div>
-                      <div className="text-[12px] text-[var(--muted)] line-clamp-2 mt-0.5">
-                        {c.motivo}
-                      </div>
-                    </div>
-                  </button>
-                ))
+                    </button>
+                  );
+                })
               )}
             </div>
           </section>
