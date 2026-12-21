@@ -1,8 +1,9 @@
 import React, { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Download, FileText, Loader2, Printer, X } from 'lucide-react';
+import { Check, Download, FileText, Loader2, Printer, X } from 'lucide-react';
 import {
   actionShort,
+  BODY_PANELS,
   countCountedPolishes,
   formatPanelCount,
   isBlendOnly,
@@ -29,6 +30,34 @@ const A4_ALTO = 1123;
 
 const CLAVE_VISTA = 'bielify_hoja_vista';
 type Vista = 'hoja' | 'documento';
+
+// Orden estándar de las 18 zonas de carrocería (emparejadas por lado para lectura rápida en taller)
+const ORDEN_LISTA_PIEZAS: string[] = [
+  'capo',
+  'techo',
+  'porton',
+  'paragolpes-del',
+  'paragolpes-tras',
+  'aleta-del-der',
+  'aleta-del-izq',
+  'puerta-del-der',
+  'puerta-del-izq',
+  'puerta-tras-der',
+  'puerta-tras-izq',
+  'aleta-tras-der',
+  'aleta-tras-izq',
+  'estribo-der',
+  'estribo-izq',
+  'retrovisor-der',
+  'retrovisor-izq',
+  'bajos',
+];
+
+const PANELES_ORDENADOS = ORDEN_LISTA_PIEZAS.map((id) =>
+  BODY_PANELS.find((p) => p.id === id)
+).filter((p): p is (typeof BODY_PANELS)[number] => Boolean(p));
+
+const IDS_ESTANDAR = new Set(ORDEN_LISTA_PIEZAS);
 
 // «1234ABC» → «1234 ABC» (en la hoja la matrícula va como texto, sin placa)
 const formatoMatricula = (valor: string) => {
@@ -95,157 +124,276 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
   const totalPiezas = sumPanels(hoja.piezas);
   const totalPulidos = countCountedPolishes(hoja.piezas);
   const hasHalfPanel = hoja.piezas.some((p) => isMirrorPanel(p) || isBlendOnly(p));
+  const roleEntries = getHojaRoleEntries(hoja);
+
+  const selectedById = new Map(hoja.piezas.map((pz) => [pz.id, pz]));
+  const extraParts = hoja.piezas.filter((pz) => !IDS_ESTANDAR.has(pz.id) || pz.esPersonalizada);
+  const isPureMechanical =
+    hoja.departamento === 'mecanica' &&
+    !hoja.piezas.some((pz) => IDS_ESTANDAR.has(pz.id));
+
+  const partNotes = hoja.piezas.filter((pz) => pz.nota && pz.nota.trim().length > 0);
 
   return (
     <div className="space-y-4">
-      <div className="text-[10px] font-semibold tracking-[0.08em] uppercase text-[var(--faint)]">
-        Bielify · {lang === 'en' ? 'Work order' : 'Hoja de trabajo'}
+      {/* Cabecera: título de la orden a la izquierda, marca BIELIFY a la derecha */}
+      <div className="flex items-baseline justify-between gap-4 pb-2 border-b-2 border-[var(--ink)]">
+        <div className="flex items-baseline gap-2.5 min-w-0">
+          <h2 className="text-[16px] font-bold tracking-[0.04em] uppercase text-[var(--ink)]">
+            {hoja.departamento === 'mecanica'
+              ? lang === 'en'
+                ? 'Mechanical work order'
+                : 'Hoja de trabajo · Mecánica'
+              : lang === 'en'
+              ? 'Work order'
+              : 'Hoja de trabajo'}
+          </h2>
+        </div>
+        <span className="font-logo text-[20px] font-extrabold tracking-[-0.015em] text-[var(--ink)] uppercase shrink-0">
+          BIELIFY
+        </span>
       </div>
 
-      {/* Arriba: datos e indicaciones a la izquierda, dibujo a la derecha.
-          En la página A4 (fijo) siempre en dos columnas, también si se genera desde el móvil. */}
-      <div
-        className={`grid gap-4 items-start ${
-          fijo ? 'grid-cols-[minmax(0,1fr)_245px]' : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_245px]'
+      {/* 1. BLOQUE SUPERIOR A ANCHO COMPLETO: vehículo, matrícula, fechas y técnicos */}
+      <dl
+        className={`hoja-ficha grid border border-[var(--line)] rounded-lg overflow-hidden ${
+          fijo ? 'grid-cols-4' : 'grid-cols-2 sm:grid-cols-4'
         }`}
       >
-        <div className="space-y-3 min-w-0">
-          <dl className="hoja-ficha grid grid-cols-2 border border-[var(--line)] rounded-lg overflow-hidden">
-            <div className="col-span-2">
-              <dt>{lang === 'en' ? 'Vehicle' : 'Vehículo'}</dt>
-              <dd className="truncate">{hoja.marca || '—'}</dd>
-            </div>
-            <div>
-              <dt>{lang === 'en' ? 'Plate' : 'Matrícula'}</dt>
-              <dd className="font-plate text-[16px] font-bold whitespace-nowrap">
-                {formatoMatricula(hoja.matricula)}
-              </dd>
-            </div>
-            <div>
-              <dt>{lang === 'en' ? 'Received' : 'Recepción'}</dt>
-              <dd className="font-data">{fechaHoja(hoja.fechaRecepcion)}</dd>
-            </div>
-            <div>
-              <dt>{lang === 'en' ? 'Delivery' : 'Entrega'}</dt>
-              <dd className="font-data">{fechaHoja(hoja.fechaEntrega)}</dd>
-            </div>
-            {(() => {
-              const roleEntries = getHojaRoleEntries(hoja);
-              if (roleEntries.length > 0) {
-                return (
-                  <>
-                    {roleEntries.map((entry) => (
-                      <div key={entry.role}>
-                        <dt>{roleLabel(entry.role, lang)}</dt>
-                        <dd className="truncate">{entry.name}</dd>
-                      </div>
-                    ))}
-                  </>
-                );
-              }
-              return (
-                <div>
-                  <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
-                  <dd className="truncate">{hoja.trabajador || '—'}</dd>
-                </div>
-              );
-            })()}
-          </dl>
-
-          {hoja.notas && (
-            <div className="text-[13px] leading-snug text-[var(--ink-secondary)]">
-              <div className="text-[10px] font-semibold tracking-[0.06em] uppercase text-[var(--muted)] mb-0.5">
-                {lang === 'en' ? 'Notes' : 'Indicaciones'}
+        <div className={fijo ? 'col-span-2' : 'col-span-2'}>
+          <dt>{lang === 'en' ? 'Vehicle' : 'Vehículo'}</dt>
+          <dd className="truncate">{hoja.marca || '—'}</dd>
+        </div>
+        <div className={fijo ? 'col-span-2' : 'col-span-2'}>
+          <dt>{lang === 'en' ? 'License plate' : 'Matrícula'}</dt>
+          <dd className="font-plate text-[16px] font-bold whitespace-nowrap">
+            {formatoMatricula(hoja.matricula)}
+          </dd>
+        </div>
+        <div className={fijo ? 'col-span-2' : 'col-span-1 sm:col-span-2'}>
+          <dt>{lang === 'en' ? 'Receive date' : 'Fecha de recepción'}</dt>
+          <dd className="font-data">{fechaHoja(hoja.fechaRecepcion)}</dd>
+        </div>
+        <div className={fijo ? 'col-span-2' : 'col-span-1 sm:col-span-2'}>
+          <dt>{lang === 'en' ? 'Delivery date' : 'Fecha de entrega'}</dt>
+          <dd className="font-data">{fechaHoja(hoja.fechaEntrega)}</dd>
+        </div>
+        {roleEntries.length > 0 ? (
+          roleEntries.map((entry, idx) => {
+            const spanClass =
+              roleEntries.length === 1
+                ? 'col-span-2 sm:col-span-4'
+                : roleEntries.length === 2
+                ? 'col-span-1 sm:col-span-2'
+                : roleEntries.length === 3 && idx === 2
+                ? 'col-span-2 sm:col-span-2'
+                : 'col-span-1';
+            return (
+              <div key={entry.role} className={fijo ? (roleEntries.length === 1 ? 'col-span-4' : roleEntries.length === 2 ? 'col-span-2' : roleEntries.length === 3 && idx === 2 ? 'col-span-2' : 'col-span-1') : spanClass}>
+                <dt>{roleLabel(entry.role, lang)}</dt>
+                <dd className="truncate">{entry.name}</dd>
               </div>
-              {hoja.notas}
+            );
+          })
+        ) : (
+          <div className={fijo ? 'col-span-4' : 'col-span-2 sm:col-span-4'}>
+            <dt>{lang === 'en' ? 'Technician' : 'Técnico'}</dt>
+            <dd className="truncate">{hoja.trabajador || '—'}</dd>
+          </div>
+        )}
+      </dl>
+
+      {/* 2. BLOQUE CENTRAL: lista de piezas marcadas a la izquierda + esquema vertical del coche a la derecha */}
+      {isPureMechanical ? (
+        <div className="space-y-2">
+          <div className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
+            {lang === 'en' ? 'Mechanical jobs & parts' : 'Trabajos de mecánica y piezas'}
+          </div>
+          <div className="border border-[var(--line)] rounded-lg divide-y divide-[var(--line-soft)] overflow-hidden">
+            {hoja.piezas.map((pz) => (
+              <div key={pz.id} className="px-3 py-2 flex items-center justify-between gap-3 text-[12.5px]">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className="w-4 h-4 rounded-[3px] border border-[var(--ink)] bg-[var(--ink)] text-white inline-flex items-center justify-center shrink-0"
+                    aria-hidden="true"
+                  >
+                    <Check className="w-3 h-3" strokeWidth={3} />
+                  </span>
+                  <span className="font-semibold text-[var(--ink)] truncate">{pz.nombre}</span>
+                </div>
+                <span className="font-data text-[11px] font-semibold text-[var(--accent-ink)] whitespace-nowrap shrink-0">
+                  {pz.acciones.map((a) => actionShort(a, lang)).join(' · ')}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`grid gap-4 items-start ${
+            fijo ? 'grid-cols-[minmax(0,1fr)_318px]' : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_290px]'
+          }`}
+        >
+          {/* Izquierda: lista completa de piezas de carrocería con casillas (las elegidas salen marcadas) */}
+          <div className="min-w-0 space-y-1.5">
+            <div className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
+              {lang === 'en' ? 'Parts summary' : 'Resumen de piezas'}
             </div>
+            <ul className="border border-[var(--line)] rounded-lg divide-y divide-[var(--line-soft)] overflow-hidden">
+              {PANELES_ORDENADOS.map((panel) => {
+                const chosen = selectedById.get(panel.id);
+                const checked = Boolean(chosen);
+                const half = chosen ? isMirrorPanel(chosen) || isBlendOnly(chosen) : false;
+                const uncountedPolish = chosen
+                  ? chosen.acciones.includes('pulir') && !isPolishCounted(chosen)
+                  : false;
+                return (
+                  <li
+                    key={panel.id}
+                    className={`px-2.5 py-[4px] flex items-center justify-between gap-2 text-[11px] leading-tight ${
+                      checked ? 'bg-[var(--surface-subtle)]/55' : 'bg-[var(--surface)]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`w-[14px] h-[14px] rounded-[3px] border inline-flex items-center justify-center shrink-0 ${
+                          checked
+                            ? 'border-[var(--ink)] bg-[var(--ink)] text-white'
+                            : 'border-[var(--field-border)] bg-[var(--surface)]'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {checked && <Check className="w-2.5 h-2.5" strokeWidth={3.2} />}
+                      </span>
+                      <span
+                        className={`truncate uppercase tracking-[0.015em] ${
+                          checked ? 'font-bold text-[var(--ink)]' : 'font-medium text-[var(--muted)]'
+                        }`}
+                      >
+                        {lang === 'en' ? panel.labelEn : panel.labelEs}
+                      </span>
+                    </div>
+                    {chosen && (
+                      <span className="font-data text-[10.5px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0">
+                        {chosen.acciones.map((a) => actionShort(a, lang)).join(' · ')}
+                        {half && (
+                          <span className="ml-1 font-normal text-[var(--muted)]">
+                            ({formatPanelCount(0.5, lang)})
+                          </span>
+                        )}
+                        {uncountedPolish && (
+                          <span className="ml-1 font-normal text-[var(--muted)]">
+                            ({lang === 'en' ? 'n/c' : 'no cont.'})
+                          </span>
+                        )}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+
+              {/* Piezas o trabajos personalizados añadidos por escrito */}
+              {extraParts.map((pz) => {
+                const half = isMirrorPanel(pz) || isBlendOnly(pz);
+                const uncountedPolish = pz.acciones.includes('pulir') && !isPolishCounted(pz);
+                return (
+                  <li
+                    key={pz.id}
+                    className="px-2.5 py-[4px] flex items-center justify-between gap-2 text-[11px] leading-tight bg-[var(--surface-subtle)]/55"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="w-[14px] h-[14px] rounded-[3px] border border-[var(--ink)] bg-[var(--ink)] text-white inline-flex items-center justify-center shrink-0"
+                        aria-hidden="true"
+                      >
+                        <Check className="w-2.5 h-2.5" strokeWidth={3.2} />
+                      </span>
+                      <span className="truncate uppercase tracking-[0.015em] font-bold text-[var(--ink)]">
+                        {pz.nombre}
+                      </span>
+                    </div>
+                    <span className="font-data text-[10.5px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0">
+                      {pz.acciones.map((a) => actionShort(a, lang)).join(' · ')}
+                      {half && (
+                        <span className="ml-1 font-normal text-[var(--muted)]">
+                          ({formatPanelCount(0.5, lang)})
+                        </span>
+                      )}
+                      {uncountedPolish && (
+                        <span className="ml-1 font-normal text-[var(--muted)]">
+                          ({lang === 'en' ? 'n/c' : 'no cont.'})
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Derecha: esquema vertical del coche con las zonas marcadas */}
+          <div className="min-w-0 pt-[21px]">
+            <CarDiagram
+              selectedIds={hoja.piezas.map((p) => p.id)}
+              readOnly
+              anchoMax={fijo ? 'max-w-[318px]' : 'max-w-[290px]'}
+              papel={fijo}
+              lang={lang}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* 3. TOTAL DE PIEZAS */}
+      <div className="px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)]/55 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <div className="flex flex-wrap items-baseline gap-2 font-semibold text-[var(--ink)]">
+          <span className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
+            {lang === 'en' ? 'Total parts:' : 'Total piezas:'}
+          </span>
+          <span className="font-data text-[15px] font-bold">
+            {formatPanelCount(totalPiezas, lang)} {panelUnitLabel(totalPiezas, lang)}
+          </span>
+          {totalPulidos > 0 && (
+            <span className="font-data text-[13px] font-semibold text-[var(--ink-secondary)]">
+              + {totalPulidos} {polishUnitLabel(totalPulidos, lang)}{' '}
+              <span className="font-sans font-normal text-[11.5px] text-[var(--muted)]">
+                ({lang === 'en' ? 'separate' : 'aparte'})
+              </span>
+            </span>
           )}
         </div>
-
-        <CarDiagram
-          selectedIds={hoja.piezas.map((p) => p.id)}
-          readOnly
-          anchoMax="max-w-[245px]"
-          papel={fijo}
-          lang={lang}
-        />
+        {hasHalfPanel && (
+          <span className="text-[11px] font-medium text-[var(--muted)]">
+            {lang === 'en'
+              ? 'Mirrors & blend = 0.5 panel'
+              : 'Retrovisores y difuminado = 0,5 pieza'}
+          </span>
+        )}
       </div>
 
-      {/* Operaciones por pieza, numeradas como en el dibujo */}
-      <div>
-        <h4 className="text-[14px] font-semibold text-[var(--ink)] mb-2">
-          {lang === 'en' ? 'Operations per part' : 'Operaciones por pieza'}
-        </h4>
-        <table
-          className={`hoja-tabla ${
-            hoja.piezas.length >= 16
-              ? 'hoja-tabla--densa'
-              : ''
-          } w-full text-left border-collapse border-t border-[var(--line)]`}
-        >
-          <tbody className="divide-y divide-[var(--line-soft)] text-[13.5px]">
-            {hoja.piezas.map((pz, i) => {
-              const half = isMirrorPanel(pz) || isBlendOnly(pz);
-              const uncountedPolish = pz.acciones.includes('pulir') && !isPolishCounted(pz);
-              return (
-                <tr key={pz.id}>
-                  <td className="py-2.5 pr-3 w-8 font-data font-semibold text-[var(--muted)]">{i + 1}.</td>
-                  <td className="py-2.5 pr-3 font-medium text-[var(--ink)]">
-                    {pz.nombre}
-                    {pz.esPersonalizada && (
-                      <span className="ml-1.5 text-[10.5px] font-normal text-[var(--muted)]">
-                        ({lang === 'en' ? 'extra' : 'extra'})
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-2.5 px-3 font-data text-[12px] font-semibold text-[var(--accent-ink)] whitespace-nowrap">
-                    {pz.acciones.map((a) => actionShort(a, lang)).join(' · ')}
-                    {half && (
-                      <span className="ml-1.5 font-normal text-[11px] text-[var(--muted)]">
-                        ({formatPanelCount(0.5, lang)})
-                      </span>
-                    )}
-                    {uncountedPolish && (
-                      <span className="ml-1.5 font-normal text-[11px] text-[var(--muted)]">
-                        ({lang === 'en' ? 'not counted' : 'no contado'})
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-2.5 pl-4 text-[var(--muted)]">{pz.nota || '—'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-          <tfoot>
-            <tr className="border-t-2 border-[var(--ink)] text-[13px]">
-              <td colSpan={4} className="pt-2 font-semibold text-[var(--ink)]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span>
-                    Total: <span className="font-data">{formatPanelCount(totalPiezas, lang)}</span>{' '}
-                    {panelUnitLabel(totalPiezas, lang)}
-                    {totalPulidos > 0 && (
-                      <>
-                        {' + '}
-                        <span className="font-data">{totalPulidos}</span>{' '}
-                        {polishUnitLabel(totalPulidos, lang)}{' '}
-                        <span className="font-normal text-[11.5px] text-[var(--muted)]">
-                          ({lang === 'en' ? 'separate' : 'aparte'})
-                        </span>
-                      </>
-                    )}
-                  </span>
-                  {hasHalfPanel && (
-                    <span className="text-[11px] font-normal text-[var(--muted)]">
-                      {lang === 'en'
-                        ? 'Mirrors & blend = 0.5 panel'
-                        : 'Retrovisores y difuminado = 0,5 pieza'}
-                    </span>
-                  )}
-                </div>
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+      {/* 4. NOTAS / INDICACIONES AL FINAL DE TODO */}
+      <div className="rounded-lg border border-[var(--line)] p-3.5 min-h-[88px] space-y-2">
+        <div className="text-[10.5px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
+          {lang === 'en' ? 'Notes' : 'Notas / Indicaciones'}
+        </div>
+        {hoja.notas ? (
+          <p className="text-[13px] leading-relaxed text-[var(--ink)] whitespace-pre-wrap">
+            {hoja.notas}
+          </p>
+        ) : partNotes.length === 0 ? (
+          <p className="text-[12px] text-[var(--faint)]">
+            {lang === 'en' ? 'No additional notes.' : 'Sin indicaciones adicionales.'}
+          </p>
+        ) : null}
+        {partNotes.length > 0 && (
+          <ul className="space-y-1 pt-1 border-t border-[var(--line-soft)] text-[12px] text-[var(--ink-secondary)]">
+            {partNotes.map((pz) => (
+              <li key={pz.id}>
+                <span className="font-semibold text-[var(--ink)]">{pz.nombre}:</span> {pz.nota}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
