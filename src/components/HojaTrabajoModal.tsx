@@ -156,7 +156,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
 
       {/* 1. BLOQUE SUPERIOR A ANCHO COMPLETO: vehículo, matrícula, fechas y técnicos */}
       <dl
-        className={`hoja-ficha grid border border-[var(--line)] rounded-lg overflow-hidden ${
+        className={`hoja-ficha grid border border-[var(--line)] rounded-[16px] overflow-hidden ${
           fijo ? 'grid-cols-4' : 'grid-cols-2 sm:grid-cols-4'
         }`}
       >
@@ -209,9 +209,9 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
           <div className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
             {lang === 'en' ? 'Mechanical jobs & parts' : 'Trabajos de mecánica y piezas'}
           </div>
-          <div className="border border-[var(--line)] rounded-lg divide-y divide-[var(--line-soft)] overflow-hidden">
+          <div className="border border-[var(--line)] rounded-[16px] divide-y divide-[var(--line-soft)] overflow-hidden">
             {hoja.piezas.map((pz) => (
-              <div key={pz.id} className="px-3 py-2 flex items-center justify-between gap-3 text-[12.5px]">
+              <div key={pz.id} className="px-4 py-2.5 flex items-center justify-between gap-3 text-[12.5px]">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className="w-4 h-4 rounded-[3px] border border-[var(--ink)] bg-[var(--ink)] text-white inline-flex items-center justify-center shrink-0"
@@ -234,7 +234,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
             {lang === 'en' ? 'Parts summary' : 'Resumen de piezas'}
           </div>
           <div
-            className={`grid rounded-lg border border-[var(--line)] bg-[var(--surface)] overflow-hidden ${
+            className={`grid rounded-[16px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden ${
               fijo
                 ? 'grid-cols-[minmax(0,1fr)_326px]'
                 : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_300px]'
@@ -258,11 +258,11 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                 return (
                   <li
                     key={panel.id}
-                    className={`px-3 py-[4.5px] flex items-center justify-between gap-2 text-[11px] leading-tight ${
+                    className={`px-4 py-[5px] first:pt-2.5 last:pb-2.5 flex items-center justify-between gap-2 text-[11px] leading-tight ${
                       checked ? 'bg-[var(--surface-subtle)]/55' : 'bg-[var(--surface)]'
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <span
                         className={`w-[14px] h-[14px] rounded-[3px] border inline-flex items-center justify-center shrink-0 ${
                           checked
@@ -307,9 +307,9 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                 return (
                   <li
                     key={pz.id}
-                    className="px-3 py-[4.5px] flex items-center justify-between gap-2 text-[11px] leading-tight bg-[var(--surface-subtle)]/55"
+                    className="px-4 py-[5px] last:pb-2.5 flex items-center justify-between gap-2 text-[11px] leading-tight bg-[var(--surface-subtle)]/55"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <span
                         className="w-[14px] h-[14px] rounded-[3px] border border-[var(--ink)] bg-[var(--ink)] text-white inline-flex items-center justify-center shrink-0"
                         aria-hidden="true"
@@ -339,12 +339,12 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
             </ul>
 
             {/* Derecha: esquema vertical del coche integrado en el mismo contenedor */}
-            <div className="min-w-0 flex items-center justify-center p-3.5 bg-[var(--surface)]">
+            <div className="min-w-0 flex items-center justify-center p-5 bg-[var(--surface)]">
               <CarDiagram
                 selectedIds={hoja.piezas.map((p) => p.id)}
                 readOnly
                 sinBorde
-                anchoMax={fijo ? 'max-w-[298px]' : 'max-w-[272px]'}
+                anchoMax={fijo ? 'max-w-[288px]' : 'max-w-[264px]'}
                 papel={fijo}
                 lang={lang}
               />
@@ -354,7 +354,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
       )}
 
       {/* 3. TOTAL DE PIEZAS */}
-      <div className="px-3.5 py-2.5 rounded-lg border border-[var(--line)] bg-[var(--surface-subtle)]/55 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+      <div className="px-4 py-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface-subtle)]/55 flex flex-wrap items-center justify-between gap-2 text-[13px]">
         <div className="flex flex-wrap items-baseline gap-2 font-semibold text-[var(--ink)]">
           <span className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
             {lang === 'en' ? 'Total parts:' : 'Total piezas:'}
@@ -381,7 +381,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
       </div>
 
       {/* 4. NOTAS / INDICACIONES AL FINAL DE TODO */}
-      <div className="rounded-lg border border-[var(--line)] p-3.5 min-h-[88px] space-y-2">
+      <div className="rounded-[16px] border border-[var(--line)] p-4 min-h-[88px] space-y-2">
         <div className="text-[10.5px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
           {lang === 'en' ? 'Notes' : 'Notas / Indicaciones'}
         </div>

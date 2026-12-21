@@ -626,7 +626,7 @@
 @layer components {
   .hoja-ficha > div {
     min-width: 0;
-    padding: 6px 10px;
+    padding: 10px 16px;
     border-bottom: 1px solid var(--line);
     border-right: 1px solid var(--line);
     margin: 0 -1px -1px 0;
