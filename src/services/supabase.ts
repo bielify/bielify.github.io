@@ -992,10 +992,12 @@ export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
                   minute: '2-digit',
                 })
               : '',
+            createdAtIso: b.created_at ? String(b.created_at) : undefined,
             etiqueta: b.etiqueta || 'Copia automática',
             pedidosCount: bPed.length,
             inspeccionesCount: bIns.length,
             hojasCount: bHoj.length,
+            citasCount: hasCitas ? b.citas.length : 0,
             citasIncluded: hasCitas,
             payload: {
               pedidos: bPed.map((p: any) =>
@@ -1252,13 +1254,21 @@ export async function createBackupCloud(
     inspecciones: Inspeccion[];
     hojas: HojaTrabajo[];
     citas?: CitaCalendario[];
-  }
+  },
+  options?: { omitPhotos?: boolean }
 ): Promise<void> {
   if (!canSyncCloud()) return;
+  const storedInspecciones = options?.omitPhotos
+    ? data.inspecciones.map((i) => ({
+        ...i,
+        fotos: undefined,
+        ...(i.fotos && i.fotos.length > 0 ? { fotosOmitted: true } : {}),
+      }))
+    : data.inspecciones;
   const body = withWorkshopId<Record<string, any>>({
     etiqueta: etiqueta || 'manual',
     pedidos: data.pedidos,
-    inspecciones: data.inspecciones,
+    inspecciones: storedInspecciones,
     ...(tablaHojas ? { hojas: data.hojas.map(hojaToRow) } : {}),
     ...(tablaCitas && data.citas ? { citas: data.citas.map(citaToRow) } : {}),
   });
@@ -1322,6 +1332,19 @@ export async function restoreBackupCloud(
   if (!canSyncCloud()) return;
   // 1) Copia de lo que hay ahora. Si no se puede guardar, no se sigue.
   await createBackupCloud('antes de restaurar', currentData);
+  const currentPhotosById = new Map(
+    currentData.inspecciones.map((i) => [i.id, i.fotos])
+  );
+  const restoredInspecciones = snap.payload.inspecciones.map((i) => {
+    if (
+      (i as any).fotosOmitted === true &&
+      (!i.fotos || i.fotos.length === 0) &&
+      currentPhotosById.get(i.id)?.length
+    ) {
+      return { ...i, fotos: currentPhotosById.get(i.id) };
+    }
+    return i;
+  });
   // 2) Se escriben (o actualizan) las filas de la copia...
   await withAvailableCols(T_PED, () =>
     sbInsertMany(
@@ -1332,7 +1355,7 @@ export async function restoreBackupCloud(
   await withAvailableCols(T_INS, () =>
     sbInsertMany(
       T_INS,
-      snap.payload.inspecciones.map((i) => stripMissingCols(T_INS, inspToRow(i)))
+      restoredInspecciones.map((i) => stripMissingCols(T_INS, inspToRow(i)))
     )
   );
   const conHojas = tablaHojas && Array.isArray(snap.payload.hojas);
@@ -1359,7 +1382,7 @@ export async function restoreBackupCloud(
   // 3) ...y solo cuando todo eso ha ido bien se quitan las filas que no
   // estaban en la copia. Si algo falla antes, no se ha borrado nada.
   await borrarLasQueSobran(T_PED, snap.payload.pedidos.map((p) => p.id));
-  await borrarLasQueSobran(T_INS, snap.payload.inspecciones.map((i) => i.id));
+  await borrarLasQueSobran(T_INS, restoredInspecciones.map((i) => i.id));
   if (conHojas) {
     await borrarLasQueSobran(T_HOJ, snap.payload.hojas.map((h) => h.id));
   }

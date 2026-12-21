@@ -1,6 +1,18 @@
 import React, { useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
-import { LogOut, Plus, RotateCcw, Sliders, Users, X } from 'lucide-react';
+import {
+  Check,
+  Database,
+  Download,
+  LogOut,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Sliders,
+  Upload,
+  Users,
+  X,
+} from 'lucide-react';
 import { COPY } from '../data/seedData';
 import {
   AccionCarroceria,
@@ -36,6 +48,8 @@ interface AjustesViewProps {
   backups: BackupSnapshot[];
   onCreateBackup: () => void;
   onRestoreBackup: (id: string) => void;
+  onExportBackupJson?: () => void;
+  onImportBackupJson?: (rawJson: string, fileName: string) => void;
   onResetDemo?: () => void;
   cloudSynced?: boolean;
   sesionIniciada?: boolean;
@@ -60,8 +74,15 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   onRemoveTechnician,
   workshopConfig,
   onChangeWorkshopConfig,
+  backups = [],
+  onCreateBackup,
+  onRestoreBackup,
+  onExportBackupJson,
+  onImportBackupJson,
+  cloudSynced = false,
   sesionIniciada = false,
   signedInEmail,
+  onSyncNow,
   onSignOut,
   showHints = true,
   onChangeShowHints,
@@ -75,6 +96,14 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
   const [nameInput, setNameInput] = useState(operatorName);
   const [newTechInput, setNewTechInput] = useState('');
   const [newRoleInput, setNewRoleInput] = useState('');
+  const [showAllBackups, setShowAllBackups] = useState(false);
+  const [confirmRestoreId, setConfirmRestoreId] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<{
+    rawJson: string;
+    fileName: string;
+    summary: string;
+  } | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
   const [localWorkshopConfig, setLocalWorkshopConfig] = useState<ConfigTaller>(() =>
     loadWorkshopConfig()
   );
@@ -138,14 +167,58 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
     setNewTechInput('');
   };
 
+  const handleBackupFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !onImportBackupJson) return;
+    setImportError(null);
+    try {
+      const rawJson = await file.text();
+      const parsed = JSON.parse(rawJson);
+      const src = parsed?.payload && typeof parsed.payload === 'object' ? parsed.payload : parsed;
+      if (
+        !src ||
+        typeof src !== 'object' ||
+        (!Array.isArray(src.inspecciones) &&
+          !Array.isArray(src.pedidos) &&
+          !Array.isArray(src.hojas))
+      ) {
+        setImportError(
+          lang === 'en'
+            ? 'Invalid backup file. Choose a Bielify .json backup.'
+            : 'Archivo no válido. Elige una copia .json descargada de Bielify.'
+        );
+        return;
+      }
+      const nIns = Array.isArray(src.inspecciones) ? src.inspecciones.length : 0;
+      const nPed = Array.isArray(src.pedidos) ? src.pedidos.length : 0;
+      const nHoj = Array.isArray(src.hojas) ? src.hojas.length : 0;
+      const nCit = Array.isArray(src.citas) ? src.citas.length : 0;
+      const summary =
+        lang === 'en'
+          ? `${nIns} insp · ${nPed} ord · ${nHoj} work orders · ${nCit} cal`
+          : `${nIns} insp · ${nPed} ped · ${nHoj} hojas · ${nCit} citas`;
+      setPendingImport({ rawJson, fileName: file.name, summary });
+    } catch {
+      setImportError(
+        lang === 'en'
+          ? 'Could not read JSON file. Check that the file is not corrupted.'
+          : 'No se pudo leer el archivo JSON. Comprueba que no esté dañado.'
+      );
+    }
+  };
+
+  const visibleBackups = showAllBackups ? backups : backups.slice(0, 5);
+  const hiddenBackupsCount = Math.max(0, backups.length - 5);
+
   return (
     <div className="space-y-6 animate-fade-in">
       <CabeceraPagina
         titulo={t.nav.ajustes}
         descripcion={
           lang === 'en'
-            ? 'Operator name, workshop team, application language, and interface hints.'
-            : 'Nombre del operario, equipo del taller, idioma y consejos de ayuda.'
+            ? 'Operator name, workshop team, language, interface hints, and workshop backups.'
+            : 'Nombre del operario, equipo del taller, idioma, consejos y copias de seguridad.'
         }
       />
 
@@ -349,14 +422,26 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                   (lang === 'en' ? 'Signed in to your workshop.' : 'Sesión activa en tu taller.')}
               </div>
             </div>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--st-late-bg)] hover:text-[var(--st-late)] text-[12px] font-medium text-[var(--muted)] cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Sign out' : 'Cerrar sesión'}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {onSyncNow && (
+                <button
+                  type="button"
+                  onClick={onSyncNow}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Sync now' : 'Sincronizar'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--st-late-bg)] hover:text-[var(--st-late)] text-[12px] font-medium text-[var(--muted)] cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Sign out' : 'Cerrar sesión'}</span>
+              </button>
+            </div>
           </div>
         )}
       </section>
@@ -594,6 +679,233 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             })}
           </div>
         </div>
+      </section>
+
+      {/* Per-Workshop Backups, Restore & Offline JSON Export/Import */}
+      <section className="tarjeta overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--line-soft)] flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1 max-w-xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
+                <Database className="w-4 h-4 text-[var(--muted)]" />
+                <span>
+                  {lang === 'en' ? 'Workshop backups' : 'Copias de seguridad'}
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[11.5px] font-medium text-[var(--ink-secondary)]">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    sesionIniciada && cloudSynced
+                      ? 'bg-[var(--sig-ok)]'
+                      : sesionIniciada
+                      ? 'bg-[var(--sig-warn)]'
+                      : 'bg-[var(--sig-act)]'
+                  }`}
+                />
+                <span>
+                  {sesionIniciada
+                    ? lang === 'en'
+                      ? 'Auto daily backup (last 30)'
+                      : 'Copia diaria automática (últimas 30)'
+                    : lang === 'en'
+                    ? 'Local browser snapshots'
+                    : 'Copias en este navegador'}
+                </span>
+              </span>
+            </div>
+            <p className="text-[12px] text-[var(--muted)]">
+              {lang === 'en'
+                ? 'Isolated per workshop. Restoring a point automatically saves a “before restoring” safety snapshot first. Download a .json file anytime as an offline copy.'
+                : 'Aisladas por taller. Al restaurar un punto se guarda antes una copia automática «antes de restaurar» por seguridad. Descarga un archivo .json cuando quieras como copia offline.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {onExportBackupJson && (
+              <button
+                type="button"
+                onClick={onExportBackupJson}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Download JSON' : 'Descargar JSON'}</span>
+              </button>
+            )}
+            {onImportBackupJson && (
+              <label className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Import JSON' : 'Importar JSON'}</span>
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleBackupFileSelect}
+                  className="sr-only"
+                />
+              </label>
+            )}
+            <button
+              type="button"
+              onClick={onCreateBackup}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12.5px] font-semibold hover:bg-[var(--brand-hover)] transition-colors cursor-pointer"
+            >
+              <Database className="w-3.5 h-3.5" />
+              <span>{lang === 'en' ? 'Create backup' : 'Crear copia'}</span>
+            </button>
+          </div>
+        </div>
+
+        {importError && (
+          <div className="px-5 py-3 bg-[var(--st-late-bg)] text-[var(--st-late-ink)] text-[12.5px] flex items-center justify-between gap-3">
+            <span>{importError}</span>
+            <button
+              type="button"
+              onClick={() => setImportError(null)}
+              className="p-1 rounded-full hover:bg-black/5 cursor-pointer"
+              aria-label={lang === 'en' ? 'Dismiss' : 'Cerrar'}
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
+        {pendingImport && onImportBackupJson && (
+          <div className="px-5 py-3.5 bg-[var(--surface-subtle)] border-b border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-[13px] font-semibold text-[var(--ink)]">
+                {lang === 'en'
+                  ? `Restore workshop from "${pendingImport.fileName}"?`
+                  : `¿Restaurar el taller desde «${pendingImport.fileName}»?`}
+              </div>
+              <div className="text-[12px] text-[var(--muted)]">
+                {pendingImport.summary} ·{' '}
+                {lang === 'en'
+                  ? 'A “before restoring” snapshot of current data will be saved first.'
+                  : 'Se guardará primero una copia «antes de restaurar» con los datos actuales.'}
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingImport(null)}
+                className="h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] cursor-pointer"
+              >
+                {lang === 'en' ? 'Cancel' : 'Cancelar'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const item = pendingImport;
+                  setPendingImport(null);
+                  onImportBackupJson(item.rawJson, item.fileName);
+                }}
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Restore file' : 'Restaurar archivo'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {backups.length === 0 ? (
+          <div className="px-5 py-6 text-[13px] text-[var(--muted)]">
+            {sesionIniciada
+              ? lang === 'en'
+                ? 'No snapshots recorded yet. An automatic daily snapshot is created once your workshop has data, or click “Create backup” above.'
+                : 'Aún no hay copias registradas. Se crea una copia diaria automática en cuanto el taller tiene datos, o pulsa «Crear copia» arriba.'
+              : lang === 'en'
+              ? 'No snapshots created in this browser session yet. Click “Create backup” or “Download JSON” above.'
+              : 'Todavía no hay copias en esta sesión. Pulsa «Crear copia» o «Descargar JSON» arriba.'}
+          </div>
+        ) : (
+          <>
+            <div className="divide-y divide-[var(--line-soft)]">
+              {visibleBackups.map((b) => {
+                const isConfirming = confirmRestoreId === b.id;
+                const citasCount = b.citasCount ?? b.payload.citas.length;
+                return (
+                  <div
+                    key={b.id}
+                    className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 hover:bg-[var(--surface-hover)] transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[13.5px] font-medium text-[var(--ink)]">
+                          {b.etiqueta}
+                        </span>
+                        {b.etiqueta.startsWith('Auto ·') && (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[11px] font-medium text-[var(--muted)]">
+                            {lang === 'en' ? 'Auto' : 'Automática'}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[12px] text-[var(--muted)] font-data mt-0.5">
+                        {b.createdAt ? `${b.createdAt} · ` : ''}
+                        {b.inspeccionesCount} insp · {b.pedidosCount}{' '}
+                        {lang === 'en' ? 'ord' : 'ped'} · {b.hojasCount}{' '}
+                        {lang === 'en' ? 'work orders' : 'hojas'}
+                        {b.citasIncluded || citasCount > 0
+                          ? ` · ${citasCount} ${lang === 'en' ? 'cal' : 'citas'}`
+                          : ''}
+                      </div>
+                    </div>
+
+                    {isConfirming ? (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmRestoreId(null)}
+                          className="h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] cursor-pointer"
+                        >
+                          {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmRestoreId(null);
+                            onRestoreBackup(b.id);
+                          }}
+                          className="inline-flex items-center gap-1 h-8 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          <span>
+                            {lang === 'en' ? 'Confirm restore' : 'Confirmar'}
+                          </span>
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmRestoreId(b.id)}
+                        className="h-8 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                      >
+                        {lang === 'en' ? 'Restore' : 'Restaurar'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {backups.length > 5 && (
+              <div className="px-5 py-2.5 border-t border-[var(--line-soft)] bg-[var(--surface-subtle)]/50 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllBackups((prev) => !prev)}
+                  className="text-[12.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  {showAllBackups
+                    ? lang === 'en'
+                      ? 'Show fewer backups'
+                      : 'Mostrar menos copias'
+                    : lang === 'en'
+                    ? `Show all ${backups.length} (${hiddenBackupsCount} more)`
+                    : `Mostrar las ${backups.length} (${hiddenBackupsCount} más)`}
+                </button>
+              </div>
+            )}
+          </>
+        )}
       </section>
     </div>
   );

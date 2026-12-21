@@ -225,10 +225,12 @@ export interface Proveedor {
 export interface BackupSnapshot {
   id: string;
   createdAt: string;
+  createdAtIso?: string;
   etiqueta: string;
   pedidosCount: number;
   inspeccionesCount: number;
   hojasCount: number;
+  citasCount?: number;
   citasIncluded?: boolean;
   payload: {
     pedidos: Pedido[];

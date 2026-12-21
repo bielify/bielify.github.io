@@ -35,8 +35,10 @@ import {
   clearPayrollConfig,
   ConfigNomina,
   DEFAULT_PAYROLL_RATES,
+  hasPayrollConfigData,
   isDefaultPayrollConfig,
   loadPayrollConfig,
+  sanitizePayrollConfig,
   savePayrollConfig,
 } from './data/payroll';
 import {
@@ -45,6 +47,7 @@ import {
   getActiveWorkshopTechnicians,
   loadWorkshopTechniciansState,
   removeTechnicianFromState,
+  sanitizeTechniciansState,
   saveWorkshopTechniciansState,
   WorkshopTechniciansState,
 } from './utils/techniciansStore';
@@ -101,7 +104,7 @@ import {
   UbicacionVehiculo,
   WorkshopAccount,
 } from './types/bielify';
-import { normalizePlate } from './utils/companion';
+import { downloadTextFile, normalizePlate } from './utils/companion';
 
 const STORAGE_KEY =
   import.meta.env.VITE_BIELIFY_DEMO === '1'
@@ -268,6 +271,7 @@ export default function App() {
   const [payrollSyncing, setPayrollSyncing] = useState(false);
   const payrollSaveTimerRef = useRef<number | null>(null);
   const pendingCloudWritesRef = useRef<number>(0);
+  const autoBackupInFlightRef = useRef<string | null>(null);
 
   const [theme] = useState<ThemeId>('stone');
   const [density] = useState<DensityMode>('comfortable');
@@ -688,6 +692,94 @@ export default function App() {
       }
 
       setCloudSynced(true);
+
+      // Silent automatic daily per-workshop snapshot (at most 1 per workshop per day, keeping last 30)
+      const wsScope = remote.workshop?.id || 'default';
+      const todayIso = isoDaysAgo(0);
+      const autoKey = `bielify_auto_bk_day_v1:${wsScope}`;
+      const inFlightKey = `${wsScope}:${todayIso}`;
+      const remoteCitasList = remote.citas ?? [];
+      const hasWorkshopData =
+        remote.pedidos.length > 0 ||
+        remote.inspecciones.length > 0 ||
+        remote.hojas.length > 0 ||
+        remoteCitasList.length > 0;
+      if (hasWorkshopData && remote.backups !== null && autoBackupInFlightRef.current !== inFlightKey) {
+        let localAlreadyDone = false;
+        try {
+          localAlreadyDone = localStorage.getItem(autoKey) === todayIso;
+        } catch {
+          // Ignore storage read errors
+        }
+        const cloudAlreadyDone = remote.backups.some(
+          (b) =>
+            b.createdAtIso?.slice(0, 10) === todayIso ||
+            b.etiqueta.includes(todayIso)
+        );
+        if (!localAlreadyDone && !cloudAlreadyDone) {
+          autoBackupInFlightRef.current = inFlightKey;
+          const autoLabel = `Auto · ${todayIso}`;
+          void createBackupCloud(
+            autoLabel,
+            {
+              pedidos: remote.pedidos,
+              inspecciones: remote.inspecciones,
+              hojas: remote.hojas,
+              citas: remoteCitasList,
+            },
+            { omitPhotos: true }
+          )
+            .then(() => {
+              try {
+                localStorage.setItem(autoKey, todayIso);
+              } catch {
+                // Ignore
+              }
+              const nowStr = new Date().toLocaleString('es-ES', {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              });
+              setBackups((prev) => {
+                if (prev.some((b) => b.etiqueta === autoLabel)) return prev;
+                const autoSnap: BackupSnapshot = {
+                  id: `auto_${Date.now()}`,
+                  createdAt: nowStr,
+                  createdAtIso: new Date().toISOString(),
+                  etiqueta: autoLabel,
+                  pedidosCount: remote.pedidos.length,
+                  inspeccionesCount: remote.inspecciones.length,
+                  hojasCount: remote.hojas.length,
+                  citasCount: remoteCitasList.length,
+                  citasIncluded: true,
+                  payload: {
+                    pedidos: remote.pedidos,
+                    inspecciones: remote.inspecciones,
+                    hojas: remote.hojas,
+                    citas: remoteCitasList,
+                  },
+                };
+                return [autoSnap, ...prev].slice(0, 30);
+              });
+            })
+            .catch(() => {
+              // Silent best-effort daily snapshot
+            })
+            .finally(() => {
+              if (autoBackupInFlightRef.current === inFlightKey) {
+                autoBackupInFlightRef.current = null;
+              }
+            });
+        } else if (cloudAlreadyDone && !localAlreadyDone) {
+          try {
+            localStorage.setItem(autoKey, todayIso);
+          } catch {
+            // Ignore
+          }
+        }
+      }
+
       if (!silent) {
         showToast(
           lang === 'en'
@@ -1009,6 +1101,7 @@ export default function App() {
       pedidosCount: pedidos.length,
       inspeccionesCount: inspecciones.length,
       hojasCount: hojas.length,
+      citasCount: citas.length,
       citasIncluded: true,
       payload: { pedidos, inspecciones, hojas, citas, ubicaciones },
     };
@@ -1037,6 +1130,220 @@ export default function App() {
     }
     setBackups((prev) => [snap, ...prev]);
     showToast(lang === 'en' ? 'Backup snapshot saved.' : 'Copia de seguridad guardada.');
+  };
+
+  const handleExportBackupJson = () => {
+    const todayIso = isoDaysAgo(0);
+    const workshopSlug =
+      (account.workshopName || 'taller')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'taller';
+    const exportObj = {
+      app: 'bielify',
+      formatVersion: 1,
+      exportedAt: new Date().toISOString(),
+      workshopName: account.workshopName || 'Taller',
+      payload: {
+        pedidos,
+        inspecciones,
+        hojas,
+        citas,
+        ubicaciones,
+      },
+      settings: {
+        payrollConfig,
+        techniciansState: techStoreState,
+        workshopConfig,
+      },
+    };
+    downloadTextFile(
+      `bielify-backup-${workshopSlug}-${todayIso}.json`,
+      JSON.stringify(exportObj, null, 2),
+      'application/json;charset=utf-8'
+    );
+    showToast(
+      lang === 'en'
+        ? 'Workshop JSON backup downloaded.'
+        : 'Copia de seguridad JSON descargada.'
+    );
+  };
+
+  const handleImportBackupJson = (rawJson: string, fileName: string) => {
+    let parsed: any;
+    try {
+      parsed = JSON.parse(rawJson);
+    } catch {
+      showToast(
+        lang === 'en'
+          ? 'Could not parse JSON backup file.'
+          : 'No se pudo leer el archivo JSON de copia.'
+      );
+      return;
+    }
+    const src = parsed?.payload && typeof parsed.payload === 'object' ? parsed.payload : parsed;
+    const nextPedidos: Pedido[] = Array.isArray(src?.pedidos) ? src.pedidos : [];
+    const nextInspecciones: Inspeccion[] = Array.isArray(src?.inspecciones)
+      ? src.inspecciones
+      : [];
+    const nextHojas: HojaTrabajo[] = Array.isArray(src?.hojas) ? src.hojas : [];
+    const hasCitasInFile = Array.isArray(src?.citas);
+    const nextCitas: CitaCalendario[] = hasCitasInFile ? src.citas : [];
+    const nextUbicaciones: Record<string, UbicacionVehiculo> | undefined =
+      src?.ubicaciones && typeof src.ubicaciones === 'object'
+        ? (src.ubicaciones as Record<string, UbicacionVehiculo>)
+        : undefined;
+
+    const vacia =
+      nextPedidos.length === 0 &&
+      nextInspecciones.length === 0 &&
+      nextHojas.length === 0 &&
+      nextCitas.length === 0;
+    const hayDatos =
+      pedidos.length > 0 ||
+      inspecciones.length > 0 ||
+      hojas.length > 0 ||
+      citas.length > 0;
+    if (vacia && hayDatos) {
+      showToast(
+        lang === 'en'
+          ? 'This JSON backup is empty. Restore cancelled so your current data stays intact.'
+          : 'El archivo JSON está vacío. No se ha restaurado para no borrar los datos actuales.'
+      );
+      return;
+    }
+
+    const importedSnap: BackupSnapshot = {
+      id: `imp_${Date.now()}`,
+      createdAt: new Date().toLocaleTimeString(lang === 'en' ? 'en-GB' : 'es-ES', {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      createdAtIso: new Date().toISOString(),
+      etiqueta: `JSON · ${fileName.slice(0, 48)}`,
+      pedidosCount: nextPedidos.length,
+      inspeccionesCount: nextInspecciones.length,
+      hojasCount: nextHojas.length,
+      citasCount: nextCitas.length,
+      citasIncluded: hasCitasInFile,
+      payload: {
+        pedidos: nextPedidos,
+        inspecciones: nextInspecciones,
+        hojas: nextHojas,
+        citas: nextCitas,
+        ubicaciones: nextUbicaciones,
+      },
+    };
+
+    const applyImportedSettings = () => {
+      const st = parsed?.settings;
+      if (!st || typeof st !== 'object') return;
+      if (st.workshopConfig && typeof st.workshopConfig === 'object') {
+        const cfg = st.workshopConfig as ConfigTaller;
+        if (
+          (cfg.tipoTaller === 'carroceria' ||
+            cfg.tipoTaller === 'mecanica' ||
+            cfg.tipoTaller === 'mixto') &&
+          Array.isArray(cfg.roles) &&
+          cfg.roles.length > 0 &&
+          Array.isArray(cfg.tiposTrabajo) &&
+          cfg.tiposTrabajo.length > 0
+        ) {
+          handleChangeWorkshopConfig(cfg);
+        }
+      }
+      const cloudSettingsPatch: {
+        ubicaciones?: Record<string, UbicacionVehiculo>;
+        payrollConfig?: ConfigNomina;
+        techniciansState?: WorkshopTechniciansState;
+      } = {};
+      if (nextUbicaciones) {
+        setUbicaciones(nextUbicaciones);
+        cloudSettingsPatch.ubicaciones = nextUbicaciones;
+      }
+      if (hasPayrollConfigData(st.payrollConfig)) {
+        const cleanPayroll = sanitizePayrollConfig(st.payrollConfig);
+        setPayrollConfig(cleanPayroll);
+        savePayrollConfig(cleanPayroll);
+        cloudSettingsPatch.payrollConfig = cleanPayroll;
+      }
+      if (st.techniciansState && typeof st.techniciansState === 'object') {
+        const cleanTech = sanitizeTechniciansState(st.techniciansState);
+        setTechStoreState(cleanTech);
+        saveWorkshopTechniciansState(cleanTech);
+        cloudSettingsPatch.techniciansState = cleanTech;
+      }
+      if (canSyncCloud() && Object.keys(cloudSettingsPatch).length > 0) {
+        void saveWorkshopSettingsCloud(cloudSettingsPatch).catch(() => {});
+      }
+    };
+
+    if (canSyncCloud()) {
+      if (!cloudSynced) {
+        showToast(
+          lang === 'en'
+            ? 'Not restored: workshop data hasn’t loaded yet. Sync first.'
+            : 'No se ha restaurado: los datos del taller aún no se han cargado. Sincroniza primero.'
+        );
+        return;
+      }
+      showToast(
+        lang === 'en' ? 'Restoring JSON backup…' : 'Restaurando copia JSON…'
+      );
+      restoreBackupCloud(importedSnap, { pedidos, inspecciones, hojas, citas })
+        .then(() => {
+          applyImportedSettings();
+          return syncFromCloud(true);
+        })
+        .then(() =>
+          showToast(
+            lang === 'en'
+              ? 'Workshop restored from JSON file.'
+              : 'Taller restaurado desde el archivo JSON.'
+          )
+        )
+        .catch(() => {
+          showToast(
+            lang === 'en'
+              ? 'Could not restore JSON file. Your previous data is safe in the “before restoring” backup.'
+              : 'No se pudo restaurar el JSON. Tus datos anteriores están a salvo en la copia «antes de restaurar».'
+          );
+          void syncFromCloud(true);
+        });
+      return;
+    }
+
+    if (hayDatos) {
+      const safetySnap: BackupSnapshot = {
+        id: `bk_pre_${Date.now()}`,
+        createdAt: new Date().toLocaleTimeString(lang === 'en' ? 'en-GB' : 'es-ES', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+        createdAtIso: new Date().toISOString(),
+        etiqueta: lang === 'en' ? 'Before restoring' : 'antes de restaurar',
+        pedidosCount: pedidos.length,
+        inspeccionesCount: inspecciones.length,
+        hojasCount: hojas.length,
+        citasCount: citas.length,
+        citasIncluded: true,
+        payload: { pedidos, inspecciones, hojas, citas, ubicaciones },
+      };
+      setBackups((prev) => [safetySnap, ...prev]);
+    }
+    setPedidos(nextPedidos);
+    setInspecciones(nextInspecciones);
+    setHojas(nextHojas);
+    if (hasCitasInFile) setCitas(nextCitas);
+    if (nextUbicaciones) setUbicaciones(nextUbicaciones);
+    applyImportedSettings();
+    showToast(
+      lang === 'en'
+        ? 'Workshop restored from JSON file.'
+        : 'Taller restaurado desde el archivo JSON.'
+    );
   };
 
   const openPaymentScreen = (
@@ -1746,6 +2053,8 @@ export default function App() {
               }}
               backups={backups}
               onCreateBackup={handleCreateBackup}
+              onExportBackupJson={handleExportBackupJson}
+              onImportBackupJson={handleImportBackupJson}
               onRestoreBackup={(id) => {
                 const snap = backups.find((b) => b.id === id);
                 if (!snap) return;
@@ -1794,6 +2103,29 @@ export default function App() {
                       void syncFromCloud(true);
                     });
                   return;
+                }
+                const hayDatosLocal =
+                  pedidos.length > 0 ||
+                  inspecciones.length > 0 ||
+                  hojas.length > 0 ||
+                  citas.length > 0;
+                if (hayDatosLocal && snap.etiqueta !== 'antes de restaurar') {
+                  const safetySnap: BackupSnapshot = {
+                    id: `bk_pre_${Date.now()}`,
+                    createdAt: new Date().toLocaleTimeString(
+                      lang === 'en' ? 'en-GB' : 'es-ES',
+                      { hour: '2-digit', minute: '2-digit' }
+                    ),
+                    createdAtIso: new Date().toISOString(),
+                    etiqueta: lang === 'en' ? 'Before restoring' : 'antes de restaurar',
+                    pedidosCount: pedidos.length,
+                    inspeccionesCount: inspecciones.length,
+                    hojasCount: hojas.length,
+                    citasCount: citas.length,
+                    citasIncluded: true,
+                    payload: { pedidos, inspecciones, hojas, citas, ubicaciones },
+                  };
+                  setBackups((prev) => [safetySnap, ...prev]);
                 }
                 setPedidos(snap.payload.pedidos);
                 setInspecciones(snap.payload.inspecciones);
