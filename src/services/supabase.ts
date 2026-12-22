@@ -533,7 +533,12 @@ function rowToPedido(r: any): Pedido {
     precio: r.precio != null ? Number(r.precio) : 0,
     descuento: r.descuento != null ? Number(r.descuento) : 0,
     fechaPedido: r.fecha_pedido || new Date().toISOString().slice(0, 10),
-    estado: r.estado === 'recibido' ? 'recibido' : 'pedido',
+    estado:
+      r.estado === 'recibido'
+        ? 'recibido'
+        : r.estado === 'pendiente_enviar'
+        ? 'pendiente_enviar'
+        : 'pedido',
     fechaRecibido: r.fecha_recibido || undefined,
     inspId: r.insp_id || undefined,
     piezaId: r.pieza_id || undefined,

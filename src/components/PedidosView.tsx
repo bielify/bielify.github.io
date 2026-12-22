@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -11,6 +11,7 @@ import {
   MessageSquare,
   Plus,
   RotateCcw,
+  Send,
   Trash2,
   X,
 } from 'lucide-react';
@@ -31,6 +32,7 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import {
+  buildSupplierOrderWaMessage,
   buildWhatsAppUrl,
   normalizePlate,
 } from '../utils/companion';
@@ -45,8 +47,12 @@ interface PedidosViewProps {
   ubicaciones: Record<string, UbicacionVehiculo>;
   vinByPlate?: Record<string, string>;
   searchQuery: string;
+  initialFilter?: 'por-enviar' | 'pendientes';
+  initialFilterSeq?: number;
   density: DensityMode;
   lang: Lang;
+  onMarkSent: (ids: string[]) => void;
+  onPromptConfirmSent: (orders: Pedido[]) => void;
   onMarkReceived: (id: string) => void;
   onReopenOrder: (id: string) => void;
   onDeleteOrder: (id: string) => void;
@@ -55,7 +61,7 @@ interface PedidosViewProps {
   onToast: (msg: string) => void;
 }
 
-type OrderFilter = 'pendientes' | 'retraso' | 'recibidos' | 'todos';
+type OrderFilter = 'por-enviar' | 'pendientes' | 'retraso' | 'recibidos' | 'todos';
 
 interface VehicleGroup {
   matricula: string;
@@ -63,6 +69,7 @@ interface VehicleGroup {
   orders: Pedido[];
   totalNet: number;
   totalVat: number;
+  toSendCount: number;
   lateCount: number;
   pendingCount: number;
 }
@@ -104,8 +111,12 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   ubicaciones,
   vinByPlate = {},
   searchQuery,
+  initialFilter,
+  initialFilterSeq,
   density,
   lang,
+  onMarkSent,
+  onPromptConfirmSent,
   onMarkReceived,
   onReopenOrder,
   onDeleteOrder,
@@ -115,7 +126,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 }) => {
   const t = COPY[lang];
   const tipkit = useOptionalTipKit();
-  const [filter, setFilter] = useState<OrderFilter>('pendientes');
+  const [filter, setFilter] = useState<OrderFilter>(initialFilter || 'pendientes');
+
+  useEffect(() => {
+    if (initialFilter) {
+      setFilter(initialFilter);
+    }
+  }, [initialFilter, initialFilterSeq]);
 
   // Dedicated filter container state
   const [selectedPlate, setSelectedPlate] = useState<string>('');
@@ -140,10 +157,12 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
   // Status-level counts for top segmented tabs
   const tabCounts = useMemo(() => {
+    const toSend = pedidos.filter((p) => p.estado === 'pendiente_enviar');
     const pending = pedidos.filter((p) => p.estado === 'pedido');
     const late = pending.filter((p) => daysSince(p.fechaPedido) >= 5);
     const received = pedidos.filter((p) => p.estado === 'recibido');
     return {
+      toSendCount: toSend.length,
       pendingCount: pending.length,
       lateCount: late.length,
       receivedCount: received.length,
@@ -153,6 +172,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   // Orders matching the active status tab (used to populate contextual dropdown options)
   const statusScoped = useMemo(() => {
     return pedidos.filter((p) => {
+      if (filter === 'por-enviar') return p.estado === 'pendiente_enviar';
       if (filter === 'pendientes') return p.estado === 'pedido';
       if (filter === 'retraso') return p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5;
       if (filter === 'recibidos') return p.estado === 'recibido';
@@ -239,7 +259,9 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         if (filter === 'recibidos') {
           return refDateOf(b).localeCompare(refDateOf(a));
         }
-        if (a.estado !== b.estado) return a.estado === 'pedido' ? -1 : 1;
+        const rank = (estado: Pedido['estado']) =>
+          estado === 'pendiente_enviar' ? 0 : estado === 'pedido' ? 1 : 2;
+        if (a.estado !== b.estado) return rank(a.estado) - rank(b.estado);
         return refDateOf(b).localeCompare(refDateOf(a));
       });
   }, [statusScoped, selectedPlate, selectedSupplier, selectedYear, selectedMonth, q, filter]);
@@ -320,6 +342,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         existing.orders.push(p);
         existing.totalNet += net;
         existing.totalVat = withVat(existing.totalNet);
+        if (p.estado === 'pendiente_enviar') existing.toSendCount += 1;
         if (isLate) existing.lateCount += 1;
         if (p.estado === 'pedido') existing.pendingCount += 1;
       } else {
@@ -329,6 +352,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           orders: [p],
           totalNet: net,
           totalVat: withVat(net),
+          toSendCount: p.estado === 'pendiente_enviar' ? 1 : 0,
           lateCount: isLate ? 1 : 0,
           pendingCount: p.estado === 'pedido' ? 1 : 0,
         });
@@ -391,9 +415,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     onToast(lang === 'en' ? 'CSV exported.' : 'CSV de pedidos descargado.');
   };
 
-  const supplierPhone = (name: string) =>
-    proveedores.find((pr) => pr.nombre.toLowerCase() === name.toLowerCase())?.telefono ||
-    '+34 600 000 000';
+  const rawSupplierPhone = (name: string) =>
+    proveedores.find((pr) => pr.nombre.toLowerCase() === name.toLowerCase())?.telefono || '';
+
+  const supplierPhone = (name: string) => rawSupplierPhone(name) || '+34 600 000 000';
 
   const claimMessage = (p: Pedido) =>
     lang === 'en'
@@ -473,11 +498,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
   const finalWaOrderMessage = waMessageEdited ?? generatedWaOrderMessage;
 
-  // Automatic grouping of all pending orders: one ready-to-send WhatsApp message per supplier
+  // Automatic grouping of unsent orders (or in-transit if none unsent): one ready-to-send WhatsApp message per supplier
   const pendingBySupplierMessages = useMemo(() => {
-    const pending = pedidos.filter((p) => p.estado === 'pedido');
+    const unsent = pedidos.filter((p) => p.estado === 'pendiente_enviar');
+    const source =
+      unsent.length > 0 ? unsent : pedidos.filter((p) => p.estado === 'pedido');
     const bySup = new Map<string, Pedido[]>();
-    for (const o of pending) {
+    for (const o of source) {
       const sup = (o.proveedor || '').trim() || (lang === 'en' ? 'Supplier' : 'Proveedor');
       const arr = bySup.get(sup) || [];
       arr.push(o);
@@ -521,6 +548,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           supplier,
           phone: phone || '',
           orderCount: orders.length,
+          unsentOrders: orders.filter((o) => o.estado === 'pendiente_enviar'),
           message: [greet, ...lines].join('\n'),
         };
       });
@@ -538,6 +566,11 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   }, [waGroup, proveedores]);
 
   const filterButtons: { id: OrderFilter; label: string; count: number }[] = [
+    {
+      id: 'por-enviar',
+      label: lang === 'en' ? 'Pending to send' : 'Pendientes de enviar',
+      count: tabCounts.toSendCount,
+    },
     {
       id: 'pendientes',
       label: lang === 'en' ? 'In transit' : 'En camino',
@@ -565,7 +598,37 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
   const renderOrderActions = (p: Pedido) => (
     <div className="inline-flex items-center gap-1.5">
-      {p.estado === 'pedido' ? (
+      {p.estado === 'pendiente_enviar' ? (
+        <>
+          <a
+            href={buildWhatsAppUrl(
+              rawSupplierPhone(p.proveedor),
+              buildSupplierOrderWaMessage(p, lang, vinByPlate[normalizePlate(p.matricula)])
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => onPromptConfirmSent([p])}
+            className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors"
+            title={lang === 'en' ? 'Send via WhatsApp' : 'Enviar por WhatsApp'}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">WhatsApp</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => onMarkSent([p.id])}
+            className="px-2.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+            title={
+              lang === 'en'
+                ? 'Mark as sent (phone or email)'
+                : 'Marcar como enviado (teléfono o email)'
+            }
+          >
+            <Send className="w-3 h-3" />
+            <span>{lang === 'en' ? 'Mark as sent' : 'Marcar como enviado'}</span>
+          </button>
+        </>
+      ) : p.estado === 'pedido' ? (
         <>
           <button
             type="button"
@@ -611,6 +674,19 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   );
 
   const renderStatusCell = (p: Pedido) => {
+    if (p.estado === 'pendiente_enviar') {
+      return (
+        <div>
+          <span className="status-led-pill">
+            <span className="status-led-dot bg-[var(--sig-warn)]" aria-hidden="true" />
+            <span>{t.pendingToSend}</span>
+          </span>
+          <div className="text-[12px] text-[var(--faint)] mt-0.5">
+            {lang === 'en' ? 'Added' : 'Añadido'} {formatShortDate(p.fechaPedido, lang)}
+          </div>
+        </div>
+      );
+    }
     const days = daysSince(p.fechaPedido);
     const isLate = p.estado === 'pedido' && days >= 5;
     if (p.estado === 'recibido') {
@@ -636,7 +712,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             </span>
           </span>
           <div className="text-[12px] text-[var(--muted)] mt-0.5">
-            {lang === 'en' ? 'Ordered' : 'Pedido'} {formatShortDate(p.fechaPedido, lang)}
+            {lang === 'en' ? 'Sent' : 'Enviado'} {formatShortDate(p.fechaPedido, lang)}
           </div>
         </div>
       );
@@ -650,7 +726,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           </span>
         </span>
         <div className="text-[12px] text-[var(--faint)] mt-0.5">
-          {formatShortDate(p.fechaPedido, lang)}
+          {lang === 'en' ? 'Sent' : 'Enviado'} {formatShortDate(p.fechaPedido, lang)}
         </div>
       </div>
     );
@@ -734,6 +810,19 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                           ? 'pieza'
                           : 'piezas'}
                       </span>
+                      {grp.toSendCount > 0 && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-[var(--st-warn)] font-semibold">
+                            {grp.toSendCount}{' '}
+                            {lang === 'en'
+                              ? 'pending to send'
+                              : grp.toSendCount === 1
+                              ? 'pendiente de enviar'
+                              : 'pendientes de enviar'}
+                          </span>
+                        </>
+                      )}
                       {grp.lateCount > 0 && (
                         <>
                           <span aria-hidden="true">·</span>
@@ -751,7 +840,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                           </span>
                         </>
                       )}
-                      {grp.pendingCount === 0 && (
+                      {grp.toSendCount === 0 && grp.pendingCount === 0 && (
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="text-[var(--st-ok)] font-medium">
@@ -841,7 +930,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                                 )}
                               </div>
                             </td>
-                            <td className="py-2.5 px-3 align-middle whitespace-nowrap w-[160px]">
+                            <td className="py-2.5 px-3 align-middle whitespace-nowrap w-[175px]">
                               {renderStatusCell(p)}
                             </td>
                             <td className="py-2.5 px-3 align-middle text-right whitespace-nowrap w-[115px]">
@@ -852,7 +941,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                                 {formatEur(net)} {t.base}
                               </div>
                             </td>
-                            <td className="py-2.5 pl-3 pr-5 align-middle text-right whitespace-nowrap w-[225px]">
+                            <td className="py-2.5 pl-3 pr-5 align-middle text-right whitespace-nowrap w-[280px]">
                               {renderOrderActions(p)}
                             </td>
                           </tr>
@@ -907,6 +996,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       className={`font-data text-[13px] tabular ${
                         btn.id === 'retraso' && btn.count > 0
                           ? 'text-[var(--st-late)] font-semibold'
+                          : btn.id === 'por-enviar' && btn.count > 0
+                          ? 'text-[var(--st-warn)] font-semibold'
                           : 'opacity-60'
                       }`}
                     >
@@ -1134,13 +1225,25 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               : 'Número total de recambios pedidos que coinciden con la pestaña y filtros activos.'
           }
         />
-        {filter === 'recibidos' ? (
+        {filter === 'recibidos' || filter === 'por-enviar' ? (
           <TarjetaDato
             etiqueta={lang === 'en' ? 'Vehicles' : 'Vehículos'}
             valor={summaryStats.vehicleCount}
-            nota={lang === 'en' ? 'in the period' : 'en el periodo'}
+            nota={
+              filter === 'por-enviar'
+                ? lang === 'en'
+                  ? 'awaiting order dispatch'
+                  : 'con pedidos por enviar'
+                : lang === 'en'
+                ? 'in the period'
+                : 'en el periodo'
+            }
             pista={
-              lang === 'en'
+              filter === 'por-enviar'
+                ? lang === 'en'
+                  ? 'Distinct vehicles with parts added to Orders but not yet sent to the supplier.'
+                  : 'Coches distintos con piezas añadidas a Pedidos pendientes de enviar al proveedor.'
+                : lang === 'en'
                 ? 'Distinct cars that received parts in this view.'
                 : 'Coches distintos que han recibido recambios en esta vista.'
             }
@@ -1153,8 +1256,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             nota={lang === 'en' ? 'waiting more than 5 days' : 'más de 5 días esperando'}
             pista={
               lang === 'en'
-                ? 'Waiting over 5 days. Use WhatsApp on any row to chase the supplier.'
-                : 'Llevan más de 5 días sin llegar. Reclama por WhatsApp en cada pedido.'
+                ? 'Waiting over 5 days since sent. Use WhatsApp on any row to chase the supplier.'
+                : 'Llevan más de 5 días desde que se enviaron. Reclama por WhatsApp en cada pedido.'
             }
           />
         )}
@@ -1230,13 +1333,21 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             <h3 className="text-[16px] font-semibold text-[var(--ink)]">
               {hasActiveFilters || q
                 ? t.emptySearch
+                : filter === 'por-enviar'
+                ? lang === 'en'
+                  ? 'No orders waiting to be sent'
+                  : 'No hay pedidos pendientes de enviar'
                 : lang === 'en'
                 ? 'No part orders yet'
                 : 'Todavía no hay pedidos de recambios'}
             </h3>
             {!hasActiveFilters && !q && (
               <p className="mt-1.5 text-[13.5px] text-[var(--muted)] leading-relaxed">
-                {lang === 'en'
+                {filter === 'por-enviar'
+                  ? lang === 'en'
+                    ? 'When you click "Order" in Inspections, the part appears here until you send it to the supplier via WhatsApp, phone, or email.'
+                    : 'Al pulsar «Pedir» en Inspecciones, la pieza aparece aquí hasta que la envíes al proveedor por WhatsApp, teléfono o email.'
+                  : lang === 'en'
                   ? 'Every part ordered from Inspections (or added here) stays grouped by vehicle. Bielify automatically flags orders waiting over 5 days.'
                   : 'Cada pieza que pidas desde Inspecciones (o añadas aquí) queda agrupada por coche. Bielify avisa en rojo si un recambio tarda más de 5 días.'}
               </p>
@@ -1574,11 +1685,20 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 </button>
                 <a
                   href={buildWhatsAppUrl(
-                    supplierPhone(waSupplier),
+                    rawSupplierPhone(waSupplier),
                     finalWaOrderMessage
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    const unsent = waTargetOrders.filter(
+                      (o) => o.estado === 'pendiente_enviar'
+                    );
+                    if (unsent.length > 0) {
+                      setWaGroup(null);
+                      onPromptConfirmSent(unsent);
+                    }
+                  }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1666,11 +1786,17 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       </button>
                       <a
                         href={buildWhatsAppUrl(
-                          entry.phone || '+34 600 000 000',
+                          entry.phone,
                           entry.message
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => {
+                          if (entry.unsentOrders.length > 0) {
+                            setShowSupplierWaModal(false);
+                            onPromptConfirmSent(entry.unsentOrders);
+                          }
+                        }}
                         className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] transition-colors"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />

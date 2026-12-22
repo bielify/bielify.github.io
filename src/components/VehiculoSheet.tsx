@@ -288,8 +288,9 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
   const orderedStats = useMemo(() => {
     const net = vehPedidos.reduce((sum, p) => sum + netPrice(p.precio, p.descuento), 0);
     const vat = withVat(net);
+    const pendingToSend = vehPedidos.filter((p) => p.estado === 'pendiente_enviar').length;
     const pendingInTransit = vehPedidos.filter((p) => p.estado === 'pedido').length;
-    return { net, vat, pendingInTransit };
+    return { net, vat, pendingToSend, pendingInTransit };
   }, [vehPedidos]);
 
   const pendingInspStats = useMemo(() => {
@@ -449,27 +450,35 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     vehPedidos.forEach((p) => {
       const vat = withVat(netPrice(p.precio, p.descuento));
       const days = daysSince(p.fechaPedido);
+      const isToSend = p.estado === 'pendiente_enviar';
       const isLate = p.estado === 'pedido' && days >= 5;
       entries.push({
         id: `tl_ped_${p.id}`,
         sortKey: `${p.fechaPedido}T11:00`,
         date: p.fechaPedido,
         kind: 'pedido',
-        title:
-          lang === 'en'
-            ? `Ordered: ${p.pieza}`
-            : `Pedido a ${p.proveedor}: ${p.pieza}`,
+        title: isToSend
+          ? lang === 'en'
+            ? `Pending to send: ${p.pieza}`
+            : `Pendiente de enviar a ${p.proveedor}: ${p.pieza}`
+          : lang === 'en'
+          ? `Ordered: ${p.pieza}`
+          : `Pedido a ${p.proveedor}: ${p.pieza}`,
         detail: `${p.referencia ? `Ref. ${p.referencia} · ` : ''}${formatEur(vat)} ${
           lang === 'en' ? 'incl. VAT' : 'con IVA'
         }${isLate ? ` · ${days}d` : ''}`,
-        badge: isLate
+        badge: isToSend
+          ? lang === 'en'
+            ? 'Pending to send'
+            : 'Pendiente de enviar'
+          : isLate
           ? lang === 'en'
             ? 'Overdue'
             : 'Retraso'
           : lang === 'en'
-          ? 'Ordered'
-          : 'Pedido',
-        tone: isLate ? 'late' : 'act',
+          ? 'In transit'
+          : 'En camino',
+        tone: isLate ? 'late' : isToSend ? 'warn' : 'act',
         onOpen: () => {
           onNavigate('pedidos', normPlate);
           onClose();
@@ -907,6 +916,14 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   ? `${pendingPartsCount} ${
                       lang === 'en' ? 'parts pending' : 'piezas por pedir'
                     }`
+                  : orderedStats.pendingToSend > 0
+                  ? `${orderedStats.pendingToSend} ${
+                      lang === 'en'
+                        ? 'pending to send'
+                        : orderedStats.pendingToSend === 1
+                        ? 'pendiente de enviar'
+                        : 'pendientes de enviar'
+                    }`
                   : orderedStats.pendingInTransit > 0
                   ? `${orderedStats.pendingInTransit} ${
                       lang === 'en' ? 'in transit' : 'en camino'
@@ -1174,6 +1191,8 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                   className={`font-semibold ${
                                     p.estado === 'recibido'
                                       ? 'text-[var(--st-ok)]'
+                                      : p.estado === 'pendiente_enviar'
+                                      ? 'text-[var(--st-warn)]'
                                       : isLate
                                       ? 'text-[var(--st-late)]'
                                       : 'text-[var(--accent-ink)]'
@@ -1183,6 +1202,10 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                     ? lang === 'en'
                                       ? `Received ${formatShortDate(p.fechaRecibido, lang)}`
                                       : `Recibido (${formatShortDate(p.fechaRecibido, lang)})`
+                                    : p.estado === 'pendiente_enviar'
+                                    ? lang === 'en'
+                                      ? 'Pending to send'
+                                      : 'Pendiente de enviar'
                                     : isLate
                                     ? lang === 'en'
                                       ? `Overdue · ${days}d`

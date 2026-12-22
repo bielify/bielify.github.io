@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Send, X } from 'lucide-react';
 import { AjustesView } from './components/AjustesView';
 import { AnalisisView, buildAnalyticsCsv } from './components/AnalisisView';
 import { CalendarioView } from './components/CalendarioView';
@@ -105,7 +105,12 @@ import {
   UbicacionVehiculo,
   WorkshopAccount,
 } from './types/bielify';
-import { downloadTextFile, normalizePlate } from './utils/companion';
+import {
+  buildSupplierOrderWaMessage,
+  buildWhatsAppUrl,
+  downloadTextFile,
+  normalizePlate,
+} from './utils/companion';
 
 const STORAGE_KEY =
   import.meta.env.VITE_BIELIFY_DEMO === '1'
@@ -192,6 +197,11 @@ export default function App() {
   const [focusedPlate, setFocusedPlate] = useState<string | undefined>(undefined);
   const [dossierPlate, setDossierPlate] = useState<string | null>(null);
   const [calendarFocusDate, setCalendarFocusDate] = useState<string | undefined>(undefined);
+  const [pedidosInitialFilter, setPedidosInitialFilter] = useState<
+    'por-enviar' | 'pendientes' | undefined
+  >(undefined);
+  const [pedidosFilterSeq, setPedidosFilterSeq] = useState<number>(0);
+  const [pendingSentConfirm, setPendingSentConfirm] = useState<Pedido[] | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cloudSynced, setCloudSynced] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -549,7 +559,7 @@ export default function App() {
     const timer = setTimeout(() => {
       setToast(null);
       setToastAccion(null);
-    }, toastAccion ? 7000 : 2800);
+    }, toastAccion ? 9000 : 2800);
     return () => clearTimeout(timer);
   }, [toast, toastAccion]);
 
@@ -862,6 +872,7 @@ export default function App() {
         document.visibilityState === 'visible' &&
         canSyncCloud() &&
         !sheet &&
+        !pendingSentConfirm &&
         pendingCloudWritesRef.current === 0
       ) {
         void syncFromCloud(true);
@@ -870,7 +881,7 @@ export default function App() {
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheet]);
+  }, [sheet, pendingSentConfirm]);
 
   const handleSignOut = async () => {
     await signOutSupabase();
@@ -908,12 +919,14 @@ export default function App() {
     const activeInsp = inspecciones.filter(
       (i) => i.piezas.length > 0 && !i.piezas.every((p) => p.estado === 'pedido')
     ).length;
-    const pendingPed = pedidos.filter((p) => p.estado === 'pedido');
-    const latePed = pendingPed.filter((p) => daysSince(p.fechaPedido) >= 5).length;
+    const activePed = pedidos.filter((p) => p.estado !== 'recibido');
+    const latePed = pedidos.filter(
+      (p) => p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5
+    ).length;
     const openTrab = hojas.filter((h) => h.estado === 'abierta').length;
     return {
       inspecciones: activeInsp,
-      pedidosPendientes: pendingPed.length,
+      pedidosPendientes: activePed.length,
       pedidosRetraso: latePed,
       trabajosAbiertos: openTrab,
     };
@@ -941,7 +954,7 @@ export default function App() {
     const activePlates = new Set<string>();
     inspecciones.forEach((i) => activePlates.add(normalizePlate(i.matricula)));
     pedidos.forEach((p) => {
-      if (p.estado === 'pedido') activePlates.add(normalizePlate(p.matricula));
+      if (p.estado !== 'recibido') activePlates.add(normalizePlate(p.matricula));
     });
     hojas.forEach((h) => {
       if (h.estado === 'abierta') activePlates.add(normalizePlate(h.matricula));
@@ -951,9 +964,10 @@ export default function App() {
         sum + i.piezas.filter((p) => p.estado === 'pendiente' && p.precios.length === 0).length,
       0
     );
+    const toSendCount = pedidos.filter((p) => p.estado === 'pendiente_enviar').length;
     return {
       activeVehiclesCount: activePlates.size,
-      attentionCount: unquotedCount + counts.pedidosRetraso + counts.inspecciones,
+      attentionCount: unquotedCount + toSendCount + counts.pedidosRetraso + counts.inspecciones,
       inspectionsCount: inspecciones.length,
       pendingOrdersCount: counts.pedidosPendientes,
       workOrdersCount: hojas.length,
@@ -969,22 +983,36 @@ export default function App() {
 
   // Historial propio de secciones para que «Atrás» vuelva exactamente un paso
   // atrás (tanto en la web como en vistas incrustadas o móvil).
-  const [navHistory, setNavHistory] = useState<{ section: NavSection; plate?: string }[]>([]);
-  const irA = (section: NavSection, plate?: string) => {
+  const [navHistory, setNavHistory] = useState<
+    { section: NavSection; plate?: string; pedidosTab?: 'por-enviar' | 'pendientes' }[]
+  >([]);
+  const irA = (
+    section: NavSection,
+    plate?: string,
+    pedidosTab?: 'por-enviar' | 'pendientes'
+  ) => {
     setActive(section);
     setFocusedPlate(plate);
     setSearchQuery(plate || '');
+    if (section === 'pedidos' && pedidosTab) {
+      setPedidosInitialFilter(pedidosTab);
+      setPedidosFilterSeq((n) => n + 1);
+    }
   };
-  const handleNavigate = (section: NavSection, plate?: string) => {
+  const handleNavigate = (
+    section: NavSection,
+    plate?: string,
+    pedidosTab?: 'por-enviar' | 'pendientes'
+  ) => {
     if (section === active && (plate || '') === (focusedPlate || '')) {
-      irA(section, plate);
+      irA(section, plate, pedidosTab);
       return;
     }
     setNavHistory((prev) => [
       ...prev.slice(-49),
       { section: active, plate: focusedPlate },
     ]);
-    irA(section, plate);
+    irA(section, plate, pedidosTab);
   };
   // Cambio de sección desde una acción (guardar un formulario…): se apunta
   // en el historial sin tocar la búsqueda ni la matrícula enfocada.
@@ -1000,7 +1028,7 @@ export default function App() {
     if (navHistory.length > 0) {
       const prev = navHistory[navHistory.length - 1];
       setNavHistory((h) => h.slice(0, -1));
-      irA(prev.section, prev.plate);
+      irA(prev.section, prev.plate, prev.pedidosTab);
       return;
     }
     irA('inicio');
@@ -1440,6 +1468,44 @@ export default function App() {
     showToast(lang === 'en' ? 'Supplier quote saved.' : 'Precio de proveedor guardado.');
   };
 
+  const handleMarkOrdersSent = (ids: string[]) => {
+    const idSet = new Set(ids);
+    const today = isoDaysAgo(0);
+    const targets = pedidos.filter(
+      (p) => idSet.has(p.id) && p.estado === 'pendiente_enviar'
+    );
+    if (targets.length === 0) return;
+    const updatedMap = new Map<string, Pedido>();
+    targets.forEach((p) => {
+      updatedMap.set(p.id, {
+        ...p,
+        estado: 'pedido',
+        fechaPedido: today,
+      });
+    });
+    setPedidos((prev) => prev.map((p) => updatedMap.get(p.id) || p));
+    updatedMap.forEach((updated) => runCloud(savePedidoCloud(updated)));
+    showToast(
+      targets.length === 1
+        ? lang === 'en'
+          ? 'Order marked as sent · In transit.'
+          : 'Pedido marcado como enviado · En camino.'
+        : lang === 'en'
+        ? `${targets.length} orders marked as sent · In transit.`
+        : `${targets.length} pedidos marcados como enviados · En camino.`
+    );
+  };
+
+  const openWhatsAppForOrder = (order: Pedido, vin?: string) => {
+    const phone =
+      allProveedores.find(
+        (pr) => pr.nombre.toLowerCase() === order.proveedor.toLowerCase()
+      )?.telefono || '';
+    const msg = buildSupplierOrderWaMessage(order, lang, vin);
+    window.open(buildWhatsAppUrl(phone, msg), '_blank', 'noopener,noreferrer');
+    setPendingSentConfirm([order]);
+  };
+
   const handleOrderPart = (
     insp: Inspeccion,
     pieza: PiezaInspeccion,
@@ -1456,7 +1522,7 @@ export default function App() {
       precio: quote.precio,
       descuento: quote.descuento,
       fechaPedido: isoDaysAgo(0),
-      estado: 'pedido',
+      estado: 'pendiente_enviar',
       inspId: insp.id,
       piezaId: pieza.id,
       anotadoPor: operatorName || 'Taller',
@@ -1475,8 +1541,12 @@ export default function App() {
     runCloud(saveInspeccionCloud(updatedInsp));
     showToast(
       lang === 'en'
-        ? `Ordered "${pieza.nombre}" from ${quote.proveedor}.`
-        : `Pedido enviado a ${quote.proveedor}: ${pieza.nombre}.`
+        ? `Added to Orders. Still needs to be sent to ${quote.proveedor}`
+        : `Añadido a Pedidos. Falta enviarlo a ${quote.proveedor}`,
+      {
+        label: lang === 'en' ? 'Send via WhatsApp' : 'Enviar por WhatsApp',
+        fn: () => openWhatsAppForOrder(newOrder, insp.bastidor),
+      }
     );
   };
 
@@ -1924,8 +1994,12 @@ export default function App() {
               ubicaciones={ubicaciones}
               vinByPlate={vinByPlate}
               searchQuery={searchQuery}
+              initialFilter={pedidosInitialFilter}
+              initialFilterSeq={pedidosFilterSeq}
               density={density}
               lang={lang}
+              onMarkSent={handleMarkOrdersSent}
+              onPromptConfirmSent={(orders) => setPendingSentConfirm(orders)}
               onMarkReceived={(id) => {
                 tipKitRef.current?.invalidateTip('pedidos.receive_and_claim', 'actionPerformed');
                 const target = pedidos.find((p) => p.id === id);
@@ -2432,12 +2506,87 @@ export default function App() {
         onLoadExampleCar={canSyncCloud() ? undefined : handleLoadExampleCar}
       />
 
+      {/* Confirm Order Sent Modal (after opening WhatsApp) */}
+      {pendingSentConfirm && pendingSentConfirm.length > 0 && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 no-print"
+          onClick={() => setPendingSentConfirm(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-sent-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md tarjeta overflow-hidden animate-fade-in"
+          >
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+              <h3
+                id="confirm-sent-title"
+                className="text-[16px] font-semibold text-[var(--ink)]"
+              >
+                {lang === 'en' ? 'Did you send the order?' : '¿Has enviado el pedido?'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPendingSentConfirm(null)}
+                className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+                {pendingSentConfirm.length === 1
+                  ? lang === 'en'
+                    ? `Confirm if you already sent "${pendingSentConfirm[0].pieza}" to ${pendingSentConfirm[0].proveedor}. Only then will it move to In transit and start the 5-day delay count from today.`
+                    : `Confirma si ya has enviado «${pendingSentConfirm[0].pieza}» a ${pendingSentConfirm[0].proveedor}. Solo entonces pasará a En camino y el plazo de 5 días contará desde hoy.`
+                  : lang === 'en'
+                  ? `Confirm if you already sent these ${pendingSentConfirm.length} parts to ${pendingSentConfirm[0].proveedor}. Only then will they move to In transit and start the 5-day delay count from today.`
+                  : `Confirma si ya has enviado estas ${pendingSentConfirm.length} piezas a ${pendingSentConfirm[0].proveedor}. Solo entonces pasarán a En camino y el plazo de 5 días contará desde hoy.`}
+              </p>
+              <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line-soft)] space-y-1 text-[12.5px] text-[var(--ink)] max-h-40 overflow-y-auto">
+                {pendingSentConfirm.map((ord) => (
+                  <div key={ord.id} className="flex items-center justify-between gap-2">
+                    <span className="font-medium truncate">
+                      {ord.matricula} · {ord.pieza}
+                    </span>
+                    <span className="text-[var(--muted)] shrink-0">{ord.proveedor}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPendingSentConfirm(null)}
+                  className="px-4 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors cursor-pointer"
+                >
+                  {lang === 'en' ? 'Not yet' : 'Todavía no'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ids = pendingSentConfirm.map((o) => o.id);
+                    setPendingSentConfirm(null);
+                    handleMarkOrdersSent(ids);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Yes, sent' : 'Sí, enviado'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Subtle Toast Feedback */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex items-center justify-between gap-4 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+          className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex items-center justify-between gap-3 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
         >
           <span>{toast}</span>
           {toastAccion && (
@@ -2445,10 +2594,11 @@ export default function App() {
               type="button"
               onClick={() => {
                 const fn = toastAccion.fn;
+                setToast(null);
                 setToastAccion(null);
                 fn();
               }}
-              className="shrink-0 -my-1 px-2.5 py-1 rounded-full font-semibold text-[var(--accent)] hover:bg-white/10 underline-offset-2 hover:underline"
+              className="shrink-0 -my-1 px-3 py-1 rounded-full font-semibold bg-white/15 hover:bg-white/25 text-[var(--on-brand)] transition-colors cursor-pointer"
             >
               {toastAccion.label}
             </button>

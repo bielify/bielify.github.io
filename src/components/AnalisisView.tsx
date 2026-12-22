@@ -298,7 +298,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       } else {
         pendingCount += 1;
         pendingNet += net;
-        if (daysSince(p.fechaPedido) >= 5) lateCount += 1;
+        if (p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5) lateCount += 1;
       }
     });
 
@@ -399,7 +399,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         }
       } else {
         curr.pending += 1;
-        if (daysSince(p.fechaPedido) >= 5) curr.late += 1;
+        if (p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5) curr.late += 1;
       }
       supMap.set(p.proveedor, curr);
     });

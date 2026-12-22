@@ -80,6 +80,39 @@ export function buildWhatsAppUrl(phone: string | undefined, message: string): st
   return digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
 }
 
+export function buildSupplierOrderWaMessage(
+  order: Pedido,
+  lang: Lang,
+  vin?: string
+): string {
+  const sup = (order.proveedor || '').trim();
+  const plate = normalizePlate(order.matricula);
+  const carLabel = order.marca ? `${order.marca} (${plate})` : plate;
+  const greet =
+    lang === 'en'
+      ? sup
+        ? `Hello ${sup},`
+        : 'Hello,'
+      : sup
+      ? `Hola ${sup},`
+      : 'Hola,';
+  const header =
+    lang === 'en'
+      ? `${greet} for this car ${carLabel} I need:`
+      : `${greet} para este coche ${carLabel} necesito:`;
+  const refTxt = order.referencia?.trim() ? ` · Ref. ${order.referencia.trim()}` : '';
+  const partLine = `- ${plate} · ${order.marca || ''} · ${order.pieza.trim()}${refTxt} ×1`.replace(
+    /\s+·\s+·/g,
+    ' ·'
+  );
+  const lines = [header, partLine];
+  const cleanVin = (vin || '').trim().toUpperCase();
+  if (cleanVin) {
+    lines.push(lang === 'en' ? `VIN: ${cleanVin}` : `Bastidor (VIN): ${cleanVin}`);
+  }
+  return lines.join('\n');
+}
+
 export type ClientWaTemplateId = 'listo' | 'cita' | 'presupuesto' | 'recambios';
 
 export interface ClientWaContext {
@@ -369,6 +402,10 @@ export function buildVehicleErpCsv(data: VehicleErpData): string {
           ? lang === 'en'
             ? 'Received'
             : 'Recibido'
+          : p.estado === 'pendiente_enviar'
+          ? lang === 'en'
+            ? 'Pending to send'
+            : 'Pendiente de enviar'
           : lang === 'en'
           ? 'In transit'
           : 'En camino',
@@ -581,7 +618,18 @@ export function buildVehicleErpSummaryText(data: VehicleErpData): string {
       const vat = withVat(net);
       netSum += net;
       const ref = p.referencia ? ` [Ref. ${p.referencia}]` : '';
-      const st = p.estado === 'recibido' ? (lang === 'en' ? 'Received' : 'Recibido') : lang === 'en' ? 'Ordered' : 'Pedido';
+      const st =
+        p.estado === 'recibido'
+          ? lang === 'en'
+            ? 'Received'
+            : 'Recibido'
+          : p.estado === 'pendiente_enviar'
+          ? lang === 'en'
+            ? 'Pending to send'
+            : 'Pendiente de enviar'
+          : lang === 'en'
+          ? 'In transit'
+          : 'En camino';
       out.push(
         `• ${p.pieza}${ref} — ${p.proveedor} (${st}): ${formatEur(vat)} ${
           lang === 'en' ? 'incl. VAT' : 'con IVA'

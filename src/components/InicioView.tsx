@@ -58,7 +58,11 @@ interface InicioViewProps {
   searchQuery: string;
   density: DensityMode;
   lang: Lang;
-  onNavigate: (section: NavSection, focusPlate?: string) => void;
+  onNavigate: (
+    section: NavSection,
+    focusPlate?: string,
+    pedidosTab?: 'por-enviar' | 'pendientes'
+  ) => void;
   onOpenVehicle: (plate: string) => void;
   onNewInspection: () => void;
   onNewWorkOrder?: () => void;
@@ -74,7 +78,7 @@ interface VehiclePipeline {
   marca: string;
   cliente: string;
   fecha: string;
-  stage: 1 | 2 | 3 | 4; // 1=needs quote, 2=ready to order, 3=in transit, 4=ready to fit
+  stage: 1 | 2 | 3 | 4; // 1=needs quote, 2=ready to order / pending to send, 3=in transit, 4=ready to fit
   stageLabel: string;
   detail: string;
   statusTone: 'late' | 'warn' | 'act' | 'ok';
@@ -90,6 +94,7 @@ interface AttentionItem {
   meta: string;
   plate: string;
   target: NavSection;
+  pedidosTab?: 'por-enviar' | 'pendientes';
 }
 
 const ATTENTION_PREVIEW_LIMIT = 4;
@@ -157,6 +162,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         marca: string;
         cliente: string;
         insp: Inspeccion | null;
+        toSendOrders: Pedido[];
         pendingOrders: Pedido[];
         recentReceived: Pedido[];
         latestDate: string;
@@ -171,6 +177,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           marca: '',
           cliente: '',
           insp: null,
+          toSendOrders: [],
           pendingOrders: [],
           recentReceived: [],
           latestDate: '',
@@ -198,7 +205,12 @@ export const InicioView: React.FC<InicioViewProps> = ({
     });
 
     pedidos.forEach((p) => {
-      if (p.estado === 'pedido') {
+      if (p.estado === 'pendiente_enviar') {
+        const v = ensure(p.matricula);
+        v.toSendOrders.push(p);
+        v.marca = v.marca || p.marca;
+        bumpDate(v, p.fechaPedido);
+      } else if (p.estado === 'pedido') {
         const v = ensure(p.matricula);
         v.pendingOrders.push(p);
         v.marca = v.marca || p.marca;
@@ -234,6 +246,15 @@ export const InicioView: React.FC<InicioViewProps> = ({
             ? `${v.pendingOrders.length} parts in transit · ${maxDays}d waiting`
             : `${v.pendingOrders.length} ${v.pendingOrders.length === 1 ? 'pieza' : 'piezas'} en camino · ${maxDays} días`;
         statusTone = 'late';
+        targetSection = 'pedidos';
+      } else if (v.toSendOrders.length > 0) {
+        stage = 2;
+        stageLabel = t.pendingToSend;
+        detail =
+          lang === 'en'
+            ? `${v.toSendOrders.length} ${v.toSendOrders.length === 1 ? 'part' : 'parts'} pending to send`
+            : `${v.toSendOrders.length} ${v.toSendOrders.length === 1 ? 'pieza pendiente' : 'piezas pendientes'} de enviar`;
+        statusTone = 'warn';
         targetSection = 'pedidos';
       } else if (noQuote.length > 0) {
         stage = 1;
@@ -302,7 +323,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
   const attentionItems = useMemo<AttentionItem[]>(() => {
     const out: AttentionItem[] = [];
 
-    // 1) Overdue orders (>= 5 days)
+    // 1) Overdue sent orders (>= 5 days since sent)
     const lateByPlate = new Map<string, Pedido[]>();
     pedidos
       .filter((p) => p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5)
@@ -337,7 +358,42 @@ export const InicioView: React.FC<InicioViewProps> = ({
       });
     });
 
-    // 2) Quoted inspection parts ready to order
+    // 2) Orders pending to send to supplier
+    const toSendByPlate = new Map<string, Pedido[]>();
+    pedidos
+      .filter((p) => p.estado === 'pendiente_enviar')
+      .forEach((p) => {
+        const arr = toSendByPlate.get(p.matricula) || [];
+        arr.push(p);
+        toSendByPlate.set(p.matricula, arr);
+      });
+
+    toSendByPlate.forEach((items, plate) => {
+      const provs = [...new Set(items.map((i) => i.proveedor))];
+      out.push({
+        id: `tosend_${plate}`,
+        priority: 1,
+        tone: 'warn',
+        plate,
+        title:
+          lang === 'en'
+            ? `Send order to ${provs.join(', ')}`
+            : `Enviar pedido a ${provs.join(', ')}`,
+        meta: `${items[0].marca} · ${items.length} ${
+          lang === 'en'
+            ? items.length === 1
+              ? 'part pending to send'
+              : 'parts pending to send'
+            : items.length === 1
+            ? 'pieza pendiente de enviar'
+            : 'piezas pendientes de enviar'
+        }`,
+        target: 'pedidos',
+        pedidosTab: 'por-enviar',
+      });
+    });
+
+    // 3) Quoted inspection parts ready to order
     inspecciones.forEach((insp) => {
       const ready = insp.piezas.filter((p) => p.estado === 'pendiente' && p.precios.length > 0);
       if (ready.length > 0) {
@@ -347,7 +403,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         );
         out.push({
           id: `order_${insp.id}`,
-          priority: 1,
+          priority: 2,
           tone: 'act',
           plate: insp.matricula,
           title:
@@ -365,7 +421,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
       if (missing.length > 0) {
         out.push({
           id: `quote_${insp.id}`,
-          priority: 2,
+          priority: 3,
           tone: 'warn',
           plate: insp.matricula,
           title:
@@ -391,6 +447,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
   }, [inspecciones, pedidos, q, lang, t]);
 
   // KPI computations
+  const toSendOrders = pedidos.filter((p) => p.estado === 'pendiente_enviar');
   const pendingOrders = pedidos.filter((p) => p.estado === 'pedido');
   const pendingTotalVat = pendingOrders.reduce(
     (sum, p) => sum + withVat(netPrice(p.precio, p.descuento)),
@@ -430,6 +487,10 @@ export const InicioView: React.FC<InicioViewProps> = ({
             ? lang === 'en'
               ? `Received ${p.pieza}`
               : `Recibido: ${p.pieza}`
+            : p.estado === 'pendiente_enviar'
+            ? lang === 'en'
+              ? `Pending to send to ${p.proveedor}: ${p.pieza}`
+              : `Pendiente de enviar a ${p.proveedor}: ${p.pieza}`
             : lang === 'en'
             ? `Ordered ${p.pieza} (${p.proveedor})`
             : `Pedido a ${p.proveedor}: ${p.pieza}`,
@@ -833,16 +894,24 @@ export const InicioView: React.FC<InicioViewProps> = ({
               ? lang === 'en'
                 ? `${overdueCount} overdue > 5 days`
                 : `${overdueCount} con retraso (+5 días)`
+              : toSendOrders.length > 0
+              ? lang === 'en'
+                ? `${toSendOrders.length} pending to send`
+                : `${toSendOrders.length} ${
+                    toSendOrders.length === 1 ? 'pendiente de enviar' : 'pendientes de enviar'
+                  }`
               : lang === 'en'
               ? 'No overdue parts'
               : 'Sin piezas con retraso'
           }
           pista={
             lang === 'en'
-              ? 'Overdue deliveries (+5d), unquoted parts, or quotes ready to order.'
-              : 'Retrasos (+5 días), piezas sin precio o presupuestos listos.'
+              ? 'Overdue deliveries (+5d), orders pending to send, unquoted parts, or quotes ready to order.'
+              : 'Retrasos (+5 días), pedidos pendientes de enviar, piezas sin precio o presupuestos listos.'
           }
-          onClick={() => onNavigate('pedidos')}
+          onClick={() =>
+            onNavigate('pedidos', undefined, toSendOrders.length > 0 ? 'por-enviar' : undefined)
+          }
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Parts in transit' : 'Pedidos en camino'}
@@ -961,7 +1030,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               type="button"
                               onClick={() => {
                                 tipkit?.invalidateTip('inicio.attention', 'actionPerformed');
-                                onNavigate(item.target, item.plate);
+                                onNavigate(item.target, item.plate, item.pedidosTab);
                               }}
                               className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
                             >

@@ -21,7 +21,7 @@ export interface WorkshopAccount {
   signedIn: boolean;
 }
 
-export type EstadoPedido = 'pedido' | 'recibido';
+export type EstadoPedido = 'pendiente_enviar' | 'pedido' | 'recibido';
 
 export interface Pedido {
   id: string;
