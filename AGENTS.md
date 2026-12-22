@@ -1,24 +1,29 @@
 ---
-description: Always-on Shift Left engineering and design discipline for this repository.
+description: Always-on engineering, Shift Left, and task rules for Bielify.
 ---
 
-# Shift Left Rule
+# Task & Shift Left Rules
 
-Apply **Shift Left** before changing any code, styling, copy, or configuration in this repository:
+Follow these rules on **every** task in this repository:
 
-1. **Inspect first, edit second**
-   - Read the exact source files, CSS tokens, or components involved before proposing or making edits.
-   - Never guess which UI element or token the user is referring to.
+1. **Find the cause first, then fix it**
+   - Inspect the exact code first, find the root cause, and explain it briefly before/with the fix.
+   - Clarify any ambiguous requirement before editing files.
 
-2. **Clarify ambiguity before writing code**
-   - If a request has more than one reasonable interpretation (e.g., which element a color applies to, inner padding vs. placement, scope of a visual tweak, or UX flow), ask a short, concrete question with clear options *before* modifying files.
-   - For unambiguous, explicit instructions (e.g., exact copy, exact hex/size, or "push it live"), execute directly without unnecessary friction.
+2. **Change only what the task covers**
+   - Do not redesign anything. Keep edits strictly scoped to what was requested.
 
-3. **Keep edits strictly scoped**
-   - Change only what was confirmed. Do not silently modify neighboring borders, shadows, typography, or unrelated components.
+3. **Protect existing user data & database schema**
+   - Never delete or overwrite existing user data.
+   - If the database structure needs to change, show the plan first and wait for user approval.
 
-4. **Verify before claiming done**
-   - Run `npm run lint` and `npm run build` (and check rendered output for UI changes) before presenting work as complete.
+4. **Bilingual copy (ES & EN)**
+   - Add every new text in both Spanish (`es`) and English (`en`).
 
-5. **Never push live without explicit confirmation**
-   - Commit locally and refresh the preview first; push to `bielify/bielify.github.io` and `bielify/demo` only when the user explicitly asks to push live.
+5. **Demo & real accounts**
+   - Changes must work both in the demo (`VITE_BIELIFY_DEMO=1` / local mode) and in real Supabase-authenticated accounts.
+
+6. **Verify, stay local until approved, and report clearly**
+   - Run `npm run lint` and `npm run build` before reporting done.
+   - Do not push live without explicit confirmation.
+   - At the end of every task, list **the files changed** and **the steps to test the result**.
