@@ -41,8 +41,18 @@ import {
   compressIntakePhoto,
   formatZoneLabel,
   normalizePlate,
+  plateKey,
+  platesEqual,
 } from '../utils/companion';
+import {
+  findKnownVehicleByPlate,
+  findUbicacionByPlate,
+  KnownVehicle,
+  mapInspectionPartsToWorkOrderParts,
+  mergeWorkOrderParts,
+} from '../utils/vehicles';
 import { CarDiagram } from './CarDiagram';
+import { PlateAutocomplete } from './PlateAutocomplete';
 import { TechnicianSelect } from './TechnicianSelect';
 import {
   DEFAULT_WORKSHOP_TECHS,
@@ -115,25 +125,35 @@ export const NewInspectionSheet: React.FC<{
   lang: Lang;
   operatorName: string;
   proveedores: Proveedor[];
+  knownVehicles?: KnownVehicle[];
+  existingInspections?: Inspeccion[];
+  ubicaciones?: Record<string, UbicacionVehiculo>;
   initialInsp?: Inspeccion | null;
-  prefill?: { matricula?: string; marca?: string; cliente?: string };
+  prefill?: { matricula?: string; marca?: string; cliente?: string; telefono?: string };
   onClose: () => void;
-  onSubmit: (insp: Inspeccion) => void;
+  onSubmit: (insp: Inspeccion, meta?: { telefonoCliente?: string }) => void;
   onOpenImportPdf?: () => void;
+  onOpenExistingInspection?: (insp: Inspeccion) => void;
 }> = ({
   lang,
   operatorName,
   proveedores,
+  knownVehicles = [],
+  existingInspections = [],
+  ubicaciones,
   initialInsp = null,
   prefill,
   onClose,
   onSubmit,
   onOpenImportPdf,
+  onOpenExistingInspection,
 }) => {
   const isEditing = Boolean(initialInsp);
-  const [matricula, setMatricula] = useState(
-    initialInsp?.matricula || prefill?.matricula || ''
-  );
+  const initialPlateVal = initialInsp?.matricula || prefill?.matricula || '';
+  const initialSavedUbi = initialPlateVal
+    ? findUbicacionByPlate(ubicaciones, initialPlateVal)
+    : undefined;
+  const [matricula, setMatricula] = useState(initialPlateVal);
   const [marca, setMarca] = useState(initialInsp?.marca || prefill?.marca || '');
   const [cliente, setCliente] = useState(
     initialInsp
@@ -142,12 +162,32 @@ export const NewInspectionSheet: React.FC<{
         : initialInsp.cliente
       : prefill?.cliente || ''
   );
+  const [telefonoCliente, setTelefonoCliente] = useState(
+    initialSavedUbi?.telefonoCliente || prefill?.telefono || ''
+  );
   const [bastidor, setBastidor] = useState(initialInsp?.bastidor || '');
   const [compania, setCompania] = useState(initialInsp?.seguro?.compania || '');
   const [numeroSiniestro, setNumeroSiniestro] = useState(
     initialInsp?.seguro?.numeroSiniestro || ''
   );
   const [perito, setPerito] = useState(initialInsp?.seguro?.perito || '');
+
+  // Check if an inspection already exists for this plate (ignoring spaces, hyphens, case)
+  const matchingExistingInsps = !isEditing && plateKey(matricula)
+    ? existingInspections.filter((i) => platesEqual(i.matricula, matricula))
+    : [];
+  const existingOpenInsp = matchingExistingInsps.find(
+    (i) => i.piezas.length === 0 || i.piezas.some((p) => p.estado !== 'pedido')
+  );
+  const existingAnyInsp = existingOpenInsp || matchingExistingInsps[0];
+
+  const handleSelectKnownVehicle = (v: KnownVehicle) => {
+    setMatricula(v.matricula);
+    if (v.marca) setMarca(v.marca);
+    if (v.cliente) setCliente(v.cliente);
+    if (v.telefono) setTelefonoCliente(v.telefono);
+    if (v.bastidor && !bastidor.trim()) setBastidor(v.bastidor);
+  };
 
   type EditableQuoteRow = {
     id: string;
@@ -223,6 +263,7 @@ export const NewInspectionSheet: React.FC<{
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isEditing && existingOpenInsp) return;
     const validParts = sinPiezas ? [] : partRows.filter((r) => r.nombre.trim());
     if (!matricula.trim() || (!sinPiezas && validParts.length === 0)) return;
 
@@ -243,59 +284,63 @@ export const NewInspectionSheet: React.FC<{
         }
       : undefined;
 
-    onSubmit({
-      ...(initialInsp || {}),
-      id: initialInsp?.id || `insp_${now}`,
-      matricula: matricula.trim().toUpperCase(),
-      marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
-      cliente: cliente.trim() || '—',
-      bastidor: bastidor.trim().toUpperCase(),
-      creada: initialInsp?.creada || isoDaysAgo(0),
-      anotadoPor: initialInsp?.anotadoPor || operatorName || 'Taller',
-      seguro: nextSeguro && (nextSeguro.compania || nextSeguro.numeroSiniestro || nextSeguro.perito)
-        ? nextSeguro
-        : undefined,
-      fotos: fotos.length > 0 ? fotos : undefined,
-      piezas: validParts.map((p, idx) => {
-        const prev = p.existingId ? existingById.get(p.existingId) : undefined;
-        const prevQuotesById = new Map((prev?.precios || []).map((q) => [q.id, q]));
+    onSubmit(
+      {
+        ...(initialInsp || {}),
+        id: initialInsp?.id || `insp_${now}`,
+        matricula: normalizePlate(matricula),
+        marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
+        cliente: cliente.trim() || '—',
+        bastidor: bastidor.trim().toUpperCase(),
+        creada: initialInsp?.creada || isoDaysAgo(0),
+        anotadoPor: initialInsp?.anotadoPor || operatorName || 'Taller',
+        seguro:
+          nextSeguro && (nextSeguro.compania || nextSeguro.numeroSiniestro || nextSeguro.perito)
+            ? nextSeguro
+            : undefined,
+        fotos: fotos.length > 0 ? fotos : undefined,
+        piezas: validParts.map((p, idx) => {
+          const prev = p.existingId ? existingById.get(p.existingId) : undefined;
+          const prevQuotesById = new Map((prev?.precios || []).map((q) => [q.id, q]));
 
-        const nextQuotes = p.quotes
-          .map((qt, qIdx) => {
-            const parsedPrice = parseDecimalInput(qt.precio);
-            if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) return null;
-            const parsedDisc = parseDiscountPct(qt.descuento);
-            const existingQt = prevQuotesById.get(qt.id);
+          const nextQuotes = p.quotes
+            .map((qt, qIdx) => {
+              const parsedPrice = parseDecimalInput(qt.precio);
+              if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) return null;
+              const parsedDisc = parseDiscountPct(qt.descuento);
+              const existingQt = prevQuotesById.get(qt.id);
+              return {
+                ...(existingQt || {}),
+                id: existingQt?.id || `q_${now}_${idx}_${qIdx}`,
+                proveedor:
+                  qt.proveedor.trim() ||
+                  (lang === 'en' ? 'Budget quote' : 'Presupuesto'),
+                precio: parsedPrice,
+                descuento: parsedDisc,
+              };
+            })
+            .filter((q): q is NonNullable<typeof q> => q !== null);
+
+          if (prev) {
             return {
-              ...(existingQt || {}),
-              id: existingQt?.id || `q_${now}_${idx}_${qIdx}`,
-              proveedor:
-                qt.proveedor.trim() ||
-                (lang === 'en' ? 'Budget quote' : 'Presupuesto'),
-              precio: parsedPrice,
-              descuento: parsedDisc,
+              ...prev,
+              nombre: p.nombre.trim(),
+              referencia: p.referencia.trim() || undefined,
+              precios: nextQuotes,
             };
-          })
-          .filter((q): q is NonNullable<typeof q> => q !== null);
+          }
 
-        if (prev) {
           return {
-            ...prev,
+            id: `pz_${now}_${idx}`,
             nombre: p.nombre.trim(),
             referencia: p.referencia.trim() || undefined,
+            estado: 'pendiente',
             precios: nextQuotes,
           };
-        }
-
-        return {
-          id: `pz_${now}_${idx}`,
-          nombre: p.nombre.trim(),
-          referencia: p.referencia.trim() || undefined,
-          estado: 'pendiente',
-          precios: nextQuotes,
-        };
-      }),
-    });
+        }),
+      },
+      { telefonoCliente: telefonoCliente.trim() || undefined }
+    );
     onClose();
   };
 
@@ -350,13 +395,25 @@ export const NewInspectionSheet: React.FC<{
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
-            <input
-              type="text"
+            <PlateAutocomplete
               required
               value={matricula}
-              onChange={(e) => setMatricula(e.target.value)}
+              onChange={setMatricula}
+              onSelectVehicle={handleSelectKnownVehicle}
+              onBlur={() => {
+                const hit = findKnownVehicleByPlate(knownVehicles, matricula);
+                if (hit) {
+                  setMatricula(hit.matricula);
+                  if (!marca.trim() && hit.marca) setMarca(hit.marca);
+                  if (!cliente.trim() && hit.cliente) setCliente(hit.cliente);
+                  if (!telefonoCliente.trim() && hit.telefono) setTelefonoCliente(hit.telefono);
+                  if (!bastidor.trim() && hit.bastidor) setBastidor(hit.bastidor);
+                }
+              }}
+              vehicles={knownVehicles}
               placeholder="1234 ABC"
-              className={`${inputCls} font-plate uppercase text-[15px]`}
+              inputClassName={`${inputCls} font-plate uppercase text-[15px]`}
+              lang={lang}
             />
           </label>
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -380,6 +437,61 @@ export const NewInspectionSheet: React.FC<{
             />
           </label>
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
+            {lang === 'en' ? 'Client phone (optional)' : 'Teléfono del cliente (opcional)'}
+            <input
+              type="tel"
+              inputMode="tel"
+              value={telefonoCliente}
+              onChange={(e) => setTelefonoCliente(e.target.value)}
+              placeholder="+34 600 000 000"
+              className={`${inputCls} font-data text-[13px]`}
+            />
+          </label>
+        </div>
+
+        {/* Duplicate Car Prevention Banner */}
+        {!isEditing && existingOpenInsp && (
+          <div className="p-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--ink)]">
+                <span className="status-led-dot bg-[var(--sig-warn)]" aria-hidden="true" />
+                <span>
+                  {lang === 'en'
+                    ? `${normalizePlate(existingOpenInsp.matricula)} already has an open inspection`
+                    : `${normalizePlate(existingOpenInsp.matricula)} ya tiene una inspección abierta`}
+                </span>
+              </div>
+              <p className="text-[12px] text-[var(--muted)]">
+                {lang === 'en'
+                  ? 'To avoid duplicate cars, open the existing inspection to add or edit parts.'
+                  : 'Para no crear coches duplicados, abre la inspección existente para añadir o editar piezas.'}
+              </p>
+            </div>
+            {onOpenExistingInspection && (
+              <button
+                type="button"
+                onClick={() => onOpenExistingInspection(existingOpenInsp)}
+                className="px-3.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold whitespace-nowrap cursor-pointer"
+              >
+                {lang === 'en' ? 'Open existing inspection' : 'Abrir inspección existente'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {!isEditing && !existingOpenInsp && existingAnyInsp && (
+          <div className="px-3.5 py-2.5 rounded-[10px] bg-[var(--surface-subtle)] border border-[var(--line-soft)] flex items-center gap-2 text-[12px] text-[var(--ink-secondary)]">
+            <span className="status-led-dot bg-[var(--sig-act)]" aria-hidden="true" />
+            <span>
+              {lang === 'en'
+                ? `Existing vehicle (${normalizePlate(existingAnyInsp.matricula)}) — will be linked to the same car without creating a duplicate.`
+                : `Coche existente (${normalizePlate(existingAnyInsp.matricula)}) — se vinculará a la misma ficha sin duplicarlo.`}
+            </span>
+          </div>
+        )}
+
+        <div>
+          <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'VIN (optional)' : 'Bastidor / VIN (opcional)'}
             <input
               type="text"
@@ -749,7 +861,8 @@ export const NewInspectionSheet: React.FC<{
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+            disabled={!isEditing && Boolean(existingOpenInsp)}
+            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {isEditing
               ? lang === 'en'
@@ -770,11 +883,16 @@ export const NewOrderSheet: React.FC<{
   lang: Lang;
   operatorName: string;
   proveedores: Proveedor[];
+  knownVehicles?: KnownVehicle[];
   onClose: () => void;
   onSubmit: (pedido: Pedido) => void;
-}> = ({ lang, operatorName, proveedores, onClose, onSubmit }) => {
+}> = ({ lang, operatorName, proveedores, knownVehicles = [], onClose, onSubmit }) => {
   const [matricula, setMatricula] = useState('');
   const [marca, setMarca] = useState('');
+  const [selectedVehicleInfo, setSelectedVehicleInfo] = useState<{
+    cliente: string;
+    telefono: string;
+  } | null>(null);
   const [pieza, setPieza] = useState('');
   const [referencia, setReferencia] = useState('');
   const [proveedor, setProveedor] = useState(proveedores[0]?.nombre || '');
@@ -794,7 +912,7 @@ export const NewOrderSheet: React.FC<{
 
     onSubmit({
       id: `ped_${Date.now()}`,
-      matricula: matricula.trim().toUpperCase(),
+      matricula: normalizePlate(matricula),
       marca: marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo'),
       pieza: pieza.trim(),
       referencia: referencia.trim() || undefined,
@@ -817,13 +935,37 @@ export const NewOrderSheet: React.FC<{
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
-            <input
-              type="text"
+            <PlateAutocomplete
               required
               value={matricula}
-              onChange={(e) => setMatricula(e.target.value)}
+              onChange={(next) => {
+                setMatricula(next);
+                const hit = findKnownVehicleByPlate(knownVehicles, next);
+                if (!hit) setSelectedVehicleInfo(null);
+              }}
+              onSelectVehicle={(v) => {
+                setMatricula(v.matricula);
+                if (v.marca) setMarca(v.marca);
+                if (v.cliente || v.telefono) {
+                  setSelectedVehicleInfo({ cliente: v.cliente, telefono: v.telefono });
+                } else {
+                  setSelectedVehicleInfo(null);
+                }
+              }}
+              onBlur={() => {
+                const hit = findKnownVehicleByPlate(knownVehicles, matricula);
+                if (hit) {
+                  setMatricula(hit.matricula);
+                  if (!marca.trim() && hit.marca) setMarca(hit.marca);
+                  if (hit.cliente || hit.telefono) {
+                    setSelectedVehicleInfo({ cliente: hit.cliente, telefono: hit.telefono });
+                  }
+                }
+              }}
+              vehicles={knownVehicles}
               placeholder="4821 MKL"
-              className={`${inputCls} font-plate uppercase text-[15px]`}
+              inputClassName={`${inputCls} font-plate uppercase text-[15px]`}
+              lang={lang}
             />
           </label>
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -837,6 +979,29 @@ export const NewOrderSheet: React.FC<{
             />
           </label>
         </div>
+
+        {selectedVehicleInfo && (selectedVehicleInfo.cliente || selectedVehicleInfo.telefono) && (
+          <div className="px-3.5 py-2 rounded-[10px] bg-[var(--surface-subtle)] border border-[var(--line-soft)] text-[12px] text-[var(--ink-secondary)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            {selectedVehicleInfo.cliente && (
+              <span>
+                <span className="text-[var(--muted)]">
+                  {lang === 'en' ? 'Client:' : 'Cliente:'}
+                </span>{' '}
+                <strong className="font-medium text-[var(--ink)]">
+                  {selectedVehicleInfo.cliente}
+                </strong>
+              </span>
+            )}
+            {selectedVehicleInfo.telefono && (
+              <span className="font-data">
+                <span className="text-[var(--muted)] font-sans">
+                  {lang === 'en' ? 'Phone:' : 'Tel.:'}
+                </span>{' '}
+                {selectedVehicleInfo.telefono}
+              </span>
+            )}
+          </div>
+        )}
 
         <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
           {lang === 'en' ? 'Part description' : 'Pieza'} *
@@ -949,6 +1114,8 @@ export const WorkOrderSheet: React.FC<{
   operatorName: string;
   initialHoja?: HojaTrabajo | null;
   knownTechnicians?: string[];
+  knownVehicles?: KnownVehicle[];
+  inspecciones?: Inspeccion[];
   workshopConfig?: ConfigTaller;
   onAddTechnician?: (name: string) => void;
   onRemoveTechnician?: (name: string) => void;
@@ -957,6 +1124,8 @@ export const WorkOrderSheet: React.FC<{
     marca?: string;
     ubicacion?: string;
     llave?: string;
+    piezas?: PiezaTrabajo[];
+    departamento?: 'carroceria' | 'mecanica';
   };
   ubicaciones?: Record<string, UbicacionVehiculo>;
   onClose: () => void;
@@ -966,6 +1135,8 @@ export const WorkOrderSheet: React.FC<{
   operatorName,
   initialHoja,
   knownTechnicians = DEFAULT_WORKSHOP_TECHS,
+  knownVehicles = [],
+  inspecciones = [],
   workshopConfig,
   onAddTechnician,
   onRemoveTechnician,
@@ -977,7 +1148,7 @@ export const WorkOrderSheet: React.FC<{
   const activeConfig = workshopConfig ?? loadWorkshopConfig();
   const initialPlate = initialHoja?.matricula || prefill?.matricula || '';
   const initialSavedLoc = initialPlate
-    ? ubicaciones?.[normalizePlate(initialPlate)]
+    ? findUbicacionByPlate(ubicaciones, initialPlate)
     : undefined;
 
   const buildInitialRolesMap = (hoja?: HojaTrabajo | null): Record<string, string> => {
@@ -999,6 +1170,7 @@ export const WorkOrderSheet: React.FC<{
 
   const [orderDept, setOrderDept] = useState<'carroceria' | 'mecanica'>(() => {
     if (initialHoja) return getHojaDepartment(initialHoja);
+    if (prefill?.departamento) return prefill.departamento;
     return activeConfig.tipoTaller === 'mecanica' ? 'mecanica' : 'carroceria';
   });
   const isMechOrder = orderDept === 'mecanica';
@@ -1024,12 +1196,24 @@ export const WorkOrderSheet: React.FC<{
     initialHoja?.llave || initialSavedLoc?.llave || prefill?.llave || ''
   );
   const [notas, setNotas] = useState(initialHoja?.notas || '');
-  const [piezas, setPiezas] = useState<PiezaTrabajo[]>(initialHoja?.piezas || []);
+  const [piezas, setPiezas] = useState<PiezaTrabajo[]>(
+    initialHoja?.piezas || prefill?.piezas || []
+  );
   const [showCustomComposer, setShowCustomComposer] = useState(
-    () => (initialHoja ? getHojaDepartment(initialHoja) === 'mecanica' : activeConfig.tipoTaller === 'mecanica')
+    () =>
+      initialHoja
+        ? getHojaDepartment(initialHoja) === 'mecanica'
+        : prefill?.departamento
+        ? prefill.departamento === 'mecanica'
+        : activeConfig.tipoTaller === 'mecanica'
   );
   const [showDiagram, setShowDiagram] = useState(
-    () => (initialHoja ? getHojaDepartment(initialHoja) !== 'mecanica' : activeConfig.tipoTaller !== 'mecanica')
+    () =>
+      initialHoja
+        ? getHojaDepartment(initialHoja) !== 'mecanica'
+        : prefill?.departamento
+        ? prefill.departamento !== 'mecanica'
+        : activeConfig.tipoTaller !== 'mecanica'
   );
   const [customPartName, setCustomPartName] = useState('');
   const [showTeamManager, setShowTeamManager] = useState(false);
@@ -1361,13 +1545,34 @@ export const WorkOrderSheet: React.FC<{
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
-            <input
-              type="text"
+            <PlateAutocomplete
               required
               value={matricula}
-              onChange={(e) => setMatricula(e.target.value)}
+              onChange={setMatricula}
+              onSelectVehicle={(v) => {
+                setMatricula(v.matricula);
+                if (v.marca) setMarca(v.marca);
+                if (!ubicacion.trim() && v.ubicacion) {
+                  setUbicacion(formatZoneLabel(v.ubicacion, lang));
+                }
+                if (!llave.trim() && v.llave) {
+                  setLlave(v.llave);
+                }
+              }}
               onBlur={() => {
-                const hit = ubicaciones?.[normalizePlate(matricula)];
+                const known = findKnownVehicleByPlate(knownVehicles, matricula);
+                if (known) {
+                  setMatricula(known.matricula);
+                  if (!marca.trim() && known.marca) setMarca(known.marca);
+                  if (!ubicacion.trim() && known.ubicacion) {
+                    setUbicacion(formatZoneLabel(known.ubicacion, lang));
+                  }
+                  if (!llave.trim() && known.llave) {
+                    setLlave(known.llave);
+                  }
+                  return;
+                }
+                const hit = findUbicacionByPlate(ubicaciones, matricula);
                 if (hit) {
                   if (!ubicacion.trim() && hit.ubicacion) {
                     setUbicacion(formatZoneLabel(hit.ubicacion, lang));
@@ -1377,8 +1582,10 @@ export const WorkOrderSheet: React.FC<{
                   }
                 }
               }}
+              vehicles={knownVehicles}
               placeholder="6612 HVB"
-              className={`${inputCls} font-plate uppercase text-[15px]`}
+              inputClassName={`${inputCls} font-plate uppercase text-[15px]`}
+              lang={lang}
             />
           </label>
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -1392,6 +1599,108 @@ export const WorkOrderSheet: React.FC<{
             />
           </label>
         </div>
+
+        {/* Matched vehicle contact preview + offer to bring over inspection parts */}
+        {(() => {
+          const matchedVehicle = plateKey(matricula)
+            ? findKnownVehicleByPlate(knownVehicles, matricula)
+            : undefined;
+          const matchingInsp = plateKey(matricula)
+            ? inspecciones
+                .filter((i) => platesEqual(i.matricula, matricula) && i.piezas.length > 0)
+                .sort((a, b) => (b.creada || '').localeCompare(a.creada || ''))[0] ||
+              (matchedVehicle?.latestInspection?.piezas.length
+                ? matchedVehicle.latestInspection
+                : undefined)
+            : undefined;
+          const mappedFromInsp = matchingInsp
+            ? mapInspectionPartsToWorkOrderParts(matchingInsp.piezas, lang, isMechOrder)
+            : [];
+          const { merged: previewMerged, addedCount } = mergeWorkOrderParts(
+            piezas,
+            mappedFromInsp
+          );
+          const showContact = Boolean(matchedVehicle && (matchedVehicle.cliente || matchedVehicle.telefono));
+          const showInspBanner = Boolean(!initialHoja && matchingInsp && mappedFromInsp.length > 0);
+          if (!showContact && !showInspBanner) return null;
+
+          return (
+            <div className="space-y-2.5">
+              {showContact && matchedVehicle && (
+                <div className="px-3.5 py-2 rounded-[10px] bg-[var(--surface-subtle)] border border-[var(--line-soft)] text-[12px] text-[var(--ink-secondary)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                  {matchedVehicle.cliente && (
+                    <span>
+                      <span className="text-[var(--muted)]">
+                        {lang === 'en' ? 'Client:' : 'Cliente:'}
+                      </span>{' '}
+                      <strong className="font-medium text-[var(--ink)]">
+                        {matchedVehicle.cliente}
+                      </strong>
+                    </span>
+                  )}
+                  {matchedVehicle.telefono && (
+                    <span className="font-data">
+                      <span className="text-[var(--muted)] font-sans">
+                        {lang === 'en' ? 'Phone:' : 'Tel.:'}
+                      </span>{' '}
+                      {matchedVehicle.telefono}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {showInspBanner && matchingInsp && (
+                <div className="p-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--ink)]">
+                      <span
+                        className={`status-led-dot ${
+                          addedCount > 0 ? 'bg-[var(--sig-act)]' : 'bg-[var(--sig-ok)]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {addedCount > 0
+                          ? lang === 'en'
+                            ? `${matchingInsp.piezas.length} ${
+                                matchingInsp.piezas.length === 1 ? 'part' : 'parts'
+                              } found in this car's inspection`
+                            : `${matchingInsp.piezas.length} ${
+                                matchingInsp.piezas.length === 1 ? 'pieza' : 'piezas'
+                              } en la inspección de este coche`
+                          : lang === 'en'
+                          ? `Inspection parts loaded (${matchingInsp.piezas.length})`
+                          : `Piezas de la inspección cargadas (${matchingInsp.piezas.length})`}
+                      </span>
+                    </div>
+                    <p className="text-[12px] text-[var(--muted)] truncate">
+                      {matchingInsp.piezas.map((pz) => pz.nombre).join(' · ')}
+                    </p>
+                  </div>
+                  {addedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPiezas(previewMerged);
+                        if (previewMerged.some((p) => p.esPersonalizada)) {
+                          setShowCustomComposer(true);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    >
+                      <ClipboardCheck className="w-3.5 h-3.5" />
+                      <span>
+                        {lang === 'en'
+                          ? 'Bring over inspection parts'
+                          : 'Traer piezas de la inspección'}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Technicians by role: Chapista (only for body repair), Preparador & Pintor (always for paint work) */}
         <div className="p-4 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] space-y-3">
@@ -1949,6 +2258,7 @@ export const AppointmentSheet: React.FC<{
   defaultHora?: string;
   defaultTipo?: CitaCalendario['tipo'];
   initialCita?: CitaCalendario | null;
+  knownVehicles?: KnownVehicle[];
   prefill?: {
     matricula?: string;
     marca?: string;
@@ -1965,6 +2275,7 @@ export const AppointmentSheet: React.FC<{
   defaultHora,
   defaultTipo,
   initialCita,
+  knownVehicles = [],
   prefill,
   onClose,
   onSubmit,
@@ -2228,12 +2539,28 @@ export const AppointmentSheet: React.FC<{
               <div className="grid grid-cols-2 gap-4">
                 <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
                   {lang === 'en' ? 'License plate' : 'Matrícula'}
-                  <input
-                    type="text"
+                  <PlateAutocomplete
                     value={matricula}
-                    onChange={(e) => setMatricula(e.target.value)}
+                    onChange={setMatricula}
+                    onSelectVehicle={(v) => {
+                      setMatricula(v.matricula);
+                      if (v.marca) setMarca(v.marca);
+                      if (v.cliente) setCliente(v.cliente);
+                      if (v.telefono) setTelefono(v.telefono);
+                    }}
+                    onBlur={() => {
+                      const hit = findKnownVehicleByPlate(knownVehicles, matricula);
+                      if (hit) {
+                        setMatricula(hit.matricula);
+                        if (!marca.trim() && hit.marca) setMarca(hit.marca);
+                        if (!cliente.trim() && hit.cliente) setCliente(hit.cliente);
+                        if (!telefono.trim() && hit.telefono) setTelefono(hit.telefono);
+                      }
+                    }}
+                    vehicles={knownVehicles}
                     placeholder="1234 ABC"
-                    className={`${inputCls} font-plate uppercase text-[15px]`}
+                    inputClassName={`${inputCls} font-plate uppercase text-[15px]`}
+                    lang={lang}
                   />
                 </label>
                 <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -2254,13 +2581,29 @@ export const AppointmentSheet: React.FC<{
             <div className="grid grid-cols-2 gap-4">
               <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'License plate' : 'Matrícula'} *
-                <input
-                  type="text"
+                <PlateAutocomplete
                   required
                   value={matricula}
-                  onChange={(e) => setMatricula(e.target.value)}
+                  onChange={setMatricula}
+                  onSelectVehicle={(v) => {
+                    setMatricula(v.matricula);
+                    if (v.marca) setMarca(v.marca);
+                    if (v.cliente) setCliente(v.cliente);
+                    if (v.telefono) setTelefono(v.telefono);
+                  }}
+                  onBlur={() => {
+                    const hit = findKnownVehicleByPlate(knownVehicles, matricula);
+                    if (hit) {
+                      setMatricula(hit.matricula);
+                      if (!marca.trim() && hit.marca) setMarca(hit.marca);
+                      if (!cliente.trim() && hit.cliente) setCliente(hit.cliente);
+                      if (!telefono.trim() && hit.telefono) setTelefono(hit.telefono);
+                    }
+                  }}
+                  vehicles={knownVehicles}
                   placeholder="1234 ABC"
-                  className={`${inputCls} font-plate uppercase text-[15px]`}
+                  inputClassName={`${inputCls} font-plate uppercase text-[15px]`}
+                  lang={lang}
                 />
               </label>
               <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -2290,6 +2633,7 @@ export const AppointmentSheet: React.FC<{
                 {lang === 'en' ? 'Phone (optional)' : 'Teléfono (opcional)'}
                 <input
                   type="tel"
+                  inputMode="tel"
                   value={telefono}
                   onChange={(e) => setTelefono(e.target.value)}
                   placeholder="+34 600 000 000"

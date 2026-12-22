@@ -8,6 +8,7 @@ import {
   File as FileIcon,
   Plus,
   Trash2,
+  Wrench,
   X,
 } from 'lucide-react';
 import {
@@ -31,7 +32,12 @@ import {
   Proveedor,
   UbicacionVehiculo,
 } from '../types/bielify';
-import { compressIntakePhoto, normalizePlate } from '../utils/companion';
+import {
+  compressIntakePhoto,
+  normalizePlate,
+  plateMatchesQuery,
+  platesEqual,
+} from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { FrictionNudgeCard, InlineTipView, SourceProofHint } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
@@ -57,6 +63,7 @@ interface InspeccionesViewProps {
     initialQuote?: Omit<CotizacionProveedor, 'id'>
   ) => void;
   onEditInsp: (insp: Inspeccion) => void;
+  onCreateWorkOrder?: (insp: Inspeccion) => void;
   onUpdateInspPhotos?: (inspId: string, fotos: FotoVehiculo[]) => void;
   onUpdatePart: (inspId: string, updatedPart: PiezaInspeccion) => void;
   onDeletePart: (inspId: string, piezaId: string) => void;
@@ -81,6 +88,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   onOrderPart,
   onAddPartToInsp,
   onEditInsp,
+  onCreateWorkOrder,
   onUpdateInspPhotos,
   onUpdatePart,
   onDeletePart,
@@ -284,7 +292,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
       if (!q) return true;
       return (
-        insp.matricula.toLowerCase().includes(q) ||
+        plateMatchesQuery(insp.matricula, q) ||
         insp.marca.toLowerCase().includes(q) ||
         insp.cliente.toLowerCase().includes(q) ||
         insp.bastidor.toLowerCase().includes(q) ||
@@ -627,6 +635,26 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           `${orderedCount}/${insp.piezas.length}`
                         )}
                       </div>
+
+                      {onCreateWorkOrder && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onCreateWorkOrder(insp);
+                          }}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+                          title={
+                            lang === 'en' ? 'Create work order' : 'Crear hoja de trabajo'
+                          }
+                        >
+                          <Wrench className="w-3 h-3 text-[var(--ink)]" />
+                          <span className="hidden lg:inline">
+                            {lang === 'en' ? 'Create work order' : 'Crear hoja de trabajo'}
+                          </span>
+                        </button>
+                      )}
 
                       <button
                         type="button"
@@ -1550,16 +1578,30 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                             </form>
                           );
                         })() : (
-                          <button
-                            type="button"
-                            onClick={() => setAddingPartFor(insp.id)}
-                            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>
-                              {lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}
-                            </span>
-                          </button>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setAddingPartFor(insp.id)}
+                              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>
+                                {lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}
+                              </span>
+                            </button>
+                            {onCreateWorkOrder && (
+                              <button
+                                type="button"
+                                onClick={() => onCreateWorkOrder(insp)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                              >
+                                <Wrench className="w-3.5 h-3.5" />
+                                <span>
+                                  {lang === 'en' ? 'Create work order' : 'Crear hoja de trabajo'}
+                                </span>
+                              </button>
+                            )}
+                          </div>
                         )}
 
                         <button

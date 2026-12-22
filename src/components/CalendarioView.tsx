@@ -13,7 +13,11 @@ import {
 } from 'lucide-react';
 import { COPY } from '../data/seedData';
 import { CitaCalendario, Lang } from '../types/bielify';
-import { buildAppointmentWaMessage, buildWhatsAppUrl } from '../utils/companion';
+import {
+  buildAppointmentWaMessage,
+  buildWhatsAppUrl,
+  plateMatchesQuery,
+} from '../utils/companion';
 import {
   addDaysToIso,
   getMadridHour,
@@ -377,7 +381,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
     if (!q) return citas;
     return citas.filter(
       (c) =>
-        c.matricula.toLowerCase().includes(q) ||
+        plateMatchesQuery(c.matricula, q) ||
         c.marca.toLowerCase().includes(q) ||
         c.cliente.toLowerCase().includes(q) ||
         (c.telefono || '').toLowerCase().includes(q) ||

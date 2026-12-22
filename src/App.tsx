@@ -107,6 +107,7 @@ import {
   NavSection,
   Pedido,
   PiezaInspeccion,
+  PiezaTrabajo,
   PlanId,
   Proveedor,
   ThemeId,
@@ -121,6 +122,11 @@ import {
   normalizePhoneForWa,
   normalizePlate,
 } from './utils/companion';
+import {
+  buildKnownVehicles,
+  findUbicacionByPlate,
+  mapInspectionPartsToWorkOrderParts,
+} from './utils/vehicles';
 import {
   getPendingPartsForWorkOrder,
   pendingPartReasonLabel,
@@ -499,7 +505,12 @@ export default function App() {
     | {
         type: 'insp';
         editing?: Inspeccion | null;
-        prefill?: { matricula?: string; marca?: string; cliente?: string };
+        prefill?: {
+          matricula?: string;
+          marca?: string;
+          cliente?: string;
+          telefono?: string;
+        };
       }
     | { type: 'import-pdf' }
     | { type: 'order' }
@@ -511,6 +522,8 @@ export default function App() {
           marca?: string;
           ubicacion?: string;
           llave?: string;
+          piezas?: PiezaTrabajo[];
+          departamento?: 'carroceria' | 'mecanica';
         };
       }
     | {
@@ -527,6 +540,11 @@ export default function App() {
         };
       }
   >(null);
+
+  const knownVehicles = useMemo(
+    () => buildKnownVehicles(inspecciones, pedidos, hojas, citas, ubicaciones),
+    [inspecciones, pedidos, hojas, citas, ubicaciones]
+  );
 
   const [toast, setToast] = useState<string | null>(null);
 
@@ -2415,6 +2433,36 @@ export default function App() {
               onOrderPart={handleOrderPart}
               onAddPartToInsp={handleAddPartToInsp}
               onEditInsp={(insp) => setSheet({ type: 'insp', editing: insp })}
+              onCreateWorkOrder={(insp) => {
+                const normPlate = normalizePlate(insp.matricula);
+                const savedLoc = findUbicacionByPlate(ubicaciones, normPlate);
+                const isMechDefault = workshopConfig.tipoTaller === 'mecanica';
+                const mappedParts = mapInspectionPartsToWorkOrderParts(
+                  insp.piezas,
+                  lang,
+                  isMechDefault
+                );
+                const allCustomMech =
+                  workshopConfig.tipoTaller === 'mixto' &&
+                  mappedParts.length > 0 &&
+                  mappedParts.every((p) => p.esPersonalizada);
+                const finalParts = allCustomMech
+                  ? mapInspectionPartsToWorkOrderParts(insp.piezas, lang, true)
+                  : mappedParts;
+                setSheet({
+                  type: 'hoja',
+                  editing: null,
+                  prefill: {
+                    matricula: normPlate,
+                    marca: insp.marca,
+                    ubicacion: savedLoc?.ubicacion,
+                    llave: savedLoc?.llave,
+                    piezas: finalParts,
+                    departamento:
+                      isMechDefault || allCustomMech ? 'mecanica' : 'carroceria',
+                  },
+                });
+              }}
               onUpdateInspPhotos={handleUpdateInspPhotos}
               onUpdatePart={handleUpdatePart}
               onDeletePart={handleDeletePart}
@@ -2754,9 +2802,13 @@ export default function App() {
       {/* Creation & Edit Slide-Over Sheets */}
       {sheet?.type === 'insp' && (
         <NewInspectionSheet
+          key={sheet.editing?.id || `new_${sheet.prefill?.matricula || ''}`}
           lang={lang}
           operatorName={operatorName}
           proveedores={allProveedores}
+          knownVehicles={knownVehicles}
+          existingInspections={inspecciones}
+          ubicaciones={ubicaciones}
           initialInsp={sheet.editing}
           prefill={sheet.prefill}
           onClose={() => setSheet(null)}
@@ -2764,12 +2816,43 @@ export default function App() {
             setSheet(null);
             handleRequestPdfImport();
           }}
-          onSubmit={(insp) => {
+          onOpenExistingInspection={(existingInsp) => {
+            setSheet({ type: 'insp', editing: existingInsp });
+          }}
+          onSubmit={(insp, meta) => {
             const exists = inspecciones.some((i) => i.id === insp.id);
             setInspecciones((prev) =>
               exists ? prev.map((i) => (i.id === insp.id ? insp : i)) : [insp, ...prev]
             );
             runCloud(saveInspeccionCloud(insp));
+
+            // Save optional client phone / name to ubicaciones (localStorage + Supabase JSONB)
+            const normPlate = normalizePlate(insp.matricula);
+            const enteredPhone = meta?.telefonoCliente?.trim();
+            const cleanClient = insp.cliente && insp.cliente !== '—' ? insp.cliente.trim() : undefined;
+            if (enteredPhone !== undefined || cleanClient) {
+              const prevUbi = findUbicacionByPlate(ubicaciones, normPlate);
+              if (enteredPhone || (prevUbi && cleanClient && prevUbi.cliente !== cleanClient)) {
+                const nextUbi: Record<string, UbicacionVehiculo> = {
+                  ...ubicaciones,
+                  [normPlate]: {
+                    ...prevUbi,
+                    matricula: normPlate,
+                    ubicacion: prevUbi?.ubicacion || '',
+                    llave: prevUbi?.llave || '',
+                    cliente: cleanClient || prevUbi?.cliente,
+                    telefonoCliente:
+                      enteredPhone !== undefined ? enteredPhone : prevUbi?.telefonoCliente,
+                    updatedAt: isoDaysAgo(0),
+                  },
+                };
+                setUbicaciones(nextUbi);
+                if (canSyncCloud()) {
+                  void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
+                }
+              }
+            }
+
             setDossierPlate(null);
             cambiarSeccion('inspecciones');
             setFocusedPlate(insp.matricula);
@@ -2804,6 +2887,7 @@ export default function App() {
           lang={lang}
           operatorName={operatorName}
           proveedores={allProveedores}
+          knownVehicles={knownVehicles}
           onClose={() => setSheet(null)}
           onSubmit={(order) => {
             setPedidos((prev) => [order, ...prev]);
@@ -2821,10 +2905,13 @@ export default function App() {
 
       {sheet?.type === 'hoja' && (
         <WorkOrderSheet
+          key={sheet.editing?.id || `new_hoja_${sheet.prefill?.matricula || ''}`}
           lang={lang}
           operatorName={operatorName}
           initialHoja={sheet.editing}
           knownTechnicians={activeTechnicians}
+          knownVehicles={knownVehicles}
+          inspecciones={inspecciones}
           workshopConfig={workshopConfig}
           onAddTechnician={handleAddTechnician}
           onRemoveTechnician={handleRemoveTechnician}
@@ -2877,6 +2964,7 @@ export default function App() {
           defaultHora={sheet.defaultHora}
           defaultTipo={sheet.defaultTipo}
           initialCita={sheet.editing}
+          knownVehicles={knownVehicles}
           prefill={sheet.prefill}
           onClose={() => setSheet(null)}
           onSubmit={(cita) => {
@@ -2886,6 +2974,30 @@ export default function App() {
               exists ? prev.map((c) => (c.id === cita.id ? cita : c)) : [...prev, cita]
             );
             runCloud(saveCitaCloud(cita));
+            if (cita.matricula && cita.telefono) {
+              const normPlate = normalizePlate(cita.matricula);
+              const prevUbi = findUbicacionByPlate(ubicaciones, normPlate);
+              if (!prevUbi?.telefonoCliente) {
+                const nextUbi: Record<string, UbicacionVehiculo> = {
+                  ...ubicaciones,
+                  [normPlate]: {
+                    ...prevUbi,
+                    matricula: normPlate,
+                    ubicacion: prevUbi?.ubicacion || '',
+                    llave: prevUbi?.llave || '',
+                    cliente:
+                      prevUbi?.cliente ||
+                      (cita.cliente && cita.cliente !== '—' ? cita.cliente : undefined),
+                    telefonoCliente: cita.telefono,
+                    updatedAt: isoDaysAgo(0),
+                  },
+                };
+                setUbicaciones(nextUbi);
+                if (canSyncCloud()) {
+                  void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
+                }
+              }
+            }
             setCalendarFocusDate(cita.fecha);
             const isNote = cita.tipo === 'nota';
             showToast(
@@ -2919,6 +3031,7 @@ export default function App() {
                 matricula: cita.matricula,
                 marca: cita.marca,
                 cliente: cita.cliente !== '—' ? cita.cliente : '',
+                telefono: cita.telefono,
               },
             });
           }}

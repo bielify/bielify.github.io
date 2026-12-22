@@ -32,6 +32,7 @@ import {
   PiezaTrabajo,
 } from '../types/bielify';
 import { getAccessToken, SUPABASE_ANON_KEY, SUPABASE_URL } from '../services/supabase';
+import { normalizePlate } from '../utils/companion';
 import { useSalidaSegura } from './salidaSegura';
 import { TechnicianSelect } from './TechnicianSelect';
 import {
@@ -510,7 +511,7 @@ export const PeritacionImportSheet: React.FC<{
     e.preventDefault();
     if (!canConfirm) return;
 
-    const cleanPlate = matricula.trim().toUpperCase();
+    const cleanPlate = normalizePlate(matricula);
     const cleanBrand =
       marca.trim() || (lang === 'en' ? 'Vehicle' : 'Vehículo');
 

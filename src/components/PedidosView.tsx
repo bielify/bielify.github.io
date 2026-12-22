@@ -35,6 +35,9 @@ import {
   buildSupplierOrderWaMessage,
   buildWhatsAppUrl,
   normalizePlate,
+  plateKey,
+  plateMatchesQuery,
+  platesEqual,
 } from '../utils/companion';
 import { FrictionNudgeCard, InlineTipView, useOptionalTipKit } from '../tipkit';
 import { Matricula } from './Matricula';
@@ -184,12 +187,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const vehicleOptions = useMemo(() => {
     const map = new Map<string, { matricula: string; marca: string; count: number }>();
     pedidos.forEach((p) => {
-      const k = p.matricula.toUpperCase();
+      const k = plateKey(p.matricula);
+      if (!k) return;
       const prev = map.get(k);
       if (prev) {
         prev.count += 1;
       } else {
-        map.set(k, { matricula: k, marca: p.marca, count: 1 });
+        map.set(k, { matricula: normalizePlate(p.matricula), marca: p.marca, count: 1 });
       }
     });
     return [...map.values()].sort((a, b) => a.matricula.localeCompare(b.matricula));
@@ -241,14 +245,14 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const filtered = useMemo(() => {
     return statusScoped
       .filter((p) => {
-        if (selectedPlate && p.matricula.toUpperCase() !== selectedPlate) return false;
+        if (selectedPlate && !platesEqual(p.matricula, selectedPlate)) return false;
         if (selectedSupplier && p.proveedor !== selectedSupplier) return false;
         const dt = refDateOf(p);
         if (selectedYear && dt.slice(0, 4) !== selectedYear) return false;
         if (selectedMonth && dt.slice(5, 7) !== selectedMonth) return false;
         if (!q) return true;
         return (
-          p.matricula.toLowerCase().includes(q) ||
+          plateMatchesQuery(p.matricula, q) ||
           p.marca.toLowerCase().includes(q) ||
           p.pieza.toLowerCase().includes(q) ||
           p.proveedor.toLowerCase().includes(q) ||
@@ -268,7 +272,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
 
   // KPI metrics for the currently displayed scope
   const summaryStats = useMemo(() => {
-    const vehicleSet = new Set(filtered.map((p) => p.matricula.toUpperCase()));
+    const vehicleSet = new Set(filtered.map((p) => plateKey(p.matricula)));
     const lateCount = filtered.filter(
       (p) => p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5
     ).length;
@@ -299,7 +303,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       .sort((a, b) => b[0].localeCompare(a[0]))
       .map(([key, orders]) => {
         const totalNet = orders.reduce((s, p) => s + netPrice(p.precio, p.descuento), 0);
-        const vehicleCount = new Set(orders.map((o) => o.matricula.toUpperCase())).size;
+        const vehicleCount = new Set(orders.map((o) => plateKey(o.matricula))).size;
         return {
           key,
           label: formatMonthYear(key, lang),
@@ -334,7 +338,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const groupOrdersByVehicle = (orders: Pedido[]): VehicleGroup[] => {
     const map = new Map<string, VehicleGroup>();
     orders.forEach((p) => {
-      const k = p.matricula.toUpperCase();
+      const k = plateKey(p.matricula);
       const net = netPrice(p.precio, p.descuento);
       const isLate = p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5;
       const existing = map.get(k);
@@ -347,7 +351,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         if (p.estado === 'pedido') existing.pendingCount += 1;
       } else {
         map.set(k, {
-          matricula: k,
+          matricula: normalizePlate(p.matricula),
           marca: p.marca,
           orders: [p],
           totalNet: net,

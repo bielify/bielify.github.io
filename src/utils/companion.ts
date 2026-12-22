@@ -19,10 +19,32 @@ import {
 } from '../types/bielify';
 import { todayMadridIso } from './madridDate';
 
+/**
+ * Canonical comparison key for license plates: ignores spaces, hyphens, underscores, and case.
+ * Example: "6612HVB", "6612 HVB", "6612-hvb" -> "6612HVB".
+ */
+export function plateKey(value: string): string {
+  return (value || '').trim().toUpperCase().replace(/[\s\-_]+/g, '');
+}
+
+export function platesEqual(a: string, b: string): boolean {
+  const ka = plateKey(a);
+  return ka.length > 0 && ka === plateKey(b);
+}
+
+export function plateMatchesQuery(plate: string, query: string): boolean {
+  const q = (query || '').trim();
+  if (!q) return true;
+  const qKey = plateKey(q);
+  if (qKey && plateKey(plate).includes(qKey)) return true;
+  return (plate || '').toLowerCase().includes(q.toLowerCase());
+}
+
 export function normalizePlate(value: string): string {
-  const cleaned = value.trim().toUpperCase().replace(/[-_\s]+/g, ' ').trim();
-  const match = cleaned.match(/^(\d{4})\s*([A-Z]{3})$/);
-  return match ? `${match[1]} ${match[2]}` : cleaned;
+  const compact = plateKey(value);
+  const match = compact.match(/^(\d{4})([A-Z]{3})$/);
+  if (match) return `${match[1]} ${match[2]}`;
+  return (value || '').trim().toUpperCase().replace(/[-_\s]+/g, ' ').trim();
 }
 
 export const WORKSHOP_ZONES: { id: string; es: string; en: string }[] = [

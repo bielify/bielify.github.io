@@ -23,7 +23,7 @@ import {
   sumPanels,
 } from '../data/seedData';
 import { ConfigTaller, HojaTrabajo, Lang, UbicacionVehiculo } from '../types/bielify';
-import { normalizePlate } from '../utils/companion';
+import { normalizePlate, plateMatchesQuery } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import {
   getHojaDepartment,
@@ -100,7 +100,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
       }
       if (!q) return true;
       return (
-        h.matricula.toLowerCase().includes(q) ||
+        plateMatchesQuery(h.matricula, q) ||
         h.marca.toLowerCase().includes(q) ||
         hojaMatchesTechnicianQuery(h, q) ||
         h.piezas.some((p) => p.nombre.toLowerCase().includes(q))

@@ -45,7 +45,8 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { formatMadridTodayLong, todayMadridIso } from '../utils/madridDate';
-import { normalizePlate } from '../utils/companion';
+import { normalizePlate, plateKey, plateMatchesQuery } from '../utils/companion';
+import { findDuplicateCars, findUbicacionByPlate } from '../utils/vehicles';
 import { getReadyForDeliveryCars } from '../utils/workOrderFinish';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { ContainerHoverInfo, InlineTipView, useOptionalTipKit } from '../tipkit';
@@ -142,20 +143,25 @@ export const InicioView: React.FC<InicioViewProps> = ({
     if (!q) return cars;
     return cars.filter(
       (c) =>
-        c.matricula.toLowerCase().includes(q) ||
+        plateMatchesQuery(c.matricula, q) ||
         c.marca.toLowerCase().includes(q) ||
         c.cliente.toLowerCase().includes(q)
     );
   }, [hojas, inspecciones, citas, ubicaciones, q]);
 
+  const duplicateCars = useMemo(
+    () => findDuplicateCars(inspecciones, pedidos, hojas, citas, ubicaciones),
+    [inspecciones, pedidos, hojas, citas, ubicaciones]
+  );
+
   const resolveLoc = (plate: string) => {
-    const key = normalizePlate(plate);
-    const saved = ubicaciones[key];
+    const saved = findUbicacionByPlate(ubicaciones, plate);
     if (saved && (saved.ubicacion || saved.llave)) {
       return { ubicacion: saved.ubicacion, llave: saved.llave };
     }
+    const targetKey = plateKey(plate);
     const matchingHoja = hojas.find(
-      (h) => normalizePlate(h.matricula) === key && (h.ubicacion || h.llave)
+      (h) => plateKey(h.matricula) === targetKey && (h.ubicacion || h.llave)
     );
     return {
       ubicacion: matchingHoja?.ubicacion || '',
@@ -184,10 +190,10 @@ export const InicioView: React.FC<InicioViewProps> = ({
     >();
 
     const ensure = (mat: string) => {
-      const k = mat.toUpperCase().replace(/\s+/g, ' ').trim();
+      const k = plateKey(mat);
       if (!map.has(k)) {
         map.set(k, {
-          matricula: k,
+          matricula: normalizePlate(mat),
           marca: '',
           cliente: '',
           insp: null,
@@ -240,8 +246,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
     });
 
     hojas.forEach((h) => {
-      const plateKey = normalizePlate(h.matricula);
-      const ubi = ubicaciones[plateKey];
+      const ubi = findUbicacionByPlate(ubicaciones, h.matricula);
       const isDelivered = Boolean(ubi?.entregadoEn);
       const isAwaitingDelivery =
         !isDelivered &&
@@ -263,14 +268,14 @@ export const InicioView: React.FC<InicioViewProps> = ({
     // Hydrate client names from inspections when the inspection was already completed
     const clientByPlate = new Map<string, string>();
     inspecciones.forEach((i) => {
-      const k = i.matricula.toUpperCase().replace(/\s+/g, ' ').trim();
+      const k = plateKey(i.matricula);
       if (i.cliente && !clientByPlate.has(k)) clientByPlate.set(k, i.cliente);
     });
 
     const list: VehiclePipeline[] = [];
     map.forEach((v) => {
       if (!v.cliente) {
-        v.cliente = clientByPlate.get(v.matricula) || '';
+        v.cliente = clientByPlate.get(plateKey(v.matricula)) || '';
       }
       const piezas = v.insp?.piezas ?? [];
       const noQuote = piezas.filter((p) => p.estado === 'pendiente' && p.precios.length === 0);
@@ -385,7 +390,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
     const filtered = q
       ? list.filter(
           (v) =>
-            v.matricula.toLowerCase().includes(q) ||
+            plateMatchesQuery(v.matricula, q) ||
             v.marca.toLowerCase().includes(q) ||
             v.cliente.toLowerCase().includes(q)
         )
@@ -1030,6 +1035,100 @@ export const InicioView: React.FC<InicioViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Primary Column (8 cols) */}
         <div className="lg:col-span-8 space-y-6 min-w-0">
+          {duplicateCars.length > 0 && (
+            <section
+              className="tarjeta overflow-hidden"
+              aria-label={
+                lang === 'en' ? 'Duplicate cars found' : 'Coches duplicados detectados'
+              }
+            >
+              <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className="w-2 h-2 rounded-full bg-[var(--sig-warn)] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
+                    {lang === 'en'
+                      ? 'Duplicate cars found'
+                      : 'Coches duplicados detectados'}
+                  </h2>
+                  <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
+                    {duplicateCars.length}
+                  </span>
+                </div>
+                <span className="text-[12px] text-[var(--muted)]">
+                  {lang === 'en'
+                    ? 'Not merged automatically'
+                    : 'No se fusionan automáticamente'}
+                </span>
+              </div>
+              <div className="divide-y divide-[var(--line-soft)]">
+                {duplicateCars.map((dup) => (
+                  <div
+                    key={dup.key}
+                    className={`${rowPad} flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
+                  >
+                    <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
+                      <span className="sm:w-[96px] shrink-0">
+                        <Matricula valor={dup.canonicalPlate} tamano="sm" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[13.5px] font-semibold text-[var(--ink)]">
+                          {dup.rawPlates.length > 1
+                            ? lang === 'en'
+                              ? `Plate variants: ${dup.rawPlates.join(' / ')}`
+                              : `Variantes de matrícula: ${dup.rawPlates.join(' / ')}`
+                            : lang === 'en'
+                            ? `${dup.inspectionCount} inspections for the same car`
+                            : `${dup.inspectionCount} inspecciones para el mismo coche`}
+                        </div>
+                        <div className="text-[12px] text-[var(--muted)] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          {dup.models.length > 0 && <span>{dup.models.join(' · ')}</span>}
+                          <span>
+                            {[
+                              dup.inspectionCount > 0
+                                ? `${dup.inspectionCount} ${
+                                    lang === 'en' ? 'insp.' : 'insp.'
+                                  }`
+                                : '',
+                              dup.orderCount > 0
+                                ? `${dup.orderCount} ${
+                                    lang === 'en' ? 'orders' : 'pedidos'
+                                  }`
+                                : '',
+                              dup.hojaCount > 0
+                                ? `${dup.hojaCount} ${
+                                    lang === 'en' ? 'sheets' : 'hojas'
+                                  }`
+                                : '',
+                              dup.citaCount > 0
+                                ? `${dup.citaCount} ${
+                                    lang === 'en' ? 'appts' : 'citas'
+                                  }`
+                                : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('inspecciones', dup.canonicalPlate)}
+                        className="px-3 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        {lang === 'en' ? 'Review' : 'Revisar'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           <InlineTipView tipId="inicio.attention" />
 
           {/* Action Queue: Needs Attention (collapsible + compact preview with Show more) */}

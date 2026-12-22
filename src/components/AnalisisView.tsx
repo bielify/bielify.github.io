@@ -23,6 +23,7 @@ import {
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, PlanId, RolTecnico } from '../types/bielify';
 import { ConfigNomina } from '../data/payroll';
 import { attributeHojaWork, roleLabel } from '../utils/workOrderRoles';
+import { plateKey, plateMatchesQuery } from '../utils/companion';
 import { daysBetweenIso } from '../utils/madridDate';
 import { Matricula } from './Matricula';
 import { PiezasPorMes } from './PiezasPorMes';
@@ -382,7 +383,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         leadDaysCount: 0,
       };
       curr.orders.push(p);
-      curr.vehicles.add(p.matricula.toUpperCase());
+      curr.vehicles.add(plateKey(p.matricula));
       curr.gross += gross;
       curr.net += net;
       curr.saved += Math.max(0, gross - net);
@@ -417,7 +418,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           s.nombre.toLowerCase().includes(q) ||
           s.orders.some(
             (o) =>
-              o.pieza.toLowerCase().includes(q) || o.matricula.toLowerCase().includes(q)
+              o.pieza.toLowerCase().includes(q) || plateMatchesQuery(o.matricula, q)
           )
       )
       .sort((a, b) => b.totalVat - a.totalVat);
@@ -448,7 +449,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       const existing = partMap.get(key);
       if (existing) {
         existing.count += 1;
-        existing.vehicles.add(p.matricula.toUpperCase());
+        existing.vehicles.add(plateKey(p.matricula));
         existing.suppliers.add(p.proveedor);
         existing.grossSum += gross;
         existing.netSum += net;
@@ -465,7 +466,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           nombre: p.pieza.trim(),
           referencia: p.referencia,
           count: 1,
-          vehicles: new Set([p.matricula.toUpperCase()]),
+          vehicles: new Set([plateKey(p.matricula)]),
           suppliers: new Set([p.proveedor]),
           grossSum: gross,
           netSum: net,
