@@ -9,7 +9,12 @@ import {
   Scale,
   Wrench,
 } from 'lucide-react';
+import { netPrice } from '../data/seedData';
 import { Lang } from '../types/bielify';
+import {
+  calculatePartComparisonSavings,
+  formatCompactSavingsEur,
+} from '../utils/savings';
 import { CarDiagram } from './CarDiagram';
 import { LiveAppPreviewFrame } from './LiveAppPreviewFrame';
 import { Matricula } from './Matricula';
@@ -22,23 +27,37 @@ interface KeyArgumentsSectionProps {
 const DEMO_BUMPER_QUOTES = [
   {
     supplier: 'Recambios Levante',
+    precio: 345,
+    descuento: 20,
     disc: '-20%',
+    net: '276,00 €',
     total: '333,96 €',
     best: true,
   },
   {
     supplier: 'AutoParts Iberia',
+    precio: 350,
+    descuento: 14,
     disc: '-14%',
+    net: '301,00 €',
     total: '364,21 €',
     best: false,
   },
   {
     supplier: 'Recambios Oficial VAG',
+    precio: 350,
+    descuento: 10,
     disc: '-10%',
+    net: '315,00 €',
     total: '381,15 €',
     best: false,
   },
 ];
+
+const DEMO_BUMPER_SAVINGS_NET = calculatePartComparisonSavings(
+  DEMO_BUMPER_QUOTES,
+  netPrice(DEMO_BUMPER_QUOTES[0].precio, DEMO_BUMPER_QUOTES[0].descuento)
+);
 
 export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
   lang,
@@ -357,7 +376,9 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                             : 'Paragolpes delantero — 3 proveedores'}
                         </span>
                         <span className="font-data font-semibold text-[var(--st-ok)]">
-                          {lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}
+                          {lang === 'en'
+                            ? `Save ${formatCompactSavingsEur(DEMO_BUMPER_SAVINGS_NET, 'en')} excl. VAT`
+                            : `Ahorras ${formatCompactSavingsEur(DEMO_BUMPER_SAVINGS_NET, 'es')} sin IVA`}
                         </span>
                       </div>
                       {DEMO_BUMPER_QUOTES.map((q) => (
@@ -384,9 +405,14 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                                 </span>
                               </span>
                             )}
-                            <span className="font-data text-[13.5px] font-bold text-[var(--ink)]">
-                              {q.total}
-                            </span>
+                            <div className="text-right">
+                              <div className="font-data text-[13.5px] font-bold text-[var(--ink)] leading-tight">
+                                {q.total}
+                              </div>
+                              <div className="font-data text-[10.5px] text-[var(--muted)] leading-tight">
+                                {q.net} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                              </div>
+                            </div>
                           </div>
                         </div>
                       ))}

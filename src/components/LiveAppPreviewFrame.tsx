@@ -10,8 +10,24 @@ import {
   ShoppingCart,
   Wrench,
 } from 'lucide-react';
+import { netPrice } from '../data/seedData';
 import { Lang } from '../types/bielify';
+import {
+  calculatePartComparisonSavings,
+  formatCompactSavingsEur,
+} from '../utils/savings';
 import { Matricula } from './Matricula';
+
+const PREVIEW_BUMPER_QUOTES = [
+  { proveedor: 'Recambios Levante', precio: 345, descuento: 20 }, // 276,00 € sin IVA
+  { proveedor: 'AutoParts Iberia', precio: 350, descuento: 14 }, // 301,00 € sin IVA
+  { proveedor: 'Recambios Oficial VAG', precio: 350, descuento: 10 }, // 315,00 € sin IVA
+];
+
+const PREVIEW_BUMPER_SAVINGS_NET = calculatePartComparisonSavings(
+  PREVIEW_BUMPER_QUOTES,
+  netPrice(PREVIEW_BUMPER_QUOTES[0].precio, PREVIEW_BUMPER_QUOTES[0].descuento)
+);
 
 interface LiveAppPreviewFrameProps {
   lang: Lang;
@@ -401,7 +417,9 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             333,96 €
                           </div>
                           <div className="text-[11px] font-semibold text-[var(--st-ok)]">
-                            {lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}
+                            {lang === 'en'
+                              ? `Save ${formatCompactSavingsEur(PREVIEW_BUMPER_SAVINGS_NET, 'en')} excl. VAT`
+                              : `Ahorras ${formatCompactSavingsEur(PREVIEW_BUMPER_SAVINGS_NET, 'es')} sin IVA`}
                           </div>
                         </div>
                       </div>

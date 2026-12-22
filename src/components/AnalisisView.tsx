@@ -20,7 +20,7 @@ import {
   netPrice,
   withVat,
 } from '../data/seedData';
-import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, RolTecnico } from '../types/bielify';
+import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, PlanId, RolTecnico } from '../types/bielify';
 import { ConfigNomina } from '../data/payroll';
 import { attributeHojaWork, roleLabel } from '../utils/workOrderRoles';
 import { Matricula } from './Matricula';
@@ -31,6 +31,7 @@ interface AnalisisViewProps {
   pedidos: Pedido[];
   inspecciones: Inspeccion[];
   hojas: HojaTrabajo[];
+  plan?: PlanId;
   searchQuery: string;
   density: DensityMode;
   lang: Lang;
@@ -200,6 +201,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
   pedidos,
   inspecciones,
   hojas,
+  plan,
   searchQuery,
   density,
   lang,
@@ -934,6 +936,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       <SupplierSavingsCard
         inspecciones={inspecciones}
         pedidos={scopedPedidos}
+        plan={plan}
         lang={lang}
       />
 

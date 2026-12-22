@@ -1,6 +1,11 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import { netPrice } from '../data/seedData';
 import { Lang } from '../types/bielify';
+import {
+  calculatePartComparisonSavings,
+  formatCompactSavingsEur,
+} from '../utils/savings';
 import { Matricula } from './Matricula';
 
 interface LandingHeroProps {
@@ -13,6 +18,8 @@ interface LandingHeroProps {
 const PROOF_QUOTES = [
   {
     supplier: 'Recambios Levante',
+    precio: 345,
+    descuento: 20,
     disc: '-20%',
     lead: '24 h',
     net: '276,00 €',
@@ -22,6 +29,8 @@ const PROOF_QUOTES = [
   },
   {
     supplier: 'AutoParts Iberia',
+    precio: 350,
+    descuento: 14,
     disc: '-14%',
     lead: '24 h',
     net: '301,00 €',
@@ -31,6 +40,8 @@ const PROOF_QUOTES = [
   },
   {
     supplier: 'Recambios Oficial VAG',
+    precio: 350,
+    descuento: 10,
     disc: '-10%',
     lead: '48 h',
     net: '315,00 €',
@@ -39,6 +50,11 @@ const PROOF_QUOTES = [
     best: false,
   },
 ];
+
+const HERO_SAVINGS_NET = calculatePartComparisonSavings(
+  PROOF_QUOTES,
+  netPrice(PROOF_QUOTES[0].precio, PROOF_QUOTES[0].descuento)
+);
 
 export const LandingHero: React.FC<LandingHeroProps> = ({
   lang,
@@ -170,7 +186,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
                 <span className="status-led-pill font-data font-semibold text-[var(--st-ok)] tabular shrink-0">
                   <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
-                  <span>{lang === 'en' ? 'Save €47' : 'Ahorras 47 €'}</span>
+                  <span>
+                    {lang === 'en'
+                      ? `Save ${formatCompactSavingsEur(HERO_SAVINGS_NET, 'en')} excl. VAT`
+                      : `Ahorras ${formatCompactSavingsEur(HERO_SAVINGS_NET, 'es')} sin IVA`}
+                  </span>
                 </span>
               </div>
 

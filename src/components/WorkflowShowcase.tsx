@@ -9,8 +9,31 @@ import {
   ShoppingCart,
   Wrench,
 } from 'lucide-react';
+import { BASIC_MONTHLY_EUR } from '../data/plans';
+import { netPrice } from '../data/seedData';
 import { Lang } from '../types/bielify';
+import {
+  calculatePartComparisonSavings,
+  calculatePlanPayback,
+  formatCompactSavingsEur,
+} from '../utils/savings';
 import { Matricula } from './Matricula';
+
+const SHOWCASE_HEADLIGHT_QUOTES = [
+  { proveedor: 'Recambios Levante', precio: 420, descuento: 15 }, // 357,00 € sin IVA
+  { proveedor: 'AutoParts Iberia', precio: 385, descuento: 0 }, // 385,00 € sin IVA
+  { proveedor: 'Recambios Oficial VAG', precio: 468, descuento: 12 }, // 411,84 € sin IVA
+];
+
+const SHOWCASE_HEADLIGHT_SAVINGS_NET = calculatePartComparisonSavings(
+  SHOWCASE_HEADLIGHT_QUOTES,
+  netPrice(SHOWCASE_HEADLIGHT_QUOTES[0].precio, SHOWCASE_HEADLIGHT_QUOTES[0].descuento)
+);
+
+const SHOWCASE_HEADLIGHT_MONTHS = calculatePlanPayback(
+  SHOWCASE_HEADLIGHT_SAVINGS_NET,
+  BASIC_MONTHLY_EUR
+);
 
 interface WorkflowShowcaseProps {
   lang: Lang;
@@ -205,8 +228,8 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         <div className="pt-1 flex items-center justify-between gap-2">
           <span className="text-[11.5px] font-data text-[var(--st-ok)] font-medium tabular">
             {lang === 'en'
-              ? 'Saves €66.36 — pays for 3+ months'
-              : 'Ahorra 66,36 € — paga más de 3 meses'}
+              ? `Save ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'en')} excl. VAT — pays for ${SHOWCASE_HEADLIGHT_MONTHS.toFixed(1)} months`
+              : `Ahorras ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'es')} sin IVA — paga ${SHOWCASE_HEADLIGHT_MONTHS.toFixed(1).replace('.', ',')} meses`}
           </span>
           <span
             className={`inline-flex items-center gap-1.5 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${

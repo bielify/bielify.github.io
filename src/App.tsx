@@ -2113,6 +2113,7 @@ export default function App() {
               pedidos={pedidos}
               inspecciones={inspecciones}
               hojas={hojas}
+              plan={plan}
               searchQuery={searchQuery}
               density={density}
               lang={lang}
