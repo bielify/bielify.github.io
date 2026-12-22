@@ -1187,32 +1187,36 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                   </>
                                 )}
                                 <span aria-hidden="true">·</span>
-                                <span
-                                  className={`font-semibold ${
-                                    p.estado === 'recibido'
-                                      ? 'text-[var(--st-ok)]'
+                                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                      p.estado === 'recibido'
+                                        ? 'bg-[var(--sig-ok)]'
+                                        : p.estado === 'pendiente_enviar'
+                                        ? 'bg-[var(--sig-warn)]'
+                                        : isLate
+                                        ? 'bg-[var(--sig-late)]'
+                                        : 'bg-[var(--sig-act)]'
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    {p.estado === 'recibido'
+                                      ? lang === 'en'
+                                        ? `Received ${formatShortDate(p.fechaRecibido, lang)}`
+                                        : `Recibido (${formatShortDate(p.fechaRecibido, lang)})`
                                       : p.estado === 'pendiente_enviar'
-                                      ? 'text-[var(--st-warn)]'
+                                      ? lang === 'en'
+                                        ? 'Pending to send'
+                                        : 'Pendiente de enviar'
                                       : isLate
-                                      ? 'text-[var(--st-late)]'
-                                      : 'text-[var(--accent-ink)]'
-                                  }`}
-                                >
-                                  {p.estado === 'recibido'
-                                    ? lang === 'en'
-                                      ? `Received ${formatShortDate(p.fechaRecibido, lang)}`
-                                      : `Recibido (${formatShortDate(p.fechaRecibido, lang)})`
-                                    : p.estado === 'pendiente_enviar'
-                                    ? lang === 'en'
-                                      ? 'Pending to send'
-                                      : 'Pendiente de enviar'
-                                    : isLate
-                                    ? lang === 'en'
-                                      ? `Overdue · ${days}d`
-                                      : `Retraso · ${days}d`
-                                    : lang === 'en'
-                                    ? `In transit · ${days}d`
-                                    : `En camino · ${days}d`}
+                                      ? lang === 'en'
+                                        ? `Overdue · ${days}d`
+                                        : `Retraso · ${days}d`
+                                      : lang === 'en'
+                                      ? `In transit · ${days}d`
+                                      : `En camino · ${days}d`}
+                                  </span>
                                 </span>
                               </div>
                             </div>
@@ -1288,10 +1292,13 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                         {best.proveedor}
                                       </span>
                                     ) : (
-                                      <span className="text-[var(--st-warn)] font-medium">
-                                        {pz.referencia ? '· ' : ''}
-                                        {lang === 'en' ? 'No quote yet' : 'Sin precio'}
-                                      </span>
+                                      <>
+                                        {pz.referencia && <span aria-hidden="true">·</span>}
+                                        <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium">
+                                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
+                                          <span>{lang === 'en' ? 'No quote yet' : 'Sin precio'}</span>
+                                        </span>
+                                      </>
                                     )}
                                   </div>
                                 </div>

@@ -791,9 +791,13 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             </span>
                                           )}
                                         {isOrdered && (
-                                          <span className="text-[var(--st-ok)] font-medium">
-                                            · {lang === 'en' ? 'In Parts Orders' : 'En Pedidos'}
-                                          </span>
+                                          <>
+                                            <span aria-hidden="true">·</span>
+                                            <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium">
+                                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+                                              <span>{lang === 'en' ? 'In Parts Orders' : 'En Pedidos'}</span>
+                                            </span>
+                                          </>
                                         )}
                                       </div>
                                       {pz.nota && (

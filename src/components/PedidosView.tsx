@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   Check,
   ChevronDown,
   ChevronRight,
@@ -813,38 +812,49 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       {grp.toSendCount > 0 && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-[var(--st-warn)] font-semibold">
-                            {grp.toSendCount}{' '}
-                            {lang === 'en'
-                              ? 'pending to send'
-                              : grp.toSendCount === 1
-                              ? 'pendiente de enviar'
-                              : 'pendientes de enviar'}
+                          <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
+                            <span>
+                              {grp.toSendCount}{' '}
+                              {lang === 'en'
+                                ? 'pending to send'
+                                : grp.toSendCount === 1
+                                ? 'pendiente de enviar'
+                                : 'pendientes de enviar'}
+                            </span>
                           </span>
                         </>
                       )}
                       {grp.lateCount > 0 && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-[var(--st-late)] font-semibold inline-flex items-center gap-1">
-                            <AlertTriangle className="w-3 h-3" />
-                            {grp.lateCount} {lang === 'en' ? 'overdue' : 'con retraso'}
+                          <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-late)] shrink-0" aria-hidden="true" />
+                            <span>
+                              {grp.lateCount} {lang === 'en' ? 'overdue' : 'con retraso'}
+                            </span>
                           </span>
                         </>
                       )}
                       {grp.lateCount === 0 && grp.pendingCount > 0 && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span>
-                            {grp.pendingCount} {lang === 'en' ? 'in transit' : 'en camino'}
+                          <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)] shrink-0" aria-hidden="true" />
+                            <span>
+                              {grp.pendingCount} {lang === 'en' ? 'in transit' : 'en camino'}
+                            </span>
                           </span>
                         </>
                       )}
                       {grp.toSendCount === 0 && grp.pendingCount === 0 && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-[var(--st-ok)] font-medium">
-                            {lang === 'en' ? 'All received' : 'Todo recibido'}
+                          <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+                            <span>
+                              {lang === 'en' ? 'All received' : 'Todo recibido'}
+                            </span>
                           </span>
                         </>
                       )}

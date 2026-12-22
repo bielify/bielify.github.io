@@ -375,10 +375,13 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                             ? 'Front bumper — 3 supplier prices'
                             : 'Paragolpes delantero — 3 proveedores'}
                         </span>
-                        <span className="font-data font-semibold text-[var(--st-ok)]">
-                          {lang === 'en'
-                            ? `Save ${formatCompactSavingsEur(DEMO_BUMPER_SAVINGS_NET, 'en')} excl. VAT`
-                            : `Ahorras ${formatCompactSavingsEur(DEMO_BUMPER_SAVINGS_NET, 'es')} sin IVA`}
+                        <span className="status-led-pill font-data font-semibold text-[var(--ink)] tabular shrink-0">
+                          <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
+                          <span>
+                            {lang === 'en'
+                              ? `Save ${formatCompactSavingsEur(DEMO_BUMPER_SAVINGS_NET, 'en')} excl. VAT`
+                              : `Ahorras ${formatCompactSavingsEur(DEMO_BUMPER_SAVINGS_NET, 'es')} sin IVA`}
+                          </span>
                         </span>
                       </div>
                       {DEMO_BUMPER_QUOTES.map((q) => (

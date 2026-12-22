@@ -172,7 +172,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                       onClick={() => handleManualTab(item.id)}
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#eff1f4] text-[var(--ink)] font-semibold'
+                          ? 'bg-[#F2F2F2] text-[var(--ink)] font-semibold'
                           : 'text-[var(--ink-secondary)] hover:bg-[var(--bg)] font-medium'
                       }`}
                     >
@@ -202,7 +202,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
             <div className="h-12 px-4 sm:px-5 bg-[var(--surface)] border-b border-[var(--line)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-[12.5px] min-w-0">
                 <span className="font-logo text-[12.5px] text-[var(--muted)]">BIELIFY</span>
-                <span className="text-[#d0d5dd]">/</span>
+                <span className="text-[#D4D4D4]">/</span>
                 <span className="font-semibold text-[var(--ink)] truncate">
                   {tabLabel(activeTab)}
                 </span>
@@ -303,7 +303,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           }}
                           className={`px-3 py-2 rounded-[8px] flex items-center justify-between gap-2 transition-all duration-300 cursor-pointer ${
                             phase >= 1
-                              ? 'bg-[var(--surface)] ring-1 ring-[var(--sig-act)] shadow-[0_2px_10px_rgba(29,78,216,0.12)]'
+                              ? 'bg-[var(--surface-subtle)] ring-1 ring-[var(--accent)] shadow-[var(--sombra-tarjeta)]'
                               : 'bg-[var(--surface)] ring-1 ring-[var(--line)]'
                           }`}
                         >
@@ -311,7 +311,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             <span
                               className={`w-3.5 h-3.5 rounded-full border-2 shrink-0 transition-all ${
                                 phase >= 1
-                                  ? 'border-[#1d4ed8] bg-[#1d4ed8] shadow-[inset_0_0_0_2px_white]'
+                                  ? 'border-[#111111] bg-[#111111] shadow-[inset_0_0_0_2px_white]'
                                   : 'border-[var(--field-border)]'
                               }`}
                             />
@@ -323,7 +323,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             </div>
                           </div>
                           <div className="flex items-center justify-end gap-2 shrink-0">
-                            <span className="inline-flex items-center gap-1 text-[var(--st-ok)] text-[11px] font-semibold whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1 text-[var(--ink)] text-[11px] font-semibold whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
                               {lang === 'en' ? 'Best price' : 'Mejor precio'}
                             </span>
@@ -416,10 +416,13 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           <div className="text-[11px] font-data text-[var(--muted)] tabular">
                             333,96 €
                           </div>
-                          <div className="text-[11px] font-semibold text-[var(--st-ok)]">
-                            {lang === 'en'
-                              ? `Save ${formatCompactSavingsEur(PREVIEW_BUMPER_SAVINGS_NET, 'en')} excl. VAT`
-                              : `Ahorras ${formatCompactSavingsEur(PREVIEW_BUMPER_SAVINGS_NET, 'es')} sin IVA`}
+                          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink)]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+                            <span>
+                              {lang === 'en'
+                                ? `Save ${formatCompactSavingsEur(PREVIEW_BUMPER_SAVINGS_NET, 'en')} excl. VAT`
+                                : `Ahorras ${formatCompactSavingsEur(PREVIEW_BUMPER_SAVINGS_NET, 'es')} sin IVA`}
+                            </span>
                           </div>
                         </div>
                       </div>

@@ -92,7 +92,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   ];
 
   return (
-    <section className="bg-[var(--surface)] pt-10 sm:pt-14 lg:pt-18 pb-16 sm:pb-24">
+    <section
+      className="pt-10 sm:pt-14 lg:pt-18 pb-16 sm:pb-24"
+      style={{
+        background: 'linear-gradient(180deg, #F6F6F6 0%, #EFEFEF 45%, #DCDCDC 100%)',
+      }}
+    >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* ============================================================
             FIRST SCREEN: 2-COLUMN HERO (HEADLINE + CTAs LEFT | PROOF CARD RIGHT)
@@ -184,7 +189,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   </div>
                 </div>
 
-                <span className="status-led-pill font-data font-semibold text-[var(--st-ok)] tabular shrink-0">
+                <span className="status-led-pill font-data font-semibold text-[var(--ink)] tabular shrink-0">
                   <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
                   <span>
                     {lang === 'en'

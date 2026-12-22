@@ -64,7 +64,7 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
               <span className="text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                 {stats.topWinner.nombre}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[var(--st-ok)] font-data text-[12.5px] font-semibold tabular">
+              <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-data text-[12.5px] font-semibold tabular">
                 <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
                 {stats.topWinner.winRate}% {lang === 'en' ? 'win rate' : 'mejor precio'}
               </span>
@@ -132,7 +132,7 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
             {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
           </span>
           {stats.planPaybackMultiplier >= 1 && (
-            <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] text-[12.5px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 text-[var(--ink)] text-[12.5px] font-semibold">
               <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
               {lang === 'en'
                 ? `Plan paid ${stats.planPaybackMultiplier.toFixed(1)}× over`

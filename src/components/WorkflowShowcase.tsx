@@ -147,10 +147,8 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 
           <div className="flex items-center justify-end gap-2 shrink-0">
             <span
-              className={`inline-flex items-center gap-1 text-[10.5px] font-semibold whitespace-nowrap transition-opacity duration-300 ${
-                phase >= 1
-                  ? 'opacity-100 text-[var(--st-ok)]'
-                  : 'opacity-45 text-[var(--muted)]'
+              className={`inline-flex items-center gap-1 text-[10.5px] font-semibold whitespace-nowrap transition-opacity duration-300 text-[var(--ink)] ${
+                phase >= 1 ? 'opacity-100' : 'opacity-45'
               }`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
@@ -226,10 +224,13 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 
         {/* Action row inside card */}
         <div className="pt-1 flex items-center justify-between gap-2">
-          <span className="text-[11.5px] font-data text-[var(--st-ok)] font-medium tabular">
-            {lang === 'en'
-              ? `Save ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'en')} excl. VAT — pays for ${SHOWCASE_HEADLIGHT_MONTHS.toFixed(1)} months`
-              : `Ahorras ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'es')} sin IVA — paga ${SHOWCASE_HEADLIGHT_MONTHS.toFixed(1).replace('.', ',')} meses`}
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-data text-[var(--ink)] font-medium tabular">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+            <span>
+              {lang === 'en'
+                ? `Save ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'en')} excl. VAT — pays for ${SHOWCASE_HEADLIGHT_MONTHS.toFixed(1)} months`
+                : `Ahorras ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'es')} sin IVA — paga ${SHOWCASE_HEADLIGHT_MONTHS.toFixed(1).replace('.', ',')} meses`}
+            </span>
           </span>
           <span
             className={`inline-flex items-center gap-1.5 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
@@ -274,7 +275,7 @@ const AnimatedWhatsAppOrderVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             {lang === 'en' ? '2 parts · 2 cars grouped' : '2 piezas · 2 coches'}
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--st-ok)] shrink-0">
+        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--ink)] shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
           WhatsApp
         </span>
@@ -346,14 +347,14 @@ const AnimatedTeamVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               <div
                 className={`relative w-12 h-12 rounded-full grid place-items-center text-[14px] font-bold transition-all duration-300 ${
                   active
-                    ? 'btn-brand ring-4 ring-[var(--sig-act)]/15 scale-105'
+                    ? 'btn-brand ring-4 ring-black/10 scale-105'
                     : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)] ring-1 ring-black/[0.06]'
                 }`}
               >
                 {tech.initials}
                 <span
                   className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white transition-all duration-300 ${
-                    active ? 'bg-[#1d4ed8] scale-100' : 'bg-[#d0d5dd] scale-75 opacity-60'
+                    active ? 'bg-[#111111] scale-100' : 'bg-[#D4D4D4] scale-75 opacity-60'
                   }`}
                 />
               </div>
@@ -527,7 +528,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                       className={`relative w-full text-left rounded-[16px] px-6 py-5 overflow-hidden transition-all duration-300 cursor-pointer ${
                         isActive
                           ? 'bg-[var(--surface)] ring-1 ring-black/[0.09] shadow-[0_6px_22px_rgba(13,15,18,0.06)]'
-                          : 'bg-[var(--surface-subtle)]/80 hover:bg-[#eceef1]'
+                          : 'bg-[var(--surface-subtle)]/80 hover:bg-[#EDEDED]'
                       }`}
                     >
                       <div
@@ -706,7 +707,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           </div>
                         </div>
                         <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="inline-flex items-center gap-1 text-[var(--st-ok)] text-[10.5px] font-semibold shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[var(--ink)] text-[10.5px] font-semibold shrink-0">
                             <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
                             {lang === 'en' ? 'Best price' : 'Mejor precio'}
                           </span>
