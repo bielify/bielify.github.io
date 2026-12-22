@@ -12,6 +12,7 @@ import {
   ClipboardCheck,
   Clock,
   HelpCircle,
+  MessageCircle,
   Package,
   Plus,
   ShoppingCart,
@@ -45,6 +46,7 @@ import {
 } from '../types/bielify';
 import { formatMadridTodayLong, todayMadridIso } from '../utils/madridDate';
 import { normalizePlate } from '../utils/companion';
+import { getReadyForDeliveryCars } from '../utils/workOrderFinish';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { ContainerHoverInfo, InlineTipView, useOptionalTipKit } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
@@ -68,6 +70,8 @@ interface InicioViewProps {
   onNewInspection: () => void;
   onNewWorkOrder?: () => void;
   onEditCita: (cita: CitaCalendario) => void;
+  onMarkDelivered?: (plate: string) => void;
+  onNotifyCustomerReady?: (plate: string, marca: string) => void;
   onLoadExampleCar?: () => void;
   onClearDemo?: () => void;
   onOpenTour?: () => void;
@@ -115,6 +119,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
   onNewInspection,
   onNewWorkOrder,
   onEditCita,
+  onMarkDelivered,
+  onNotifyCustomerReady,
   onLoadExampleCar,
   onClearDemo,
   onOpenTour,
@@ -126,9 +132,21 @@ export const InicioView: React.FC<InicioViewProps> = ({
   const [hintDismissed, setHintDismissed] = useState(false);
   const [attentionCollapsed, setAttentionCollapsed] = useState(false);
   const [attentionShowAll, setAttentionShowAll] = useState(false);
+  const [readyCollapsed, setReadyCollapsed] = useState(false);
   const [vehiclesCollapsed, setVehiclesCollapsed] = useState(false);
   const [vehiclesShowAll, setVehiclesShowAll] = useState(false);
   const [vehiclesSortOrder, setVehiclesSortOrder] = useState<DateSortOrder>('desc');
+
+  const readyForDelivery = useMemo(() => {
+    const cars = getReadyForDeliveryCars(hojas, inspecciones, citas, ubicaciones);
+    if (!q) return cars;
+    return cars.filter(
+      (c) =>
+        c.matricula.toLowerCase().includes(q) ||
+        c.marca.toLowerCase().includes(q) ||
+        c.cliente.toLowerCase().includes(q)
+    );
+  }, [hojas, inspecciones, citas, ubicaciones, q]);
 
   const resolveLoc = (plate: string) => {
     const key = normalizePlate(plate);
@@ -222,10 +240,18 @@ export const InicioView: React.FC<InicioViewProps> = ({
     });
 
     hojas.forEach((h) => {
+      const plateKey = normalizePlate(h.matricula);
+      const ubi = ubicaciones[plateKey];
+      const isDelivered = Boolean(ubi?.entregadoEn);
+      const isAwaitingDelivery =
+        !isDelivered &&
+        (Boolean(ubi?.listoEntregaDesde) ||
+          ubi?.ubicacion === 'Listo entrega' ||
+          h.ubicacion === 'Listo entrega');
       const isRecentFinished =
         h.estado === 'terminada' &&
-        ((h.fechaTerminada && daysSince(h.fechaTerminada) <= 3) ||
-          h.ubicacion === 'Listo entrega');
+        !isDelivered &&
+        (isAwaitingDelivery || Boolean(h.fechaTerminada && daysSince(h.fechaTerminada) <= 3));
       if (h.estado !== 'abierta' && !isRecentFinished) return;
       const v = ensure(h.matricula);
       if (h.estado === 'abierta') v.openHoja = h;
@@ -1147,6 +1173,126 @@ export const InicioView: React.FC<InicioViewProps> = ({
               </section>
             );
           })()}
+
+          {/* Ready for Delivery ("Listos para entregar") */}
+          <section className="tarjeta group" aria-label={lang === 'en' ? 'Ready for delivery' : 'Listos para entregar'}>
+            <div
+              className={`px-5 py-3.5 min-h-[52px] flex items-center justify-between gap-3 rounded-t-[15px] ${
+                readyCollapsed ? 'rounded-b-[15px]' : 'border-b border-[var(--line)]'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setReadyCollapsed((v) => !v)}
+                aria-expanded={!readyCollapsed}
+                className="flex items-center gap-2.5 text-left min-w-0 flex-1 py-0.5 cursor-pointer group/hdr focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:rounded-md"
+              >
+                <span className="text-[var(--muted)] group-hover/hdr:text-[var(--ink)] transition-colors shrink-0">
+                  {readyCollapsed ? (
+                    <ChevronRight className="w-4 h-4" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" />
+                  )}
+                </span>
+                <span
+                  className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0"
+                  aria-hidden="true"
+                />
+                <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
+                  {lang === 'en' ? 'Ready for delivery' : 'Listos para entregar'}
+                </h2>
+                <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
+                  {readyForDelivery.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setReadyCollapsed((v) => !v)}
+                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {readyCollapsed
+                  ? lang === 'en'
+                    ? 'Expand'
+                    : 'Extender'
+                  : lang === 'en'
+                  ? 'Collapse'
+                  : 'Contraer'}
+              </button>
+            </div>
+
+            {!readyCollapsed && (
+              <>
+                {readyForDelivery.length === 0 ? (
+                  <div className="px-5 py-6 text-center text-[13.5px] text-[var(--muted)]">
+                    {q
+                      ? t.emptySearch
+                      : lang === 'en'
+                      ? 'No vehicles waiting for delivery right now.'
+                      : 'No hay coches pendientes de entregar ahora mismo.'}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[var(--line-soft)]">
+                    {readyForDelivery.map((car) => (
+                      <div
+                        key={car.matricula}
+                        className={`${rowPad} flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--surface-hover)] transition-colors`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onOpenVehicle(car.matricula)}
+                          className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                        >
+                          <span className="sm:w-[96px] shrink-0">
+                            <Matricula valor={car.matricula} tamano="sm" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-[14px] font-semibold text-[var(--ink)] truncate">
+                              {car.marca || (lang === 'en' ? 'Unspecified model' : 'Sin modelo')}
+                            </div>
+                            <div className="text-[12.5px] text-[var(--muted)] mt-0.5 truncate">
+                              {car.cliente || '—'}
+                              {car.fechaListo ? (
+                                <>
+                                  {' · '}
+                                  {lang === 'en' ? 'Finished' : 'Terminado'}{' '}
+                                  {formatShortDate(car.fechaListo, lang)}
+                                </>
+                              ) : null}
+                            </div>
+                          </div>
+                        </button>
+
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                          {onNotifyCustomerReady && (
+                            <button
+                              type="button"
+                              onClick={() => onNotifyCustomerReady(car.matricula, car.marca)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-medium text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5 text-[var(--sig-ok)]" />
+                              <span>
+                                {lang === 'en' ? 'Notify customer' : 'Avisar al cliente'}
+                              </span>
+                            </button>
+                          )}
+                          {onMarkDelivered && (
+                            <button
+                              type="button"
+                              onClick={() => onMarkDelivered(car.matricula)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>{lang === 'en' ? 'Delivered' : 'Entregado'}</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </section>
 
           <InlineTipView tipId="inicio.dossier" />
 

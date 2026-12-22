@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, RotateCcw, Send, X } from 'lucide-react';
+import { ArrowLeft, MessageCircle, RotateCcw, Send, X } from 'lucide-react';
 import { AjustesView } from './components/AjustesView';
 import { AnalisisView, buildAnalyticsCsv } from './components/AnalisisView';
 import { CalendarioView } from './components/CalendarioView';
@@ -7,6 +7,7 @@ import { InicioView } from './components/InicioView';
 import { InspeccionesView } from './components/InspeccionesView';
 import { LandingPage } from './components/LandingPage';
 import { LegalPage } from './components/LegalPage';
+import { Matricula } from './components/Matricula';
 import { PaymentScreen } from './components/PaymentScreen';
 import {
   getLegalHref,
@@ -113,11 +114,20 @@ import {
   WorkshopAccount,
 } from './types/bielify';
 import {
+  buildClientWhatsAppTemplates,
   buildSupplierOrderWaMessage,
   buildWhatsAppUrl,
   downloadTextFile,
+  normalizePhoneForWa,
   normalizePlate,
 } from './utils/companion';
+import {
+  getPendingPartsForWorkOrder,
+  pendingPartReasonLabel,
+  PendingWorkOrderPart,
+  resolveCustomerContactForPlate,
+  resolveReviewPartsTarget,
+} from './utils/workOrderFinish';
 
 const STORAGE_KEY =
   import.meta.env.VITE_BIELIFY_DEMO === '1'
@@ -520,12 +530,31 @@ export default function App() {
 
   const [toast, setToast] = useState<string | null>(null);
 
-  // Acción opcional del aviso (p. ej. «Deshacer» tras eliminar)
-  const [toastAccion, setToastAccion] = useState<{ label: string; fn: () => void } | null>(null);
-  const showToast = (msg: string, accion?: { label: string; fn: () => void }) => {
+  // Acciones opcionales del aviso (p. ej. «Deshacer» y «Avisar al cliente»)
+  type ToastAction = { label: string; fn: () => void };
+  const [toastAcciones, setToastAcciones] = useState<ToastAction[]>([]);
+  const showToast = (msg: string, accion?: ToastAction | ToastAction[]) => {
     setToast(msg);
-    setToastAccion(accion ?? null);
+    if (!accion) {
+      setToastAcciones([]);
+    } else if (Array.isArray(accion)) {
+      setToastAcciones(accion);
+    } else {
+      setToastAcciones([accion]);
+    }
   };
+
+  const [finishBlockedModal, setFinishBlockedModal] = useState<{
+    hoja: HojaTrabajo;
+    pendingParts: PendingWorkOrderPart[];
+  } | null>(null);
+  const [notifyCustomerModal, setNotifyCustomerModal] = useState<{
+    matricula: string;
+    marca: string;
+    cliente: string;
+    message: string;
+  } | null>(null);
+  const [notifyPhoneInput, setNotifyPhoneInput] = useState('');
 
   const handleChangePayrollConfig = (next: ConfigNomina) => {
     setPayrollConfig(next);
@@ -634,13 +663,15 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return;
-    // Con «Deshacer» el aviso dura más, para dar tiempo a pulsarlo
+    // Con acciones («Deshacer», «Avisar al cliente») el aviso dura más para dar tiempo a pulsarlas
+    const duration =
+      toastAcciones.length > 1 ? 12000 : toastAcciones.length === 1 ? 9000 : 2800;
     const timer = setTimeout(() => {
       setToast(null);
-      setToastAccion(null);
-    }, toastAccion ? 9000 : 2800);
+      setToastAcciones([]);
+    }, duration);
     return () => clearTimeout(timer);
-  }, [toast, toastAccion]);
+  }, [toast, toastAcciones]);
 
   // Sync theme to document root (Warm Stone on public surfaces, user theme inside app) & persist state
   useEffect(() => {
@@ -1149,9 +1180,11 @@ export default function App() {
     data: { ubicacion: string; llave: string; cliente?: string; telefonoCliente?: string }
   ) => {
     const normPlate = normalizePlate(plate);
+    const prevUbi = ubicaciones[normPlate];
     const nextUbi: Record<string, UbicacionVehiculo> = {
       ...ubicaciones,
       [normPlate]: {
+        ...prevUbi,
         matricula: normPlate,
         ubicacion: data.ubicacion,
         llave: data.llave,
@@ -1202,6 +1235,255 @@ export default function App() {
         touchedCitas.forEach((c) => runCloud(saveCitaCloud(c)));
       }
     }
+  };
+
+  const handleNotifyCustomerReady = (plate: string, marca?: string) => {
+    const normPlate = normalizePlate(plate);
+    const contact = resolveCustomerContactForPlate(
+      normPlate,
+      inspecciones,
+      citas,
+      ubicaciones
+    );
+    const resolvedMarca =
+      (marca || '').trim() ||
+      hojas.find((h) => normalizePlate(h.matricula) === normPlate)?.marca ||
+      inspecciones.find((i) => normalizePlate(i.matricula) === normPlate)?.marca ||
+      '';
+    const templates = buildClientWhatsAppTemplates({
+      matricula: normPlate,
+      marca: resolvedMarca,
+      cliente: contact.cliente,
+      workshopName: account.workshopName,
+      lang,
+    });
+    const readyMessage = templates.find((tpl) => tpl.id === 'listo')?.message || '';
+
+    if (normalizePhoneForWa(contact.telefono)) {
+      window.open(
+        buildWhatsAppUrl(contact.telefono, readyMessage),
+        '_blank',
+        'noopener,noreferrer'
+      );
+      return;
+    }
+
+    setNotifyPhoneInput('');
+    setNotifyCustomerModal({
+      matricula: normPlate,
+      marca: resolvedMarca,
+      cliente: contact.cliente,
+      message: readyMessage,
+    });
+  };
+
+  const handleSubmitNotifyPhone = () => {
+    if (!notifyCustomerModal) return;
+    const rawPhone = notifyPhoneInput.trim();
+    if (!normalizePhoneForWa(rawPhone)) return;
+    const normPlate = normalizePlate(notifyCustomerModal.matricula);
+    const prevUbi = ubicaciones[normPlate];
+    const nextUbi: Record<string, UbicacionVehiculo> = {
+      ...ubicaciones,
+      [normPlate]: {
+        ...prevUbi,
+        matricula: normPlate,
+        ubicacion: prevUbi?.ubicacion || '',
+        llave: prevUbi?.llave || '',
+        cliente: prevUbi?.cliente || notifyCustomerModal.cliente || undefined,
+        telefonoCliente: rawPhone,
+        updatedAt: isoDaysAgo(0),
+      },
+    };
+    setUbicaciones(nextUbi);
+    if (canSyncCloud()) {
+      void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
+    }
+    const url = buildWhatsAppUrl(rawPhone, notifyCustomerModal.message);
+    setNotifyCustomerModal(null);
+    setNotifyPhoneInput('');
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  const completeWorkOrder = (target: HojaTrabajo) => {
+    const today = isoDaysAgo(0);
+    const normPlate = normalizePlate(target.matricula);
+    const prevHoja: HojaTrabajo = { ...target };
+    const prevUbiSnapshot: UbicacionVehiculo | undefined = ubicaciones[normPlate]
+      ? { ...ubicaciones[normPlate] }
+      : undefined;
+
+    const updated: HojaTrabajo = {
+      ...target,
+      estado: 'terminada',
+      fechaTerminada: today,
+      ubicacion: 'Listo entrega',
+    };
+    setHojas((prev) => prev.map((h) => (h.id === target.id ? updated : h)));
+    runCloud(saveHojaCloud(updated));
+
+    const contact = resolveCustomerContactForPlate(
+      normPlate,
+      inspecciones,
+      citas,
+      ubicaciones
+    );
+    const nextUbi: Record<string, UbicacionVehiculo> = {
+      ...ubicaciones,
+      [normPlate]: {
+        ...prevUbiSnapshot,
+        matricula: normPlate,
+        ubicacion: 'Listo entrega',
+        llave: prevUbiSnapshot?.llave || target.llave || '',
+        cliente: prevUbiSnapshot?.cliente || contact.cliente || undefined,
+        telefonoCliente: prevUbiSnapshot?.telefonoCliente || contact.telefono || undefined,
+        listoEntregaDesde: today,
+        entregadoEn: undefined,
+        updatedAt: today,
+      },
+    };
+    setUbicaciones(nextUbi);
+    if (canSyncCloud()) {
+      void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
+    }
+
+    showToast(
+      lang === 'en' ? `${normPlate} finished` : `${normPlate} terminado`,
+      [
+        {
+          label: lang === 'en' ? 'Undo' : 'Deshacer',
+          fn: () => {
+            setHojas((prev) => prev.map((h) => (h.id === prevHoja.id ? prevHoja : h)));
+            runCloud(saveHojaCloud(prevHoja));
+            setUbicaciones((curr) => {
+              const restored = { ...curr };
+              if (prevUbiSnapshot) {
+                restored[normPlate] = prevUbiSnapshot;
+              } else {
+                delete restored[normPlate];
+              }
+              if (canSyncCloud()) {
+                void saveWorkshopSettingsCloud({ ubicaciones: restored }).catch(() => {});
+              }
+              return restored;
+            });
+            showToast(
+              lang === 'en'
+                ? `${normPlate} restored to Open.`
+                : `${normPlate} devuelto a Abiertas.`
+            );
+          },
+        },
+        {
+          label: lang === 'en' ? 'Notify customer' : 'Avisar al cliente',
+          fn: () => handleNotifyCustomerReady(normPlate, target.marca),
+        },
+      ]
+    );
+  };
+
+  const handleToggleHojaComplete = (id: string) => {
+    const target = hojas.find((h) => h.id === id);
+    if (!target) return;
+
+    if (target.estado === 'abierta') {
+      const pendingParts = getPendingPartsForWorkOrder(
+        target.matricula,
+        inspecciones,
+        pedidos
+      );
+      if (pendingParts.length > 0) {
+        setFinishBlockedModal({ hoja: target, pendingParts });
+        return;
+      }
+      completeWorkOrder(target);
+      return;
+    }
+
+    // Reopening a completed work order
+    const normPlate = normalizePlate(target.matricula);
+    const updated: HojaTrabajo = {
+      ...target,
+      estado: 'abierta',
+      fechaTerminada: undefined,
+      ubicacion: target.ubicacion === 'Listo entrega' ? undefined : target.ubicacion,
+    };
+    setHojas((prev) => prev.map((h) => (h.id === id ? updated : h)));
+    runCloud(saveHojaCloud(updated));
+
+    const prevUbi = ubicaciones[normPlate];
+    if (prevUbi && (prevUbi.listoEntregaDesde || prevUbi.entregadoEn || prevUbi.ubicacion === 'Listo entrega')) {
+      const nextUbi: Record<string, UbicacionVehiculo> = {
+        ...ubicaciones,
+        [normPlate]: {
+          ...prevUbi,
+          ubicacion: prevUbi.ubicacion === 'Listo entrega' ? '' : prevUbi.ubicacion,
+          listoEntregaDesde: undefined,
+          entregadoEn: undefined,
+          updatedAt: isoDaysAgo(0),
+        },
+      };
+      setUbicaciones(nextUbi);
+      if (canSyncCloud()) {
+        void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
+      }
+    }
+
+    showToast(
+      lang === 'en' ? 'Work order reopened.' : 'Hoja reabierta.'
+    );
+  };
+
+  const handleMarkDelivered = (plate: string) => {
+    const normPlate = normalizePlate(plate);
+    const today = isoDaysAgo(0);
+    const prevUbiSnapshot: UbicacionVehiculo | undefined = ubicaciones[normPlate]
+      ? { ...ubicaciones[normPlate] }
+      : undefined;
+
+    const nextUbi: Record<string, UbicacionVehiculo> = {
+      ...ubicaciones,
+      [normPlate]: {
+        ...prevUbiSnapshot,
+        matricula: normPlate,
+        ubicacion:
+          prevUbiSnapshot?.ubicacion === 'Listo entrega'
+            ? ''
+            : prevUbiSnapshot?.ubicacion || '',
+        llave: prevUbiSnapshot?.llave || '',
+        listoEntregaDesde: undefined,
+        entregadoEn: today,
+        updatedAt: today,
+      },
+    };
+    setUbicaciones(nextUbi);
+    if (canSyncCloud()) {
+      void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
+    }
+
+    showToast(
+      lang === 'en'
+        ? `${normPlate} marked as delivered.`
+        : `${normPlate} marcado como entregado.`,
+      {
+        label: lang === 'en' ? 'Undo' : 'Deshacer',
+        fn: () => {
+          setUbicaciones((curr) => {
+            const restored = { ...curr };
+            if (prevUbiSnapshot) {
+              restored[normPlate] = prevUbiSnapshot;
+            } else {
+              delete restored[normPlate];
+            }
+            if (canSyncCloud()) {
+              void saveWorkshopSettingsCloud({ ubicaciones: restored }).catch(() => {});
+            }
+            return restored;
+          });
+          showToast(lang === 'en' ? 'Restored.' : 'Recuperado.');
+        },
+      }
+    );
   };
 
   const handleUpdateInspPhotos = (inspId: string, fotos: Inspeccion['fotos']) => {
@@ -2110,6 +2392,8 @@ export default function App() {
               onNavigate={handleNavigate}
               onOpenVehicle={openVehicleDossier}
               onEditCita={(cita) => setSheet({ type: 'cita', editing: cita })}
+              onMarkDelivered={handleMarkDelivered}
+              onNotifyCustomerReady={handleNotifyCustomerReady}
               onLoadExampleCar={canSyncCloud() ? undefined : handleLoadExampleCar}
               onClearDemo={canSyncCloud() ? undefined : handleClearDemo}
               onOpenTour={() => setTourOpen(true)}
@@ -2206,21 +2490,7 @@ export default function App() {
               onOpenNewHoja={() => setSheet({ type: 'hoja', editing: null })}
               onEditHoja={(h) => setSheet({ type: 'hoja', editing: h })}
               onOpenVehicle={openVehicleDossier}
-              onToggleComplete={(id) => {
-                const target = hojas.find((h) => h.id === id);
-                if (!target) return;
-                const updated: HojaTrabajo = {
-                  ...target,
-                  estado: target.estado === 'abierta' ? 'terminada' : 'abierta',
-                  fechaTerminada:
-                    target.estado === 'abierta' ? isoDaysAgo(0) : undefined,
-                };
-                setHojas((prev) => prev.map((h) => (h.id === id ? updated : h)));
-                runCloud(saveHojaCloud(updated));
-                showToast(
-                  lang === 'en' ? 'Work order updated.' : 'Estado de la hoja actualizado.'
-                );
-              }}
+              onToggleComplete={handleToggleHojaComplete}
               onDeleteHoja={(id) =>
                 eliminarConDeshacer(hojas, id, setHojas, deleteHojaCloud, saveHojaCloud,
                   lang === 'en' ? 'Work order removed.' : 'Hoja eliminada.')
@@ -2574,6 +2844,7 @@ export default function App() {
               const nextUbi: Record<string, UbicacionVehiculo> = {
                 ...ubicaciones,
                 [normPlate]: {
+                  ...ubicaciones[normPlate],
                   matricula: normPlate,
                   ubicacion: hoja.ubicacion || ubicaciones[normPlate]?.ubicacion || '',
                   llave: hoja.llave || ubicaciones[normPlate]?.llave || '',
@@ -2740,27 +3011,231 @@ export default function App() {
         </div>
       )}
 
+      {/* Work Order Finish Check Modal (car still has unpriced, unordered, or unreceived parts) */}
+      {finishBlockedModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 no-print"
+          onClick={() => setFinishBlockedModal(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="finish-check-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md tarjeta overflow-hidden animate-fade-in"
+          >
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Matricula valor={finishBlockedModal.hoja.matricula} tamano="sm" />
+                <h3
+                  id="finish-check-title"
+                  className="text-[15.5px] font-semibold text-[var(--ink)] truncate"
+                >
+                  {lang === 'en' ? 'Parts still pending' : 'Hay piezas pendientes'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFinishBlockedModal(null)}
+                className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer shrink-0"
+                aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+                {lang === 'en'
+                  ? 'This vehicle still has parts without a price, not ordered, or not received yet:'
+                  : 'Este coche todavía tiene piezas sin precio, sin pedir o sin recibir:'}
+              </p>
+              <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line-soft)] divide-y divide-[var(--line-soft)] max-h-52 overflow-y-auto">
+                {finishBlockedModal.pendingParts.map((part) => (
+                  <div
+                    key={part.id}
+                    className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-[13px]"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-medium text-[var(--ink)] truncate">
+                        {part.nombre}
+                      </div>
+                      {(part.proveedor || part.referencia) && (
+                        <div className="text-[11.5px] text-[var(--muted)] truncate">
+                          {[part.proveedor, part.referencia ? `Ref. ${part.referencia}` : '']
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </div>
+                      )}
+                    </div>
+                    <span className="status-led-pill shrink-0 !text-[12px]">
+                      <span
+                        className={`status-led-dot ${
+                          part.reason === 'sin_precio' || part.reason === 'pendiente_enviar'
+                            ? 'bg-[var(--sig-warn)]'
+                            : 'bg-[var(--sig-act)]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{pendingPartReasonLabel(part.reason, lang)}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const plate = finishBlockedModal.hoja.matricula;
+                    const target = resolveReviewPartsTarget(finishBlockedModal.pendingParts);
+                    setFinishBlockedModal(null);
+                    handleNavigate(target.section, plate, target.pedidosTab);
+                  }}
+                  className="px-4 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                >
+                  {lang === 'en' ? 'Review parts' : 'Revisar piezas'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const hojaToFinish = finishBlockedModal.hoja;
+                    setFinishBlockedModal(null);
+                    completeWorkOrder(hojaToFinish);
+                  }}
+                  className="px-4 py-2 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer"
+                >
+                  {lang === 'en' ? 'Finish anyway' : 'Terminar igualmente'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Missing Customer Phone Modal (for "Avisar al cliente" via WhatsApp) */}
+      {notifyCustomerModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4 no-print"
+          onClick={() => setNotifyCustomerModal(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notify-phone-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md tarjeta overflow-hidden animate-fade-in"
+          >
+            <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Matricula valor={notifyCustomerModal.matricula} tamano="sm" />
+                <h3
+                  id="notify-phone-title"
+                  className="text-[15.5px] font-semibold text-[var(--ink)] truncate"
+                >
+                  {lang === 'en' ? 'Notify customer' : 'Avisar al cliente'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNotifyCustomerModal(null)}
+                className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer shrink-0"
+                aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSubmitNotifyPhone();
+              }}
+              className="p-5 space-y-4"
+            >
+              <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+                {lang === 'en'
+                  ? 'No phone number is saved for this vehicle yet. Enter it below to save it and open WhatsApp.'
+                  : 'Este coche no tiene teléfono guardado. Introdúcelo aquí para guardarlo y abrir WhatsApp.'}
+              </p>
+              <div>
+                <label
+                  htmlFor="notify-customer-phone"
+                  className="block text-[12px] font-semibold text-[var(--ink-secondary)] mb-1.5"
+                >
+                  {lang === 'en' ? 'Customer phone' : 'Teléfono del cliente'}
+                </label>
+                <input
+                  id="notify-customer-phone"
+                  type="tel"
+                  autoFocus
+                  value={notifyPhoneInput}
+                  onChange={(e) => setNotifyPhoneInput(e.target.value)}
+                  placeholder="+34 612 345 678"
+                  className="w-full h-10 px-3.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                />
+              </div>
+              <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line-soft)] text-[12.5px] text-[var(--ink-secondary)] leading-relaxed">
+                {notifyCustomerModal.message}
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setNotifyCustomerModal(null)}
+                  className="px-4 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors cursor-pointer"
+                >
+                  {lang === 'en' ? 'Cancel' : 'Cancelar'}
+                </button>
+                <button
+                  type="submit"
+                  disabled={!normalizePhoneForWa(notifyPhoneInput)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-40 text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>{lang === 'en' ? 'Open WhatsApp' : 'Abrir WhatsApp'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Subtle Toast Feedback */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex items-center justify-between gap-3 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
+          className="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-wrap items-center justify-between gap-2.5 px-5 py-2.5 rounded-2xl sm:rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-medium shadow-lg animate-fade-in no-print"
         >
           <span>{toast}</span>
-          {toastAccion && (
-            <button
-              type="button"
-              onClick={() => {
-                const fn = toastAccion.fn;
-                setToast(null);
-                setToastAccion(null);
-                fn();
-              }}
-              className="shrink-0 -my-1 px-3 py-1 rounded-full font-semibold bg-white/15 hover:bg-white/25 text-[var(--on-brand)] transition-colors cursor-pointer"
-            >
-              {toastAccion.label}
-            </button>
+          {toastAcciones.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              {toastAcciones.map((act) => (
+                <button
+                  key={act.label}
+                  type="button"
+                  onClick={() => {
+                    const fn = act.fn;
+                    setToast(null);
+                    setToastAcciones([]);
+                    fn();
+                  }}
+                  className="shrink-0 -my-1 px-3 py-1 rounded-full font-semibold bg-white/15 hover:bg-white/25 text-[var(--on-brand)] transition-colors cursor-pointer"
+                >
+                  {act.label}
+                </button>
+              ))}
+              {toastAcciones.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setToast(null);
+                    setToastAcciones([]);
+                  }}
+                  className="p-1 rounded-full text-[var(--on-brand)]/75 hover:text-[var(--on-brand)] hover:bg-white/15 transition-colors cursor-pointer"
+                  aria-label={lang === 'en' ? 'Dismiss' : 'Cerrar'}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

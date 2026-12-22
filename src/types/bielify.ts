@@ -69,6 +69,8 @@ export interface UbicacionVehiculo {
   llave: string;
   cliente?: string;
   telefonoCliente?: string;
+  listoEntregaDesde?: string; // YYYY-MM-DD
+  entregadoEn?: string; // YYYY-MM-DD
   updatedAt: string; // YYYY-MM-DD
 }
 
