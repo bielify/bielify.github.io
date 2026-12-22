@@ -317,8 +317,16 @@ async function sbFetch(url: string, options: RequestInit = {}): Promise<Response
     await refreshSupabaseSession();
   }
 
+  const method = (options.method || 'GET').toUpperCase();
+  const useKeepalive =
+    method !== 'GET' &&
+    method !== 'HEAD' &&
+    typeof options.body === 'string' &&
+    options.body.length < 60000;
+
   const doFetch = () =>
     fetch(url, {
+      ...(useKeepalive ? { keepalive: true } : {}),
       ...options,
       headers: {
         ...(options.headers || {}),
@@ -398,21 +406,26 @@ function detectMissingCol(table: string, err: unknown): string | null {
   const msg = String((err as any)?.message || err || '');
   const missing = getMissingSet(table);
 
-  // Match PostgREST PGRST204 / Postgres undefined_column messages dynamically
+  // Match PostgREST PGRST204 / Postgres 42703 undefined_column messages strictly
   const pgrstMatch = msg.match(/Could not find the '([a-zA-Z0-9_]+)' column/i);
   if (pgrstMatch?.[1] && !missing.has(pgrstMatch[1])) {
     return pgrstMatch[1];
   }
-  const pgMatch = msg.match(/column\s+"([a-zA-Z0-9_]+)"\s+of\s+relation/i);
+  const pgMatch = msg.match(
+    /column\s+"([a-zA-Z0-9_]+)"\s+(?:of\s+relation\s+"[^"]+"\s+)?does\s+not\s+exist/i
+  );
   if (pgMatch?.[1] && !missing.has(pgMatch[1])) {
     return pgMatch[1];
   }
 
-  return (
-    OPTIONAL_COLS.find(
-      (c) => !missing.has(c) && new RegExp(`\\b${c}\\b`).test(msg)
-    ) || null
-  );
+  if (/PGRST204|42703|does not exist|schema cache/i.test(msg)) {
+    return (
+      OPTIONAL_COLS.find(
+        (c) => !missing.has(c) && new RegExp(`\\b${c}\\b`).test(msg)
+      ) || null
+    );
+  }
+  return null;
 }
 
 async function withAvailableCols<T>(
@@ -626,9 +639,14 @@ function rowToInsp(r: any): Inspeccion {
     const rawFotos =
       typeof r.fotos === 'string' ? JSON.parse(r.fotos) : r.fotos;
     if (Array.isArray(rawFotos) && rawFotos.length > 0) {
-      const valid = rawFotos.filter(
-        (f: any) => f && typeof f.dataUrl === 'string' && f.dataUrl.length > 0
-      );
+      const valid = rawFotos
+        .filter(
+          (f: any) => f && typeof f.dataUrl === 'string' && f.dataUrl.length > 0
+        )
+        .map((f: any, idx: number) => ({
+          ...f,
+          id: String(f.id || `ph_${r.id || 'insp'}_${idx}`),
+        }));
       if (valid.length > 0) {
         fotos = valid;
       }
@@ -862,6 +880,12 @@ export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
   settingsAvailable: boolean;
 }> {
   const workshop = await ensureWorkshopContext(workshopNameHint);
+  const wsFilter = workshop?.id
+    ? `id=eq.${encodeURIComponent(workshop.id)}&select=*&limit=1`
+    : `select=*&order=created_at.asc&limit=1`;
+  const setFilter = workshop?.id
+    ? `workshop_id=eq.${encodeURIComponent(workshop.id)}&select=*&limit=1`
+    : `select=*&limit=1`;
 
   const [pedRes, insRes, hojRes, provRes, citRes, bakRes, setRes, wsRes] = await Promise.all([
     sbFetch(`${SUPABASE_URL}/rest/v1/${T_PED}?select=*`).catch(() => null),
@@ -872,8 +896,8 @@ export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
     sbFetch(
       `${SUPABASE_URL}/rest/v1/${T_BAK}?select=*&order=created_at.desc&limit=30`
     ).catch(() => null),
-    sbFetch(`${SUPABASE_URL}/rest/v1/${T_SETTINGS}?select=*&limit=1`).catch(() => null),
-    sbFetch(`${SUPABASE_URL}/rest/v1/${T_WORKSHOPS}?select=*&limit=1`).catch(() => null),
+    sbFetch(`${SUPABASE_URL}/rest/v1/${T_SETTINGS}?${setFilter}`).catch(() => null),
+    sbFetch(`${SUPABASE_URL}/rest/v1/${T_WORKSHOPS}?${wsFilter}`).catch(() => null),
   ]);
 
   if (wsRes && wsRes.ok) {
@@ -887,7 +911,7 @@ export async function loadAllWorkshopData(workshopNameHint?: string): Promise<{
           ? wsRow.subscription_status
           : 'trialing';
       currentWorkshop = {
-        id: String(wsRow.id),
+        id: String(workshop?.id || wsRow.id),
         name: String(wsRow.name || workshop?.name || workshopNameHint || 'Mi taller'),
         plan: wsRow.plan === 'starter' ? 'starter' : 'pro',
         billingCycle: wsRow.billing_cycle === 'annual' ? 'annual' : 'monthly',
@@ -1169,6 +1193,62 @@ export async function saveInspeccionCloud(insp: Inspeccion): Promise<void> {
   await withAvailableCols(T_INS, () =>
     sbUpsertRow(T_INS, stripMissingCols(T_INS, inspToRow(insp)))
   );
+}
+
+/**
+ * Atomically updates (or clears to NULL) only the `fotos` column on an existing
+ * inspection row via PATCH (with keepalive on deletes so immediate page refreshes
+ * cannot cancel the write), falling back to full upsert if the row is not in DB yet.
+ */
+export async function updateInspeccionPhotosCloud(insp: Inspeccion): Promise<void> {
+  if (!canSyncCloud()) return;
+  const nextFotos = insp.fotos && insp.fotos.length > 0 ? insp.fotos : null;
+  const updatedAt = new Date().toISOString();
+  const patchUrl = `${SUPABASE_URL}/rest/v1/${T_INS}?id=eq.${encodeURIComponent(insp.id)}`;
+
+  const doPatch = async (extra: Record<string, any> = {}) => {
+    const bodyObj = stripMissingCols(T_INS, {
+      fotos: nextFotos,
+      updated_at: updatedAt,
+      ...extra,
+    });
+    return sbFetch(patchUrl, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation',
+      },
+      body: JSON.stringify(bodyObj),
+    });
+  };
+
+  let res = await withAvailableCols(T_INS, async () => {
+    const r = await doPatch();
+    if (!r.ok && r.status !== 403) {
+      throw new Error(`${T_INS} patch ${r.status} ${await r.text().catch(() => '')}`);
+    }
+    return r;
+  });
+
+  if (res.status === 403) {
+    const ws = currentWorkshop || (await ensureWorkshopContext());
+    if (ws?.id) {
+      res = await withAvailableCols(T_INS, async () => {
+        const r = await doPatch({ workshop_id: ws.id });
+        if (!r.ok) {
+          throw new Error(`${T_INS} patch ${r.status} ${await r.text().catch(() => '')}`);
+        }
+        return r;
+      });
+    } else {
+      throw new Error(`${T_INS} patch 403`);
+    }
+  }
+
+  const rows = await res.json().catch(() => null);
+  if (Array.isArray(rows) && rows.length === 0) {
+    await saveInspeccionCloud(insp);
+  }
 }
 
 export async function deleteInspeccionCloud(id: string): Promise<void> {

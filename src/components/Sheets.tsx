@@ -713,9 +713,9 @@ export const NewInspectionSheet: React.FC<{
 
           {fotos.length > 0 && (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-              {fotos.map((f) => (
+              {fotos.map((f, photoIdx) => (
                 <div
-                  key={f.id}
+                  key={f.id || `ph_${photoIdx}`}
                   className="relative group rounded-[8px] overflow-hidden border border-[var(--line)] bg-[var(--surface)] aspect-4/3"
                 >
                   <img
@@ -726,7 +726,7 @@ export const NewInspectionSheet: React.FC<{
                   <button
                     type="button"
                     onClick={() =>
-                      setFotos((prev) => prev.filter((item) => item.id !== f.id))
+                      setFotos((prev) => prev.filter((_, idx) => idx !== photoIdx))
                     }
                     aria-label={lang === 'en' ? 'Remove photo' : 'Eliminar foto'}
                     className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center opacity-90 hover:opacity-100 cursor-pointer"

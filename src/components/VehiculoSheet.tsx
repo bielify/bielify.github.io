@@ -922,7 +922,11 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           {(() => {
             const primaryInsp = vehInspecciones[0];
             const allPhotos = vehInspecciones.flatMap((insp) =>
-              (insp.fotos || []).map((f) => ({ inspId: insp.id, foto: f }))
+              (insp.fotos || []).map((f, photoIdx) => ({
+                inspId: insp.id,
+                photoIdx,
+                foto: f,
+              }))
             );
             if (!primaryInsp && allPhotos.length === 0) return null;
             return (
@@ -982,9 +986,9 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   </p>
                 ) : (
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                    {allPhotos.map(({ inspId, foto }) => (
+                    {allPhotos.map(({ inspId, photoIdx, foto }) => (
                       <div
-                        key={foto.id}
+                        key={`${inspId}_${foto.id || photoIdx}`}
                         className="relative group aspect-4/3 rounded-[8px] overflow-hidden border border-[var(--line)] bg-[var(--surface)]"
                       >
                         <button
@@ -1001,16 +1005,17 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                         {onUpdateInspPhotos && (
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               const target = vehInspecciones.find((i) => i.id === inspId);
                               if (!target) return;
                               onUpdateInspPhotos(
                                 inspId,
-                                (target.fotos || []).filter((item) => item.id !== foto.id)
+                                (target.fotos || []).filter((_, idx) => idx !== photoIdx)
                               );
                             }}
                             aria-label={lang === 'en' ? 'Remove photo' : 'Eliminar foto'}
-                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
                           >
                             <X className="w-3 h-3" />
                           </button>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   CheckCircle2,
@@ -45,6 +45,7 @@ interface InspeccionesViewProps {
   ubicaciones: Record<string, UbicacionVehiculo>;
   searchQuery: string;
   focusedPlate?: string;
+  onClearFocusedPlate?: () => void;
   density: DensityMode;
   lang: Lang;
   onAddQuote: (inspId: string, piezaId: string, quote: Omit<CotizacionProveedor, 'id'>) => void;
@@ -73,6 +74,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   ubicaciones,
   searchQuery,
   focusedPlate,
+  onClearFocusedPlate,
   density,
   lang,
   onAddQuote,
@@ -91,25 +93,33 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   const [filter, setFilter] = useState<InspFilter>('activas');
   const [sortOrder, setSortOrder] = useState<DateSortOrder>('desc');
   const [lightboxPhoto, setLightboxPhoto] = useState<FotoVehiculo | null>(null);
+  const lastFocusedPlateRef = useRef<string | undefined>(undefined);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
     const set = new Set<string>();
     if (focusedPlate) {
       const match = inspecciones.find(
-        (i) => i.matricula.toUpperCase() === focusedPlate.toUpperCase()
+        (i) => normalizePlate(i.matricula) === normalizePlate(focusedPlate)
       );
-      if (match) set.add(match.id);
-    } else if (inspecciones[0]) {
-      set.add(inspecciones[0].id);
+      if (match) {
+        set.add(match.id);
+        lastFocusedPlateRef.current = normalizePlate(focusedPlate);
+      }
     }
     return set;
   });
 
   useEffect(() => {
-    if (!focusedPlate) return;
+    if (!focusedPlate) {
+      lastFocusedPlateRef.current = undefined;
+      return;
+    }
+    const normFocus = normalizePlate(focusedPlate);
+    if (lastFocusedPlateRef.current === normFocus) return;
     const match = inspecciones.find(
-      (i) => i.matricula.toUpperCase() === focusedPlate.toUpperCase()
+      (i) => normalizePlate(i.matricula) === normFocus
     );
     if (match) {
+      lastFocusedPlateRef.current = normFocus;
       setExpandedIds((prev) => {
         if (prev.has(match.id)) return prev;
         const next = new Set(prev);
@@ -205,12 +215,22 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   const q = searchQuery.trim().toLowerCase();
 
   const toggleExpand = (id: string) => {
+    const wasOpen = expandedIds.has(id);
     setExpandedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
+    if (wasOpen && focusedPlate) {
+      const collapsedInsp = inspecciones.find((i) => i.id === id);
+      if (
+        collapsedInsp &&
+        normalizePlate(collapsedInsp.matricula) === normalizePlate(focusedPlate)
+      ) {
+        onClearFocusedPlate?.();
+      }
+    }
   };
 
   const isCompleted = (insp: Inspeccion) =>
@@ -1372,9 +1392,9 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                           {insp.fotos && insp.fotos.length > 0 && (
                             <div className="flex flex-wrap items-center gap-2">
-                              {insp.fotos.map((f) => (
+                              {insp.fotos.map((f, photoIdx) => (
                                 <div
-                                  key={f.id}
+                                  key={f.id || `ph_${photoIdx}`}
                                   className="relative group w-20 h-16 rounded-[8px] overflow-hidden border border-[var(--line)] bg-[var(--surface)] shrink-0"
                                 >
                                   <button
@@ -1396,16 +1416,19 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                   {onUpdateInspPhotos && (
                                     <button
                                       type="button"
-                                      onClick={() =>
+                                      onClick={(e) => {
+                                        e.stopPropagation();
                                         onUpdateInspPhotos(
                                           insp.id,
-                                          (insp.fotos || []).filter((item) => item.id !== f.id)
-                                        )
-                                      }
+                                          (insp.fotos || []).filter(
+                                            (_, idx) => idx !== photoIdx
+                                          )
+                                        );
+                                      }}
                                       aria-label={
                                         lang === 'en' ? 'Remove photo' : 'Eliminar foto'
                                       }
-                                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
                                     >
                                       <X className="w-3 h-3" />
                                     </button>

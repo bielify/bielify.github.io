@@ -83,6 +83,7 @@ import {
   signOutSupabase,
   signUpSupabase,
   startWorkshopTrialCloud,
+  updateInspeccionPhotosCloud,
 } from './services/supabase';
 import {
   AppSurface,
@@ -271,6 +272,8 @@ export default function App() {
   const [payrollSyncing, setPayrollSyncing] = useState(false);
   const payrollSaveTimerRef = useRef<number | null>(null);
   const pendingCloudWritesRef = useRef<number>(0);
+  const cloudWriteEpochRef = useRef<number>(0);
+  const resyncAfterWriteRef = useRef<boolean>(false);
   const autoBackupInFlightRef = useRef<string | null>(null);
 
   const [theme] = useState<ThemeId>('stone');
@@ -557,9 +560,13 @@ export default function App() {
       surface === 'app' ? theme : 'stone'
     );
     document.documentElement.lang = lang;
+    const cloudActive = canSyncCloud();
+    const slimInspecciones = inspecciones.map((i) => ({ ...i, fotos: undefined }));
     const payload: PersistedState = {
       seedVersion: CURRENT_SEED_VERSION,
-      inspecciones,
+      // When signed into Supabase, Supabase is the source of truth for photos:
+      // avoid bloating Safari's ~2.5M UTF-16 char localStorage or flashing stale cached photos on reload.
+      inspecciones: cloudActive ? slimInspecciones : inspecciones,
       pedidos,
       hojas,
       citas,
@@ -575,12 +582,13 @@ export default function App() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
-      // Browser ~5 MB localStorage quota reached (typically from Base64 intake photos):
-      // persist latest workshop state without inline photo blobs so localStorage never freezes on stale data.
+      // Browser localStorage quota reached in offline/demo mode:
+      // remove old entry first so Safari WebKit releases quota, then save slim state.
       try {
+        localStorage.removeItem(STORAGE_KEY);
         const slimPayload: PersistedState = {
           ...payload,
-          inspecciones: inspecciones.map((i) => ({ ...i, fotos: undefined })),
+          inspecciones: slimInspecciones,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(slimPayload));
       } catch {
@@ -605,8 +613,18 @@ export default function App() {
 
   const syncFromCloud = async (silent = false, workshopNameHint?: string) => {
     if (!canSyncCloud()) return;
+    const startEpoch = cloudWriteEpochRef.current;
     try {
       const remote = await loadAllWorkshopData(workshopNameHint || account.workshopName);
+      // If the user performed a local edit/delete while loadAllWorkshopData was in flight,
+      // never clobber the newer local state with stale pre-edit data; re-sync after the write finishes.
+      if (
+        cloudWriteEpochRef.current !== startEpoch ||
+        pendingCloudWritesRef.current > 0
+      ) {
+        resyncAfterWriteRef.current = true;
+        return;
+      }
       if (remote.workshop) {
         if (remote.workshop.id) {
           setWorkshopConfig(loadWorkshopConfig(remote.workshop.id));
@@ -866,6 +884,7 @@ export default function App() {
 
   const runCloud = (task: Promise<void>) => {
     if (!canSyncCloud()) return;
+    cloudWriteEpochRef.current += 1;
     pendingCloudWritesRef.current += 1;
     task
       .catch((err) => {
@@ -878,6 +897,10 @@ export default function App() {
       })
       .finally(() => {
         pendingCloudWritesRef.current = Math.max(0, pendingCloudWritesRef.current - 1);
+        if (pendingCloudWritesRef.current === 0 && resyncAfterWriteRef.current) {
+          resyncAfterWriteRef.current = false;
+          void syncFromCloud(true);
+        }
       });
   };
 
@@ -1077,12 +1100,20 @@ export default function App() {
   const handleUpdateInspPhotos = (inspId: string, fotos: Inspeccion['fotos']) => {
     const target = inspecciones.find((i) => i.id === inspId);
     if (!target) return;
+    const prevCount = target.fotos?.length ?? 0;
     const nextFotos = fotos && fotos.length > 0 ? fotos : undefined;
+    const nextCount = nextFotos?.length ?? 0;
     const updated: Inspeccion = { ...target, fotos: nextFotos };
     setInspecciones((prev) => prev.map((i) => (i.id === inspId ? updated : i)));
-    runCloud(saveInspeccionCloud(updated));
+    runCloud(updateInspeccionPhotosCloud(updated));
     showToast(
-      lang === 'en' ? 'Intake photos updated.' : 'Fotos de recepción actualizadas.'
+      nextCount < prevCount
+        ? lang === 'en'
+          ? 'Photo removed.'
+          : 'Foto eliminada.'
+        : lang === 'en'
+        ? 'Intake photos updated.'
+        : 'Fotos de recepción actualizadas.'
     );
   };
 
@@ -1866,6 +1897,7 @@ export default function App() {
               ubicaciones={ubicaciones}
               searchQuery={searchQuery}
               focusedPlate={focusedPlate}
+              onClearFocusedPlate={() => setFocusedPlate(undefined)}
               density={density}
               lang={lang}
               onAddQuote={handleAddQuote}
