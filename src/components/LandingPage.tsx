@@ -807,7 +807,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </button>
             </div>
 
-            <form onSubmit={(e) => handleAuthSubmit(e, false)} className="p-6 space-y-4">
+            <form noValidate onSubmit={(e) => handleAuthSubmit(e, false)} className="p-6 space-y-4">
               {/* Mode Switch Tabs */}
               <div className="grid grid-cols-2 p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
                 <button
@@ -902,7 +902,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <label className="flex items-start gap-2.5 text-[12.5px] text-[var(--ink-secondary)] leading-snug cursor-pointer select-none pt-0.5">
                   <input
                     type="checkbox"
-                    required
+                    aria-required="true"
                     checked={acceptedTerms}
                     onChange={(e) => {
                       setAcceptedTerms(e.target.checked);
@@ -959,7 +959,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               )}
 
               {authError && (
-                <p className="text-[13px] font-medium text-[var(--st-late)]">
+                <p role="alert" className="text-[13px] font-medium text-[var(--st-late)]">
                   {authError}
                 </p>
               )}

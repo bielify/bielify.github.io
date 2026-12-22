@@ -4,14 +4,18 @@ import {
   addDaysToIso,
   daysBetweenIso,
   daysSince,
+  defaultDeliveryDateIso,
   diffDaysFromToday,
   formatIsoDayHeading,
   formatMadridTodayLong,
   formatShortDate,
   getMadridHour,
+  getSpanishNationalHolidays,
+  isSpanishNonWorkingDay,
   isoDaysAgo,
   isoDaysAhead,
   mondayOfIso,
+  nextSpanishWorkingDay,
   todayMadridIso,
 } from './madridDate';
 
@@ -80,4 +84,29 @@ test('isoDaysAgo, isoDaysAhead, addDaysToIso, daysBetweenIso, mondayOfIso, and f
   assert.equal(mondayOfIso('2026-12-22'), '2026-12-21');
   assert.match(formatMadridTodayLong('es', now), /22/);
   assert.match(formatMadridTodayLong('en', now), /22/);
+});
+
+test('defaultDeliveryDateIso skips Saturday, Sunday, and Spanish national holidays', () => {
+  // Verify Good Friday (Viernes Santo) across years
+  assert.equal(getSpanishNationalHolidays(2025).has('2025-04-18'), true);
+  assert.equal(getSpanishNationalHolidays(2026).has('2026-04-03'), true);
+  assert.equal(getSpanishNationalHolidays(2027).has('2027-03-26'), true);
+
+  // Tue 2026-12-22 + 3 days = Fri 2026-12-25 (Navidad) -> Sat 26 -> Sun 27 -> Mon 2026-12-28
+  assert.equal(isSpanishNonWorkingDay('2026-12-25'), true);
+  assert.equal(isSpanishNonWorkingDay('2026-12-26'), true);
+  assert.equal(isSpanishNonWorkingDay('2026-12-27'), true);
+  assert.equal(isSpanishNonWorkingDay('2026-12-28'), false);
+  assert.equal(defaultDeliveryDateIso(3, new Date('2026-12-22T12:00:00Z')), '2026-12-28');
+
+  // Wed 2026-04-01 + 2 days = Fri 2026-04-03 (Viernes Santo) -> Sat 4 -> Sun 5 -> Mon 2026-04-06
+  assert.equal(defaultDeliveryDateIso(2, new Date('2026-04-01T12:00:00Z')), '2026-04-06');
+
+  // Mon 2026-05-04 + 3 days = Thu 2026-05-07 (normal working day)
+  assert.equal(defaultDeliveryDateIso(3, new Date('2026-05-04T12:00:00Z')), '2026-05-07');
+
+  // Sat 2026-12-05 -> Sun 6 (Constitución) -> Mon 7 (working day)
+  assert.equal(nextSpanishWorkingDay('2026-12-05'), '2026-12-07');
+  // Tue 2026-12-08 (Inmaculada) -> Wed 2026-12-09
+  assert.equal(nextSpanishWorkingDay('2026-12-08'), '2026-12-09');
 });

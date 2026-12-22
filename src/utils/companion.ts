@@ -20,6 +20,25 @@ import {
 import { todayMadridIso } from './madridDate';
 
 /**
+ * Official Spanish provincial plate prefixes (1900–2000).
+ */
+const SPANISH_PROVINCE_CODES = new Set([
+  'A', 'AB', 'AL', 'AV', 'B', 'BA', 'BI', 'BU', 'C', 'CA', 'CC', 'CE', 'CO',
+  'CR', 'CS', 'CU', 'GC', 'GE', 'GI', 'GR', 'GU', 'H', 'HU', 'IB', 'J', 'L',
+  'LE', 'LO', 'LU', 'M', 'MA', 'ML', 'MU', 'NA', 'O', 'OR', 'OU', 'P', 'PM',
+  'PO', 'S', 'SA', 'SE', 'SG', 'SO', 'SS', 'T', 'TE', 'TF', 'TO', 'V', 'VA',
+  'VI', 'Z', 'ZA',
+]);
+
+export type PlateValidationKind = 'empty' | 'modern' | 'provincial' | 'unknown';
+
+export interface PlateValidationResult {
+  valid: boolean;
+  kind: PlateValidationKind;
+  formatted: string;
+}
+
+/**
  * Canonical comparison key for license plates: ignores spaces, hyphens, underscores, and case.
  * Example: "6612HVB", "6612 HVB", "6612-hvb" -> "6612HVB".
  */
@@ -40,11 +59,89 @@ export function plateMatchesQuery(plate: string, query: string): boolean {
   return (plate || '').toLowerCase().includes(q.toLowerCase());
 }
 
+function matchProvincialCompact(
+  compact: string
+): { prov: string; digits: string; letters: string } | null {
+  // Format 1971–2000: PROV (1-2 letters) + 4 digits + 1-2 letters (e.g. M1234AB, PM1234A)
+  const alpha = compact.match(/^([A-Z]{1,2})(\d{4})([A-Z]{1,2})$/);
+  if (alpha && SPANISH_PROVINCE_CODES.has(alpha[1])) {
+    return { prov: alpha[1], digits: alpha[2], letters: alpha[3] };
+  }
+  // Format 1900–1971: PROV (1-2 letters) + 4-6 digits (e.g. M123456)
+  const numeric = compact.match(/^([A-Z]{1,2})(\d{4,6})$/);
+  if (numeric && SPANISH_PROVINCE_CODES.has(numeric[1])) {
+    return { prov: numeric[1], digits: numeric[2], letters: '' };
+  }
+  return null;
+}
+
 export function normalizePlate(value: string): string {
   const compact = plateKey(value);
-  const match = compact.match(/^(\d{4})([A-Z]{3})$/);
-  if (match) return `${match[1]} ${match[2]}`;
-  return (value || '').trim().toUpperCase().replace(/[-_\s]+/g, ' ').trim();
+  if (!compact) return '';
+
+  // Modern Spanish plate: 1234 ABC
+  const modern = compact.match(/^(\d{4})([A-Z]{3})$/);
+  if (modern) return `${modern[1]} ${modern[2]}`;
+
+  // Old Spanish provincial plate: M 1234 AB / PM 1234 A / M 123456
+  const prov = matchProvincialCompact(compact);
+  if (prov) {
+    return prov.letters
+      ? `${prov.prov} ${prov.digits} ${prov.letters}`
+      : `${prov.prov} ${prov.digits}`;
+  }
+
+  return (value || '').trim().toUpperCase().replace(/\s+/g, ' ');
+}
+
+/**
+ * Automatically inserts spaces as the user types modern (1234 ABC) or old provincial
+ * (M 1234 AB / PM 1234 AB) Spanish plates, without interfering with Backspace or foreign plates.
+ */
+export function formatPlateWhileTyping(value: string): string {
+  const upper = (value || '').toUpperCase();
+  const compact = plateKey(upper);
+  if (!compact) return upper;
+
+  // Modern Spanish plate as soon as letters start after 4 digits: 6612H -> 6612 H
+  const modernPartial = compact.match(/^(\d{4})([A-Z]{1,3})$/);
+  if (modernPartial) {
+    return `${modernPartial[1]} ${modernPartial[2]}`;
+  }
+
+  // Old provincial plate as soon as digits/letters complete the pattern: M1234A -> M 1234 A
+  const prov = matchProvincialCompact(compact);
+  if (prov) {
+    return prov.letters
+      ? `${prov.prov} ${prov.digits} ${prov.letters}`
+      : `${prov.prov} ${prov.digits}`;
+  }
+
+  return upper;
+}
+
+/**
+ * Validates modern (1234 ABC) and old provincial (M 1234 AB) Spanish license plates.
+ * Unknown formats (foreign, temporary, special) return `kind: 'unknown'` so the UI can show
+ * a soft confirmation prompt while still allowing the user to save.
+ */
+export function validateSpanishPlate(value: string): PlateValidationResult {
+  const compact = plateKey(value);
+  if (!compact) {
+    return { valid: false, kind: 'empty', formatted: '' };
+  }
+  const modern = compact.match(/^(\d{4})([A-Z]{3})$/);
+  if (modern) {
+    return { valid: true, kind: 'modern', formatted: `${modern[1]} ${modern[2]}` };
+  }
+  const prov = matchProvincialCompact(compact);
+  if (prov) {
+    const formatted = prov.letters
+      ? `${prov.prov} ${prov.digits} ${prov.letters}`
+      : `${prov.prov} ${prov.digits}`;
+    return { valid: true, kind: 'provincial', formatted };
+  }
+  return { valid: false, kind: 'unknown', formatted: normalizePlate(value) };
 }
 
 export const WORKSHOP_ZONES: { id: string; es: string; en: string }[] = [

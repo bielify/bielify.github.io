@@ -22,6 +22,7 @@ import {
   toggleBodyworkAction,
   withVat,
 } from '../data/seedData';
+import { defaultDeliveryDateIso } from '../utils/madridDate';
 import { SupplierAutocomplete } from './SupplierAutocomplete';
 import {
   AccionCarroceria,
@@ -261,11 +262,28 @@ export const NewInspectionSheet: React.FC<{
     }
   };
 
+  const [fieldErrors, setFieldErrors] = useState<{ matricula?: string; piezas?: string }>({});
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isEditing && existingOpenInsp) return;
     const validParts = sinPiezas ? [] : partRows.filter((r) => r.nombre.trim());
-    if (!matricula.trim() || (!sinPiezas && validParts.length === 0)) return;
+    const nextErrors: { matricula?: string; piezas?: string } = {};
+    if (!matricula.trim()) {
+      nextErrors.matricula =
+        lang === 'en' ? 'Enter the license plate.' : 'Introduce la matrícula.';
+    }
+    if (!sinPiezas && validParts.length === 0) {
+      nextErrors.piezas =
+        lang === 'en'
+          ? 'Add at least one part or tick "No parts needed".'
+          : 'Añade al menos una pieza o marca «Sin piezas».';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      return;
+    }
+    setFieldErrors({});
 
     const now = Date.now();
     const existingById = new Map(
@@ -366,7 +384,7 @@ export const NewInspectionSheet: React.FC<{
       }
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form noValidate onSubmit={handleSubmit} className="space-y-4">
         {!isEditing && onOpenImportPdf && (
           <div className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -397,9 +415,20 @@ export const NewInspectionSheet: React.FC<{
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
             <PlateAutocomplete
               required
+              error={fieldErrors.matricula}
               value={matricula}
-              onChange={setMatricula}
-              onSelectVehicle={handleSelectKnownVehicle}
+              onChange={(next) => {
+                setMatricula(next);
+                if (fieldErrors.matricula && next.trim()) {
+                  setFieldErrors((prev) => ({ ...prev, matricula: undefined }));
+                }
+              }}
+              onSelectVehicle={(v) => {
+                handleSelectKnownVehicle(v);
+                if (fieldErrors.matricula) {
+                  setFieldErrors((prev) => ({ ...prev, matricula: undefined }));
+                }
+              }}
               onBlur={() => {
                 const hit = findKnownVehicleByPlate(knownVehicles, matricula);
                 if (hit) {
@@ -549,7 +578,12 @@ export const NewInspectionSheet: React.FC<{
                 <input
                   type="checkbox"
                   checked={sinPiezas}
-                  onChange={(e) => setSinPiezas(e.target.checked)}
+                  onChange={(e) => {
+                    setSinPiezas(e.target.checked);
+                    if (e.target.checked && fieldErrors.piezas) {
+                      setFieldErrors((prev) => ({ ...prev, piezas: undefined }));
+                    }
+                  }}
                   className="rounded border-[var(--field-border)] accent-[var(--brand)] cursor-pointer"
                 />
                 <span>
@@ -577,15 +611,24 @@ export const NewInspectionSheet: React.FC<{
               <div className="flex items-center gap-2">
                 <input
                   type="text"
-                  required={!sinPiezas && idx === 0}
+                  aria-required={!sinPiezas && idx === 0 ? true : undefined}
+                  aria-invalid={Boolean(fieldErrors.piezas && idx === 0) || undefined}
                   value={row.nombre}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
                     setPartRows((prev) =>
-                      prev.map((r, i) => (i === idx ? { ...r, nombre: e.target.value } : r))
-                    )
-                  }
+                      prev.map((r, i) => (i === idx ? { ...r, nombre: nextVal } : r))
+                    );
+                    if (fieldErrors.piezas && nextVal.trim()) {
+                      setFieldErrors((prev) => ({ ...prev, piezas: undefined }));
+                    }
+                  }}
                   placeholder={lang === 'en' ? 'Part name…' : 'Nombre de la pieza…'}
-                  className="flex-1 min-w-0 h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                  className={`flex-1 min-w-0 h-9 px-3 rounded-[8px] border ${
+                    fieldErrors.piezas && idx === 0
+                      ? 'border-[var(--st-late)]'
+                      : 'border-[var(--field-border)]'
+                  } bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]`}
                 />
                 <input
                   type="text"
@@ -782,6 +825,11 @@ export const NewInspectionSheet: React.FC<{
             <Plus className="w-3.5 h-3.5" />
             <span>{lang === 'en' ? 'Add another part' : 'Añadir otra pieza'}</span>
           </button>
+          {fieldErrors.piezas && (
+            <p role="alert" className="text-[12px] font-medium text-[var(--st-late)]">
+              {fieldErrors.piezas}
+            </p>
+          )}
           </>
           )}
         </div>
@@ -851,7 +899,14 @@ export const NewInspectionSheet: React.FC<{
           )}
         </div>
 
-        <div className="pt-4 border-t border-[var(--line)] flex justify-end gap-2">
+        <div className="pt-4 border-t border-[var(--line)] flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+          {!isEditing && existingOpenInsp && (
+            <span className="text-[12px] text-[var(--muted)] mr-auto">
+              {lang === 'en'
+                ? 'Blocked: open the existing inspection for this plate'
+                : 'No disponible: abre la inspección abierta de esta matrícula'}
+            </span>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -904,11 +959,42 @@ export const NewOrderSheet: React.FC<{
   const parsedDisc = parseDiscountPct(descuento);
   const net = netPrice(parsedPrice, parsedDisc);
   const vat = withVat(net);
+  const [fieldErrors, setFieldErrors] = useState<{
+    matricula?: string;
+    pieza?: string;
+    proveedor?: string;
+    precio?: string;
+  }>({});
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!matricula.trim() || !pieza.trim() || !proveedor.trim() || parsedPrice <= 0)
+    const nextErrors: {
+      matricula?: string;
+      pieza?: string;
+      proveedor?: string;
+      precio?: string;
+    } = {};
+    if (!matricula.trim()) {
+      nextErrors.matricula =
+        lang === 'en' ? 'Enter the license plate.' : 'Introduce la matrícula.';
+    }
+    if (!pieza.trim()) {
+      nextErrors.pieza =
+        lang === 'en' ? 'Enter the part description.' : 'Introduce la pieza.';
+    }
+    if (!proveedor.trim()) {
+      nextErrors.proveedor =
+        lang === 'en' ? 'Choose or enter a supplier.' : 'Indica el proveedor.';
+    }
+    if (!precio.trim() || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      nextErrors.precio =
+        lang === 'en' ? 'Enter a price greater than 0.' : 'Introduce un precio mayor que 0.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
       return;
+    }
+    setFieldErrors({});
 
     onSubmit({
       id: `ped_${Date.now()}`,
@@ -931,20 +1017,27 @@ export const NewOrderSheet: React.FC<{
       title={lang === 'en' ? 'New parts order' : 'Nuevo pedido de recambio'}
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form noValidate onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
             <PlateAutocomplete
               required
+              error={fieldErrors.matricula}
               value={matricula}
               onChange={(next) => {
                 setMatricula(next);
+                if (fieldErrors.matricula && next.trim()) {
+                  setFieldErrors((prev) => ({ ...prev, matricula: undefined }));
+                }
                 const hit = findKnownVehicleByPlate(knownVehicles, next);
                 if (!hit) setSelectedVehicleInfo(null);
               }}
               onSelectVehicle={(v) => {
                 setMatricula(v.matricula);
+                if (fieldErrors.matricula) {
+                  setFieldErrors((prev) => ({ ...prev, matricula: undefined }));
+                }
                 if (v.marca) setMarca(v.marca);
                 if (v.cliente || v.telefono) {
                   setSelectedVehicleInfo({ cliente: v.cliente, telefono: v.telefono });
@@ -1007,12 +1100,23 @@ export const NewOrderSheet: React.FC<{
           {lang === 'en' ? 'Part description' : 'Pieza'} *
           <input
             type="text"
-            required
+            aria-required="true"
+            aria-invalid={Boolean(fieldErrors.pieza) || undefined}
             value={pieza}
-            onChange={(e) => setPieza(e.target.value)}
+            onChange={(e) => {
+              setPieza(e.target.value);
+              if (fieldErrors.pieza && e.target.value.trim()) {
+                setFieldErrors((prev) => ({ ...prev, pieza: undefined }));
+              }
+            }}
             placeholder="Ej. Amortiguador delantero izquierdo"
-            className={inputCls}
+            className={`${inputCls}${fieldErrors.pieza ? ' !border-[var(--st-late)]' : ''}`}
           />
+          {fieldErrors.pieza && (
+            <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+              {fieldErrors.pieza}
+            </p>
+          )}
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1020,8 +1124,14 @@ export const NewOrderSheet: React.FC<{
             {lang === 'en' ? 'Supplier' : 'Proveedor'} *
             <SupplierAutocomplete
               required
+              error={fieldErrors.proveedor}
               value={proveedor}
-              onChange={setProveedor}
+              onChange={(next) => {
+                setProveedor(next);
+                if (fieldErrors.proveedor && next.trim()) {
+                  setFieldErrors((prev) => ({ ...prev, proveedor: undefined }));
+                }
+              }}
               proveedores={proveedores}
               lang={lang}
               placeholder={lang === 'en' ? 'Type or pick supplier…' : 'Escribe o elige proveedor…'}
@@ -1045,12 +1155,23 @@ export const NewOrderSheet: React.FC<{
             <input
               type="text"
               inputMode="decimal"
-              required
+              aria-required="true"
+              aria-invalid={Boolean(fieldErrors.precio) || undefined}
               value={precio}
-              onChange={(e) => setPrecio(e.target.value)}
+              onChange={(e) => {
+                setPrecio(e.target.value);
+                if (fieldErrors.precio && parseDecimalInput(e.target.value) > 0) {
+                  setFieldErrors((prev) => ({ ...prev, precio: undefined }));
+                }
+              }}
               placeholder="150.00"
-              className={`${inputCls} font-data`}
+              className={`${inputCls} font-data${fieldErrors.precio ? ' !border-[var(--st-late)]' : ''}`}
             />
+            {fieldErrors.precio && (
+              <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+                {fieldErrors.precio}
+              </p>
+            )}
           </label>
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             Dto. (%)
@@ -1184,7 +1305,7 @@ export const WorkOrderSheet: React.FC<{
     initialHoja?.fechaRecepcion || isoDaysAgo(0)
   );
   const [fechaEntrega, setFechaEntrega] = useState(
-    initialHoja?.fechaEntrega || isoDaysAhead(3)
+    initialHoja?.fechaEntrega || defaultDeliveryDateIso(3)
   );
   const [ubicacion, setUbicacion] = useState(
     formatZoneLabel(
@@ -1435,9 +1556,19 @@ export const WorkOrderSheet: React.FC<{
     );
   };
 
+  const [fieldErrors, setFieldErrors] = useState<{ matricula?: string }>({});
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!matricula.trim() || piezas.length === 0) return;
+    if (!matricula.trim()) {
+      setFieldErrors({
+        matricula:
+          lang === 'en' ? 'Enter the license plate.' : 'Introduce la matrícula.',
+      });
+      return;
+    }
+    if (piezas.length === 0) return;
+    setFieldErrors({});
 
     const cleanRoles: Record<string, string> = {};
     for (const [rk, rv] of Object.entries(rolesMap)) {
@@ -1503,7 +1634,7 @@ export const WorkOrderSheet: React.FC<{
       }
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form noValidate onSubmit={handleSubmit} className="space-y-5">
         {activeConfig.tipoTaller === 'mixto' && (
           <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
             <span className="text-[12.5px] font-semibold text-[var(--ink-secondary)]">
@@ -1547,10 +1678,17 @@ export const WorkOrderSheet: React.FC<{
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
             <PlateAutocomplete
               required
+              error={fieldErrors.matricula}
               value={matricula}
-              onChange={setMatricula}
+              onChange={(next) => {
+                setMatricula(next);
+                if (fieldErrors.matricula && next.trim()) {
+                  setFieldErrors({});
+                }
+              }}
               onSelectVehicle={(v) => {
                 setMatricula(v.matricula);
+                if (fieldErrors.matricula) setFieldErrors({});
                 if (v.marca) setMarca(v.marca);
                 if (!ubicacion.trim() && v.ubicacion) {
                   setUbicacion(formatZoneLabel(v.ubicacion, lang));
@@ -2230,7 +2368,18 @@ export const WorkOrderSheet: React.FC<{
           />
         </label>
 
-        <div className="pt-4 border-t border-[var(--line)] flex justify-end gap-2">
+        <div className="pt-4 border-t border-[var(--line)] flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+          {piezas.length === 0 && (
+            <span className="text-[12px] text-[var(--muted)] mr-auto">
+              {!matricula.trim()
+                ? lang === 'en'
+                  ? 'Missing: license plate and at least 1 part or job'
+                  : 'Falta: matrícula y al menos 1 pieza o trabajo'
+                : lang === 'en'
+                ? 'Missing: select at least 1 part or job'
+                : 'Falta: marca al menos 1 pieza o trabajo'}
+            </span>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -2241,7 +2390,7 @@ export const WorkOrderSheet: React.FC<{
           <button
             type="submit"
             disabled={piezas.length === 0}
-            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40"
+            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {lang === 'en' ? 'Save work order' : 'Guardar hoja de trabajo'}
           </button>
@@ -2335,8 +2484,16 @@ export const AppointmentSheet: React.FC<{
   const isNota = entryMode === 'nota';
   const timeSlots = getEuropeanTimeSlots(hora || undefined);
 
+  const [fieldErrors, setFieldErrors] = useState<{
+    fecha?: string;
+    hora?: string;
+    matricula?: string;
+    motivo?: string;
+  }>({});
+
   const switchMode = (next: 'cita' | 'nota') => {
     setEntryMode(next);
+    setFieldErrors({});
     if (next === 'cita' && !hora) {
       setHora(defaultHora || '09:00');
     }
@@ -2373,8 +2530,36 @@ export const AppointmentSheet: React.FC<{
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!motivo.trim()) return;
-    if (!isNota && !matricula.trim()) return;
+    const nextErrors: {
+      fecha?: string;
+      hora?: string;
+      matricula?: string;
+      motivo?: string;
+    } = {};
+    if (!fecha.trim()) {
+      nextErrors.fecha = lang === 'en' ? 'Select a date.' : 'Selecciona una fecha.';
+    }
+    if (!isNota && !hora.trim()) {
+      nextErrors.hora = lang === 'en' ? 'Select a time.' : 'Selecciona una hora.';
+    }
+    if (!isNota && !matricula.trim()) {
+      nextErrors.matricula =
+        lang === 'en' ? 'Enter the license plate.' : 'Introduce la matrícula.';
+    }
+    if (!motivo.trim()) {
+      nextErrors.motivo = isNota
+        ? lang === 'en'
+          ? 'Write a note.'
+          : 'Escribe una nota.'
+        : lang === 'en'
+        ? 'Enter the service reason.'
+        : 'Indica el motivo de la cita.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      return;
+    }
+    setFieldErrors({});
     onSubmit(buildCurrentCita());
     onClose();
   };
@@ -2413,7 +2598,7 @@ export const AppointmentSheet: React.FC<{
       }
       onClose={onClose}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form noValidate onSubmit={handleSubmit} className="space-y-4">
         {/* Selector Cita / Nota */}
         <div
           className="grid grid-cols-2 p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
@@ -2476,11 +2661,22 @@ export const AppointmentSheet: React.FC<{
             {lang === 'en' ? 'Date' : 'Fecha'} *
             <input
               type="date"
-              required
+              aria-required="true"
+              aria-invalid={Boolean(fieldErrors.fecha) || undefined}
               value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
-              className={`${inputCls} font-data text-[13px]`}
+              onChange={(e) => {
+                setFecha(e.target.value);
+                if (fieldErrors.fecha && e.target.value.trim()) {
+                  setFieldErrors((prev) => ({ ...prev, fecha: undefined }));
+                }
+              }}
+              className={`${inputCls} font-data text-[13px]${fieldErrors.fecha ? ' !border-[var(--st-late)]' : ''}`}
             />
+            {fieldErrors.fecha && (
+              <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+                {fieldErrors.fecha}
+              </p>
+            )}
           </label>
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {isNota
@@ -2492,10 +2688,16 @@ export const AppointmentSheet: React.FC<{
               : 'Hora (24 h)'}
             {!isNota ? ' *' : ''}
             <select
-              required={!isNota}
+              aria-required={!isNota ? true : undefined}
+              aria-invalid={Boolean(fieldErrors.hora) || undefined}
               value={hora}
-              onChange={(e) => setHora(e.target.value)}
-              className={`${inputCls} font-data text-[14px] tabular`}
+              onChange={(e) => {
+                setHora(e.target.value);
+                if (fieldErrors.hora && e.target.value.trim()) {
+                  setFieldErrors((prev) => ({ ...prev, hora: undefined }));
+                }
+              }}
+              className={`${inputCls} font-data text-[14px] tabular${fieldErrors.hora ? ' !border-[var(--st-late)]' : ''}`}
             >
               {isNota && (
                 <option value="">
@@ -2508,6 +2710,11 @@ export const AppointmentSheet: React.FC<{
                 </option>
               ))}
             </select>
+            {fieldErrors.hora && (
+              <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+                {fieldErrors.hora}
+              </p>
+            )}
           </label>
         </div>
 
@@ -2517,17 +2724,30 @@ export const AppointmentSheet: React.FC<{
               {lang === 'en' ? 'Note' : 'Nota'} *
               <textarea
                 rows={4}
-                required
+                aria-required="true"
+                aria-invalid={Boolean(fieldErrors.motivo) || undefined}
                 autoFocus
                 value={motivo}
-                onChange={(e) => setMotivo(e.target.value)}
+                onChange={(e) => {
+                  setMotivo(e.target.value);
+                  if (fieldErrors.motivo && e.target.value.trim()) {
+                    setFieldErrors((prev) => ({ ...prev, motivo: undefined }));
+                  }
+                }}
                 placeholder={
                   lang === 'en'
                     ? 'e.g. Call paint supplier, follow up with Mapfre adjuster, pick up invoice…'
                     : 'Ej. Llamar al proveedor de pintura, confirmar cita con perito, recoger factura…'
                 }
-                className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                className={`mt-1 w-full p-3 rounded-lg border ${
+                  fieldErrors.motivo ? 'border-[var(--st-late)]' : 'border-[var(--field-border)]'
+                } bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]`}
               />
+              {fieldErrors.motivo && (
+                <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+                  {fieldErrors.motivo}
+                </p>
+              )}
             </label>
 
             <div className="pt-1 space-y-2.5">
@@ -2583,10 +2803,19 @@ export const AppointmentSheet: React.FC<{
                 {lang === 'en' ? 'License plate' : 'Matrícula'} *
                 <PlateAutocomplete
                   required
+                  error={fieldErrors.matricula}
                   value={matricula}
-                  onChange={setMatricula}
+                  onChange={(next) => {
+                    setMatricula(next);
+                    if (fieldErrors.matricula && next.trim()) {
+                      setFieldErrors((prev) => ({ ...prev, matricula: undefined }));
+                    }
+                  }}
                   onSelectVehicle={(v) => {
                     setMatricula(v.matricula);
+                    if (fieldErrors.matricula) {
+                      setFieldErrors((prev) => ({ ...prev, matricula: undefined }));
+                    }
                     if (v.marca) setMarca(v.marca);
                     if (v.cliente) setCliente(v.cliente);
                     if (v.telefono) setTelefono(v.telefono);
@@ -2670,16 +2899,27 @@ export const AppointmentSheet: React.FC<{
               {lang === 'en' ? 'Service reason' : 'Motivo de la cita'} *
               <input
                 type="text"
-                required
+                aria-required="true"
+                aria-invalid={Boolean(fieldErrors.motivo) || undefined}
                 value={motivo}
-                onChange={(e) => setMotivo(e.target.value)}
+                onChange={(e) => {
+                  setMotivo(e.target.value);
+                  if (fieldErrors.motivo && e.target.value.trim()) {
+                    setFieldErrors((prev) => ({ ...prev, motivo: undefined }));
+                  }
+                }}
                 placeholder={
                   lang === 'en'
                     ? 'e.g. Front brake inspection and estimate'
                     : 'Ej. Peritación golpe lateral y presupuesto'
                 }
-                className={inputCls}
+                className={`${inputCls}${fieldErrors.motivo ? ' !border-[var(--st-late)]' : ''}`}
               />
+              {fieldErrors.motivo && (
+                <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+                  {fieldErrors.motivo}
+                </p>
+              )}
             </label>
 
             <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">

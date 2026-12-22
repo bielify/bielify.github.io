@@ -3257,6 +3257,7 @@ export default function App() {
               </button>
             </div>
             <form
+              noValidate
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSubmitNotifyPhone();
@@ -3278,6 +3279,7 @@ export default function App() {
                 <input
                   id="notify-customer-phone"
                   type="tel"
+                  inputMode="tel"
                   autoFocus
                   value={notifyPhoneInput}
                   onChange={(e) => setNotifyPhoneInput(e.target.value)}
@@ -3288,7 +3290,14 @@ export default function App() {
               <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line-soft)] text-[12.5px] text-[var(--ink-secondary)] leading-relaxed">
                 {notifyCustomerModal.message}
               </div>
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 pt-1">
+                {!normalizePhoneForWa(notifyPhoneInput) && (
+                  <span className="text-[12px] text-[var(--muted)] mr-auto">
+                    {lang === 'en'
+                      ? 'Missing: customer phone number'
+                      : 'Falta: teléfono del cliente'}
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => setNotifyCustomerModal(null)}

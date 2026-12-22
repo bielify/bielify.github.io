@@ -249,11 +249,26 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
     return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(fullSubject)}&body=${encodeURIComponent(lines.join('\n'))}`;
   };
 
+  const [fieldErrors, setFieldErrors] = useState<{ subject?: string; message?: string }>({});
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanSubject = subject.trim();
     const cleanMsg = message.trim();
-    if (!cleanSubject || !cleanMsg) return;
+    const nextErrors: { subject?: string; message?: string } = {};
+    if (!cleanSubject) {
+      nextErrors.subject =
+        lang === 'en' ? 'Enter a subject.' : 'Introduce un asunto.';
+    }
+    if (!cleanMsg) {
+      nextErrors.message =
+        lang === 'en' ? 'Write your message.' : 'Escribe tu consulta.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      return;
+    }
+    setFieldErrors({});
 
     const newTicket: SupportTicket = {
       id: `sup_${Date.now()}`,
@@ -458,7 +473,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
+            <form noValidate onSubmit={handleSubmit} className="p-5 space-y-3.5">
               <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Topic' : 'Tema'}
                 <select
@@ -479,16 +494,31 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                 <input
                   ref={subjectInputRef}
                   type="text"
-                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.subject) || undefined}
                   value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
+                  onChange={(e) => {
+                    setSubject(e.target.value);
+                    if (fieldErrors.subject && e.target.value.trim()) {
+                      setFieldErrors((prev) => ({ ...prev, subject: undefined }));
+                    }
+                  }}
                   placeholder={
                     lang === 'en'
                       ? 'e.g. Question about importing Audatex PDF'
                       : 'Ej. Duda al importar un PDF de peritación'
                   }
-                  className="mt-1 w-full h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                  className={`mt-1 w-full h-9 px-3 rounded-lg border ${
+                    fieldErrors.subject
+                      ? 'border-[var(--st-late)]'
+                      : 'border-[var(--field-border)]'
+                  } bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]`}
                 />
+                {fieldErrors.subject && (
+                  <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+                    {fieldErrors.subject}
+                  </p>
+                )}
               </label>
 
               <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
@@ -496,16 +526,31 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                 <textarea
                   ref={messageInputRef}
                   rows={4}
-                  required
+                  aria-required="true"
+                  aria-invalid={Boolean(fieldErrors.message) || undefined}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    if (fieldErrors.message && e.target.value.trim()) {
+                      setFieldErrors((prev) => ({ ...prev, message: undefined }));
+                    }
+                  }}
                   placeholder={
                     lang === 'en'
                       ? 'Describe your question, vehicle plate or workflow step…'
                       : 'Cuéntanos tu duda, el paso en el que ocurre o qué necesitas…'
                   }
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)] resize-y"
+                  className={`mt-1 w-full px-3 py-2 rounded-lg border ${
+                    fieldErrors.message
+                      ? 'border-[var(--st-late)]'
+                      : 'border-[var(--field-border)]'
+                  } bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)] resize-y`}
                 />
+                {fieldErrors.message && (
+                  <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+                    {fieldErrors.message}
+                  </p>
+                )}
               </label>
 
               <label className="flex items-start gap-2.5 text-[12px] text-[var(--muted)] cursor-pointer select-none">

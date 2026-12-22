@@ -183,9 +183,20 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
     });
   };
 
+  const [editPartError, setEditPartError] = useState<string | null>(null);
+  const [quoteErrors, setQuoteErrors] = useState<{ prov?: string; price?: string }>({});
+  const [newPartError, setNewPartError] = useState<string | null>(null);
+
   const submitEditPart = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingPart || !editingPart.nombre.trim()) return;
+    if (!editingPart) return;
+    if (!editingPart.nombre.trim()) {
+      setEditPartError(
+        lang === 'en' ? 'Enter the part name.' : 'Introduce el nombre de la pieza.'
+      );
+      return;
+    }
+    setEditPartError(null);
     const peritoNum = parseDecimalInput(editingPart.precioPerito);
     const cleanedQuotes: CotizacionProveedor[] = editingPart.quotes
       .map((qt) => {
@@ -312,7 +323,20 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
     e.preventDefault();
     if (!quoteTarget) return;
     const price = parseDecimalInput(qPrice);
-    if (!qProv.trim() || !Number.isFinite(price) || price <= 0) return;
+    const nextErrors: { prov?: string; price?: string } = {};
+    if (!qProv.trim()) {
+      nextErrors.prov =
+        lang === 'en' ? 'Choose or enter a supplier.' : 'Indica el proveedor.';
+    }
+    if (!qPrice.trim() || !Number.isFinite(price) || price <= 0) {
+      nextErrors.price =
+        lang === 'en' ? 'Enter a price greater than 0.' : 'Introduce un precio mayor que 0.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setQuoteErrors(nextErrors);
+      return;
+    }
+    setQuoteErrors({});
     onAddQuote(quoteTarget.inspId, quoteTarget.piezaId, {
       proveedor: qProv.trim(),
       precio: price,
@@ -325,7 +349,13 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
   const submitPart = (e: React.FormEvent, inspId: string) => {
     e.preventDefault();
-    if (!newPartName.trim()) return;
+    if (!newPartName.trim()) {
+      setNewPartError(
+        lang === 'en' ? 'Enter the part description.' : 'Introduce el nombre de la pieza.'
+      );
+      return;
+    }
+    setNewPartError(null);
     const parsedPrice = parseDecimalInput(newPartPrice);
     const hasBudget = Number.isFinite(parsedPrice) && parsedPrice > 0;
     const initialQuote = hasBudget
@@ -1037,6 +1067,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                     <tr>
                                       <td colSpan={3} className="py-3">
                                         <form
+                                          noValidate
                                           onSubmit={submitEditPart}
                                           className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_2px_12px_rgba(13,15,18,0.05)] space-y-3"
                                         >
@@ -1050,6 +1081,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 onClick={() => {
                                                   onDeletePart(insp.id, pz.id);
                                                   setEditingPart(null);
+                                                  setEditPartError(null);
                                                 }}
                                                 className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--st-late)] hover:underline cursor-pointer"
                                               >
@@ -1066,15 +1098,29 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                               {lang === 'en' ? 'Part name' : 'Nombre de la pieza'}
                                               <input
                                                 type="text"
-                                                required
+                                                aria-required="true"
+                                                aria-invalid={Boolean(editPartError) || undefined}
                                                 value={editingPart.nombre}
-                                                onChange={(e) =>
+                                                onChange={(e) => {
+                                                  const v = e.target.value;
                                                   setEditingPart((prev) =>
-                                                    prev ? { ...prev, nombre: e.target.value } : prev
-                                                  )
-                                                }
-                                                className="mt-1 w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                                                    prev ? { ...prev, nombre: v } : prev
+                                                  );
+                                                  if (editPartError && v.trim()) {
+                                                    setEditPartError(null);
+                                                  }
+                                                }}
+                                                className={`mt-1 w-full h-8 px-2.5 rounded-[8px] border ${
+                                                  editPartError
+                                                    ? 'border-[var(--st-late)]'
+                                                    : 'border-[var(--field-border)]'
+                                                } bg-[var(--surface)] text-[13px] text-[var(--ink)]`}
                                               />
+                                              {editPartError && (
+                                                <p role="alert" className="mt-1 text-[11.5px] font-medium text-[var(--st-late)]">
+                                                  {editPartError}
+                                                </p>
+                                              )}
                                             </label>
                                             <label className="sm:col-span-3 text-[11.5px] text-[var(--muted)]">
                                               {lang === 'en' ? 'OEM Ref.' : 'Referencia'}
@@ -1288,15 +1334,25 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                       <tr>
                                         <td colSpan={3} className="py-3">
                                           <form
+                                            noValidate
                                             onSubmit={submitQuote}
                                             className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_2px_10px_rgba(13,15,18,0.04)] space-y-2"
                                           >
-                                            <div className="flex flex-wrap items-end gap-3">
+                                            <div className="flex flex-wrap items-start gap-3">
                                               <label className="flex-1 min-w-[160px] text-[12px] text-[var(--muted)]">
                                                 {lang === 'en' ? 'Supplier' : 'Proveedor'}
                                                 <SupplierAutocomplete
                                                   value={qProv}
-                                                  onChange={setQProv}
+                                                  error={quoteErrors.prov}
+                                                  onChange={(next) => {
+                                                    setQProv(next);
+                                                    if (quoteErrors.prov && next.trim()) {
+                                                      setQuoteErrors((prev) => ({
+                                                        ...prev,
+                                                        prov: undefined,
+                                                      }));
+                                                    }
+                                                  }}
                                                   proveedores={proveedores}
                                                   lang={lang}
                                                   required
@@ -1313,12 +1369,33 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 <input
                                                   type="text"
                                                   inputMode="decimal"
+                                                  aria-required="true"
+                                                  aria-invalid={Boolean(quoteErrors.price) || undefined}
                                                   value={qPrice}
-                                                  onChange={(e) => setQPrice(e.target.value)}
+                                                  onChange={(e) => {
+                                                    setQPrice(e.target.value);
+                                                    if (
+                                                      quoteErrors.price &&
+                                                      parseDecimalInput(e.target.value) > 0
+                                                    ) {
+                                                      setQuoteErrors((prev) => ({
+                                                        ...prev,
+                                                        price: undefined,
+                                                      }));
+                                                    }
+                                                  }}
                                                   placeholder="120.00"
-                                                  required
-                                                  className="mt-1 w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data"
+                                                  className={`mt-1 w-full h-8 px-2.5 rounded-[8px] border ${
+                                                    quoteErrors.price
+                                                      ? 'border-[var(--st-late)]'
+                                                      : 'border-[var(--field-border)]'
+                                                  } bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data`}
                                                 />
+                                                {quoteErrors.price && (
+                                                  <p role="alert" className="mt-1 text-[11.5px] font-medium text-[var(--st-late)]">
+                                                    {quoteErrors.price}
+                                                  </p>
+                                                )}
                                               </label>
                                               <label className="w-20 text-[12px] text-[var(--muted)]">
                                                 {lang === 'en' ? 'Disc. %' : 'Dto. %'}
@@ -1331,7 +1408,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                   className="mt-1 w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data"
                                                 />
                                               </label>
-                                              <div className="flex items-center gap-2 ml-auto">
+                                              <div className="flex items-center gap-2 ml-auto pt-5">
                                                 <button
                                                   type="submit"
                                                   className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold cursor-pointer"
@@ -1340,7 +1417,10 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 </button>
                                                 <button
                                                   type="button"
-                                                  onClick={() => setQuoteTarget(null)}
+                                                  onClick={() => {
+                                                    setQuoteTarget(null);
+                                                    setQuoteErrors({});
+                                                  }}
                                                   className="h-8 px-2.5 rounded-full text-[12px] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
                                                 >
                                                   {lang === 'en' ? 'Cancel' : 'Cancelar'}
@@ -1482,22 +1562,40 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           const inlineVat = hasInlineBudget ? withVat(inlineNet) : 0;
                           return (
                             <form
+                              noValidate
                               onSubmit={(e) => submitPart(e, insp.id)}
                               className="w-full p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_2px_10px_rgba(13,15,18,0.04)] space-y-2.5"
                             >
-                              <div className="flex flex-wrap items-center gap-2">
-                                <input
-                                  type="text"
-                                  value={newPartName}
-                                  onChange={(e) => setNewPartName(e.target.value)}
-                                  placeholder={
-                                    lang === 'en'
-                                      ? 'Part description…'
-                                      : 'Nombre de la pieza…'
-                                  }
-                                  required
-                                  className="h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] flex-1 min-w-[200px]"
-                                />
+                              <div className="flex flex-wrap items-start gap-2">
+                                <div className="flex-1 min-w-[200px]">
+                                  <input
+                                    type="text"
+                                    aria-required="true"
+                                    aria-invalid={Boolean(newPartError) || undefined}
+                                    value={newPartName}
+                                    onChange={(e) => {
+                                      setNewPartName(e.target.value);
+                                      if (newPartError && e.target.value.trim()) {
+                                        setNewPartError(null);
+                                      }
+                                    }}
+                                    placeholder={
+                                      lang === 'en'
+                                        ? 'Part description…'
+                                        : 'Nombre de la pieza…'
+                                    }
+                                    className={`w-full h-8 px-2.5 rounded-[8px] border ${
+                                      newPartError
+                                        ? 'border-[var(--st-late)]'
+                                        : 'border-[var(--field-border)]'
+                                    } bg-[var(--surface)] text-[13px] text-[var(--ink)]`}
+                                  />
+                                  {newPartError && (
+                                    <p role="alert" className="mt-1 text-[11.5px] font-medium text-[var(--st-late)]">
+                                      {newPartError}
+                                    </p>
+                                  )}
+                                </div>
                                 <input
                                   type="text"
                                   value={newPartRef}

@@ -11,6 +11,7 @@ interface SupplierAutocompleteProps {
   required?: boolean;
   className?: string;
   inputClassName?: string;
+  error?: string;
   lang?: Lang;
 }
 
@@ -30,6 +31,7 @@ export const SupplierAutocomplete: React.FC<SupplierAutocompleteProps> = ({
   required = false,
   className = '',
   inputClassName = '',
+  error,
   lang = 'es',
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -122,7 +124,8 @@ export const SupplierAutocomplete: React.FC<SupplierAutocompleteProps> = ({
         ref={inputRef}
         type="text"
         autoComplete="off"
-        required={required}
+        aria-required={required || undefined}
+        aria-invalid={Boolean(error) || undefined}
         value={value}
         onFocus={() => {
           updatePosition();
@@ -135,11 +138,16 @@ export const SupplierAutocomplete: React.FC<SupplierAutocompleteProps> = ({
         }}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className={inputClassName}
+        className={`${inputClassName}${error ? ' !border-[var(--st-late)]' : ''}`}
         role="combobox"
         aria-expanded={showDropdown}
         aria-autocomplete="list"
       />
+      {error && (
+        <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+          {error}
+        </p>
+      )}
 
       {showDropdown &&
         typeof document !== 'undefined' &&

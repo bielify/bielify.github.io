@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDemoWorkshopData } from '../data/seedData';
-import { normalizePlate, plateKey, plateMatchesQuery, platesEqual } from './companion';
+import {
+  formatPlateWhileTyping,
+  normalizePlate,
+  plateKey,
+  plateMatchesQuery,
+  platesEqual,
+  validateSpanishPlate,
+} from './companion';
 import {
   buildKnownVehicles,
   findDuplicateCars,
@@ -23,6 +30,44 @@ test('plate comparison ignores spaces, hyphens, and case (6612HVB = 6612 HVB)', 
   assert.equal(normalizePlate('6612-HVB'), '6612 HVB');
   assert.equal(plateMatchesQuery('6612 HVB', '6612hvb'), true);
   assert.equal(plateMatchesQuery('6612 HVB', '6612-h'), true);
+});
+
+test('validateSpanishPlate and formatPlateWhileTyping handle modern, provincial, and foreign plates', () => {
+  // Modern format: 1234 ABC
+  assert.equal(formatPlateWhileTyping('6612h'), '6612 H');
+  assert.equal(formatPlateWhileTyping('6612hvb'), '6612 HVB');
+  assert.deepEqual(validateSpanishPlate('1234ABC'), {
+    valid: true,
+    kind: 'modern',
+    formatted: '1234 ABC',
+  });
+
+  // Old provincial formats: M 1234 AB, PM 1234 A, M 123456
+  assert.equal(formatPlateWhileTyping('m1234ab'), 'M 1234 AB');
+  assert.equal(normalizePlate('m-1234-ab'), 'M 1234 AB');
+  assert.deepEqual(validateSpanishPlate('M1234AB'), {
+    valid: true,
+    kind: 'provincial',
+    formatted: 'M 1234 AB',
+  });
+  assert.deepEqual(validateSpanishPlate('PM1234A'), {
+    valid: true,
+    kind: 'provincial',
+    formatted: 'PM 1234 A',
+  });
+  assert.deepEqual(validateSpanishPlate('B123456'), {
+    valid: true,
+    kind: 'provincial',
+    formatted: 'B 123456',
+  });
+
+  // Foreign / temporary / special plates -> unknown (soft warning, still allowed to save)
+  const fr = validateSpanishPlate('AB-123-CD');
+  assert.equal(fr.valid, false);
+  assert.equal(fr.kind, 'unknown');
+  const temp = validateSpanishPlate('P 1234 BBB');
+  assert.equal(temp.valid, false);
+  assert.equal(temp.kind, 'unknown');
 });
 
 test('buildKnownVehicles and searchKnownVehicles resolve model, client, phone, and inspection across formats', () => {

@@ -248,3 +248,83 @@ export function mondayOfIso(iso: string): string {
   const offsetToMonday = (utcDay + 6) % 7;
   return addDaysToIso(iso, -offsetToMonday);
 }
+
+/**
+ * Gregorian Easter Sunday (YYYY-MM-DD) via the Meeus/Jones/Butcher algorithm.
+ * Used to compute Viernes Santo (Good Friday), a fixed national holiday across all of Spain.
+ */
+function easterSundayIso(year: number): string {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Returns all official Spanish national holidays (festivos nacionales comunes en toda España)
+ * for a given year as YYYY-MM-DD strings.
+ */
+export function getSpanishNationalHolidays(year: number): Set<string> {
+  const y = String(year);
+  const goodFriday = addDaysToIso(easterSundayIso(year), -2);
+  return new Set([
+    `${y}-01-01`, // Año Nuevo
+    `${y}-01-06`, // Epifanía del Señor (Reyes)
+    goodFriday, // Viernes Santo
+    `${y}-05-01`, // Fiesta del Trabajo
+    `${y}-08-15`, // Asunción de la Virgen
+    `${y}-10-12`, // Fiesta Nacional de España
+    `${y}-11-01`, // Todos los Santos
+    `${y}-12-06`, // Día de la Constitución Española
+    `${y}-12-08`, // Inmaculada Concepción
+    `${y}-12-25`, // Natividad del Señor (Navidad)
+  ]);
+}
+
+/**
+ * True if `iso` (YYYY-MM-DD) falls on a Saturday, Sunday, or Spanish national holiday.
+ */
+export function isSpanishNonWorkingDay(iso: string): boolean {
+  const parsed = parseIsoParts(iso);
+  if (!parsed) return false;
+  const dayOfWeek = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day)).getUTCDay();
+  if (dayOfWeek === 0 || dayOfWeek === 6) return true;
+  return getSpanishNationalHolidays(parsed.year).has(
+    `${parsed.year}-${String(parsed.month).padStart(2, '0')}-${String(parsed.day).padStart(2, '0')}`
+  );
+}
+
+/**
+ * Returns `iso` if it is a Spanish working day; otherwise advances to the next non-weekend,
+ * non-holiday working day.
+ */
+export function nextSpanishWorkingDay(iso: string): string {
+  let cursor = iso.slice(0, 10);
+  for (let guard = 0; guard < 14; guard++) {
+    if (!isSpanishNonWorkingDay(cursor)) return cursor;
+    cursor = addDaysToIso(cursor, 1);
+  }
+  return cursor;
+}
+
+/**
+ * Default delivery date `daysAhead` calendar days from today in Europe/Madrid,
+ * shifted forward if it lands on a Saturday, Sunday, or Spanish national holiday.
+ */
+export function defaultDeliveryDateIso(
+  daysAhead = 3,
+  now: Date = new Date()
+): string {
+  return nextSpanishWorkingDay(isoDaysAhead(daysAhead, now));
+}

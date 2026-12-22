@@ -2,7 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { Check } from 'lucide-react';
 import { Lang } from '../types/bielify';
-import { plateKey } from '../utils/companion';
+import {
+  formatPlateWhileTyping,
+  normalizePlate,
+  plateKey,
+  validateSpanishPlate,
+} from '../utils/companion';
 import { KnownVehicle, searchKnownVehicles } from '../utils/vehicles';
 import { Matricula } from './Matricula';
 
@@ -17,6 +22,8 @@ interface PlateAutocompleteProps {
   className?: string;
   inputClassName?: string;
   onBlur?: () => void;
+  error?: string;
+  showFormatWarning?: boolean;
   lang?: Lang;
 }
 
@@ -31,6 +38,8 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
   className = '',
   inputClassName = '',
   onBlur,
+  error,
+  showFormatWarning = true,
   lang = 'es',
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -71,7 +80,7 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
   }, [value, open]);
 
   const handleSelect = (v: KnownVehicle) => {
-    onChange(v.matricula);
+    onChange(normalizePlate(v.matricula));
     onSelectVehicle(v);
     setOpen(false);
   };
@@ -99,6 +108,9 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
 
   const showDropdown = !disabled && open && suggestions.length > 0 && pos !== null;
   const currentKey = plateKey(value);
+  const validation = validateSpanishPlate(value);
+  const showUnknownHint =
+    showFormatWarning && !error && value.trim().length >= 3 && validation.kind === 'unknown';
 
   return (
     <div className={`relative ${className}`}>
@@ -106,7 +118,8 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
         ref={inputRef}
         type="text"
         autoComplete="off"
-        required={required}
+        aria-required={required || undefined}
+        aria-invalid={Boolean(error) || undefined}
         disabled={disabled}
         value={value}
         onFocus={() => {
@@ -115,19 +128,48 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
         }}
         onBlur={() => {
           setOpen(false);
+          if (value.trim()) {
+            const formatted = normalizePlate(value);
+            if (formatted && formatted !== value) {
+              onChange(formatted);
+            }
+          }
           onBlur?.();
         }}
         onChange={(e) => {
-          onChange(e.target.value);
+          const formatted = formatPlateWhileTyping(e.target.value);
+          onChange(formatted);
           setOpen(true);
         }}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className={inputClassName}
+        className={`${inputClassName}${error ? ' !border-[var(--st-late)]' : ''}`}
         role="combobox"
         aria-expanded={showDropdown}
         aria-autocomplete="list"
       />
+
+      {error && (
+        <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
+          {error}
+        </p>
+      )}
+
+      {showUnknownHint && (
+        <p className="mt-1 flex items-start gap-1.5 text-[11.5px] font-normal text-[var(--muted)] leading-snug">
+          <span className="status-led-dot bg-[var(--sig-warn)] shrink-0 mt-[4px]" aria-hidden="true" />
+          <span>
+            <strong className="font-medium text-[var(--ink)]">
+              {lang === 'en'
+                ? 'Is this license plate correct?'
+                : '¿Es correcta esta matrícula?'}
+            </strong>{' '}
+            {lang === 'en'
+              ? 'You can still save foreign, temporary, or special plates.'
+              : 'Puedes guardar igualmente si es extranjera, temporal o especial.'}
+          </span>
+        </p>
+      )}
 
       {showDropdown &&
         typeof document !== 'undefined' &&

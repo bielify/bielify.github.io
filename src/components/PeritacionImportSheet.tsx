@@ -18,7 +18,6 @@ import {
   BODYWORK_ACTIONS,
   formatEur,
   isoDaysAgo,
-  isoDaysAhead,
   SAMPLE_PERITACION,
   toggleBodyworkAction,
 } from '../data/seedData';
@@ -32,7 +31,12 @@ import {
   PiezaTrabajo,
 } from '../types/bielify';
 import { getAccessToken, SUPABASE_ANON_KEY, SUPABASE_URL } from '../services/supabase';
-import { normalizePlate } from '../utils/companion';
+import {
+  formatPlateWhileTyping,
+  normalizePlate,
+  validateSpanishPlate,
+} from '../utils/companion';
+import { defaultDeliveryDateIso } from '../utils/madridDate';
 import { useSalidaSegura } from './salidaSegura';
 import { TechnicianSelect } from './TechnicianSelect';
 import {
@@ -225,7 +229,7 @@ export const PeritacionImportSheet: React.FC<{
   const [chapista, setChapista] = useState('');
   const [preparador, setPreparador] = useState('');
   const [pintor, setPintor] = useState('');
-  const [fechaEntrega, setFechaEntrega] = useState(isoDaysAhead(4));
+  const [fechaEntrega, setFechaEntrega] = useState(defaultDeliveryDateIso(4));
   const [notasHoja, setNotasHoja] = useState('');
   const [bodyPanels, setBodyPanels] = useState<EditableBodyPanel[]>([]);
   const [panelToAdd, setPanelToAdd] = useState('');
@@ -581,7 +585,7 @@ export const PeritacionImportSheet: React.FC<{
         preparador: cleanPreparador,
         pintor: cleanPintor,
         fechaRecepcion: isoDaysAgo(0),
-        fechaEntrega: fechaEntrega || isoDaysAhead(4),
+        fechaEntrega: fechaEntrega || defaultDeliveryDateIso(4),
         piezas: piezasHoja,
         notas: combinedNotes || undefined,
         estado: 'abierta',
@@ -877,7 +881,7 @@ export const PeritacionImportSheet: React.FC<{
 
         {/* STEP 2: EDITABLE REVIEW */}
         {step === 'review' && (
-          <form onSubmit={handleConfirm} className="flex-1 min-h-0 flex flex-col">
+          <form noValidate onSubmit={handleConfirm} className="flex-1 min-h-0 flex flex-col">
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
               {/* Source Document Bar */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--muted)] pb-3 border-b border-[var(--line-soft)]">
@@ -1003,12 +1007,31 @@ export const PeritacionImportSheet: React.FC<{
                     {lang === 'en' ? 'License plate' : 'Matrícula'} *
                     <input
                       type="text"
-                      required
+                      aria-required="true"
                       value={matricula}
-                      onChange={(e) => setMatricula(e.target.value)}
+                      onChange={(e) => setMatricula(formatPlateWhileTyping(e.target.value))}
+                      onBlur={() => {
+                        if (matricula.trim()) setMatricula(normalizePlate(matricula));
+                      }}
                       placeholder="1234 ABC"
                       className={`${inputCls} font-plate uppercase text-[15px]`}
                     />
+                    {matricula.trim().length >= 3 &&
+                      validateSpanishPlate(matricula).kind === 'unknown' && (
+                        <p className="mt-1 flex items-start gap-1.5 text-[11.5px] font-normal text-[var(--muted)] leading-snug">
+                          <span
+                            className="status-led-dot bg-[var(--sig-warn)] shrink-0 mt-[4px]"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            <strong className="font-medium text-[var(--ink)]">
+                              {lang === 'en'
+                                ? 'Is this license plate correct?'
+                                : '¿Es correcta esta matrícula?'}
+                            </strong>
+                          </span>
+                        </p>
+                      )}
                   </label>
                   <label className="sm:col-span-2 text-[12px] font-medium text-[var(--muted)]">
                     {lang === 'en' ? 'Make / Model' : 'Marca / modelo'}
