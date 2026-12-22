@@ -19,6 +19,8 @@ export interface WorkshopAccount {
   workshopName: string;
   email: string;
   signedIn: boolean;
+  termsAcceptedAt?: string;
+  termsVersion?: string;
 }
 
 export type EstadoPedido = 'pendiente_enviar' | 'pedido' | 'recibido';

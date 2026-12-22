@@ -4,10 +4,17 @@ import {
   ChevronDown,
   Clock,
   Copy,
+  FileText,
   LifeBuoy,
   Mail,
   Send,
 } from 'lucide-react';
+import {
+  getLegalHref,
+  LEGAL_PAGES,
+  LEGAL_SLUGS,
+  LegalSlug,
+} from '../data/legal';
 import { getPlanLabel } from '../data/plans';
 import { COPY } from '../data/seedData';
 import { Lang, PlanId } from '../types/bielify';
@@ -21,6 +28,7 @@ interface SoporteViewProps {
   workshopName: string;
   signedInEmail?: string;
   cloudSynced: boolean;
+  onOpenLegal?: (slug: LegalSlug) => void;
   onToast: (msg: string) => void;
 }
 
@@ -168,6 +176,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
   workshopName,
   signedInEmail,
   cloudSynced,
+  onOpenLegal,
   onToast,
 }) => {
   const t = COPY[lang];
@@ -635,6 +644,54 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                 </div>
               </div>
             </div>
+          </section>
+
+          <section className="tarjeta overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--line)]">
+              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+                {lang === 'en' ? 'Legal information' : 'Información legal'}
+              </h2>
+            </div>
+
+            <nav
+              aria-label={lang === 'en' ? 'Legal pages' : 'Páginas legales'}
+              className="divide-y divide-[var(--line-soft)] text-[13px]"
+            >
+              {LEGAL_SLUGS.map((slug) => {
+                const item = LEGAL_PAGES[slug];
+                return (
+                  <a
+                    key={slug}
+                    href={getLegalHref(slug)}
+                    onClick={(e) => {
+                      if (
+                        !onOpenLegal ||
+                        e.metaKey ||
+                        e.ctrlKey ||
+                        e.shiftKey ||
+                        e.altKey ||
+                        e.button !== 0
+                      ) {
+                        return;
+                      }
+                      e.preventDefault();
+                      onOpenLegal(slug);
+                    }}
+                    className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[var(--surface-hover)] transition-colors"
+                  >
+                    <span className="inline-flex items-center gap-2.5 min-w-0">
+                      <FileText className="w-4 h-4 text-[var(--muted)] shrink-0" />
+                      <span className="font-medium text-[var(--ink)] truncate">
+                        {lang === 'en' ? item.titleEn : item.titleEs}
+                      </span>
+                    </span>
+                    <span className="font-data text-[11.5px] text-[var(--muted)] shrink-0">
+                      /{slug}
+                    </span>
+                  </a>
+                );
+              })}
+            </nav>
           </section>
         </div>
       </div>

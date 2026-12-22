@@ -27,6 +27,22 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          // Generate static HTML entrypoints for legal routes so direct visits
+          // and page reloads return HTTP 200 on GitHub Pages (root and /demo/).
+          const indexHtmlPath = path.join(distDir, 'index.html');
+          if (fs.existsSync(indexHtmlPath)) {
+            const rootHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+            const subpageHtml = rootHtml.replace(
+              /(src|href)="\.\/([^"]+)"/g,
+              '$1="../$2"'
+            );
+            for (const slug of ['aviso-legal', 'privacidad', 'cookies', 'condiciones']) {
+              const routeDir = path.join(distDir, slug);
+              fs.mkdirSync(routeDir, {recursive: true});
+              fs.writeFileSync(path.join(routeDir, 'index.html'), subpageHtml, 'utf8');
+            }
+            fs.writeFileSync(path.join(distDir, '404.html'), rootHtml, 'utf8');
+          }
         },
       },
     ],

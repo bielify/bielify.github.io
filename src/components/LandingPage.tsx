@@ -6,6 +6,13 @@ import {
   X,
 } from 'lucide-react';
 import {
+  getLegalHref,
+  LEGAL_PAGES,
+  LEGAL_SLUGS,
+  LegalSlug,
+  TERMS_VERSION,
+} from '../data/legal';
+import {
   getPlanPrice,
   PLAN_COMPARISON_ROWS,
   PLANS,
@@ -72,6 +79,7 @@ interface LandingPageProps {
   cloudEnabled?: boolean;
   onEnterApp: () => void;
   onOpenPayment: (plan: PlanId, cycle: BillingCycle) => void;
+  onOpenLegal?: (slug: LegalSlug) => void;
   onAuthComplete: (payload: {
     mode: 'signin' | 'signup';
     email: string;
@@ -80,6 +88,8 @@ interface LandingPageProps {
     operatorName: string;
     plan: PlanId;
     goToPayment: boolean;
+    termsAcceptedAt?: string;
+    termsVersion?: string;
   }) => Promise<void> | void;
 }
 
@@ -94,6 +104,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   cloudEnabled = false,
   onEnterApp,
   onOpenPayment,
+  onOpenLegal,
   onAuthComplete,
 }) => {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
@@ -108,6 +119,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   );
   const [authOperator, setAuthOperator] = useState('Javi');
   const [authPlan, setAuthPlan] = useState<PlanId>('pro');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authSubmitting, setAuthSubmitting] = useState(false);
 
@@ -123,6 +135,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   const openAuth = (mode: 'signin' | 'signup', presetPlan?: PlanId) => {
     setAuthError(null);
     setAuthPassword('');
+    setAcceptedTerms(false);
     if (presetPlan) setAuthPlan(presetPlan);
     setAuthModal(mode);
     setMobileNavOpen(false);
@@ -166,7 +179,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       return;
     }
 
+    if (authModal === 'signup' && !acceptedTerms) {
+      setAuthError(
+        lang === 'en'
+          ? 'You must accept the terms and confirm you have read the privacy policy.'
+          : 'Debes aceptar las condiciones y confirmar que has leído la política de privacidad.'
+      );
+      return;
+    }
+
     const mode = authModal || 'signin';
+    const termsAcceptedAt = mode === 'signup' ? new Date().toISOString() : undefined;
+    const termsVersion = mode === 'signup' ? TERMS_VERSION : undefined;
+
     setAuthSubmitting(true);
     try {
       await onAuthComplete({
@@ -179,6 +204,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         operatorName: authOperator.trim() || 'Javi',
         plan: mode === 'signup' ? authPlan : currentPlan,
         goToPayment,
+        termsAcceptedAt,
+        termsVersion,
       });
       setAuthModal(null);
     } catch (err: any) {
@@ -662,46 +689,80 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* QUIET FOOTER */}
       <footer className="border-t border-[var(--line)] bg-[var(--surface)]">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="font-logo text-[24px] text-[var(--ink)]">
-              BIELIFY
-            </span>
-            <span className="text-[12px] text-[var(--muted)]">
-              © {new Date().getFullYear()} Bielify Workshop Systems
-            </span>
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="font-logo text-[24px] text-[var(--ink)]">
+                BIELIFY
+              </span>
+              <span className="text-[12px] text-[var(--muted)]">
+                © {new Date().getFullYear()} Bielify Workshop Systems
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5 text-[13px] text-[var(--muted)]">
+              <button
+                type="button"
+                onClick={() => scrollToSection('about')}
+                className="hover:text-[var(--ink)] transition-colors cursor-pointer"
+              >
+                {navCopy.features}
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('pricing')}
+                className="hover:text-[var(--ink)] transition-colors cursor-pointer"
+              >
+                {navCopy.pricing}
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('contact')}
+                className="hover:text-[var(--ink)] transition-colors cursor-pointer"
+              >
+                {navCopy.contact}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeLang(lang === 'es' ? 'en' : 'es')}
+                className="font-semibold text-[var(--ink)] hover:opacity-75 transition-opacity cursor-pointer"
+              >
+                {lang === 'es' ? 'EN' : 'ES'}
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 text-[13px] text-[var(--muted)]">
-            <button
-              type="button"
-              onClick={() => scrollToSection('about')}
-              className="hover:text-[var(--ink)] transition-colors cursor-pointer"
-            >
-              {navCopy.features}
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('pricing')}
-              className="hover:text-[var(--ink)] transition-colors cursor-pointer"
-            >
-              {navCopy.pricing}
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('contact')}
-              className="hover:text-[var(--ink)] transition-colors cursor-pointer"
-            >
-              {navCopy.contact}
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeLang(lang === 'es' ? 'en' : 'es')}
-              className="font-semibold text-[var(--ink)] hover:opacity-75 transition-opacity cursor-pointer"
-            >
-              {lang === 'es' ? 'EN' : 'ES'}
-            </button>
-          </div>
+          <nav
+            aria-label={lang === 'en' ? 'Legal information' : 'Información legal'}
+            className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-[var(--muted)]"
+          >
+            {LEGAL_SLUGS.map((slug) => {
+              const item = LEGAL_PAGES[slug];
+              return (
+                <a
+                  key={slug}
+                  href={getLegalHref(slug)}
+                  onClick={(e) => {
+                    if (
+                      !onOpenLegal ||
+                      e.metaKey ||
+                      e.ctrlKey ||
+                      e.shiftKey ||
+                      e.altKey ||
+                      e.button !== 0
+                    ) {
+                      return;
+                    }
+                    e.preventDefault();
+                    onOpenLegal(slug);
+                  }}
+                  className="hover:text-[var(--ink)] transition-colors"
+                >
+                  {lang === 'en' ? item.shortLabelEn : item.shortLabelEs}
+                </a>
+              );
+            })}
+          </nav>
         </div>
       </footer>
 
@@ -767,6 +828,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   type="button"
                   onClick={() => {
                     setAuthModal('signup');
+                    setAcceptedTerms(false);
                     setAuthError(null);
                   }}
                   className={`py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
@@ -835,6 +897,66 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   placeholder="••••••••"
                 />
               </label>
+
+              {authModal === 'signup' && (
+                <label className="flex items-start gap-2.5 text-[12.5px] text-[var(--ink-secondary)] leading-snug cursor-pointer select-none pt-0.5">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={acceptedTerms}
+                    onChange={(e) => {
+                      setAcceptedTerms(e.target.checked);
+                      if (e.target.checked) setAuthError(null);
+                    }}
+                    className="mt-0.5 rounded border-[var(--field-border)] accent-[var(--brand)] shrink-0 cursor-pointer"
+                  />
+                  <span>
+                    {lang === 'en' ? (
+                      <>
+                        I accept the{' '}
+                        <a
+                          href={getLegalHref('condiciones')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[var(--ink)] underline underline-offset-2 hover:opacity-80"
+                        >
+                          terms
+                        </a>{' '}
+                        and have read the{' '}
+                        <a
+                          href={getLegalHref('privacidad')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[var(--ink)] underline underline-offset-2 hover:opacity-80"
+                        >
+                          privacy policy
+                        </a>
+                      </>
+                    ) : (
+                      <>
+                        Acepto las{' '}
+                        <a
+                          href={getLegalHref('condiciones')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[var(--ink)] underline underline-offset-2 hover:opacity-80"
+                        >
+                          condiciones
+                        </a>{' '}
+                        y he leído la{' '}
+                        <a
+                          href={getLegalHref('privacidad')}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[var(--ink)] underline underline-offset-2 hover:opacity-80"
+                        >
+                          política de privacidad
+                        </a>
+                      </>
+                    )}
+                  </span>
+                </label>
+              )}
 
               {authError && (
                 <p className="text-[13px] font-medium text-[var(--st-late)]">

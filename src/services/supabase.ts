@@ -220,11 +220,28 @@ export async function signInSupabase(
 export async function signUpSupabase(
   email: string,
   password: string,
-  metadata?: { workshopName?: string; operatorName?: string }
+  metadata?: {
+    workshopName?: string;
+    operatorName?: string;
+    termsAcceptedAt?: string;
+    termsVersion?: string;
+  }
 ): Promise<{ session: SupabaseSession | null; needsConfirmation: boolean }> {
   if (!isSupabaseConfigured()) {
     throw new Error('Supabase no está configurado en este entorno.');
   }
+  const userData = metadata
+    ? {
+        workshopName: metadata.workshopName,
+        operatorName: metadata.operatorName,
+        ...(metadata.termsAcceptedAt
+          ? { terms_accepted_at: metadata.termsAcceptedAt }
+          : {}),
+        ...(metadata.termsVersion
+          ? { terms_version: metadata.termsVersion }
+          : {}),
+      }
+    : undefined;
   const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
     method: 'POST',
     headers: {
@@ -234,7 +251,7 @@ export async function signUpSupabase(
     body: JSON.stringify({
       email,
       password,
-      data: metadata,
+      data: userData,
     }),
   });
   const data = await res.json().catch(() => ({}));

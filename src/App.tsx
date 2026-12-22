@@ -6,7 +6,14 @@ import { CalendarioView } from './components/CalendarioView';
 import { InicioView } from './components/InicioView';
 import { InspeccionesView } from './components/InspeccionesView';
 import { LandingPage } from './components/LandingPage';
+import { LegalPage } from './components/LegalPage';
 import { PaymentScreen } from './components/PaymentScreen';
+import {
+  getLegalHref,
+  getSiteBasePath,
+  LegalSlug,
+  parseLegalSlugFromLocation,
+} from './data/legal';
 import { PedidosView } from './components/PedidosView';
 import {
   PeritacionImportConfirmPayload,
@@ -192,6 +199,52 @@ export default function App() {
   const [surface, setSurface] = useState<AppSurface>(
     import.meta.env.VITE_BIELIFY_DEMO === '1' ? 'app' : 'landing'
   );
+  const [legalSlug, setLegalSlug] = useState<LegalSlug | null>(() =>
+    parseLegalSlugFromLocation()
+  );
+
+  useEffect(() => {
+    const syncLegalFromUrl = () => {
+      setLegalSlug(parseLegalSlugFromLocation());
+    };
+    window.addEventListener('popstate', syncLegalFromUrl);
+    window.addEventListener('hashchange', syncLegalFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncLegalFromUrl);
+      window.removeEventListener('hashchange', syncLegalFromUrl);
+    };
+  }, []);
+
+  const openLegalPage = (slug: LegalSlug) => {
+    setLegalSlug(slug);
+    try {
+      const targetHref = getLegalHref(slug);
+      if (window.location.protocol === 'file:') {
+        window.location.hash = targetHref;
+      } else {
+        window.history.pushState({ legalSlug: slug }, '', targetHref);
+      }
+    } catch {
+      // Ignore history API restrictions in sandboxed iframes
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const closeLegalPage = () => {
+    setLegalSlug(null);
+    try {
+      if (window.location.protocol === 'file:') {
+        window.location.hash = '';
+      } else {
+        const base = getSiteBasePath();
+        window.history.pushState({}, '', base ? `${base}/` : '/');
+      }
+    } catch {
+      // Ignore history API restrictions in sandboxed iframes
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const [active, setActive] = useState<NavSection>('inicio');
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedPlate, setFocusedPlate] = useState<string | undefined>(undefined);
@@ -1693,6 +1746,18 @@ export default function App() {
     );
   };
 
+  if (legalSlug) {
+    return (
+      <LegalPage
+        slug={legalSlug}
+        lang={lang}
+        onChangeLang={setLang}
+        onNavigateLegal={openLegalPage}
+        onBack={closeLegalPage}
+      />
+    );
+  }
+
   if (surface === 'landing') {
     return (
       <>
@@ -1709,6 +1774,7 @@ export default function App() {
           onOpenPayment={(targetPlan, cycle) =>
             openPaymentScreen(targetPlan, cycle, 'landing')
           }
+          onOpenLegal={openLegalPage}
           onAuthComplete={async ({
             mode,
             email,
@@ -1717,6 +1783,8 @@ export default function App() {
             operatorName: opName,
             plan: chosenPlan,
             goToPayment,
+            termsAcceptedAt,
+            termsVersion,
           }) => {
             if (isSupabaseConfigured()) {
               if (mode === 'signin') {
@@ -1740,7 +1808,12 @@ export default function App() {
                 const { session, needsConfirmation } = await signUpSupabase(
                   email,
                   password,
-                  { workshopName, operatorName: opName }
+                  {
+                    workshopName,
+                    operatorName: opName,
+                    termsAcceptedAt,
+                    termsVersion,
+                  }
                 );
                 setPlan(chosenPlan);
                 setOperatorName(opName);
@@ -1748,6 +1821,8 @@ export default function App() {
                   signedIn: Boolean(session),
                   email,
                   workshopName,
+                  termsAcceptedAt,
+                  termsVersion,
                 });
                 if (needsConfirmation) {
                   showToast(
@@ -1782,6 +1857,8 @@ export default function App() {
                 signedIn: true,
                 email,
                 workshopName,
+                termsAcceptedAt,
+                termsVersion,
               });
               if (goToPayment) {
                 openPaymentScreen('pro', billingCycle, 'landing');
@@ -2283,6 +2360,7 @@ export default function App() {
               workshopName={account.workshopName}
               signedInEmail={account.email}
               cloudSynced={cloudSynced}
+              onOpenLegal={openLegalPage}
               onToast={showToast}
             />
           )}
