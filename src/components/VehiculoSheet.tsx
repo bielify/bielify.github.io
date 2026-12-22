@@ -374,7 +374,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
   const handleExportErpCsv = () => {
     const csv = buildVehicleErpCsv(buildErpPayload());
     const cleanPlate = normPlate.replace(/\s+/g, '');
-    const file = `bielify-${cleanPlate}-erp-${new Date().toISOString().slice(0, 10)}.csv`;
+    const file = `bielify-${cleanPlate}-erp-${todayIso}.csv`;
     downloadTextFile(file, csv, 'text/csv;charset=utf-8;');
     onToast(
       lang === 'en'

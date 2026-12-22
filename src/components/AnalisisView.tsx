@@ -23,6 +23,7 @@ import {
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, PlanId, RolTecnico } from '../types/bielify';
 import { ConfigNomina } from '../data/payroll';
 import { attributeHojaWork, roleLabel } from '../utils/workOrderRoles';
+import { daysBetweenIso } from '../utils/madridDate';
 import { Matricula } from './Matricula';
 import { PiezasPorMes } from './PiezasPorMes';
 import { SupplierSavingsCard } from './SupplierSavingsCard';
@@ -45,12 +46,7 @@ interface AnalisisViewProps {
 type PartSort = 'spend' | 'count' | 'discount';
 
 function daysBetween(startIso: string, endIso: string): number {
-  const [y1, m1, d1] = startIso.split('-').map(Number);
-  const [y2, m2, d2] = endIso.split('-').map(Number);
-  if (!y1 || !m1 || !d1 || !y2 || !m2 || !d2) return 0;
-  const a = new Date(y1, m1 - 1, d1).getTime();
-  const b = new Date(y2, m2 - 1, d2).getTime();
-  return Math.max(0, Math.round((b - a) / 86400000));
+  return daysBetweenIso(startIso, endIso);
 }
 
 function monthLabel(monthStr: string, lang: Lang): string {

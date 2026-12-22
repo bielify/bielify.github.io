@@ -23,6 +23,7 @@ import {
   formatShortDate,
   parseDecimalInput,
 } from '../data/seedData';
+import { getMadridMonthKey } from '../utils/madridDate';
 import { HojaTrabajo, Lang } from '../types/bielify';
 import { downloadTextFile } from '../utils/companion';
 import { getDistinctTechnicians, roleLabel } from '../utils/workOrderRoles';
@@ -76,8 +77,8 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
   const [editingWorker, setEditingWorker] = useState<string | null>(null);
   const [expandedWorker, setExpandedWorker] = useState<string | null>(null);
 
-  // Month selector options derived from existing work orders + current month
-  const currentMonthKey = new Date().toISOString().slice(0, 7);
+  // Month selector options derived from existing work orders + current month in Europe/Madrid
+  const currentMonthKey = getMadridMonthKey();
   const monthOptions = useMemo(() => {
     const set = new Set<string>([currentMonthKey]);
     for (const h of hojas) {

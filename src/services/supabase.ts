@@ -26,6 +26,7 @@ import {
   getHojaDepartment,
   parseHojaRolesFromRow,
 } from '../utils/workOrderRoles';
+import { todayMadridIso } from '../utils/madridDate';
 
 // ============================================================
 //  Bielify — Supabase Auth & Multi-Tenant Cloud Persistence
@@ -549,7 +550,7 @@ function rowToPedido(r: any): Pedido {
     proveedor: r.proveedor || '',
     precio: r.precio != null ? Number(r.precio) : 0,
     descuento: r.descuento != null ? Number(r.descuento) : 0,
-    fechaPedido: r.fecha_pedido || new Date().toISOString().slice(0, 10),
+    fechaPedido: r.fecha_pedido || todayMadridIso(),
     estado:
       r.estado === 'recibido'
         ? 'recibido'
@@ -685,7 +686,7 @@ function rowToInsp(r: any): Inspeccion {
     anotadoPor: r.anotado_por || undefined,
     bastidor: r.bastidor || '',
     fechaMatriculacion: r.fecha_matriculacion || undefined,
-    creada: r.creada || new Date().toISOString().slice(0, 10),
+    creada: r.creada || todayMadridIso(),
     seguro,
     fotos,
     piezas: rawPiezas.map((p, idx) => normalizePiezaInsp(p, idx)),
@@ -797,7 +798,7 @@ function rowToCita(r: any): CitaCalendario {
       : 'inspeccion';
   return {
     id: String(r.id),
-    fecha: r.fecha || new Date().toISOString().slice(0, 10),
+    fecha: r.fecha || todayMadridIso(),
     hora: typeof r.hora === 'string' ? r.hora : tipo === 'nota' ? '' : '09:00',
     matricula: r.matricula || '',
     marca: r.marca || '',

@@ -43,6 +43,7 @@ import {
   Pedido,
   UbicacionVehiculo,
 } from '../types/bielify';
+import { formatMadridTodayLong, todayMadridIso } from '../utils/madridDate';
 import { normalizePlate } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { ContainerHoverInfo, InlineTipView, useOptionalTipKit } from '../tipkit';
@@ -144,14 +145,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
     };
   };
 
-  const todayFormatted = useMemo(() => {
-    const str = new Date().toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
-    return str.charAt(0).toUpperCase() + str.slice(1);
-  }, [lang]);
+  const todayFormatted = useMemo(() => formatMadridTodayLong(lang), [lang]);
 
   // Build unified vehicle pipeline (mirrors Bielify's cochesDelTaller logic)
   const vehicles = useMemo<VehiclePipeline[]>(() => {
@@ -165,6 +159,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
         toSendOrders: Pedido[];
         pendingOrders: Pedido[];
         recentReceived: Pedido[];
+        openHoja: HojaTrabajo | null;
+        finishedHoja: HojaTrabajo | null;
         latestDate: string;
       }
     >();
@@ -180,6 +176,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
           toSendOrders: [],
           pendingOrders: [],
           recentReceived: [],
+          openHoja: null,
+          finishedHoja: null,
           latestDate: '',
         });
       }
@@ -223,14 +221,45 @@ export const InicioView: React.FC<InicioViewProps> = ({
       }
     });
 
+    hojas.forEach((h) => {
+      const isRecentFinished =
+        h.estado === 'terminada' &&
+        ((h.fechaTerminada && daysSince(h.fechaTerminada) <= 3) ||
+          h.ubicacion === 'Listo entrega');
+      if (h.estado !== 'abierta' && !isRecentFinished) return;
+      const v = ensure(h.matricula);
+      if (h.estado === 'abierta') v.openHoja = h;
+      else if (!v.finishedHoja) v.finishedHoja = h;
+      v.marca = v.marca || h.marca;
+      bumpDate(v, h.estado === 'terminada' ? h.fechaTerminada || h.fechaEntrega : h.fechaRecepcion);
+    });
+
+    // Hydrate client names from inspections when the inspection was already completed
+    const clientByPlate = new Map<string, string>();
+    inspecciones.forEach((i) => {
+      const k = i.matricula.toUpperCase().replace(/\s+/g, ' ').trim();
+      if (i.cliente && !clientByPlate.has(k)) clientByPlate.set(k, i.cliente);
+    });
+
     const list: VehiclePipeline[] = [];
     map.forEach((v) => {
+      if (!v.cliente) {
+        v.cliente = clientByPlate.get(v.matricula) || '';
+      }
       const piezas = v.insp?.piezas ?? [];
       const noQuote = piezas.filter((p) => p.estado === 'pendiente' && p.precios.length === 0);
       const readyToOrder = piezas.filter((p) => p.estado === 'pendiente' && p.precios.length > 0);
       const maxDays = v.pendingOrders.length
         ? Math.max(...v.pendingOrders.map((p) => daysSince(p.fechaPedido)))
         : 0;
+      const isJustReceived =
+        Boolean(v.insp) &&
+        piezas.length === 0 &&
+        v.toSendOrders.length === 0 &&
+        v.pendingOrders.length === 0 &&
+        v.recentReceived.length === 0 &&
+        !v.openHoja &&
+        !v.finishedHoja;
 
       let stage: 1 | 2 | 3 | 4 = 4;
       let stageLabel: string = t.readyToFit;
@@ -274,6 +303,15 @@ export const InicioView: React.FC<InicioViewProps> = ({
             : `${readyToOrder.length} ${readyToOrder.length === 1 ? 'pieza lista' : 'piezas listas'} para pedir`;
         statusTone = 'act';
         targetSection = 'inspecciones';
+      } else if (isJustReceived) {
+        stage = 1;
+        stageLabel = t.justReceived;
+        detail =
+          lang === 'en'
+            ? 'Received · no parts logged yet'
+            : 'Recepcionado · sin piezas anotadas todavía';
+        statusTone = 'act';
+        targetSection = 'inspecciones';
       } else if (v.pendingOrders.length > 0) {
         stage = 3;
         stageLabel = t.inTransit;
@@ -283,6 +321,25 @@ export const InicioView: React.FC<InicioViewProps> = ({
             : `${v.pendingOrders.length} ${v.pendingOrders.length === 1 ? 'pieza' : 'piezas'} en camino · hace ${maxDays} d`;
         statusTone = maxDays >= 3 ? 'warn' : 'act';
         targetSection = 'pedidos';
+      } else if (v.openHoja) {
+        stage = 3;
+        stageLabel = t.inProgress;
+        const panels = sumPanels(v.openHoja.piezas);
+        detail =
+          lang === 'en'
+            ? `${formatPanelCount(panels, lang)} ${panelUnitLabel(panels, lang)} · due ${formatShortDate(v.openHoja.fechaEntrega, lang)}`
+            : `${formatPanelCount(panels, lang)} ${panelUnitLabel(panels, lang)} · entrega ${formatShortDate(v.openHoja.fechaEntrega, lang)}`;
+        statusTone = 'act';
+        targetSection = 'trabajos';
+      } else if (v.finishedHoja) {
+        stage = 4;
+        stageLabel = t.readyForDelivery;
+        detail =
+          lang === 'en'
+            ? 'Work completed · ready for customer handover'
+            : 'Trabajo terminado · listo para entregar al cliente';
+        statusTone = 'ok';
+        targetSection = 'trabajos';
       }
 
       list.push({
@@ -317,7 +374,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
       if (dateCmp !== 0) return dateCmp;
       return toneRank[a.statusTone] - toneRank[b.statusTone] || b.daysWaiting - a.daysWaiting;
     });
-  }, [inspecciones, pedidos, q, lang, t, vehiclesSortOrder]);
+  }, [inspecciones, pedidos, hojas, q, lang, t, vehiclesSortOrder]);
 
   // Prioritized attention queue
   const attentionItems = useMemo<AttentionItem[]>(() => {
@@ -457,14 +514,14 @@ export const InicioView: React.FC<InicioViewProps> = ({
   const totalOpenPanels = openHojas.reduce((sum, h) => sum + sumPanels(h.piezas), 0);
   const overdueCount = pendingOrders.filter((p) => daysSince(p.fechaPedido) >= 5).length;
 
-  // Upcoming appointments (today & next 3 days)
-  const todayIso = isoDaysAgo(0);
+  // Upcoming appointments (today & upcoming days in Europe/Madrid)
+  const todayIso = todayMadridIso();
   const upcomingCitas = useMemo(
     () =>
       [...citas]
         .filter((c) => c.fecha >= todayIso)
         .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora))
-        .slice(0, 4),
+        .slice(0, 6),
     [citas, todayIso]
   );
 

@@ -11,9 +11,15 @@ import {
   StickyNote,
   Trash2,
 } from 'lucide-react';
-import { COPY, isoDaysAgo } from '../data/seedData';
+import { COPY } from '../data/seedData';
 import { CitaCalendario, Lang } from '../types/bielify';
 import { buildAppointmentWaMessage, buildWhatsAppUrl } from '../utils/companion';
+import {
+  addDaysToIso,
+  getMadridHour,
+  mondayOfIso,
+  todayMadridIso,
+} from '../utils/madridDate';
 import { InlineTipView } from '../tipkit';
 import { Matricula } from './Matricula';
 
@@ -53,19 +59,15 @@ const VISTAS: { id: Vista; es: string; en: string }[] = [
 
 const CLAVE_VISTA = 'bielify_calendario_vista';
 
-// ---------- Fechas (siempre en hora local, formato YYYY-MM-DD) ----------
+// ---------- Fechas (fuente única en Europe/Madrid, formato YYYY-MM-DD) ----------
 const toIso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fromIso = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y || 1970, (m || 1) - 1, d || 1);
 };
-const addDays = (iso: string, n: number) => {
-  const d = fromIso(iso);
-  d.setDate(d.getDate() + n);
-  return toIso(d);
-};
-const lunesDe = (iso: string) => addDays(iso, -((fromIso(iso).getDay() + 6) % 7));
+const addDays = (iso: string, n: number) => addDaysToIso(iso, n);
+const lunesDe = (iso: string) => mondayOfIso(iso);
 const capitalizar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const leerVista = (): Vista => {
@@ -339,7 +341,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 }) => {
   const t = COPY[lang];
   const locale = lang === 'en' ? 'en-GB' : 'es-ES';
-  const todayIso = isoDaysAgo(0);
+  const todayIso = todayMadridIso();
   const [vista, setVistaState] = useState<Vista>(leerVista);
   const [selectedDate, setSelectedDate] = useState<string>(focusDate || todayIso);
   const [cursor, setCursor] = useState<Date>(() => {
@@ -498,7 +500,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
     const hasta = Math.max(19, ...horas);
     return Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
   }, [dayCitas]);
-  const horaActual = new Date().getHours();
+  const horaActual = getMadridHour();
 
   const pestanaClase = (activa: boolean) =>
     `px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap ${

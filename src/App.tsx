@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Send, X } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Send, X } from 'lucide-react';
 import { AjustesView } from './components/AjustesView';
 import { AnalisisView, buildAnalyticsCsv } from './components/AnalisisView';
 import { CalendarioView } from './components/CalendarioView';
@@ -33,7 +33,7 @@ import { TopBar } from './components/TopBar';
 import { TrabajosView } from './components/TrabajosView';
 import { VehiculoSheet } from './components/VehiculoSheet';
 import {
-  createSingleExampleCar,
+  createDemoWorkshopData,
   daysSince,
   INITIAL_PROVEEDORES,
   isoDaysAgo,
@@ -147,13 +147,45 @@ const DEFAULT_ACCOUNT: WorkshopAccount = {
   email: 'admin@tallerbielify.es',
 };
 
-const CURRENT_SEED_VERSION = 4;
+const CURRENT_SEED_VERSION = 5;
 
 function loadState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedState>;
+      const mergedAccount: WorkshopAccount = {
+        ...DEFAULT_ACCOUNT,
+        ...(parsed.account ?? {}),
+      };
+      // Never overwrite data belonging to a signed-in real account.
+      const shouldSeedDemo =
+        !mergedAccount.signedIn &&
+        ((parsed.seedVersion ?? 0) < CURRENT_SEED_VERSION ||
+          ((parsed.inspecciones?.length ?? 0) === 0 &&
+            (parsed.pedidos?.length ?? 0) === 0 &&
+            (parsed.hojas?.length ?? 0) === 0 &&
+            (parsed.citas?.length ?? 0) === 0));
+
+      if (shouldSeedDemo) {
+        const demo = createDemoWorkshopData();
+        return {
+          seedVersion: CURRENT_SEED_VERSION,
+          inspecciones: demo.inspecciones,
+          pedidos: demo.pedidos,
+          hojas: demo.hojas,
+          citas: demo.citas,
+          ubicaciones: demo.ubicaciones,
+          theme: 'stone',
+          density: 'comfortable',
+          lang: parsed.lang ?? 'es',
+          operatorName: parsed.operatorName ?? 'Javi',
+          plan: 'pro',
+          billingCycle: 'monthly',
+          account: mergedAccount,
+        };
+      }
+
       return {
         seedVersion: CURRENT_SEED_VERSION,
         inspecciones: parsed.inspecciones ?? [],
@@ -167,22 +199,20 @@ function loadState(): PersistedState {
         operatorName: parsed.operatorName ?? 'Javi',
         plan: 'pro',
         billingCycle: 'monthly',
-        account: {
-          ...DEFAULT_ACCOUNT,
-          ...(parsed.account ?? {}),
-        },
+        account: mergedAccount,
       };
     }
   } catch {
-    // Fallback to clean empty state
+    // Fallback to fresh 7-car demo state
   }
+  const demo = createDemoWorkshopData();
   return {
     seedVersion: CURRENT_SEED_VERSION,
-    inspecciones: [],
-    pedidos: [],
-    hojas: [],
-    citas: [],
-    ubicaciones: {},
+    inspecciones: demo.inspecciones,
+    pedidos: demo.pedidos,
+    hojas: demo.hojas,
+    citas: demo.citas,
+    ubicaciones: demo.ubicaciones,
     theme: 'stone',
     density: 'comfortable',
     lang: 'es',
@@ -408,19 +438,6 @@ export default function App() {
     cycle: initial.billingCycle,
     returnTarget: 'landing',
   });
-  // Auto-open the 5-step interactive spotlight tour once for fresh demo/local visits
-  useEffect(() => {
-    if (surface !== 'app' || cloudSynced) return;
-    try {
-      if (localStorage.getItem(TOUR_DONE_KEY) !== '1') {
-        const timer = window.setTimeout(() => setTourOpen(true), 350);
-        return () => window.clearTimeout(timer);
-      }
-    } catch {
-      // Ignore storage read errors
-    }
-  }, [surface, cloudSynced]);
-
   const handleCloseTour = () => {
     setTourOpen(false);
     try {
@@ -430,18 +447,27 @@ export default function App() {
     }
   };
 
-  const handleLoadExampleCar = () => {
-    const sample = createSingleExampleCar();
+  const handleResetDemo = () => {
+    const sample = createDemoWorkshopData();
     setInspecciones(sample.inspecciones);
     setPedidos(sample.pedidos);
     setHojas(sample.hojas);
     setCitas(sample.citas);
     setUbicaciones(sample.ubicaciones);
+    setSearchQuery('');
+    setFocusedPlate(undefined);
+    setDossierPlate(null);
+    setCalendarFocusDate(undefined);
+    setSheet(null);
     showToast(
       lang === 'en'
-        ? 'Loaded 1 example car (6612 HVB · Cupra Formentor VZ).'
-        : 'Coche de ejemplo cargado (6612 HVB · Cupra Formentor VZ).'
+        ? 'Demo reset with 7 example cars.'
+        : 'Demo reiniciada con 7 coches de ejemplo.'
     );
+  };
+
+  const handleLoadExampleCar = () => {
+    handleResetDemo();
   };
 
   const handleClearDemo = () => {
@@ -1487,7 +1513,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `bielify-analisis-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `bielify-analisis-${isoDaysAgo(0)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     showToast(
@@ -1768,6 +1794,21 @@ export default function App() {
           account={account}
           cloudEnabled={isSupabaseConfigured()}
           onEnterApp={() => {
+            if (
+              !canSyncCloud() &&
+              !account.signedIn &&
+              inspecciones.length === 0 &&
+              pedidos.length === 0 &&
+              hojas.length === 0 &&
+              citas.length === 0
+            ) {
+              const demo = createDemoWorkshopData();
+              setInspecciones(demo.inspecciones);
+              setPedidos(demo.pedidos);
+              setHojas(demo.hojas);
+              setCitas(demo.citas);
+              setUbicaciones(demo.ubicaciones);
+            }
             setSurface('app');
             window.scrollTo({ top: 0, behavior: 'auto' });
           }}
@@ -1964,6 +2005,8 @@ export default function App() {
     );
   }
 
+  const isDemoMode = !cloudSynced && !account.signedIn;
+
   return (
     <TipKitProvider
       enabled={showHints}
@@ -1973,7 +2016,44 @@ export default function App() {
       activeSection={active}
       apiRef={tipKitRef}
     >
-      <div className="min-h-screen flex bg-[var(--bg)] text-[var(--ink)]">
+      <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)]">
+        {isDemoMode && (
+          <div
+            role="region"
+            aria-label={lang === 'en' ? 'Demo mode banner' : 'Barra de modo demo'}
+            className="w-full bg-[var(--surface-subtle)] border-b border-[var(--line)] no-print"
+          >
+            <div className="w-full px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--ink)]">
+                <span
+                  className="w-2 h-2 rounded-full bg-[var(--sig-act)] shrink-0"
+                  aria-hidden="true"
+                />
+                <span>
+                  {lang === 'en' ? "You're in the demo" : 'Estás en la demo'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleResetDemo}
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-medium text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                  <span>{lang === 'en' ? 'Reset demo' : 'Reiniciar demo'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openPaymentScreen('pro', billingCycle, 'app')}
+                  className="btn-brand inline-flex items-center gap-1.5 h-8 px-4 rounded-full text-[12.5px] font-semibold transition-all whitespace-nowrap cursor-pointer"
+                >
+                  <span>{lang === 'en' ? 'Start free' : 'Empieza gratis'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      <div className="flex-1 flex min-w-0">
       <Sidebar
         active={active}
         onSelect={(s) => handleNavigate(s)}
@@ -2684,6 +2764,7 @@ export default function App() {
           )}
         </div>
       )}
+      </div>
       </div>
     </TipKitProvider>
   );

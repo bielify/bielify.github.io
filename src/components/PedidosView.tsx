@@ -20,6 +20,7 @@ import {
   formatEur,
   formatPct,
   formatShortDate,
+  isoDaysAgo,
   netPrice,
   withVat,
 } from '../data/seedData';
@@ -408,7 +409,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `bielify-pedidos-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `bielify-pedidos-${isoDaysAgo(0)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     onToast(lang === 'en' ? 'CSV exported.' : 'CSV de pedidos descargado.');

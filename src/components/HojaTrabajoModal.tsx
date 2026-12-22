@@ -14,6 +14,7 @@ import {
   sumPanels,
 } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
+import { todayMadridIso } from '../utils/madridDate';
 import { getHojaRoleEntries, roleLabel } from '../utils/workOrderRoles';
 import { CarDiagram } from './CarDiagram';
 
@@ -475,7 +476,7 @@ export const HojaTrabajoModal: React.FC<{
 
   const nombreArchivo = () => {
     const matricula = formatoMatricula(hoja.matricula).replace(/\s+/g, '');
-    const fecha = (hoja.fechaRecepcion || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+    const fecha = (hoja.fechaRecepcion || '').slice(0, 10) || todayMadridIso();
     return `${lang === 'en' ? 'work-order' : 'hoja-trabajo'}-${matricula}-${fecha}.pdf`;
   };
 

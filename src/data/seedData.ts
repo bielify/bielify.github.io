@@ -10,31 +10,16 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 
+import {
+  isoDaysAgo,
+  isoDaysAhead,
+  daysSince,
+  formatShortDate,
+} from '../utils/madridDate';
+
+export { isoDaysAgo, isoDaysAhead, daysSince, formatShortDate };
+
 export const IVA_RATE = 0.21;
-
-export function isoDaysAgo(daysAgo: number): string {
-  const d = new Date();
-  d.setHours(12, 0, 0, 0);
-  d.setDate(d.getDate() - daysAgo);
-  return d.toISOString().slice(0, 10);
-}
-
-export function isoDaysAhead(daysAhead: number): string {
-  const d = new Date();
-  d.setHours(12, 0, 0, 0);
-  d.setDate(d.getDate() + daysAhead);
-  return d.toISOString().slice(0, 10);
-}
-
-export function daysSince(iso?: string): number {
-  if (!iso) return 0;
-  const [y, m, d] = iso.split('-').map(Number);
-  if (!y || !m || !d) return 0;
-  const dt = new Date(y, m - 1, d);
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  return Math.max(0, Math.round((now.getTime() - dt.getTime()) / 86400000));
-}
 
 export function parseDecimalInput(raw: string | number | undefined | null): number {
   if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
@@ -80,19 +65,6 @@ export function formatEur(amount: number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
-}
-
-export function formatShortDate(iso?: string, lang: Lang = 'es'): string {
-  if (!iso) return '—';
-  const diff = daysSince(iso);
-  if (diff === 0) return lang === 'en' ? 'Today' : 'Hoy';
-  if (diff === 1) return lang === 'en' ? 'Yesterday' : 'Ayer';
-  const [y, m, d] = iso.split('-').map(Number);
-  if (!y || !m || !d) return iso;
-  return new Date(y, m - 1, d).toLocaleDateString(lang === 'en' ? 'en-GB' : 'es-ES', {
-    day: '2-digit',
-    month: 'short',
-  });
 }
 
 export const EUROPEAN_TIME_SLOTS: string[] = (() => {
@@ -939,6 +911,9 @@ export const COPY = {
     pendingToSend: 'Pendiente de enviar',
     inTransit: 'En camino',
     readyToFit: 'Listo para montar',
+    justReceived: 'Recién recibido',
+    inProgress: 'En curso',
+    readyForDelivery: 'Listo para entrega',
   },
   en: {
     nav: {
@@ -981,175 +956,596 @@ export const COPY = {
     pendingToSend: 'Pending to send',
     inTransit: 'In transit',
     readyToFit: 'Ready to fit',
+    justReceived: 'Just received',
+    inProgress: 'In progress',
+    readyForDelivery: 'Ready for delivery',
   },
 } as const;
 
-/**
- * Un único coche de ejemplo limpio y comprensible para quien quiera probar
- * todas las pantallas de la demo sin tener que escribir datos primero.
- */
-export function createSingleExampleCar(): {
+export interface DemoWorkshopData {
   inspecciones: Inspeccion[];
   pedidos: Pedido[];
   hojas: HojaTrabajo[];
   citas: CitaCalendario[];
   ubicaciones: Record<string, UbicacionVehiculo>;
-} {
-  return {
-    inspecciones: [
-      {
-        id: 'insp_example_1',
-        matricula: '6612 HVB',
-        marca: 'Cupra Formentor VZ',
-        cliente: 'Mutua Madrileña · A. Ruiz',
-        bastidor: 'VSSZZZKMZNR014820',
-        fechaMatriculacion: '2023-05-12',
-        creada: isoDaysAgo(0),
-        anotadoPor: 'Javi',
-        seguro: {
-          compania: 'Mutua Madrileña',
-          numeroSiniestro: 'MM-2026-44108',
-          perito: 'C. Domínguez',
-          plataforma: 'Audatex',
-          totalValoracion: 1480,
+}
+
+/**
+ * 7 demo cars covering the full workshop lifecycle with 100% consistent data
+ * across Inspecciones, Pedidos, Área de trabajo, and Calendario, using dates
+ * calculated dynamically from the current day in Europe/Madrid:
+ *  1. 2156 KLP — Just received (Recién recibido)
+ *  2. 5834 LVR — No prices yet (Sin precios)
+ *  3. 7390 JTR — Ready to order (Listo para pedir)
+ *  4. 4821 MKL — Parts on the way (Piezas en camino)
+ *  5. 9043 LMN — Delayed > 5 days (Con retraso > 5 días)
+ *  6. 6612 HVB — In progress (En curso — bumper & fender replaced, matching sheet & orders)
+ *  7. 3318 LDK — Ready for delivery (Listo para entrega)
+ */
+export function createDemoWorkshopData(now: Date = new Date()): DemoWorkshopData {
+  const ago = (d: number) => isoDaysAgo(d, now);
+  const ahead = (d: number) => isoDaysAhead(d, now);
+
+  const inspecciones: Inspeccion[] = [
+    // 1. Just received (Recién recibido)
+    {
+      id: 'demo_insp_1',
+      matricula: '2156 KLP',
+      marca: 'Peugeot 3008 Allure',
+      cliente: 'David Ortega',
+      bastidor: 'VF3MCYHZJKS215684',
+      fechaMatriculacion: '2021-11-03',
+      creada: ago(0),
+      anotadoPor: 'Javi',
+      piezas: [],
+    },
+    // 2. No prices (Sin precios)
+    {
+      id: 'demo_insp_2',
+      matricula: '5834 LVR',
+      marca: 'Renault Captur Techno',
+      cliente: 'Patricia Blanco',
+      bastidor: 'VF1RJB00268583412',
+      fechaMatriculacion: '2022-06-18',
+      creada: ago(0),
+      anotadoPor: 'Javi',
+      piezas: [
+        {
+          id: 'demo_pz_2a',
+          nombre: 'Discos de freno delanteros (juego)',
+          referencia: 'BRM-09C89411',
+          estado: 'pendiente',
+          precios: [],
         },
-        piezas: [
-          {
-            id: 'p_ex_0',
-            nombre: 'Paragolpes delantero',
-            referencia: '5FF807217GRU',
-            estado: 'pendiente',
-            precioPerito: 365,
-            precios: [
-              {
-                id: 'qt_ex_0a',
-                proveedor: 'Recambios Levante',
-                precio: 345,
-                descuento: 20,
-                plazo: '24 h',
-              },
-              {
-                id: 'qt_ex_0b',
-                proveedor: 'AutoParts Iberia',
-                precio: 350,
-                descuento: 14,
-                plazo: '24 h',
-              },
-              {
-                id: 'qt_ex_0c',
-                proveedor: 'Recambios Oficial VAG',
-                precio: 350,
-                descuento: 10,
-                plazo: '48 h',
-              },
-            ],
-          },
-          {
-            id: 'p_ex_1',
-            nombre: 'Faro delantero derecho Full LED',
-            referencia: '5FF941008B',
-            estado: 'pendiente',
-            precioPerito: 510,
-            precios: [
-              {
-                id: 'qt_ex_1',
-                proveedor: 'Recambios Levante',
-                precio: 420,
-                descuento: 15,
-                plazo: '24 h',
-              },
-              {
-                id: 'qt_ex_2',
-                proveedor: 'Recambios Oficial VAG',
-                precio: 468,
-                descuento: 12,
-                plazo: '48 h',
-              },
-            ],
-          },
-          {
-            id: 'p_ex_2',
-            nombre: 'Sensor aparcamiento delantero',
-            referencia: '5Q0919275C',
-            estado: 'pendiente',
-            precios: [],
-          },
-        ],
+        {
+          id: 'demo_pz_2b',
+          nombre: 'Pastillas freno delanteras',
+          referencia: 'BRM-P61134',
+          estado: 'pendiente',
+          precios: [],
+        },
+      ],
+    },
+    // 3. Ready to order (Listo para pedir)
+    {
+      id: 'demo_insp_3',
+      matricula: '7390 JTR',
+      marca: 'Volkswagen Golf 8 2.0 TDI',
+      cliente: 'Mapfre · Laura Sanz',
+      bastidor: 'WVWZZZCDZNW173902',
+      fechaMatriculacion: '2021-09-22',
+      creada: ago(1),
+      anotadoPor: 'Elena',
+      seguro: {
+        compania: 'Mapfre',
+        numeroSiniestro: '2026/410982',
+        perito: 'A. Morales',
+        fechaPeritacion: ago(1),
+        plataforma: 'Audatex',
       },
-    ],
-    pedidos: [
-      {
-        id: 'ped_example_1',
-        matricula: '6612 HVB',
-        marca: 'Cupra Formentor VZ',
-        pieza: 'Aleta delantera izquierda',
-        referencia: '5FF821105',
-        proveedor: 'Recambios Oficial VAG',
-        precio: 268,
-        descuento: 15,
-        fechaPedido: isoDaysAgo(2),
-        estado: 'pedido',
-        anotadoPor: 'Javi',
+      piezas: [
+        {
+          id: 'demo_pz_3a',
+          nombre: 'Kit embrague + volante bimasa',
+          referencia: 'LUK-600038800',
+          estado: 'pendiente',
+          precioPerito: 580,
+          precios: [
+            { id: 'demo_qt_3a1', proveedor: 'Grupo AD Centro', precio: 640, descuento: 28, plazo: 'Mismo día' },
+            { id: 'demo_qt_3a2', proveedor: 'AutoParts Iberia', precio: 615, descuento: 22, plazo: '24 h' },
+          ],
+          precioCliente: 710,
+        },
+        {
+          id: 'demo_pz_3b',
+          nombre: 'Retén cigüeñal trasero',
+          referencia: '04L103171',
+          estado: 'pendiente',
+          precioPerito: 46,
+          precios: [
+            { id: 'demo_qt_3b1', proveedor: 'Grupo AD Centro', precio: 54, descuento: 25, plazo: 'Mismo día' },
+            { id: 'demo_qt_3b2', proveedor: 'Recambios Oficial VAG', precio: 58, descuento: 15, plazo: '48 h' },
+          ],
+          precioCliente: 78,
+        },
+      ],
+    },
+    // 4. Parts on the way (Piezas en camino)
+    {
+      id: 'demo_insp_4',
+      matricula: '4821 MKL',
+      marca: 'Seat León FR 1.5 TSI',
+      cliente: 'Carlos Mendoza',
+      bastidor: 'VSSZZZKLZPR048219',
+      fechaMatriculacion: '2023-05-14',
+      creada: ago(2),
+      anotadoPor: 'Javi',
+      piezas: [
+        {
+          id: 'demo_pz_4a',
+          nombre: 'Faro delantero derecho Full LED',
+          referencia: '5FA941008B',
+          estado: 'pedido',
+          precios: [
+            { id: 'demo_qt_4a1', proveedor: 'Recambios Levante', precio: 420, descuento: 15, plazo: '24 h' },
+            { id: 'demo_qt_4a2', proveedor: 'Recambios Oficial VAG', precio: 485, descuento: 18, plazo: '48 h' },
+          ],
+          precioCliente: 560,
+        },
+        {
+          id: 'demo_pz_4b',
+          nombre: 'Rejilla paragolpes inferior',
+          referencia: '5FA853667A',
+          estado: 'pedido',
+          precios: [
+            { id: 'demo_qt_4b1', proveedor: 'Recambios Levante', precio: 96, descuento: 20, plazo: '24 h' },
+            { id: 'demo_qt_4b2', proveedor: 'AutoParts Iberia', precio: 108, descuento: 10, plazo: '24 h' },
+          ],
+          precioCliente: 135,
+        },
+      ],
+    },
+    // 5. Delayed more than 5 days (Con retraso > 5 días)
+    {
+      id: 'demo_insp_5',
+      matricula: '9043 LMN',
+      marca: 'BMW Serie 3 320d',
+      cliente: 'Javier Morales',
+      bastidor: 'WBA5V51000FJ90431',
+      fechaMatriculacion: '2020-07-19',
+      creada: ago(8),
+      anotadoPor: 'Elena',
+      piezas: [
+        {
+          id: 'demo_pz_5a',
+          nombre: 'Bomba de agua eléctrica',
+          referencia: '11518516204',
+          estado: 'pedido',
+          precios: [
+            { id: 'demo_qt_5a1', proveedor: 'AutoParts Iberia', precio: 342, descuento: 22, plazo: '48 h' },
+            { id: 'demo_qt_5a2', proveedor: 'Grupo AD Centro', precio: 385, descuento: 15, plazo: '48 h' },
+          ],
+        },
+        {
+          id: 'demo_pz_5b',
+          nombre: 'Termostato principal + junta',
+          referencia: '11538507639',
+          estado: 'pedido',
+          precios: [
+            { id: 'demo_qt_5b1', proveedor: 'AutoParts Iberia', precio: 89, descuento: 18, plazo: '48 h' },
+            { id: 'demo_qt_5b2', proveedor: 'Grupo AD Centro', precio: 102, descuento: 12, plazo: '48 h' },
+          ],
+        },
+      ],
+    },
+    // 6. In progress (En curso) — 6612 HVB: bumper & left fender replaced across all screens
+    {
+      id: 'demo_insp_6',
+      matricula: '6612 HVB',
+      marca: 'Cupra Formentor VZ',
+      cliente: 'Mutua Madrileña · A. Ruiz',
+      bastidor: 'VSSZZZKMZNR014820',
+      fechaMatriculacion: '2023-05-12',
+      creada: ago(4),
+      anotadoPor: 'Javi',
+      seguro: {
+        compania: 'Mutua Madrileña',
+        numeroSiniestro: 'MM-2026-44108',
+        perito: 'C. Domínguez',
+        fechaPeritacion: ago(4),
+        plataforma: 'Audatex',
+        totalValoracion: 1480,
       },
-    ],
-    hojas: [
-      {
-        id: 'hoja_example_1',
-        matricula: '6612 HVB',
-        marca: 'Cupra Formentor VZ',
-        trabajador: 'Carlos · Raúl · Miguel Ángel',
-        chapista: 'Carlos',
-        preparador: 'Raúl',
-        pintor: 'Miguel Ángel',
-        fechaRecepcion: isoDaysAgo(1),
-        fechaEntrega: isoDaysAhead(2),
-        estado: 'abierta',
-        anotadoPor: 'Javi',
-        ubicacion: 'Preparación',
-        llave: '#04',
-        notas: 'Revisar ajuste de aleta nueva antes de pasar a cabina.',
-        piezas: [
-          {
-            id: 'aleta-del-izq',
-            nombre: 'Aleta del. izquierda',
-            acciones: ['sustituir', 'pintar'],
-          },
-          {
-            id: 'paragolpes-del',
-            nombre: 'Paragolpes delantero',
-            acciones: ['reparar', 'pintar'],
-          },
-          {
-            id: 'puerta-del-izq',
-            nombre: 'Puerta del. izquierda',
-            acciones: ['difuminar'],
-          },
-        ],
-      },
-    ],
-    citas: [
-      {
-        id: 'cita_example_1',
-        fecha: isoDaysAhead(2),
-        hora: '16:30',
-        matricula: '6612 HVB',
-        marca: 'Cupra Formentor VZ',
-        cliente: 'Mutua Madrileña · A. Ruiz',
-        telefono: '+34 639 815 440',
-        motivo: 'Entrega prevista tras chapa y pintura',
-        notas: 'Revisar difuminado bajo luz natural.',
-        tipo: 'entrega',
-      },
-    ],
-    ubicaciones: {
-      '6612 HVB': {
-        matricula: '6612 HVB',
-        ubicacion: 'Preparación',
-        llave: '#04',
-        telefonoCliente: '+34 639 815 440',
-        updatedAt: isoDaysAgo(0),
-      },
+      piezas: [
+        {
+          id: 'demo_pz_6a',
+          nombre: 'Paragolpes delantero',
+          referencia: '5FF807217GRU',
+          estado: 'pedido',
+          precioPerito: 365,
+          precios: [
+            { id: 'demo_qt_6a1', proveedor: 'Recambios Levante', precio: 345, descuento: 20, plazo: '24 h' },
+            { id: 'demo_qt_6a2', proveedor: 'AutoParts Iberia', precio: 350, descuento: 14, plazo: '24 h' },
+            { id: 'demo_qt_6a3', proveedor: 'Recambios Oficial VAG', precio: 350, descuento: 10, plazo: '48 h' },
+          ],
+        },
+        {
+          id: 'demo_pz_6b',
+          nombre: 'Aleta delantera izquierda',
+          referencia: '5FF821105',
+          estado: 'pedido',
+          precioPerito: 254,
+          precios: [
+            { id: 'demo_qt_6b1', proveedor: 'Recambios Oficial VAG', precio: 268, descuento: 15, plazo: '48 h' },
+            { id: 'demo_qt_6b2', proveedor: 'AutoParts Iberia', precio: 282, descuento: 10, plazo: '48 h' },
+          ],
+        },
+      ],
+    },
+    // 7. Ready for delivery (Listo para entrega)
+    {
+      id: 'demo_insp_7',
+      matricula: '3318 LDK',
+      marca: 'Audi A3 Sportback',
+      cliente: 'Sofía Navas',
+      bastidor: 'WAUZZZGY8NA033184',
+      fechaMatriculacion: '2022-03-08',
+      creada: ago(6),
+      anotadoPor: 'Elena',
+      piezas: [
+        {
+          id: 'demo_pz_7a',
+          nombre: 'Paragolpes trasero imprimado',
+          referencia: '8Y4807067GRU',
+          estado: 'pedido',
+          precioPerito: 310,
+          precios: [
+            { id: 'demo_qt_7a1', proveedor: 'Recambios Levante', precio: 315, descuento: 18, plazo: '24 h' },
+            { id: 'demo_qt_7a2', proveedor: 'Recambios Oficial VAG', precio: 345, descuento: 10, plazo: '48 h' },
+          ],
+        },
+      ],
+    },
+  ];
+
+  const pedidos: Pedido[] = [
+    // Car 4: Parts on the way (2d ago)
+    {
+      id: 'demo_ped_4a',
+      matricula: '4821 MKL',
+      marca: 'Seat León FR 1.5 TSI',
+      pieza: 'Faro delantero derecho Full LED',
+      referencia: '5FA941008B',
+      proveedor: 'Recambios Levante',
+      precio: 420,
+      descuento: 15,
+      fechaPedido: ago(2),
+      estado: 'pedido',
+      inspId: 'demo_insp_4',
+      piezaId: 'demo_pz_4a',
+      anotadoPor: 'Javi',
+    },
+    {
+      id: 'demo_ped_4b',
+      matricula: '4821 MKL',
+      marca: 'Seat León FR 1.5 TSI',
+      pieza: 'Rejilla paragolpes inferior',
+      referencia: '5FA853667A',
+      proveedor: 'Recambios Levante',
+      precio: 96,
+      descuento: 20,
+      fechaPedido: ago(2),
+      estado: 'pedido',
+      inspId: 'demo_insp_4',
+      piezaId: 'demo_pz_4b',
+      anotadoPor: 'Javi',
+    },
+    // Car 5: Delayed > 5 days (7d ago)
+    {
+      id: 'demo_ped_5a',
+      matricula: '9043 LMN',
+      marca: 'BMW Serie 3 320d',
+      pieza: 'Bomba de agua eléctrica',
+      referencia: '11518516204',
+      proveedor: 'AutoParts Iberia',
+      precio: 342,
+      descuento: 22,
+      fechaPedido: ago(7),
+      estado: 'pedido',
+      inspId: 'demo_insp_5',
+      piezaId: 'demo_pz_5a',
+      anotadoPor: 'Elena',
+    },
+    {
+      id: 'demo_ped_5b',
+      matricula: '9043 LMN',
+      marca: 'BMW Serie 3 320d',
+      pieza: 'Termostato principal + junta',
+      referencia: '11538507639',
+      proveedor: 'AutoParts Iberia',
+      precio: 89,
+      descuento: 18,
+      fechaPedido: ago(7),
+      estado: 'pedido',
+      inspId: 'demo_insp_5',
+      piezaId: 'demo_pz_5b',
+      anotadoPor: 'Elena',
+    },
+    // Car 6 (6612 HVB): Both replacement parts received — car actively in bodywork/paint
+    {
+      id: 'demo_ped_6a',
+      matricula: '6612 HVB',
+      marca: 'Cupra Formentor VZ',
+      pieza: 'Paragolpes delantero',
+      referencia: '5FF807217GRU',
+      proveedor: 'Recambios Levante',
+      precio: 345,
+      descuento: 20,
+      fechaPedido: ago(4),
+      estado: 'recibido',
+      fechaRecibido: ago(1),
+      inspId: 'demo_insp_6',
+      piezaId: 'demo_pz_6a',
+      anotadoPor: 'Javi',
+    },
+    {
+      id: 'demo_ped_6b',
+      matricula: '6612 HVB',
+      marca: 'Cupra Formentor VZ',
+      pieza: 'Aleta delantera izquierda',
+      referencia: '5FF821105',
+      proveedor: 'Recambios Oficial VAG',
+      precio: 268,
+      descuento: 15,
+      fechaPedido: ago(4),
+      estado: 'recibido',
+      fechaRecibido: ago(1),
+      inspId: 'demo_insp_6',
+      piezaId: 'demo_pz_6b',
+      anotadoPor: 'Javi',
+    },
+    // Car 7 (3318 LDK): Rear bumper received — work finished, ready for delivery
+    {
+      id: 'demo_ped_7a',
+      matricula: '3318 LDK',
+      marca: 'Audi A3 Sportback',
+      pieza: 'Paragolpes trasero imprimado',
+      referencia: '8Y4807067GRU',
+      proveedor: 'Recambios Levante',
+      precio: 315,
+      descuento: 18,
+      fechaPedido: ago(6),
+      estado: 'recibido',
+      fechaRecibido: ago(2),
+      inspId: 'demo_insp_7',
+      piezaId: 'demo_pz_7a',
+      anotadoPor: 'Elena',
+    },
+  ];
+
+  const hojas: HojaTrabajo[] = [
+    // Car 6 (6612 HVB): In progress — bumper & fender BOTH replaced (matching inspection & orders)
+    {
+      id: 'demo_hoja_6',
+      matricula: '6612 HVB',
+      marca: 'Cupra Formentor VZ',
+      departamento: 'carroceria',
+      trabajador: 'Carlos · Raúl · Miguel Ángel',
+      chapista: 'Carlos',
+      preparador: 'Raúl',
+      pintor: 'Miguel Ángel',
+      fechaRecepcion: ago(1),
+      fechaEntrega: ahead(2),
+      estado: 'abierta',
+      anotadoPor: 'Javi',
+      ubicacion: 'Preparación',
+      llave: '#04',
+      notas: 'Código pintura Gris Magnetic S7S7. Sustituir paragolpes delantero y aleta izq. ya recibidos; difuminar puerta del. izq.',
+      piezas: [
+        {
+          id: 'paragolpes-del',
+          nombre: 'Paragolpes delantero',
+          acciones: ['sustituir', 'pintar'],
+        },
+        {
+          id: 'aleta-del-izq',
+          nombre: 'Aleta del. izquierda',
+          acciones: ['sustituir', 'pintar'],
+        },
+        {
+          id: 'puerta-del-izq',
+          nombre: 'Puerta del. izquierda',
+          acciones: ['difuminar'],
+        },
+      ],
+    },
+    // Car 7 (3318 LDK): Finished — rear bumper replaced (matching inspection & order) + tailgate repaired
+    {
+      id: 'demo_hoja_7',
+      matricula: '3318 LDK',
+      marca: 'Audi A3 Sportback',
+      departamento: 'carroceria',
+      trabajador: 'Carlos · Raúl · Miguel Ángel',
+      chapista: 'Carlos',
+      preparador: 'Raúl',
+      pintor: 'Miguel Ángel',
+      fechaRecepcion: ago(2),
+      fechaEntrega: ago(0),
+      estado: 'terminada',
+      fechaTerminada: ago(0),
+      anotadoPor: 'Elena',
+      ubicacion: 'Listo entrega',
+      llave: '#09',
+      notas: 'Control de calidad pasado. Listo para entregar hoy a las 17:30.',
+      piezas: [
+        {
+          id: 'paragolpes-tras',
+          nombre: 'Paragolpes trasero',
+          acciones: ['sustituir', 'pintar'],
+        },
+        {
+          id: 'porton',
+          nombre: 'Portón / maletero',
+          acciones: ['reparar', 'pintar'],
+        },
+      ],
+    },
+  ];
+
+  const citas: CitaCalendario[] = [
+    // Car 1: Reception today
+    {
+      id: 'demo_cita_1',
+      fecha: ago(0),
+      hora: '09:30',
+      matricula: '2156 KLP',
+      marca: 'Peugeot 3008 Allure',
+      cliente: 'David Ortega',
+      telefono: '+34 654 128 903',
+      motivo: 'Recepción e inspección inicial',
+      notas: 'Recién entrado al taller. Anotar piezas tras revisar golpe frontal leve.',
+      tipo: 'inspeccion',
+    },
+    // Car 5: Follow up on overdue order today
+    {
+      id: 'demo_cita_5',
+      fecha: ago(0),
+      hora: '13:00',
+      matricula: '9043 LMN',
+      marca: 'BMW Serie 3 320d',
+      cliente: 'Javier Morales',
+      telefono: '+34 677 203 845',
+      motivo: 'Reclamar pedido retrasado (7 días) a AutoParts Iberia',
+      notas: 'Bomba de agua y termostato pendientes desde hace 7 días.',
+      tipo: 'nota',
+    },
+    // Car 7: Handover today
+    {
+      id: 'demo_cita_7',
+      fecha: ago(0),
+      hora: '17:30',
+      matricula: '3318 LDK',
+      marca: 'Audi A3 Sportback',
+      cliente: 'Sofía Navas',
+      telefono: '+34 611 490 227',
+      motivo: 'Entrega al cliente — vehículo terminado',
+      notas: 'Paragolpes trasero sustituido y portón reparado. Factura preparada.',
+      tipo: 'entrega',
+    },
+    // Car 2: Quote follow-up tomorrow
+    {
+      id: 'demo_cita_2',
+      fecha: ahead(1),
+      hora: '10:00',
+      matricula: '5834 LVR',
+      marca: 'Renault Captur Techno',
+      cliente: 'Patricia Blanco',
+      telefono: '+34 692 741 008',
+      motivo: 'Confirmar presupuesto de frenos con cliente',
+      notas: 'Pendiente recibir precios de discos y pastillas delanteras.',
+      tipo: 'mantenimiento',
+    },
+    // Car 3: Bay slot in +2 days
+    {
+      id: 'demo_cita_3',
+      fecha: ahead(2),
+      hora: '11:00',
+      matricula: '7390 JTR',
+      marca: 'Volkswagen Golf 8 2.0 TDI',
+      cliente: 'Mapfre · Laura Sanz',
+      telefono: '+34 651 904 118',
+      motivo: 'Entrada a elevador tras pedir kit de embrague',
+      notas: 'Presupuestos comparados; listo para cursar pedido.',
+      tipo: 'mantenimiento',
+    },
+    // Car 6 (6612 HVB): Planned handover in +2 days (matches hoja.fechaEntrega)
+    {
+      id: 'demo_cita_6',
+      fecha: ahead(2),
+      hora: '16:30',
+      matricula: '6612 HVB',
+      marca: 'Cupra Formentor VZ',
+      cliente: 'Mutua Madrileña · A. Ruiz',
+      telefono: '+34 639 815 440',
+      motivo: 'Entrega prevista tras chapa y pintura',
+      notas: 'Paragolpes delantero y aleta izq. sustituidos; revisar difuminado puerta izq. bajo luz natural.',
+      tipo: 'entrega',
+    },
+    // Car 4: Fitting appointment in +3 days
+    {
+      id: 'demo_cita_4',
+      fecha: ahead(3),
+      hora: '12:00',
+      matricula: '4821 MKL',
+      marca: 'Seat León FR 1.5 TSI',
+      cliente: 'Carlos Mendoza',
+      telefono: '+34 628 411 902',
+      motivo: 'Montaje de faro derecho y rejilla al recibir piezas',
+      notas: 'Recambios en camino desde Recambios Levante.',
+      tipo: 'carroceria',
+    },
+  ];
+
+  const ubicaciones: Record<string, UbicacionVehiculo> = {
+    '2156 KLP': {
+      matricula: '2156 KLP',
+      ubicacion: 'Recepción',
+      llave: '#01',
+      telefonoCliente: '+34 654 128 903',
+      updatedAt: ago(0),
+    },
+    '5834 LVR': {
+      matricula: '5834 LVR',
+      ubicacion: 'Elevador 2',
+      llave: '#02',
+      telefonoCliente: '+34 692 741 008',
+      updatedAt: ago(0),
+    },
+    '7390 JTR': {
+      matricula: '7390 JTR',
+      ubicacion: 'Elevador 1',
+      llave: '#03',
+      telefonoCliente: '+34 651 904 118',
+      updatedAt: ago(1),
+    },
+    '4821 MKL': {
+      matricula: '4821 MKL',
+      ubicacion: 'Campa exterior',
+      llave: '#05',
+      telefonoCliente: '+34 628 411 902',
+      updatedAt: ago(2),
+    },
+    '9043 LMN': {
+      matricula: '9043 LMN',
+      ubicacion: 'Campa exterior',
+      llave: '#06',
+      telefonoCliente: '+34 677 203 845',
+      updatedAt: ago(2),
+    },
+    '6612 HVB': {
+      matricula: '6612 HVB',
+      ubicacion: 'Preparación',
+      llave: '#04',
+      telefonoCliente: '+34 639 815 440',
+      updatedAt: ago(0),
+    },
+    '3318 LDK': {
+      matricula: '3318 LDK',
+      ubicacion: 'Listo entrega',
+      llave: '#09',
+      telefonoCliente: '+34 611 490 227',
+      updatedAt: ago(0),
     },
   };
+
+  return { inspecciones, pedidos, hojas, citas, ubicaciones };
 }
+
+/**
+ * Legacy helper kept for compatibility — returns the full consistent 7-car demo dataset.
+ */
+export function createSingleExampleCar(now: Date = new Date()): DemoWorkshopData {
+  return createDemoWorkshopData(now);
+}
+
 

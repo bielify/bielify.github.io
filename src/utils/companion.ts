@@ -17,6 +17,7 @@ import {
   Pedido,
   UbicacionVehiculo,
 } from '../types/bielify';
+import { todayMadridIso } from './madridDate';
 
 export function normalizePlate(value: string): string {
   const cleaned = value.trim().toUpperCase().replace(/[-_\s]+/g, ' ').trim();
@@ -270,7 +271,7 @@ export function buildVehicleErpCsv(data: VehicleErpData): string {
 
   const lines: string[] = [];
   const plate = normalizePlate(data.matricula);
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayMadridIso();
 
   // 1. Vehicle & Billing Header
   lines.push(

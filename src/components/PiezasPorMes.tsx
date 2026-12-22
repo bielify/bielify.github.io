@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { formatPanelCount, sumPanels } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
+import { getMadridNowParts } from '../utils/madridDate';
 import { attributeHojaWork } from '../utils/workOrderRoles';
 
 // Piezas trabajadas por mes (12 meses), por técnico o de todo el taller.
@@ -39,23 +40,27 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
   const [encima, setEncima] = useState<number | null>(null);
 
   // Ventana de 12 meses: acaba en el mes filtrado, en diciembre del año
-  // filtrado (o el mes actual si es este año) o, sin filtro, en el mes actual.
+  // filtrado (o el mes actual en Europe/Madrid si es este año) o, sin filtro, en el mes actual.
+  const madridNow = getMadridNowParts();
   const meses: Mes[] = useMemo(() => {
-    const hoy = new Date();
-    let anio = hoy.getFullYear();
-    let mes = hoy.getMonth();
+    let anio = madridNow.year;
+    let mes = madridNow.month - 1;
     if (selectedYear) {
       anio = Number(selectedYear);
       if (selectedMonth) mes = Number(selectedMonth) - 1;
-      else if (anio !== hoy.getFullYear()) mes = 11;
+      else if (anio !== madridNow.year) mes = 11;
     }
     const out: Mes[] = [];
     for (let i = 11; i >= 0; i--) {
-      const d = new Date(anio, mes - i, 1);
-      out.push({ clave: claveDe(d.getFullYear(), d.getMonth()), anio: d.getFullYear(), mes: d.getMonth() });
+      const d = new Date(Date.UTC(anio, mes - i, 1));
+      out.push({
+        clave: claveDe(d.getUTCFullYear(), d.getUTCMonth()),
+        anio: d.getUTCFullYear(),
+        mes: d.getUTCMonth(),
+      });
     }
     return out;
-  }, [selectedYear, selectedMonth]);
+  }, [selectedYear, selectedMonth, madridNow.year, madridNow.month]);
 
   // Piezas y hojas por mes y técnico (pintadas y preparadas por separado, sin duplicar)
   const datos = useMemo(() => {
@@ -254,7 +259,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
         <div className="bg-[var(--surface)] px-3.5 py-2.5">
           <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)] first-letter:uppercase">
             {nombreMes(foco)}
-            {foco.clave === claveDe(new Date().getFullYear(), new Date().getMonth()) && (
+            {foco.clave === madridNow.monthKey && (
               <span className="normal-case tracking-normal font-medium text-[var(--accent-ink)]">
                 {' '}· {lang === 'en' ? 'in progress' : 'en curso'}
               </span>
