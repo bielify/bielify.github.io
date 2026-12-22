@@ -200,8 +200,8 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                     onClick={() => setCycleStep(idx)}
                     className={`w-full text-left px-4 py-3 rounded-[12px] transition-all cursor-pointer flex items-start gap-3 ${
                       active
-                        ? 'bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)]'
-                        : 'border border-transparent hover:bg-[var(--surface-hover)]'
+                        ? 'bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)]'
+                        : 'border border-transparent hover:bg-[#F7F7F7]'
                     }`}
                   >
                     <span
@@ -238,8 +238,8 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
             </div>
 
             {/* Right: Live Car Record Preview with Real 18-Zone Visual Car Diagram */}
-            <div className="lg:col-span-7 rounded-[20px] bg-[var(--bg)] border border-[var(--line)] p-4 sm:p-6">
-              <div className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] overflow-hidden">
+            <div className="lg:col-span-7 rounded-[20px] bg-[#F7F7F7] border border-[#E6E6E6] p-4 sm:p-6">
+              <div className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] overflow-hidden">
                 <div className="px-5 py-4 bg-[var(--surface-subtle)] border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <Matricula valor="6612 HVB" tamano="sm" />
@@ -525,7 +525,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
             WORKS ALONGSIDE YOUR ACCOUNTING + TEAM PRODUCTIVITY
            ============================================================ */}
         <div className="pt-14 sm:pt-16 border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-2 gap-6">
-          <article className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] p-6 sm:p-8 flex flex-col justify-between gap-5">
+          <article className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
                 {lang === 'en' ? 'Zero disruption' : 'Sin cambiar tu programa'}
@@ -565,7 +565,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
             </div>
           </article>
 
-          <article className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] p-6 sm:p-8 flex flex-col justify-between gap-5">
+          <article className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
                 {lang === 'en' ? 'Team productivity' : 'Productividad del equipo'}

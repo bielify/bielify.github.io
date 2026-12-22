@@ -92,12 +92,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   ];
 
   return (
-    <section
-      className="pt-10 sm:pt-14 lg:pt-18 pb-16 sm:pb-24"
-      style={{
-        background: 'linear-gradient(180deg, #F6F6F6 0%, #EFEFEF 45%, #DCDCDC 100%)',
-      }}
-    >
+    <section className="bg-[#FFFFFF] pt-10 sm:pt-14 lg:pt-18 pb-16 sm:pb-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* ============================================================
             FIRST SCREEN: 2-COLUMN HERO (HEADLINE + CTAs LEFT | PROOF CARD RIGHT)
@@ -162,7 +157,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
           {/* Right Column: Elevated Single-Card 3-Supplier Proof Dossier */}
           <div className="lg:col-span-6">
-            <div className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_22px_54px_-18px_rgba(21,24,36,0.14)] overflow-hidden">
+            <div className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] overflow-hidden">
               {/* Top Metadata Strip */}
               <div className="bg-[var(--surface-subtle)] border-b border-[var(--line)] px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">

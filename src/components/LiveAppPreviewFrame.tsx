@@ -89,8 +89,8 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
   };
 
   return (
-    <div className="rounded-[20px] p-3 sm:p-5 lg:p-6 bg-[var(--surface-subtle)] ring-1 ring-black/[0.06] overflow-hidden">
-      <div className="relative z-10 rounded-[16px] bg-[var(--bg)] ring-1 ring-black/[0.08] shadow-[0_18px_48px_-16px_rgba(13,15,18,0.14)] overflow-hidden">
+    <div className="rounded-[20px] p-3 sm:p-5 lg:p-6 bg-[#F7F7F7] border border-[#E6E6E6] overflow-hidden">
+      <div className="relative z-10 rounded-[16px] bg-[var(--bg)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] overflow-hidden">
         {/* Window Chrome */}
         <div className="h-11 px-4 bg-[var(--surface)]/95 backdrop-blur-xs border-b border-[var(--line)] flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -172,7 +172,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                       onClick={() => handleManualTab(item.id)}
                       className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#F2F2F2] text-[var(--ink)] font-semibold'
+                          ? 'bg-[#F7F7F7] text-[var(--ink)] font-semibold'
                           : 'text-[var(--ink-secondary)] hover:bg-[var(--bg)] font-medium'
                       }`}
                     >

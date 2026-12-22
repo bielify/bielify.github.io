@@ -527,8 +527,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                       onClick={() => setActiveStep(idx)}
                       className={`relative w-full text-left rounded-[16px] px-6 py-5 overflow-hidden transition-all duration-300 cursor-pointer ${
                         isActive
-                          ? 'bg-[var(--surface)] ring-1 ring-black/[0.09] shadow-[0_6px_22px_rgba(13,15,18,0.06)]'
-                          : 'bg-[var(--surface-subtle)]/80 hover:bg-[#EDEDED]'
+                          ? 'bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)]'
+                          : 'bg-[#F7F7F7] border border-transparent hover:border-[#E6E6E6]'
                       }`}
                     >
                       <div
@@ -559,8 +559,8 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
               </div>
             </div>
 
-            {/* Right Column: Clean Soft-Gray Stage */}
-            <div className="lg:col-span-7 rounded-[16px] bg-[var(--surface-subtle)] ring-1 ring-black/[0.06] p-5 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[430px] relative overflow-hidden">
+            {/* Right Column: Clean Flat #F7F7F7 Stage */}
+            <div className="lg:col-span-7 rounded-[16px] bg-[#F7F7F7] border border-[#E6E6E6] p-5 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[430px] relative overflow-hidden">
               {/* Subtle top stage tag */}
               <div className="relative z-10 flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[var(--ink-secondary)]">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)]">
@@ -911,7 +911,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
           {/* Balanced 4-Card Bento Grid — Clean Soft-Gray Stages */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {/* Row 1, Left (col-span-2): Supplier Quote Comparison */}
-            <article className="lg:col-span-2 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] p-2 flex flex-col">
+            <article className="lg:col-span-2 rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] p-2 flex flex-col">
               <StageWell className="p-5 sm:p-6 min-h-[260px]">
                 <AnimatedQuotesVisual lang={lang} />
               </StageWell>
@@ -928,7 +928,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </article>
 
             {/* Row 1, Right (col-span-1): Grouped WhatsApp Supplier Orders */}
-            <article className="lg:col-span-1 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] p-2 flex flex-col">
+            <article className="lg:col-span-1 rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] p-2 flex flex-col">
               <StageWell className="p-5 sm:p-6 min-h-[260px]">
                 <AnimatedWhatsAppOrderVisual lang={lang} />
               </StageWell>
@@ -945,7 +945,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </article>
 
             {/* Row 2, Left (col-span-1): Technician Productivity by Role */}
-            <article className="lg:col-span-1 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] p-2 flex flex-col">
+            <article className="lg:col-span-1 rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] p-2 flex flex-col">
               <StageWell className="p-5 sm:p-6 min-h-[260px]">
                 <AnimatedTeamVisual lang={lang} />
               </StageWell>
@@ -964,7 +964,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             </article>
 
             {/* Row 2, Right (col-span-2): 5-Second Instant Search */}
-            <article className="lg:col-span-2 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] p-2 flex flex-col">
+            <article className="lg:col-span-2 rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] p-2 flex flex-col">
               <StageWell className="p-5 sm:p-6 min-h-[260px]">
                 <AnimatedInstantSearchVisual lang={lang} />
               </StageWell>
