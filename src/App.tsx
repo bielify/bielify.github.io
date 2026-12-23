@@ -2422,6 +2422,7 @@ export default function App() {
               inspecciones={inspecciones}
               proveedores={allProveedores}
               ubicaciones={ubicaciones}
+              workshopName={account.workshopName}
               searchQuery={searchQuery}
               focusedPlate={focusedPlate}
               onClearFocusedPlate={() => setFocusedPlate(undefined)}

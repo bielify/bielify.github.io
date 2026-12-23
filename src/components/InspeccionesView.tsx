@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Edit3,
   File as FileIcon,
+  FileText,
   Plus,
   Trash2,
   Wrench,
@@ -38,11 +39,13 @@ import {
   plateMatchesQuery,
   platesEqual,
 } from '../utils/companion';
+import { calculateInspectionBudget } from '../utils/budget';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { formatClientWithoutDuplicateInsurer, formatCount } from '../utils/format';
 import { FrictionNudgeCard, InlineTipView, SourceProofHint } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
 import { Matricula } from './Matricula';
+import { PresupuestoModal } from './PresupuestoModal';
 import { SupplierAutocomplete } from './SupplierAutocomplete';
 import { CabeceraPagina } from './CabeceraPagina';
 
@@ -50,6 +53,7 @@ interface InspeccionesViewProps {
   inspecciones: Inspeccion[];
   proveedores: Proveedor[];
   ubicaciones: Record<string, UbicacionVehiculo>;
+  workshopName?: string;
   searchQuery: string;
   focusedPlate?: string;
   onClearFocusedPlate?: () => void;
@@ -80,6 +84,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   inspecciones,
   proveedores,
   ubicaciones,
+  workshopName,
   searchQuery,
   focusedPlate,
   onClearFocusedPlate,
@@ -102,6 +107,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   const [filter, setFilter] = useState<InspFilter>('activas');
   const [sortOrder, setSortOrder] = useState<DateSortOrder>('desc');
   const [lightboxPhoto, setLightboxPhoto] = useState<FotoVehiculo | null>(null);
+  const [budgetInspId, setBudgetInspId] = useState<string | null>(null);
   const lastFocusedPlateRef = useRef<string | undefined>(undefined);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
     const set = new Set<string>();
@@ -1430,9 +1436,9 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             {hasQ && (
                                               <div className="text-[12px] font-data tabular text-[var(--muted)]">
                                                 <strong className="font-semibold text-[var(--ink)]">
-                                                  {formatEur(qVat)}
+                                                  {formatEur(qVat, lang)}
                                                 </strong>{' '}
-                                                · {formatEur(qNet)}{' '}
+                                                · {formatEur(qNet, lang)}{' '}
                                                 {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                                               </div>
                                             )}
@@ -1448,6 +1454,85 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         </table>
                       </div>
                       )}
+
+                      {/* Live Parts Total & Budget PDF Bar */}
+                      {insp.piezas.length > 0 && (() => {
+                        const inspBudget = calculateInspectionBudget(insp, selectedQuotesByPart);
+                        return (
+                          <div
+                            data-inspection-budget-bar={insp.id}
+                            className="rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                          >
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] font-medium text-[var(--muted)]">
+                                <span>
+                                  {lang === 'en'
+                                    ? 'Estimated parts total'
+                                    : 'Total estimado de piezas'}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {lang === 'en'
+                                    ? `${inspBudget.quotedCount} of ${formatCount(inspBudget.totalParts, 'pieza', 'en')} quoted`
+                                    : `${inspBudget.quotedCount} de ${formatCount(inspBudget.totalParts, 'pieza', 'es')} con precio`}
+                                </span>
+                                {inspBudget.unquotedCount > 0 && inspBudget.quotedCount > 0 && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span>
+                                      {lang === 'en'
+                                        ? `${inspBudget.unquotedCount} pending`
+                                        : `${inspBudget.unquotedCount} pendiente${inspBudget.unquotedCount === 1 ? '' : 's'}`}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+
+                              {inspBudget.quotedCount > 0 ? (
+                                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                                  <span className="font-data text-[18px] font-bold tracking-tight text-[var(--ink)] tabular">
+                                    {formatEur(inspBudget.totalWithVat, lang)}
+                                  </span>
+                                  <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
+                                    {lang === 'en' ? 'incl. VAT' : 'con IVA'}
+                                  </span>
+                                  <span className="text-[12px] font-data tabular text-[var(--muted)]">
+                                    {lang === 'en' ? 'Base' : 'Base'}: {formatEur(inspBudget.netSubtotal, lang)} ·{' '}
+                                    {lang === 'en' ? '21% VAT' : 'IVA 21 %'}: {formatEur(inspBudget.vatAmount, lang)}
+                                  </span>
+                                </div>
+                              ) : (
+                                <p className="text-[13px] text-[var(--muted)]">
+                                  {lang === 'en'
+                                    ? 'Add at least one supplier quote to calculate the total and download a budget.'
+                                    : 'Añade al menos un precio para calcular el total y descargar el presupuesto.'}
+                                </p>
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setBudgetInspId(insp.id)}
+                              disabled={inspBudget.quotedCount === 0}
+                              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-semibold text-[var(--ink)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+                              title={
+                                inspBudget.quotedCount === 0
+                                  ? lang === 'en'
+                                    ? 'Add at least one price first'
+                                    : 'Añade al menos un precio primero'
+                                  : lang === 'en'
+                                  ? 'Open printable parts budget & PDF'
+                                  : 'Abrir presupuesto de piezas y descargar PDF'
+                              }
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>
+                                {lang === 'en' ? 'View budget / PDF' : 'Ver presupuesto / PDF'}
+                              </span>
+                            </button>
+                          </div>
+                        );
+                      })()}
 
                       {/* Intake Damage Photos Strip */}
                       {(onUpdateInspPhotos || (insp.fotos && insp.fotos.length > 0)) && (
@@ -1760,6 +1845,28 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Parts Budget & PDF Modal */}
+      {(() => {
+        const activeBudgetInsp = budgetInspId
+          ? inspecciones.find((item) => item.id === budgetInspId) || null
+          : null;
+        const activeBudgetLoc = activeBudgetInsp
+          ? Object.values(ubicaciones).find((u) =>
+              platesEqual(u.matricula, activeBudgetInsp.matricula)
+            )
+          : undefined;
+        return activeBudgetInsp ? (
+          <PresupuestoModal
+            insp={activeBudgetInsp}
+            selectedQuotesByPart={selectedQuotesByPart}
+            workshopName={workshopName}
+            customerPhone={activeBudgetLoc?.telefonoCliente}
+            lang={lang}
+            onClose={() => setBudgetInspId(null)}
+          />
+        ) : null;
+      })()}
     </div>
   );
 };

@@ -280,6 +280,116 @@ test('calculateOrderSavingsSummary supports fallback matching by plate + part na
   assert.equal(summary.orderedMultiQuoteCount, 1);
 });
 
+test('calculateOrderSavingsSummary matches legacy en-pedido status, accents, spaces, plate hyphens, and referencia', () => {
+  const insp = makeInspection({
+    matricula: '6612-HVB',
+    piezas: [
+      {
+        id: 'pz_en_pedido',
+        nombre: 'Paragólpes   delantero',
+        estado: 'en-pedido' as unknown as 'pedido',
+        precios: [
+          { id: 'q1', proveedor: 'Recambios Levante', precio: 345, descuento: 20 }, // 276
+          { id: 'q2', proveedor: 'Recambios Oficial VAG', precio: 350, descuento: 10 }, // 315
+        ],
+      },
+      {
+        id: 'pz_by_ref',
+        nombre: 'Óptica LED derecha',
+        referencia: '5FA-941-006B',
+        estado: 'pedido',
+        precios: [
+          { id: 'q3', proveedor: 'Recambios Levante', precio: 420, descuento: 15 }, // 357
+          { id: 'q4', proveedor: 'Recambios Oficial VAG', precio: 468, descuento: 12 }, // 411.84
+        ],
+      },
+    ],
+  });
+
+  const orders = [
+    makeOrder({
+      id: 'ped_legacy_status',
+      matricula: '6612 hvb',
+      pieza: 'paragolpes delantero',
+      inspId: undefined,
+      piezaId: undefined,
+    }),
+    makeOrder({
+      id: 'ped_ref_only',
+      matricula: '6612HVB',
+      pieza: 'Faro derecho completo',
+      referencia: '5fa 941 006b',
+      proveedor: 'Recambios Levante',
+      precio: 420,
+      descuento: 15,
+      inspId: undefined,
+      piezaId: undefined,
+    }),
+  ];
+
+  const summary = calculateOrderSavingsSummary({
+    inspecciones: [insp],
+    pedidos: orders,
+    planPriceNet: PRO_MONTHLY_EUR,
+  });
+
+  assert.equal(summary.orderedMultiQuoteCount, 2);
+  assert.equal(summary.comparisonSavingsNet, 93.84);
+  assert.equal(summary.topWinner?.nombre, 'Recambios Levante');
+  assert.equal(summary.topWinner?.wins, 2);
+});
+
+test('calculateOrderSavingsSummary matches manual order against quoted pendiente inspection part without double-counting', () => {
+  const insp = makeInspection({
+    matricula: '7390 JTR',
+    piezas: [
+      {
+        id: 'pz_manual_match',
+        nombre: 'Radiador motor',
+        estado: 'pendiente',
+        precios: [
+          { id: 'q1', proveedor: 'AutoParts Iberia', precio: 200, descuento: 10 }, // 180
+          { id: 'q2', proveedor: 'Recambios Oficial VAG', precio: 250, descuento: 0 }, // 250
+        ],
+      },
+    ],
+  });
+
+  const manualOrder = makeOrder({
+    id: 'ped_manual_match',
+    matricula: '7390-JTR',
+    pieza: 'Radiador motor',
+    proveedor: 'AutoParts Iberia',
+    precio: 200,
+    descuento: 10,
+    inspId: undefined,
+    piezaId: undefined,
+  });
+
+  const duplicateOrder = makeOrder({
+    id: 'ped_dup',
+    matricula: '7390 JTR',
+    pieza: 'Radiador motor',
+    proveedor: 'AutoParts Iberia',
+    precio: 200,
+    descuento: 10,
+    inspId: undefined,
+    piezaId: undefined,
+  });
+
+  const summary = calculateOrderSavingsSummary({
+    inspecciones: [insp],
+    pedidos: [manualOrder, duplicateOrder],
+    planPriceNet: BASIC_MONTHLY_EUR,
+  });
+
+  // Matched once (250 - 180 = 70), not double-counted by duplicateOrder
+  assert.equal(summary.orderedMultiQuoteCount, 1);
+  assert.equal(summary.comparisonSavingsNet, 70);
+  assert.equal(summary.topWinner?.nombre, 'AutoParts Iberia');
+  assert.equal(summary.topWinner?.wins, 1);
+});
+
 test('helper functions handle edge cases and formatting cleanly', () => {
   assert.equal(calculateSupplierDiscountSaved([]), 0);
   assert.equal(calculatePlanPayback(0, 39), 0);

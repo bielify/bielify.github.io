@@ -1,6 +1,6 @@
 import { netPrice } from '../data/seedData';
 import { Inspeccion, Lang, Pedido, PiezaInspeccion } from '../types/bielify';
-import { normalizePlate } from './companion';
+import { plateKey } from './companion';
 
 export interface QuotePriceLike {
   precio: number;
@@ -35,6 +35,34 @@ export interface OrderSavingsSummary {
 
 function roundCents(value: number): number {
   return Math.round((Number(value) || 0) * 100) / 100;
+}
+
+function foldPartName(value?: string): string {
+  return (value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function foldPartRef(value?: string): string {
+  return (value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function isOrderedInspectionStatus(status?: string): boolean {
+  return status === 'pedido' || status === 'en-pedido';
+}
+
+function hasAtLeastTwoValidQuotes(pz: PiezaInspeccion): boolean {
+  let valid = 0;
+  for (const q of pz.precios) {
+    if (Number.isFinite(Number(q.precio)) && Number(q.precio) > 0) {
+      valid += 1;
+      if (valid >= 2) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -130,23 +158,50 @@ export function calculateOrderSavingsSummary({
 }): OrderSavingsSummary {
   // Primary index: exact (inspId, piezaId) -> PiezaInspeccion
   const byExactKey = new Map<string, PiezaInspeccion>();
-  // Fallback index for legacy orders missing inspId/piezaId: plate + normalized part name -> queue of ordered parts
-  const fallbackByPlatePart = new Map<string, PiezaInspeccion[]>();
+  // Tier 1 fallback: inspection parts marked ordered ('pedido' or legacy 'en-pedido')
+  const orderedByPlateName = new Map<string, PiezaInspeccion[]>();
+  const orderedByPlateRef = new Map<string, PiezaInspeccion[]>();
+  // Tier 2 fallback: quoted inspection parts still 'pendiente' (e.g. order created manually in Pedidos)
+  const quotedByPlateName = new Map<string, PiezaInspeccion[]>();
+  const quotedByPlateRef = new Map<string, PiezaInspeccion[]>();
+
+  const pushToIndex = (
+    index: Map<string, PiezaInspeccion[]>,
+    key: string,
+    pz: PiezaInspeccion
+  ) => {
+    const list = index.get(key) || [];
+    list.push(pz);
+    index.set(key, list);
+  };
 
   for (const insp of inspecciones) {
-    const normPlate = normalizePlate(insp.matricula);
+    const pKey = plateKey(insp.matricula);
     for (const pz of insp.piezas) {
       byExactKey.set(`${insp.id}::${pz.id}`, pz);
-      if (pz.estado === 'pedido') {
-        const fbKey = `${normPlate}::${pz.nombre.trim().toLowerCase()}`;
-        const list = fallbackByPlatePart.get(fbKey) || [];
-        list.push(pz);
-        fallbackByPlatePart.set(fbKey, list);
+      if (!pKey) continue;
+
+      const nameFold = foldPartName(pz.nombre);
+      const refFold = foldPartRef(pz.referencia);
+
+      if (isOrderedInspectionStatus(pz.estado)) {
+        if (nameFold) pushToIndex(orderedByPlateName, `${pKey}::${nameFold}`, pz);
+        if (refFold) pushToIndex(orderedByPlateRef, `${pKey}::${refFold}`, pz);
+      } else if (hasAtLeastTwoValidQuotes(pz)) {
+        if (nameFold) pushToIndex(quotedByPlateName, `${pKey}::${nameFold}`, pz);
+        if (refFold) pushToIndex(quotedByPlateRef, `${pKey}::${refFold}`, pz);
       }
     }
   }
 
-  const consumedFallback = new Set<PiezaInspeccion>();
+  const consumedPiezas = new Set<PiezaInspeccion>();
+  const takeFirstUnused = (candidates?: PiezaInspeccion[]): PiezaInspeccion | undefined => {
+    if (!candidates || candidates.length === 0) return undefined;
+    const match = candidates.find((c) => !consumedPiezas.has(c));
+    if (match) consumedPiezas.add(match);
+    return match;
+  };
+
   const supplierStats = new Map<
     string,
     { nombre: string; wins: number; comparisons: number; savedNet: number }
@@ -170,13 +225,23 @@ export function calculateOrderSavingsSummary({
   for (const pedido of pedidos) {
     let linkedPieza: PiezaInspeccion | undefined;
     if (pedido.inspId && pedido.piezaId) {
-      linkedPieza = byExactKey.get(`${pedido.inspId}::${pedido.piezaId}`);
+      const exact = byExactKey.get(`${pedido.inspId}::${pedido.piezaId}`);
+      if (exact && !consumedPiezas.has(exact)) {
+        linkedPieza = exact;
+        consumedPiezas.add(exact);
+      }
     }
     if (!linkedPieza) {
-      const fbKey = `${normalizePlate(pedido.matricula)}::${pedido.pieza.trim().toLowerCase()}`;
-      const candidates = fallbackByPlatePart.get(fbKey) || [];
-      linkedPieza = candidates.find((c) => !consumedFallback.has(c));
-      if (linkedPieza) consumedFallback.add(linkedPieza);
+      const pKey = plateKey(pedido.matricula);
+      if (pKey) {
+        const nameFold = foldPartName(pedido.pieza);
+        const refFold = foldPartRef(pedido.referencia);
+        linkedPieza =
+          (nameFold ? takeFirstUnused(orderedByPlateName.get(`${pKey}::${nameFold}`)) : undefined) ||
+          (refFold ? takeFirstUnused(orderedByPlateRef.get(`${pKey}::${refFold}`)) : undefined) ||
+          (nameFold ? takeFirstUnused(quotedByPlateName.get(`${pKey}::${nameFold}`)) : undefined) ||
+          (refFold ? takeFirstUnused(quotedByPlateRef.get(`${pKey}::${refFold}`)) : undefined);
+      }
     }
 
     if (!linkedPieza) continue;
