@@ -109,10 +109,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onSelect(item.id);
           onCloseMobile();
         }}
-        className={`w-full flex items-center gap-3 px-3 py-2 rounded-[10px] text-[14px] transition-colors whitespace-nowrap cursor-pointer ${
+        className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-[200px] text-[14px] border transition-all whitespace-nowrap cursor-pointer ${
           isActive
-            ? 'bg-[var(--line-soft)] text-[var(--ink)] font-semibold'
-            : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] font-medium'
+            ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold shadow-[0_1px_3px_rgba(21,24,36,0.05)]'
+            : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:border-[var(--line)] hover:text-[var(--ink)] font-medium'
         }`}
         aria-current={isActive ? 'page' : undefined}
       >
@@ -126,10 +126,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <span className="truncate">{item.label}</span>
         {typeof item.count === 'number' && item.count > 0 && (
           <span
-            className={`ml-auto min-w-[22px] h-[22px] px-1.5 rounded-full inline-flex items-center justify-center font-data text-[12px] font-semibold leading-none tabular shrink-0 ${
+            className={`ml-auto font-data text-[12px] tabular ${
               item.alert
-                ? 'bg-[var(--sig-late)] text-white'
-                : 'bg-[var(--ink)] text-[var(--surface)]'
+                ? 'text-[var(--st-late)] font-semibold'
+                : 'text-[var(--muted)]'
             }`}
           >
             {item.count}
@@ -140,9 +140,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const content = (
-    <div className="flex flex-col h-full bg-[var(--sidebar)] border-r border-[var(--line)]">
-      {/* Brand Header (clean top area without horizontal divider) */}
-      <div className="h-16 px-5 flex items-center justify-between shrink-0">
+    <div className="flex flex-col h-full bg-[var(--sidebar)]">
+      {/* Brand Header (flows seamlessly into the top bar with no vertical divider) */}
+      <div className="h-16 px-5 flex items-center justify-between border-b border-[var(--line)] shrink-0">
         <button
           type="button"
           onClick={() => {
@@ -170,28 +170,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Navigation Groups */}
       <nav
-        className="flex-1 overflow-y-auto px-3 py-3 space-y-5"
+        className="flex-1 overflow-y-auto px-3 py-5 space-y-6 border-r border-[var(--line)]"
         aria-label={lang === 'en' ? 'Main navigation' : 'Navegación principal'}
       >
         <div>
           <div className="px-3 mb-2 text-[12px] font-medium text-[var(--faint)]">
             {t.groups.taller}
           </div>
-          <div className="space-y-1">{opsItems.map(renderNavItem)}</div>
+          <div className="space-y-0.5">{opsItems.map(renderNavItem)}</div>
         </div>
 
         <div className="pt-4 border-t border-[var(--line-soft)]">
           <div className="px-3 mb-2 text-[12px] font-medium text-[var(--faint)]">
             {t.groups.gestion}
           </div>
-          <div className="space-y-1">{mgmtItems.map(renderNavItem)}</div>
+          <div className="space-y-0.5">{mgmtItems.map(renderNavItem)}</div>
         </div>
 
         <div className="pt-4 border-t border-[var(--line-soft)]">
           <div className="px-3 mb-2 text-[12px] font-medium text-[var(--faint)]">
             {t.groups.sistema}
           </div>
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {renderNavItem({
               id: 'ajustes',
               label: t.nav.ajustes,
@@ -204,15 +204,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </nav>
 
-      {/* Footer: Plan Switcher + Active Operator */}
-      <div className="p-3 border-t border-[var(--line-soft)] space-y-1 shrink-0">
+      {/* Footer: Plan Switcher, Landing Link, Palette Preview + Active Operator */}
+      <div className="p-3 border-t border-r border-[var(--line)] space-y-1 shrink-0">
         <button
           type="button"
           onClick={() => {
             onOpenPayment('pro');
             onCloseMobile();
           }}
-          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-full text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] transition-colors cursor-pointer"
         >
           <span className="flex items-center gap-2.5 min-w-0">
             <CreditCard className="w-4 h-4 text-[var(--accent)] shrink-0" />
@@ -243,7 +243,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onSelect('ajustes');
             onCloseMobile();
           }}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[10px] hover:bg-[var(--surface-subtle)] transition-colors text-left cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full hover:bg-[var(--surface-hover)] transition-colors text-left"
         >
           <span className="w-7 h-7 rounded-[8px] bg-[var(--surface-subtle)] border border-[var(--line)] text-[var(--ink)] text-[12px] font-semibold grid place-items-center shrink-0">
             {(operatorName || '?').trim().charAt(0).toUpperCase()}
@@ -269,7 +269,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onSignOut();
               onCloseMobile();
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-[10px] text-[12.5px] text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[12.5px] text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>{lang === 'en' ? 'Sign out' : 'Cerrar sesión'}</span>

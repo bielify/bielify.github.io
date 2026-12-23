@@ -23,7 +23,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   const t = COPY[lang];
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-[var(--bg)]/95 backdrop-blur-sm no-print">
+    <header className="sticky top-0 z-30 h-16 bg-[var(--surface)] border-b border-[var(--line)] no-print">
       <div className="h-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4 sm:gap-6">
         {/* Zone 1: Active Section Title */}
         <div className="flex items-center gap-3 min-w-0 shrink-0 lg:w-[220px]">
@@ -52,7 +52,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full h-9 pl-10 pr-8 rounded-full bg-[var(--surface)] border border-[var(--line)] focus:border-[var(--field-border)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors"
+              className="w-full h-9 pl-10 pr-8 rounded-full bg-[var(--surface-subtle)] border border-transparent focus:border-[var(--field-border)] focus:bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors"
             />
             {searchQuery && (
               <button
