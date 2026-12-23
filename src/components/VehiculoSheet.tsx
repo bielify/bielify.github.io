@@ -34,6 +34,7 @@ import {
   sumPanels,
   withVat,
 } from '../data/seedData';
+import { formatClientWithoutDuplicateInsurer, formatCount } from '../utils/format';
 import {
   CitaCalendario,
   FotoVehiculo,
@@ -427,16 +428,12 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
         kind: 'insp',
         title:
           lang === 'en'
-            ? `Inspection logged (${insp.piezas.length} ${
-                insp.piezas.length === 1 ? 'part' : 'parts'
-              })`
-            : `Inspección abierta (${insp.piezas.length} ${
-                insp.piezas.length === 1 ? 'pieza' : 'piezas'
-              })`,
+            ? `Inspection logged (${formatCount(insp.piezas.length, 'pieza', 'en')})`
+            : `Inspección abierta (${formatCount(insp.piezas.length, 'pieza', 'es')})`,
         detail: `${insp.anotadoPor ? `${insp.anotadoPor} · ` : ''}${
           lang === 'en'
-            ? `${ordered} ordered, ${quoted} quoted`
-            : `${ordered} pedidas, ${quoted} con precio`
+            ? `${formatCount(ordered, 'pedida', 'en')}, ${quoted} quoted`
+            : `${formatCount(ordered, 'pedida', 'es')}, ${quoted} con precio`
         }`,
         badge: lang === 'en' ? 'Inspection' : 'Inspección',
         tone: ordered === insp.piezas.length && insp.piezas.length > 0 ? 'ok' : 'warn',
@@ -643,27 +640,38 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   {marca}
                 </h2>
                 <div className="text-[12.5px] text-[var(--muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  {cliente !== '—' && <span>{cliente}</span>}
-                  {seguro?.compania && (
-                    <>
-                      {cliente !== '—' && <span aria-hidden="true">·</span>}
-                      <span className="font-medium text-[var(--ink-secondary)]">
-                        {seguro.compania}
-                        {seguro.numeroSiniestro ? ` · Sin. ${seguro.numeroSiniestro}` : ''}
-                        {typeof seguro.franquicia === 'number' && seguro.franquicia > 0
-                          ? ` · ${lang === 'en' ? 'Ded.' : 'Franq.'} ${formatEur(
-                              seguro.franquicia
-                            )}`
-                          : ''}
-                      </span>
-                    </>
-                  )}
-                  {bastidor && (
-                    <>
-                      {(cliente !== '—' || seguro?.compania) && <span aria-hidden="true">·</span>}
-                      <span className="font-data text-[12px]">VIN {bastidor}</span>
-                    </>
-                  )}
+                  {(() => {
+                    const cleanClient = formatClientWithoutDuplicateInsurer(
+                      cliente,
+                      seguro?.compania
+                    );
+                    return (
+                      <>
+                        {cleanClient && <span>{cleanClient}</span>}
+                        {seguro?.compania && (
+                          <>
+                            {cleanClient && <span aria-hidden="true">·</span>}
+                            <span className="font-medium text-[var(--ink-secondary)]">
+                              {seguro.compania}
+                              {seguro.numeroSiniestro ? ` · Sin. ${seguro.numeroSiniestro}` : ''}
+                              {typeof seguro.franquicia === 'number' && seguro.franquicia > 0
+                                ? ` · ${lang === 'en' ? 'Ded.' : 'Franq.'} ${formatEur(
+                                    seguro.franquicia,
+                                    lang
+                                  )}`
+                                : ''}
+                            </span>
+                          </>
+                        )}
+                        {bastidor && (
+                          <>
+                            {(cleanClient || seguro?.compania) && <span aria-hidden="true">·</span>}
+                            <span className="font-data text-[12px]">VIN {bastidor}</span>
+                          </>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>

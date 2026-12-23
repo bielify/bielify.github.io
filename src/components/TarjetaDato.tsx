@@ -1,6 +1,7 @@
 import React from 'react';
 import { Info } from 'lucide-react';
-import { formatEur } from '../data/seedData';
+import { formatEur } from '../utils/format';
+import { Lang } from '../types/bielify';
 import { useOptionalTipKit } from '../tipkit';
 
 // ============================================================
@@ -21,8 +22,10 @@ interface TarjetaDatoProps {
   etiqueta: React.ReactNode;
   /** Número o texto ya formateado. Si se pasa `importe`, se ignora. */
   valor?: React.ReactNode;
-  /** Importe en euros (formato español). */
+  /** Importe en euros (formateado con Intl según idioma). */
   importe?: number;
+  /** Idioma para formateo Intl del importe. */
+  lang?: Lang;
   /** Unidad pequeña detrás de la cifra (p. ej. «piezas»). */
   unidad?: React.ReactNode;
   nota?: React.ReactNode;
@@ -36,6 +39,7 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
   etiqueta,
   valor,
   importe,
+  lang = 'es',
   unidad,
   nota,
   pista,
@@ -60,7 +64,7 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
         <div
           className={`mt-2 font-data text-[22px] sm:text-[26px] font-semibold leading-none tabular whitespace-nowrap ${COLOR_CIFRA[tono]}`}
         >
-          {importe !== undefined ? formatEur(importe) : valor}
+          {importe !== undefined ? formatEur(importe, lang) : valor}
           {unidad && (
             <span className="ml-1.5 text-[14px] font-normal text-[var(--muted)]">{unidad}</span>
           )}

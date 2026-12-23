@@ -12,14 +12,20 @@ import {
 import {
   COPY,
   daysSince,
-  formatEur,
-  formatPanelCount,
-  formatPct,
   formatShortDate,
   IVA_RATE,
   netPrice,
+  sumPanels,
   withVat,
 } from '../data/seedData';
+import {
+  formatCount,
+  formatEur,
+  formatNumber,
+  formatPanelCount,
+  formatPct,
+  pluralize,
+} from '../utils/format';
 import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, PlanId, RolTecnico } from '../types/bielify';
 import { ConfigNomina } from '../data/payroll';
 import { attributeHojaWork, roleLabel } from '../utils/workOrderRoles';
@@ -79,9 +85,7 @@ export function buildAnalyticsCsv(
   const saved = Math.max(0, gross - net);
   const vatOnly = net * IVA_RATE;
   const totalVat = withVat(net);
-  const avgDisc = pedidos.length
-    ? pedidos.reduce((s, p) => s + (p.descuento || 0), 0) / pedidos.length
-    : 0;
+  const effectiveDisc = gross > 0 ? (saved / gross) * 100 : 0;
 
   lines.push(
     lang === 'en'
@@ -91,7 +95,7 @@ export function buildAnalyticsCsv(
   lines.push([q('Resumen'), q('Pedidos'), q(pedidos.length)].join(','));
   lines.push([q('Resumen'), q('PVP Bruto (EUR)'), q(gross.toFixed(2))].join(','));
   lines.push([q('Resumen'), q('Ahorro Descuentos (EUR)'), q(saved.toFixed(2))].join(','));
-  lines.push([q('Resumen'), q('Descuento Medio (%)'), q(avgDisc.toFixed(1))].join(','));
+  lines.push([q('Resumen'), q('Descuento Efectivo (%)'), q(effectiveDisc.toFixed(1))].join(','));
   lines.push([q('Resumen'), q('Base Neta (EUR)'), q(net.toFixed(2))].join(','));
   lines.push([q('Resumen'), q('IVA 21% (EUR)'), q(vatOnly.toFixed(2))].join(','));
   lines.push([q('Resumen'), q('Total con IVA (EUR)'), q(totalVat.toFixed(2))].join(','));
@@ -592,7 +596,11 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       )
       .sort((a, b) => b.paneles - a.paneles);
 
-    const totalBodyPanels = workers.reduce((s, w) => s + w.paneles, 0);
+    // Unique vehicle panels across work orders in the selected period (never triple-counted across roles)
+    const totalBodyPanels =
+      Math.round(scopedHojas.reduce((s, h) => s + sumPanels(h.piezas), 0) * 2) / 2;
+    const openHojasCount = scopedHojas.filter((h) => h.estado === 'abierta').length;
+    const finishedHojasCount = scopedHojas.length - openHojasCount;
 
     return {
       grossTotal,
@@ -619,6 +627,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       parts,
       workers,
       totalBodyPanels,
+      openHojasCount,
+      finishedHojasCount,
     };
   }, [scopedPedidos, scopedHojas, inspecciones, partSort, q]);
 
@@ -698,7 +708,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Parts spend' : 'Gasto en piezas'}
           importe={metrics.totalWithVat}
-          nota={`${formatEur(metrics.netTotal)} ${t.base} · ${formatEur(metrics.vatAmount)} IVA`}
+          lang={lang}
+          nota={`${formatEur(metrics.netTotal, lang)} ${t.base} · ${formatEur(metrics.vatAmount, lang)} ${lang === 'en' ? 'VAT' : 'IVA'}`}
           pista={
             lang === 'en'
               ? 'Real spend incl. 21% VAT from actual supplier orders.'
@@ -706,22 +717,33 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           }
         />
         <TarjetaDato
-          etiqueta={lang === 'en' ? 'Discount saved' : 'Ahorro'}
+          etiqueta={lang === 'en' ? 'Discount saved' : 'Ahorro en descuentos'}
           importe={metrics.discountSavedBase}
+          lang={lang}
           tono="ok"
-          nota={`${metrics.effectiveDiscountPct.toFixed(1)}% ${lang === 'en' ? 'effective' : 'efectivo'} · ${metrics.minDiscount}%–${metrics.maxDiscount}%`}
+          nota={`${formatPct(metrics.effectiveDiscountPct, lang, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          })} ${lang === 'en' ? 'effective' : 'efectivo'} · ${formatPct(
+            metrics.minDiscount,
+            lang,
+            { maximumFractionDigits: 1 }
+          )}–${formatPct(metrics.maxDiscount, lang, { maximumFractionDigits: 1 })}`}
           pista={
             lang === 'en'
-              ? 'Saved on list prices from your supplier discounts.'
-              : 'Ahorro sobre el PVP bruto gracias a tus descuentos.'
+              ? 'Weighted effective discount on gross list prices across all supplier orders.'
+              : 'Descuento efectivo ponderado sobre el PVP bruto de todos tus pedidos.'
           }
         />
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Avg. per part' : 'Ticket medio'}
           importe={metrics.avgOrderVat}
-          nota={`${scopedPedidos.length} ${lang === 'en' ? 'orders' : 'pedidos'} · ${metrics.parts.length} ${
-            lang === 'en' ? 'distinct parts' : 'piezas distintas'
-          }`}
+          lang={lang}
+          nota={`${formatCount(scopedPedidos.length, 'pedido', lang)} · ${formatCount(
+            metrics.parts.length,
+            'piezaDistinta',
+            lang
+          )}`}
           pista={
             lang === 'en'
               ? 'Average cost per ordered part incl. 21% VAT.'
@@ -729,16 +751,22 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           }
         />
         <TarjetaDato
-          etiqueta={lang === 'en' ? 'Bodywork' : 'Carrocería'}
+          etiqueta={lang === 'en' ? 'Bodywork (all sheets)' : 'Carrocería (periodo)'}
           valor={formatPanelCount(metrics.totalBodyPanels, lang)}
-          unidad={lang === 'en' ? 'panels' : 'piezas'}
-          nota={`${scopedHojas.length} ${lang === 'en' ? 'work orders' : 'hojas'} · ${metrics.workers.length} ${
-            lang === 'en' ? 'workers' : 'técnicos'
-          }`}
+          unidad={pluralize(metrics.totalBodyPanels, 'piezaCarroceria', lang)}
+          nota={`${formatCount(scopedHojas.length, 'hoja', lang)} (${
+            metrics.openHojasCount
+          } ${
+            lang === 'en'
+              ? 'open'
+              : metrics.openHojasCount === 1
+              ? 'abierta'
+              : 'abiertas'
+          } · ${formatCount(metrics.finishedHojasCount, 'hojaTerminada', lang)})`}
           pista={
             lang === 'en'
-              ? 'Bodywork panels logged (blend-only counts as 0.5).'
-              : 'Piezas de chapa y pintura (difuminar cuenta 0,5).'
+              ? 'Unique vehicle panels across all open and completed work orders in this period (blend & mirrors = 0.5). Home shows open sheets only.'
+              : 'Piezas únicas de carrocería de todas las hojas del periodo, abiertas y terminadas (difuminar y retrovisores = 0,5). Inicio muestra solo las abiertas.'
           }
         />
       </RejillaDatos>
@@ -766,8 +794,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               title={lang === 'en' ? 'How it’s calculated' : 'Cómo se calcula'}
               text={
                 lang === 'en'
-                  ? 'Built strictly from real supplier orders and discounts—never mixed with insurance adjuster estimates.'
-                  : 'Calculado solo con tus pedidos y descuentos reales de recambista, sin mezclar estimaciones del perito.'
+                  ? 'Built strictly from real supplier orders and weighted effective discounts—never mixed with insurance adjuster estimates.'
+                  : 'Calculado solo con tus pedidos reales y el descuento efectivo ponderado sobre el PVP bruto, sin mezclar estimaciones del perito.'
               }
             />
           </div>
@@ -778,17 +806,23 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 {lang === 'en' ? 'Gross list price (before discounts)' : 'PVP bruto (sin descuento)'}
               </span>
               <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
-                {formatEur(metrics.grossTotal)}
+                {formatEur(metrics.grossTotal, lang)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
               <span className="min-w-0 text-[var(--ink-secondary)]">
                 {lang === 'en'
-                  ? `Supplier discounts (${metrics.avgDiscountPct.toFixed(1)}% avg)`
-                  : `Descuentos de proveedor (${metrics.avgDiscountPct.toFixed(1)}% med.)`}
+                  ? `Supplier discounts (${formatPct(metrics.effectiveDiscountPct, lang, {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    })} effective)`
+                  : `Descuentos de proveedor (${formatPct(metrics.effectiveDiscountPct, lang, {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    })} efectivo)`}
               </span>
               <span className="font-data font-semibold text-[var(--st-ok)] tabular whitespace-nowrap shrink-0 text-right">
-                −{formatEur(metrics.discountSavedBase)}
+                −{formatEur(metrics.discountSavedBase, lang)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
@@ -796,15 +830,17 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 {lang === 'en' ? 'Net base (excl. VAT)' : 'Base imponible neta (sin IVA)'}
               </span>
               <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
-                {formatEur(metrics.netTotal)}
+                {formatEur(metrics.netTotal, lang)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
               <span className="min-w-0 text-[var(--ink-secondary)]">
-                {lang === 'en' ? 'VAT (21%)' : 'IVA soportado (21%)'}
+                {lang === 'en'
+                  ? `VAT (${formatPct(21, lang, { maximumFractionDigits: 0 })})`
+                  : `IVA soportado (${formatPct(21, lang, { maximumFractionDigits: 0 })})`}
               </span>
               <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
-                {formatEur(metrics.vatAmount)}
+                {formatEur(metrics.vatAmount, lang)}
               </span>
             </div>
           </div>
@@ -814,7 +850,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               {lang === 'en' ? 'Total spend (incl. VAT)' : 'Gasto total (con IVA)'}
             </span>
             <span className="font-data text-[15px] font-semibold text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
-              {formatEur(metrics.totalWithVat)}
+              {formatEur(metrics.totalWithVat, lang)}
             </span>
           </div>
 
@@ -822,21 +858,21 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             <div className="px-5 py-3 flex items-center justify-between gap-4">
               <span className="min-w-0 text-[var(--muted)]">
                 {lang === 'en'
-                  ? `Received (${metrics.receivedCount} orders)`
-                  : `Recibido (${metrics.receivedCount} pedidos)`}
+                  ? `Received (${formatCount(metrics.receivedCount, 'pedido', 'en')})`
+                  : `Recibido (${formatCount(metrics.receivedCount, 'pedido', 'es')})`}
               </span>
               <span className="font-data font-medium text-[var(--st-ok)] tabular whitespace-nowrap shrink-0 text-right">
-                {formatEur(metrics.receivedVat)}
+                {formatEur(metrics.receivedVat, lang)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
               <span className="min-w-0 text-[var(--muted)]">
                 {lang === 'en'
-                  ? `In transit (${metrics.pendingCount} orders)`
-                  : `En camino (${metrics.pendingCount} pedidos)`}
+                  ? `In transit (${formatCount(metrics.pendingCount, 'pedido', 'en')})`
+                  : `En camino (${formatCount(metrics.pendingCount, 'pedido', 'es')})`}
               </span>
               <span className="font-data font-medium text-[var(--ink-secondary)] tabular whitespace-nowrap shrink-0 text-right">
-                {formatEur(metrics.pendingVat)}
+                {formatEur(metrics.pendingVat, lang)}
               </span>
             </div>
             <div className="px-5 py-3 flex items-center justify-between gap-4">
@@ -846,7 +882,12 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                   : 'Margen bruto estimado (piezas cotizadas)'}
               </span>
               <span className="font-data font-medium text-[var(--ink)] tabular whitespace-nowrap shrink-0 text-right">
-                {formatEur(metrics.marginEur)} ({metrics.marginPct.toFixed(1)}%)
+                {formatEur(metrics.marginEur, lang)} (
+                {formatPct(metrics.marginPct, lang, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+                )
               </span>
             </div>
           </div>
@@ -907,17 +948,17 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         <td
                           className={`${rowPy} px-3 text-right font-data text-[13px] text-[var(--ink-secondary)] tabular`}
                         >
-                          {m.orders}
+                          {formatNumber(m.orders, lang)}
                         </td>
                         <td
                           className={`${rowPy} px-3 text-right font-data text-[13px] text-[var(--st-ok)] tabular`}
                         >
-                          {formatEur(m.saved)}
+                          {formatEur(m.saved, lang)}
                         </td>
                         <td
                           className={`${rowPy} pl-3 pr-5 text-right font-data text-[13px] font-semibold text-[var(--ink)] tabular`}
                         >
-                          {formatEur(m.vat)}
+                          {formatEur(m.vat, lang)}
                         </td>
                       </tr>
                     );
@@ -967,14 +1008,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             </div>
           </div>
           <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-            {metrics.suppliers.length}{' '}
-            {lang === 'en'
-              ? metrics.suppliers.length === 1
-                ? 'supplier'
-                : 'suppliers'
-              : metrics.suppliers.length === 1
-              ? 'proveedor'
-              : 'proveedores'}
+            {formatCount(metrics.suppliers.length, 'proveedor', lang)}
           </span>
         </button>
 
@@ -1034,7 +1068,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                   {sup.nombre}
                                 </span>
                                 <span className="font-data text-[12px] text-[var(--muted)] tabular">
-                                  {sup.sharePct.toFixed(0)}%
+                                  {formatPct(sup.sharePct, lang, { maximumFractionDigits: 0 })}
                                 </span>
                               </div>
                               <div className="mt-1.5 h-1.5 w-full max-w-[200px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
@@ -1045,14 +1079,18 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                               </div>
                               <div className="mt-1 text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
                                 <span>
-                                  {sup.vehicleCount}{' '}
-                                  {lang === 'en' ? 'vehicles' : 'coches'} · {sup.received}{' '}
+                                  {formatCount(
+                                    sup.vehicleCount,
+                                    lang === 'en' ? 'vehiculo' : 'coche',
+                                    lang
+                                  )}{' '}
+                                  · {formatNumber(sup.received, lang)}{' '}
                                   {lang === 'en' ? 'rec.' : 'recib.'}
                                 </span>
                                 {sup.late > 0 && (
                                   <span className="inline-flex items-center gap-1 text-[var(--st-late)] font-semibold">
                                     <AlertTriangle className="w-3 h-3" />
-                                    {sup.late}{' '}
+                                    {formatNumber(sup.late, lang)}{' '}
                                     {lang === 'en' ? 'overdue' : 'con retraso'}
                                   </span>
                                 )}
@@ -1064,40 +1102,50 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         <td
                           className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
                         >
-                          {sup.count}
+                          {formatNumber(sup.count, lang)}
                         </td>
 
                         <td className={`${rowPy} px-3 text-right align-middle whitespace-nowrap`}>
                           <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
-                            {sup.avgDisc.toFixed(1)}%
+                            {formatPct(sup.avgDisc, lang, {
+                              minimumFractionDigits: 1,
+                              maximumFractionDigits: 1,
+                            })}
                           </div>
                           <div className="font-data text-[12px] text-[var(--faint)] tabular">
                             {sup.minDisc === sup.maxDisc
-                              ? `${sup.minDisc}%`
-                              : `${sup.minDisc}%–${sup.maxDisc}%`}
+                              ? formatPct(sup.minDisc, lang, { maximumFractionDigits: 1 })
+                              : `${formatPct(sup.minDisc, lang, {
+                                  maximumFractionDigits: 1,
+                                })}–${formatPct(sup.maxDisc, lang, {
+                                  maximumFractionDigits: 1,
+                                })}`}
                           </div>
                         </td>
 
                         <td
                           className={`${rowPy} px-3 text-right align-middle font-data text-[13px] font-medium text-[var(--st-ok)] tabular whitespace-nowrap`}
                         >
-                          {formatEur(sup.saved)}
+                          {formatEur(sup.saved, lang)}
                         </td>
 
                         <td
                           className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular whitespace-nowrap`}
                         >
                           {sup.avgLeadDays !== null
-                            ? `${sup.avgLeadDays.toFixed(1)}d`
+                            ? `${formatNumber(sup.avgLeadDays, lang, {
+                                minimumFractionDigits: 1,
+                                maximumFractionDigits: 1,
+                              })} d`
                             : '—'}
                         </td>
 
                         <td className={`${rowPy} pl-3 pr-5 text-right align-middle whitespace-nowrap`}>
                           <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
-                            {formatEur(sup.totalVat)}
+                            {formatEur(sup.totalVat, lang)}
                           </div>
                           <div className="font-data text-[12px] text-[var(--muted)] tabular">
-                            {formatEur(sup.net)} {t.base}
+                            {formatEur(sup.net, lang)} {t.base}
                           </div>
                         </td>
                       </tr>
@@ -1126,7 +1174,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                   <div className="flex items-center gap-3 font-data tabular">
                                     <span className="text-[var(--st-ok)]">-{formatPct(o.descuento, lang)}</span>
                                     <span className="font-semibold text-[var(--ink)]">
-                                      {formatEur(withVat(netPrice(o.precio, o.descuento)))}
+                                      {formatEur(withVat(netPrice(o.precio, o.descuento)), lang)}
                                     </span>
                                   </div>
                                 </div>
@@ -1206,14 +1254,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                 onClick={() => setPartsOpen(true)}
                 className="font-data text-[12px] text-[var(--muted)] hover:text-[var(--ink)] tabular"
               >
-                {metrics.parts.length}{' '}
-                {lang === 'en'
-                  ? metrics.parts.length === 1
-                    ? 'part'
-                    : 'parts'
-                  : metrics.parts.length === 1
-                  ? 'pieza'
-                  : 'piezas'}
+                {formatCount(metrics.parts.length, 'pieza', lang)}
               </button>
             )}
           </div>
@@ -1266,14 +1307,11 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                           </>
                         )}
                         <span>
-                          {pt.vehicleCount}{' '}
-                          {lang === 'en'
-                            ? pt.vehicleCount === 1
-                              ? 'vehicle'
-                              : 'vehicles'
-                            : pt.vehicleCount === 1
-                            ? 'coche'
-                            : 'coches'}
+                          {formatCount(
+                            pt.vehicleCount,
+                            lang === 'en' ? 'vehiculo' : 'coche',
+                            lang
+                          )}
                         </span>
                       </div>
                     </td>
@@ -1283,7 +1321,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                       </div>
                       {pt.supplierList.length > 1 && (
                         <div className="text-[12px] text-[var(--faint)]">
-                          +{pt.supplierList.length - 1}{' '}
+                          +{formatNumber(pt.supplierList.length - 1, lang)}{' '}
                           {lang === 'en' ? 'other' : 'más'}
                         </div>
                       )}
@@ -1291,22 +1329,22 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                     <td
                       className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
                     >
-                      {pt.count}
+                      {formatNumber(pt.count, lang)}
                     </td>
                     <td
                       className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular whitespace-nowrap`}
                     >
-                      {formatEur(pt.avgNet)}
+                      {formatEur(pt.avgNet, lang)}
                     </td>
                     <td
                       className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--st-ok)] font-medium tabular`}
                     >
-                      {pt.avgDisc.toFixed(0)}%
+                      {formatPct(pt.avgDisc, lang, { maximumFractionDigits: 0 })}
                     </td>
                     <td
                       className={`${rowPy} pl-3 pr-5 text-right align-middle font-data text-[13px] font-semibold text-[var(--ink)] tabular whitespace-nowrap`}
                     >
-                      {formatEur(pt.totalVat)}
+                      {formatEur(pt.totalVat, lang)}
                     </td>
                   </tr>
                 ))}
@@ -1340,14 +1378,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </h2>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
-                  ? 'Open vs. completed sheets, total panels (mirrors & blend = 0.5), and polishing tracked separately.'
-                  : 'Hojas abiertas y terminadas, piezas totales (retrovisores y difuminar = 0,5) y pulido aparte.'}
+                  ? 'Panels credited to each technician by role (mirrors & blend = 0.5; polishing separate). The workshop total above counts each vehicle panel once.'
+                  : 'Piezas atribuidas a cada técnico según su rol (retrovisores y difuminar = 0,5; pulido aparte). El total del taller de arriba cuenta cada pieza del coche una sola vez.'}
               </p>
             </div>
           </div>
           <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-            {metrics.workers.length}{' '}
-            {lang === 'en' ? 'workers' : 'técnicos'}
+            {formatCount(metrics.workers.length, 'tecnico', lang)}
           </span>
         </button>
 
@@ -1396,7 +1433,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                     {lang === 'en' ? 'Polish' : 'Pulir'}
                   </th>
                   <th className="py-2.5 pl-3 pr-5 font-medium text-right">
-                    {lang === 'en' ? 'Total panels' : 'Total piezas'}
+                    {lang === 'en' ? 'Worker panels' : 'Piezas del técnico'}
                   </th>
                 </tr>
               </thead>
@@ -1442,7 +1479,10 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                 />
                               </div>
                               <div className="mt-1 text-[12px] text-[var(--muted)]">
-                                {w.avgPanelsPerSheet.toFixed(1)}{' '}
+                                {formatNumber(w.avgPanelsPerSheet, lang, {
+                                  minimumFractionDigits: 1,
+                                  maximumFractionDigits: 1,
+                                })}{' '}
                                 {lang === 'en' ? 'panels / sheet avg' : 'piezas/hoja de media'}
                               </div>
                             </div>
@@ -1527,7 +1567,11 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                           className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] font-data tabular"
                                         >
                                           {entry.role === 'general'
-                                            ? `${formatPanelCount(entry.panels, lang)} ${lang === 'en' ? 'panels' : 'piezas'}`
+                                            ? `${formatPanelCount(entry.panels, lang)} ${pluralize(
+                                                entry.panels,
+                                                'piezaCarroceria',
+                                                lang
+                                              )}`
                                             : entry.role === 'pulidor'
                                             ? `${roleLabel('pulidor', lang)} · ${formatPanelCount(entry.polish, lang)}`
                                             : `${roleLabel(entry.role, lang)} · ${formatPanelCount(entry.panels, lang)}`}

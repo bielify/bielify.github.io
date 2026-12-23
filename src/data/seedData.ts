@@ -16,8 +16,15 @@ import {
   daysSince,
   formatShortDate,
 } from '../utils/madridDate';
+import {
+  formatEur,
+  formatPanelCount,
+  formatPct,
+  pluralize,
+} from '../utils/format';
 
 export { isoDaysAgo, isoDaysAhead, daysSince, formatShortDate };
+export { formatEur, formatPanelCount, formatPct };
 
 export const IVA_RATE = 0.21;
 
@@ -38,16 +45,6 @@ export function parseDiscountPct(raw: string | number | undefined | null): numbe
   return Math.round(clamped * 10000) / 10000;
 }
 
-export function formatPct(value: number, lang: Lang = 'es'): string {
-  const n = Number(value) || 0;
-  return (
-    new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'es-ES', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(n) + '%'
-  );
-}
-
 export function netPrice(price: number, discount: number): number {
   const p = Number(price) || 0;
   const d = Math.min(100, Math.max(0, Number(discount) || 0));
@@ -56,15 +53,6 @@ export function netPrice(price: number, discount: number): number {
 
 export function withVat(amount: number): number {
   return amount * (1 + IVA_RATE);
-}
-
-export function formatEur(amount: number): string {
-  return new Intl.NumberFormat('es-ES', {
-    style: 'currency',
-    currency: 'EUR',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
 }
 
 export const EUROPEAN_TIME_SLOTS: string[] = (() => {
@@ -207,33 +195,12 @@ export function countCountedPolishes(
 }
 
 export function polishUnitLabel(n: number, lang: Lang): string {
-  return n === 1
-    ? lang === 'en'
-      ? 'polish'
-      : 'pulido'
-    : lang === 'en'
-    ? 'polishes'
-    : 'pulidos';
-}
-
-export function formatPanelCount(n: number, lang: Lang): string {
-  const rounded = Math.round(n * 2) / 2;
-  if (Number.isInteger(rounded)) return String(rounded);
-  return rounded.toLocaleString(lang === 'en' ? 'en-GB' : 'es-ES', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
+  return pluralize(n, 'pulido', lang);
 }
 
 export function panelUnitLabel(n: number, lang: Lang): string {
   const rounded = Math.round(n * 2) / 2;
-  return rounded === 1
-    ? lang === 'en'
-      ? 'panel'
-      : 'pieza'
-    : lang === 'en'
-    ? 'panels'
-    : 'piezas';
+  return pluralize(rounded, 'piezaCarroceria', lang);
 }
 
 export const INITIAL_PROVEEDORES: Proveedor[] = [
@@ -288,7 +255,7 @@ export const INITIAL_INSPECCIONES: Inspeccion[] = [
     id: 'insp_2',
     matricula: '7390 JTR',
     marca: 'Volkswagen Golf 8 2.0 TDI',
-    cliente: 'Mapfre · Laura Sanz',
+    cliente: 'Laura Sanz',
     bastidor: 'WVWZZZCDZNW173902',
     fechaMatriculacion: '22/09/21',
     creada: isoDaysAgo(1),
@@ -356,7 +323,7 @@ export const INITIAL_INSPECCIONES: Inspeccion[] = [
     id: 'insp_4',
     matricula: '6612 HVB',
     marca: 'Cupra Formentor VZ',
-    cliente: 'Mutua Madrileña · A. Ruiz',
+    cliente: 'A. Ruiz',
     bastidor: 'VSSZZZKMZPR066127',
     fechaMatriculacion: '18/02/24',
     creada: isoDaysAgo(5),
@@ -849,7 +816,7 @@ export const INITIAL_CITAS: CitaCalendario[] = [
     hora: '16:30',
     matricula: '6612 HVB',
     marca: 'Cupra Formentor VZ',
-    cliente: 'Mutua Madrileña · A. Ruiz',
+    cliente: 'A. Ruiz',
     telefono: '+34 639 815 440',
     motivo: 'Entrega prevista de chapa y pintura',
     notas: 'Revisar difuminado puerta delantera izquierda bajo luz natural.',
@@ -1031,7 +998,7 @@ export function createDemoWorkshopData(now: Date = new Date()): DemoWorkshopData
       id: 'demo_insp_3',
       matricula: '7390 JTR',
       marca: 'Volkswagen Golf 8 2.0 TDI',
-      cliente: 'Mapfre · Laura Sanz',
+      cliente: 'Laura Sanz',
       bastidor: 'WVWZZZCDZNW173902',
       fechaMatriculacion: '2021-09-22',
       creada: ago(1),
@@ -1143,7 +1110,7 @@ export function createDemoWorkshopData(now: Date = new Date()): DemoWorkshopData
       id: 'demo_insp_6',
       matricula: '6612 HVB',
       marca: 'Cupra Formentor VZ',
-      cliente: 'Mutua Madrileña · A. Ruiz',
+      cliente: 'A. Ruiz',
       bastidor: 'VSSZZZKMZNR014820',
       fechaMatriculacion: '2023-05-12',
       creada: ago(4),
@@ -1452,7 +1419,7 @@ export function createDemoWorkshopData(now: Date = new Date()): DemoWorkshopData
       hora: '11:00',
       matricula: '7390 JTR',
       marca: 'Volkswagen Golf 8 2.0 TDI',
-      cliente: 'Mapfre · Laura Sanz',
+      cliente: 'Laura Sanz',
       telefono: '+34 651 904 118',
       motivo: 'Entrada a elevador tras pedir kit de embrague',
       notas: 'Presupuestos comparados; listo para cursar pedido.',
@@ -1465,7 +1432,7 @@ export function createDemoWorkshopData(now: Date = new Date()): DemoWorkshopData
       hora: '16:30',
       matricula: '6612 HVB',
       marca: 'Cupra Formentor VZ',
-      cliente: 'Mutua Madrileña · A. Ruiz',
+      cliente: 'A. Ruiz',
       telefono: '+34 639 815 440',
       motivo: 'Entrega prevista tras chapa y pintura',
       notas: 'Paragolpes delantero y aleta izq. sustituidos; revisar difuminado puerta izq. bajo luz natural.',

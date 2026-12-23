@@ -23,6 +23,7 @@ import {
   withVat,
 } from '../data/seedData';
 import { defaultDeliveryDateIso } from '../utils/madridDate';
+import { formatCount } from '../utils/format';
 import { SupplierAutocomplete } from './SupplierAutocomplete';
 import {
   AccionCarroceria,
@@ -1800,12 +1801,8 @@ export const WorkOrderSheet: React.FC<{
                       <span>
                         {addedCount > 0
                           ? lang === 'en'
-                            ? `${matchingInsp.piezas.length} ${
-                                matchingInsp.piezas.length === 1 ? 'part' : 'parts'
-                              } found in this car's inspection`
-                            : `${matchingInsp.piezas.length} ${
-                                matchingInsp.piezas.length === 1 ? 'pieza' : 'piezas'
-                              } en la inspección de este coche`
+                            ? `${formatCount(matchingInsp.piezas.length, 'pieza', 'en')} found in this car's inspection`
+                            : `${formatCount(matchingInsp.piezas.length, 'pieza', 'es')} en la inspección de este coche`
                           : lang === 'en'
                           ? `Inspection parts loaded (${matchingInsp.piezas.length})`
                           : `Piezas de la inspección cargadas (${matchingInsp.piezas.length})`}

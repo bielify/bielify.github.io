@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { COPY } from '../data/seedData';
 import { CitaCalendario, Lang } from '../types/bielify';
+import { formatCount } from '../utils/format';
 import {
   buildAppointmentWaMessage,
   buildWhatsAppUrl,
@@ -684,7 +685,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                                   ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold hover:bg-[var(--accent)] hover:text-white'
                                   : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
                               }`}
-                              title={count > 0 ? `${count} ${lang === 'en' ? 'appointments' : 'citas'}` : undefined}
+                              title={count > 0 ? formatCount(count, 'cita', lang) : undefined}
                             >
                               {cell.day}
                             </button>
@@ -999,30 +1000,10 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
           const notasCount = dayCitas.filter((c) => c.tipo === 'nota').length;
           const summaryParts: string[] = [];
           if (citasCount > 0 || notasCount === 0) {
-            summaryParts.push(
-              `${citasCount} ${
-                lang === 'en'
-                  ? citasCount === 1
-                    ? 'appointment'
-                    : 'appointments'
-                  : citasCount === 1
-                  ? 'cita'
-                  : 'citas'
-              }`
-            );
+            summaryParts.push(formatCount(citasCount, 'cita', lang));
           }
           if (notasCount > 0) {
-            summaryParts.push(
-              `${notasCount} ${
-                lang === 'en'
-                  ? notasCount === 1
-                    ? 'note'
-                    : 'notes'
-                  : notasCount === 1
-                  ? 'nota'
-                  : 'notas'
-              }`
-            );
+            summaryParts.push(formatCount(notasCount, 'nota', lang));
           }
 
           return (

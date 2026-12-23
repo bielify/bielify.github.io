@@ -1,7 +1,8 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { netPrice } from '../data/seedData';
+import { netPrice, withVat } from '../data/seedData';
 import { Lang } from '../types/bielify';
+import { formatEur, formatPct } from '../utils/format';
 import {
   calculatePartComparisonSavings,
   formatCompactSavingsEur,
@@ -196,7 +197,15 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
               {/* 3 Supplier Quotes List */}
               <div className="px-5 pb-4 space-y-1.5">
-                {PROOF_QUOTES.map((q, idx) => (
+                {(() => {
+                  const bestVat = withVat(
+                    netPrice(PROOF_QUOTES[0].precio, PROOF_QUOTES[0].descuento)
+                  );
+                  return PROOF_QUOTES.map((q, idx) => {
+                    const qNet = netPrice(q.precio, q.descuento);
+                    const qVat = withVat(qNet);
+                    const deltaVat = Math.max(0, qVat - bestVat);
+                    return (
                   <div
                     key={q.supplier}
                     className={`px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 ${
@@ -230,7 +239,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                           {q.supplier}
                         </div>
                         <div className="text-[12px] font-data text-[var(--muted)] tabular">
-                          {q.disc} {lang === 'en' ? 'discount' : 'dto.'} · {q.lead}
+                          -{formatPct(q.descuento, lang)} {lang === 'en' ? 'discount' : 'dto.'} · {q.lead}
                         </div>
                       </div>
                     </div>
@@ -245,7 +254,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         </span>
                       ) : (
                         <span className="font-data text-[12px] text-[var(--muted)] whitespace-nowrap tabular">
-                          {q.diff}
+                          +{formatEur(deltaVat, lang)}
                         </span>
                       )}
 
@@ -257,15 +266,17 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                               : 'font-medium text-[var(--ink-secondary)]'
                           }`}
                         >
-                          {q.total}
+                          {formatEur(qVat, lang)}
                         </div>
                         <div className="font-data text-[12px] text-[var(--muted)] tabular mt-0.5">
-                          {q.net} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                          {formatEur(qNet, lang)} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                         </div>
                       </div>
                     </div>
                   </div>
-                ))}
+                    );
+                  });
+                })()}
               </div>
 
               {/* Footer Payoff Strip */}

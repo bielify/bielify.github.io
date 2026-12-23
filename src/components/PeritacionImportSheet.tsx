@@ -31,6 +31,7 @@ import {
   PiezaTrabajo,
 } from '../types/bielify';
 import { getAccessToken, SUPABASE_ANON_KEY, SUPABASE_URL } from '../services/supabase';
+import { formatCount } from '../utils/format';
 import {
   formatPlateWhileTyping,
   normalizePlate,
@@ -613,10 +614,7 @@ export const PeritacionImportSheet: React.FC<{
   const actionDefs = BODYWORK_ACTIONS;
 
   const primaryButtonLabel = () => {
-    const partsLabel =
-      lang === 'en'
-        ? `${selectedParts.length} ${selectedParts.length === 1 ? 'part' : 'parts'}`
-        : `${selectedParts.length} ${selectedParts.length === 1 ? 'pieza' : 'piezas'}`;
+    const partsLabel = formatCount(selectedParts.length, 'pieza', lang);
     const hojaSuffix =
       createHoja && bodyPanels.length > 0
         ? lang === 'en'
@@ -1342,8 +1340,8 @@ export const PeritacionImportSheet: React.FC<{
                     <p className="text-[12px] text-[var(--muted)] mt-0.5">
                       {bodyPanels.length > 0
                         ? lang === 'en'
-                          ? `${bodyPanels.length} body panels detected from the appraisal.`
-                          : `${bodyPanels.length} paneles de carrocería detectados en la valoración.`
+                          ? `${formatCount(bodyPanels.length, 'panelCarroceriaDetectado', 'en')} from the appraisal.`
+                          : `${formatCount(bodyPanels.length, 'panelCarroceriaDetectado', 'es')} en la valoración.`
                         : lang === 'en'
                         ? 'No body panels detected automatically — check to add panels manually.'
                         : 'No se detectaron paneles automáticamente; márcalo si quieres añadirlos ahora.'}

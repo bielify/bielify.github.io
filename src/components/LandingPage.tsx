@@ -525,7 +525,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <div className="pb-6 border-b border-[var(--line)]">
                         <div className="flex items-baseline gap-2">
                           <span className="font-data text-[44px] font-bold tracking-[-0.01em] text-[var(--ink)] tabular leading-none">
-                            {formatEur(pricing.effectiveMonthly)}
+                            {formatEur(pricing.effectiveMonthly, lang)}
                           </span>
                           <span className="text-[14px] text-[var(--muted)]">
                             {lang === 'en' ? '/ month excl. VAT' : '/ mes + IVA'}
@@ -534,11 +534,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         <div className="text-[12.5px] text-[var(--muted)] mt-2 font-data tabular">
                           {billingCycle === 'annual'
                             ? lang === 'en'
-                              ? `Billed yearly (${formatEur(pricing.subtotal)} + VAT) · Save ${formatEur(pricing.annualSavings)} (2 months free)`
-                              : `Pago anual (${formatEur(pricing.subtotal)} + IVA) · Ahorras ${formatEur(pricing.annualSavings)} (2 meses gratis)`
+                              ? `Billed yearly (${formatEur(pricing.subtotal, 'en')} + VAT) · Save ${formatEur(pricing.annualSavings, 'en')} (2 months free)`
+                              : `Pago anual (${formatEur(pricing.subtotal, 'es')} + IVA) · Ahorras ${formatEur(pricing.annualSavings, 'es')} (2 meses gratis)`
                             : lang === 'en'
-                            ? `Total with 21% VAT: ${formatEur(pricing.total)}/mo · 30-day free trial included`
-                            : `Total con IVA 21 %: ${formatEur(pricing.total)}/mes · Incluye 30 días gratis`}
+                            ? `Total with 21% VAT: ${formatEur(pricing.total, 'en')}/mo · 30-day free trial included`
+                            : `Total con IVA 21 %: ${formatEur(pricing.total, 'es')}/mes · Incluye 30 días gratis`}
                         </div>
                       </div>
 

@@ -12,6 +12,7 @@ import {
 import { BASIC_MONTHLY_EUR } from '../data/plans';
 import { netPrice } from '../data/seedData';
 import { Lang } from '../types/bielify';
+import { formatCount } from '../utils/format';
 import {
   calculatePartComparisonSavings,
   calculatePlanPayback,
@@ -228,8 +229,18 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
             <span>
               {lang === 'en'
-                ? `Save ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'en')} excl. VAT — pays for ${SHOWCASE_HEADLIGHT_MONTHS.toFixed(1)} months`
-                : `Ahorras ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'es')} sin IVA — paga ${SHOWCASE_HEADLIGHT_MONTHS.toFixed(1).replace('.', ',')} meses`}
+                ? `Save ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'en')} excl. VAT — pays for ${formatCount(
+                    SHOWCASE_HEADLIGHT_MONTHS,
+                    'mes',
+                    'en',
+                    { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+                  )}`
+                : `Ahorras ${formatCompactSavingsEur(SHOWCASE_HEADLIGHT_SAVINGS_NET, 'es')} sin IVA — paga ${formatCount(
+                    SHOWCASE_HEADLIGHT_MONTHS,
+                    'mes',
+                    'es',
+                    { minimumFractionDigits: 1, maximumFractionDigits: 1 }
+                  )}`}
             </span>
           </span>
           <span

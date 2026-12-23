@@ -9,8 +9,9 @@ import {
   Scale,
   Wrench,
 } from 'lucide-react';
-import { netPrice } from '../data/seedData';
+import { netPrice, withVat } from '../data/seedData';
 import { Lang } from '../types/bielify';
+import { formatEur, formatPct } from '../utils/format';
 import {
   calculatePartComparisonSavings,
   formatCompactSavingsEur,
@@ -384,7 +385,10 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           </span>
                         </span>
                       </div>
-                      {DEMO_BUMPER_QUOTES.map((q) => (
+                      {DEMO_BUMPER_QUOTES.map((q) => {
+                        const qNet = netPrice(q.precio, q.descuento);
+                        const qVat = withVat(qNet);
+                        return (
                         <div
                           key={q.supplier}
                           className={`px-3.5 py-2.5 rounded-[10px] flex items-center justify-between gap-2 ${
@@ -396,7 +400,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           <span className="text-[13px] font-semibold text-[var(--ink)]">
                             {q.supplier}{' '}
                             <span className="font-data text-[12px] font-normal text-[var(--muted)]">
-                              ({q.disc})
+                              (-{formatPct(q.descuento, lang)})
                             </span>
                           </span>
                           <div className="flex items-center gap-2.5">
@@ -410,15 +414,16 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                             )}
                             <div className="text-right">
                               <div className="font-data text-[13.5px] font-bold text-[var(--ink)] leading-tight">
-                                {q.total}
+                                {formatEur(qVat, lang)}
                               </div>
                               <div className="font-data text-[12px] text-[var(--muted)] leading-tight">
-                                {q.net} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                                {formatEur(qNet, lang)} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                               </div>
                             </div>
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
 

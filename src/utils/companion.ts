@@ -18,6 +18,7 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { todayMadridIso } from './madridDate';
+import { formatCount } from './format';
 
 /**
  * Official Spanish provincial plate prefixes (1900–2000).
@@ -281,7 +282,7 @@ export function buildClientWhatsAppTemplates(
       : 'your scheduled time';
     const budgetTxt =
       ctx.quotedVatTotal && ctx.quotedVatTotal > 0
-        ? ` Estimated parts total is ${formatEur(ctx.quotedVatTotal)} (incl. VAT).`
+        ? ` Estimated parts total is ${formatEur(ctx.quotedVatTotal, 'en')} (incl. VAT).`
         : '';
     const waitingCount = ctx.pendingPartsCount || 0;
 
@@ -305,8 +306,8 @@ export function buildClientWhatsAppTemplates(
         id: 'recambios',
         label: 'Parts update',
         message: `${hi} quick update from ${shop} on your ${vehicle}: we are currently tracking ${
-          waitingCount > 0 ? `${waitingCount} pending ` : ''
-        }parts in transit with the supplier and will confirm your exact handover date as soon as they arrive.`,
+          waitingCount > 0 ? `${formatCount(waitingCount, 'pieza', 'en')} pending ` : 'parts '
+        }in transit with the supplier and will confirm your exact handover date as soon as they arrive.`,
       },
     ];
   }
@@ -317,7 +318,7 @@ export function buildClientWhatsAppTemplates(
     : 'en la fecha acordada';
   const budgetTxt =
     ctx.quotedVatTotal && ctx.quotedVatTotal > 0
-      ? ` El importe estimado en recambios es de ${formatEur(ctx.quotedVatTotal)} (IVA incluido).`
+      ? ` El importe estimado en recambios es de ${formatEur(ctx.quotedVatTotal, 'es')} (IVA incluido).`
       : '';
   const waitingCount = ctx.pendingPartsCount || 0;
 
@@ -341,9 +342,7 @@ export function buildClientWhatsAppTemplates(
       id: 'recambios',
       label: 'Estado piezas',
       message: `${hi} te informamos desde ${shop} sobre tu ${vehicle}: estamos pendientes de recibir ${
-        waitingCount > 0
-          ? `${waitingCount} ${waitingCount === 1 ? 'pieza' : 'piezas'}`
-          : 'el recambio'
+        waitingCount > 0 ? formatCount(waitingCount, 'pieza', 'es') : 'el recambio'
       } del proveedor. En cuanto entre en taller te confirmamos fecha de entrega.`,
     },
   ];

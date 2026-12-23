@@ -39,6 +39,7 @@ import {
   platesEqual,
 } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
+import { formatClientWithoutDuplicateInsurer, formatCount } from '../utils/format';
 import { FrictionNudgeCard, InlineTipView, SourceProofHint } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
 import { Matricula } from './Matricula';
@@ -524,14 +525,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                   {etiquetaDia(dia, lang)}
                 </span>
                 <span className="text-[12px] text-[var(--muted)] font-data tabular">
-                  {inspDia.length}{' '}
-                  {lang === 'en'
-                    ? inspDia.length === 1
-                      ? 'inspection'
-                      : 'inspections'
-                    : inspDia.length === 1
-                    ? 'inspección'
-                    : 'inspecciones'}
+                  {formatCount(inspDia.length, 'inspeccion', lang)}
                 </span>
               </div>,
               ...inspDia.map((insp) => {
@@ -543,6 +537,10 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                 const readyCount = insp.piezas.filter(
                   (p) => p.estado === 'pendiente' && p.precios.length > 0
                 ).length;
+                const displayClient = formatClientWithoutDuplicateInsurer(
+                  insp.cliente,
+                  insp.seguro?.compania
+                );
 
                 return (
                   <div key={insp.id}>
@@ -577,9 +575,11 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
                             {insp.marca}
                           </span>
-                          <span className="text-[14px] sm:text-[13px] text-[var(--muted)] truncate">
-                            · {insp.cliente}
-                          </span>
+                          {displayClient && (
+                            <span className="text-[14px] sm:text-[13px] text-[var(--muted)] truncate">
+                              · {displayClient}
+                            </span>
+                          )}
                         </div>
                         <div className="text-[14px] sm:text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
                           {insp.seguro?.compania && (
@@ -947,14 +947,14 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                     </span>
                                                   ) : (
                                                     <span
-                                                      title={`+${formatEur(deltaVat)} ${
+                                                      title={`+${formatEur(deltaVat, lang)} ${
                                                         lang === 'en'
                                                           ? 'vs best'
                                                           : 'más que el mejor'
                                                       }`}
                                                       className="font-data text-[12px] font-medium text-[var(--muted)] tabular whitespace-nowrap"
                                                     >
-                                                      +{formatEur(deltaVat)}
+                                                      +{formatEur(deltaVat, lang)}
                                                     </span>
                                                   )}
 
@@ -966,10 +966,10 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                           : 'font-medium text-[var(--ink-secondary)]'
                                                       }`}
                                                     >
-                                                      {formatEur(qtVat)}
+                                                      {formatEur(qtVat, lang)}
                                                     </div>
                                                     <div className="font-data text-[12px] text-[var(--muted)] tabular leading-tight mt-0.5 whitespace-nowrap">
-                                                      {formatEur(qtNet)}{' '}
+                                                      {formatEur(qtNet, lang)}{' '}
                                                       {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                                                     </div>
                                                   </div>

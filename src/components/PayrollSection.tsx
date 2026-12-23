@@ -18,11 +18,10 @@ import {
   savePayrollConfig,
 } from '../data/payroll';
 import {
-  formatEur,
-  formatPanelCount,
   formatShortDate,
   parseDecimalInput,
 } from '../data/seedData';
+import { formatCount, formatEur, formatPanelCount, pluralize } from '../utils/format';
 import { getMadridMonthKey } from '../utils/madridDate';
 import { HojaTrabajo, Lang } from '../types/bielify';
 import { downloadTextFile } from '../utils/companion';
@@ -197,7 +196,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <span className="font-data text-[15px] font-semibold text-[var(--ink)] tabular px-2">
-            {formatEur(totalPayrollEur)}
+            {formatEur(totalPayrollEur, lang)}
           </span>
 
           <button
@@ -281,8 +280,8 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
 
             <div className="text-[12px] text-[var(--muted)] font-data tabular">
               {lang === 'en'
-                ? `Default rates: Paint ${formatEur(config.defaultRates.pintar)} · Prep ${formatEur(config.defaultRates.preparar)} · Repair ${formatEur(config.defaultRates.reparar)} · Replace ${formatEur(config.defaultRates.sustituir)}`
-                : `Tarifas base: Pintar ${formatEur(config.defaultRates.pintar)} · Preparar ${formatEur(config.defaultRates.preparar)} · Reparar ${formatEur(config.defaultRates.reparar)} · Sustituir ${formatEur(config.defaultRates.sustituir)}`}
+                ? `Default rates: Paint ${formatEur(config.defaultRates.pintar, 'en')} · Prep ${formatEur(config.defaultRates.preparar, 'en')} · Repair ${formatEur(config.defaultRates.reparar, 'en')} · Replace ${formatEur(config.defaultRates.sustituir, 'en')}`
+                : `Tarifas base: Pintar ${formatEur(config.defaultRates.pintar, 'es')} · Preparar ${formatEur(config.defaultRates.preparar, 'es')} · Reparar ${formatEur(config.defaultRates.reparar, 'es')} · Sustituir ${formatEur(config.defaultRates.sustituir, 'es')}`}
             </div>
           </div>
 
@@ -481,31 +480,16 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                             )}
                           </div>
                           <div className="text-[12px] text-[var(--muted)] mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-data tabular">
-                            <span>
-                              {uniqueJobCount}{' '}
-                              {lang === 'en'
-                                ? uniqueJobCount === 1
-                                  ? 'sheet'
-                                  : 'sheets'
-                                : uniqueJobCount === 1
-                                ? 'hoja'
-                                : 'hojas'}
-                            </span>
+                            <span>{formatCount(uniqueJobCount, 'hojaCorta', lang)}</span>
                             <span>·</span>
                             <span>
                               {formatPanelCount(r.totalPanels, lang)}{' '}
-                              {lang === 'en'
-                                ? r.totalPanels === 1
-                                  ? 'panel'
-                                  : 'panels'
-                                : r.totalPanels === 1
-                                ? 'pieza'
-                                : 'piezas'}
+                              {pluralize(r.totalPanels, 'piezaCarroceria', lang)}
                             </span>
                             {ACTION_FIELDS.filter((f) => r.counts[f.key] > 0).map((f) => (
                               <span key={f.key} className="text-[var(--ink-secondary)]">
                                 · {lang === 'en' ? f.en : f.es}: {formatPanelCount(r.counts[f.key], lang)} (
-                                {formatEur(r.subtotals[f.key])})
+                                {formatEur(r.subtotals[f.key], lang)})
                               </span>
                             ))}
                           </div>
@@ -526,7 +510,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                         </button>
                         <div className="text-right font-data tabular">
                           <div className="text-[16px] font-bold text-[var(--ink)]">
-                            {formatEur(r.totalEur)}
+                            {formatEur(r.totalEur, lang)}
                           </div>
                           <div className="text-[12px] text-[var(--muted)]">
                             {lang === 'en' ? 'earned' : 'devengado'}
@@ -563,7 +547,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                               )}
                             </div>
                             <div className="font-data tabular font-semibold text-[var(--ink)]">
-                              {formatEur(job.earnedEur)}
+                              {formatEur(job.earnedEur, lang)}
                             </div>
                           </div>
                         ))}

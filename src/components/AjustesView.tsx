@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { COPY } from '../data/seedData';
+import { formatCount } from '../utils/format';
 import {
   AccionCarroceria,
   BackupSnapshot,
@@ -364,8 +365,8 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
               {tipkit && tipkit.stats.activeSnoozes > 0 && (
                 <div className="text-[12px] text-[var(--faint)] mt-1">
                   {lang === 'en'
-                    ? `${tipkit.stats.activeSnoozes} alert${tipkit.stats.activeSnoozes === 1 ? '' : 's'} snoozed for 48h`
-                    : `${tipkit.stats.activeSnoozes} aviso${tipkit.stats.activeSnoozes === 1 ? '' : 's'} pospuesto${tipkit.stats.activeSnoozes === 1 ? '' : 's'} 48 h`}
+                    ? `${formatCount(tipkit.stats.activeSnoozes, 'avisoPospuesto', 'en')} for 48h`
+                    : `${formatCount(tipkit.stats.activeSnoozes, 'avisoPospuesto', 'es')} 48 h`}
                 </div>
               )}
             </div>

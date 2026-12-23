@@ -42,6 +42,7 @@ import {
   plateMatchesQuery,
   platesEqual,
 } from '../utils/companion';
+import { formatCount, pluralize } from '../utils/format';
 import { FrictionNudgeCard, InlineTipView, useOptionalTipKit } from '../tipkit';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
@@ -808,9 +809,9 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       <span className="flex items-baseline gap-2 flex-wrap">
         <span className="text-[13px] font-semibold text-[var(--ink)]">{etiquetaDia(dia, lang)}</span>
         <span className="text-[12px] text-[var(--muted)]">
-          {coches} {lang === 'en' ? (coches === 1 ? 'vehicle' : 'vehicles') : coches === 1 ? 'coche' : 'coches'}
+          {formatCount(coches, lang === 'en' ? 'vehiculo' : 'coche', lang)}
           {' · '}
-          {n} {lang === 'en' ? (n === 1 ? 'part' : 'parts') : n === 1 ? 'pieza' : 'piezas'}
+          {formatCount(n, 'pieza', lang)}
         </span>
       </span>
     );
@@ -1014,10 +1015,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                             </td>
                             <td className="py-2.5 px-3 align-middle text-right whitespace-nowrap w-[115px]">
                               <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
-                                {formatEur(vat)}
+                                {formatEur(vat, lang)}
                               </div>
                               <div className="font-data text-[12px] text-[var(--muted)] tabular">
-                                {formatEur(net)} {t.base}
+                                {formatEur(net, lang)} {t.base}
                               </div>
                             </td>
                             <td className="py-2.5 pl-3 pr-5 align-middle text-right whitespace-nowrap w-[280px]">
@@ -1241,36 +1242,18 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               <span className="font-data font-semibold text-[var(--ink)] tabular">
                 {summaryStats.orderCount}
               </span>{' '}
-              {lang === 'en'
-                ? summaryStats.orderCount === 1
-                  ? 'order'
-                  : 'orders'
-                : summaryStats.orderCount === 1
-                ? 'pedido'
-                : 'pedidos'}{' '}
+              {pluralize(summaryStats.orderCount, 'pedido', lang)}{' '}
               ·{' '}
               <span className="font-data font-semibold text-[var(--ink)] tabular">
                 {summaryStats.vehicleCount}
               </span>{' '}
-              {lang === 'en'
-                ? summaryStats.vehicleCount === 1
-                  ? 'vehicle'
-                  : 'vehicles'
-                : summaryStats.vehicleCount === 1
-                ? 'vehículo'
-                : 'vehículos'}
+              {pluralize(summaryStats.vehicleCount, 'vehiculo', lang)}
               {useMonthArchive && monthBuckets.length > 0 && (
                 <>
                   {' '}
                   ·{' '}
                   <span className="font-data tabular">{monthBuckets.length}</span>{' '}
-                  {lang === 'en'
-                    ? monthBuckets.length === 1
-                      ? 'month'
-                      : 'months'
-                    : monthBuckets.length === 1
-                    ? 'mes'
-                    : 'meses'}
+                  {pluralize(monthBuckets.length, 'mes', lang)}
                 </>
               )}
             </div>
@@ -1325,13 +1308,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               {summaryStats.orderCount}
             </strong>
             <span className="text-[var(--muted)]">
-              {lang === 'en'
-                ? summaryStats.orderCount === 1
-                  ? 'order'
-                  : 'orders'
-                : summaryStats.orderCount === 1
-                ? 'pedido'
-                : 'pedidos'}
+              {pluralize(summaryStats.orderCount, 'pedido', lang)}
             </span>
           </span>
 
@@ -1351,13 +1328,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               {summaryStats.lateCount}
             </strong>
             <span className="text-[var(--muted)]">
-              {lang === 'en'
-                ? summaryStats.lateCount === 1
-                  ? 'delay'
-                  : 'delays'
-                : summaryStats.lateCount === 1
-                ? 'retraso'
-                : 'retrasos'}
+              {pluralize(summaryStats.lateCount, 'retraso', lang)}
             </span>
           </span>
 
@@ -1370,7 +1341,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               {lang === 'en' ? 'Excl. VAT' : 'Sin IVA'}
             </span>
             <strong className="font-data font-semibold text-[var(--ink)] tabular">
-              {formatEur(summaryStats.baseTotal)}
+              {formatEur(summaryStats.baseTotal, lang)}
             </strong>
           </span>
 
@@ -1383,7 +1354,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               {lang === 'en' ? 'Incl. VAT' : 'Con IVA'}
             </span>
             <strong className="font-data font-semibold text-[var(--ink)] tabular">
-              {formatEur(summaryStats.vatTotal)}
+              {formatEur(summaryStats.vatTotal, lang)}
             </strong>
           </span>
         </div>
@@ -1440,7 +1411,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             badge={
               lang === 'en'
                 ? `${waited}d in transit${others > 0 ? ` · +${others} more` : ''}`
-                : `${waited} días en camino${others > 0 ? ` · +${others} más` : ''}`
+                : `${formatCount(waited, 'dia', 'es')} en camino${others > 0 ? ` · +${others} más` : ''}`
             }
             message={
               lang === 'en' ? (
@@ -1543,29 +1514,19 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                         {bucket.label}
                       </h2>
                       <span className="text-[12px] text-[var(--muted)] shrink-0">
-                        {bucket.vehicleCount}{' '}
-                        {lang === 'en'
-                          ? bucket.vehicleCount === 1
-                            ? 'vehicle'
-                            : 'vehicles'
-                          : bucket.vehicleCount === 1
-                          ? 'coche'
-                          : 'coches'}{' '}
-                        · {bucket.orders.length}{' '}
-                        {lang === 'en'
-                          ? bucket.orders.length === 1
-                            ? 'part'
-                            : 'parts'
-                          : bucket.orders.length === 1
-                          ? 'pieza'
-                          : 'piezas'}
+                        {formatCount(
+                          bucket.vehicleCount,
+                          lang === 'en' ? 'vehiculo' : 'coche',
+                          lang
+                        )}{' '}
+                        · {formatCount(bucket.orders.length, 'pieza', lang)}
                       </span>
                     </div>
                   </div>
 
                   <div className="text-right shrink-0">
                     <span className="font-data text-[14px] font-semibold text-[var(--ink)] tabular">
-                      {formatEur(bucket.totalVat)}
+                      {formatEur(bucket.totalVat, lang)}
                     </span>
                     <span className="hidden sm:inline font-data text-[12px] text-[var(--muted)] ml-2">
                       {t.withVat}

@@ -25,6 +25,7 @@ import {
 import { ConfigTaller, HojaTrabajo, Lang, UbicacionVehiculo } from '../types/bielify';
 import { normalizePlate, plateMatchesQuery } from '../utils/companion';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
+import { formatCount } from '../utils/format';
 import {
   getHojaDepartment,
   getHojaRoleEntries,
@@ -252,14 +253,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     {etiquetaDia(dia, lang)}
                   </h2>
                   <span className="text-[12px] text-[var(--muted)] font-data tabular">
-                    {hojasDia.length}{' '}
-                    {lang === 'en'
-                      ? hojasDia.length === 1
-                        ? 'work order'
-                        : 'work orders'
-                      : hojasDia.length === 1
-                      ? 'hoja'
-                      : 'hojas'}
+                    {formatCount(hojasDia.length, 'hoja', lang)}
                     {' · '}
                     {formatPanelCount(totalPanelsDay, lang)}{' '}
                     {panelUnitLabel(totalPanelsDay, lang)}

@@ -34,6 +34,7 @@ import {
   sumPanels,
   withVat,
 } from '../data/seedData';
+import { formatCount, pluralize } from '../utils/format';
 import {
   CitaCalendario,
   DensityMode,
@@ -303,17 +304,14 @@ export const InicioView: React.FC<InicioViewProps> = ({
         stageLabel = t.overdue;
         detail =
           lang === 'en'
-            ? `${v.pendingOrders.length} parts in transit · ${maxDays}d waiting`
-            : `${v.pendingOrders.length} ${v.pendingOrders.length === 1 ? 'pieza' : 'piezas'} en camino · ${maxDays} días`;
+            ? `${formatCount(v.pendingOrders.length, 'pieza', 'en')} in transit · ${maxDays}d waiting`
+            : `${formatCount(v.pendingOrders.length, 'pieza', 'es')} en camino · ${formatCount(maxDays, 'dia', 'es')}`;
         statusTone = 'late';
         targetSection = 'pedidos';
       } else if (v.toSendOrders.length > 0) {
         stage = 2;
         stageLabel = t.pendingToSend;
-        detail =
-          lang === 'en'
-            ? `${v.toSendOrders.length} ${v.toSendOrders.length === 1 ? 'part' : 'parts'} pending to send`
-            : `${v.toSendOrders.length} ${v.toSendOrders.length === 1 ? 'pieza pendiente' : 'piezas pendientes'} de enviar`;
+        detail = formatCount(v.toSendOrders.length, 'piezaPendienteEnviar', lang);
         statusTone = 'warn';
         targetSection = 'pedidos';
       } else if (noQuote.length > 0) {
@@ -321,8 +319,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
         stageLabel = t.noQuote;
         detail =
           lang === 'en'
-            ? `${noQuote.length} parts without supplier quote`
-            : `${noQuote.length} ${noQuote.length === 1 ? 'pieza' : 'piezas'} sin precio de proveedor`;
+            ? `${formatCount(noQuote.length, 'pieza', 'en')} without supplier quote`
+            : `${formatCount(noQuote.length, 'pieza', 'es')} sin precio de proveedor`;
         statusTone = 'warn';
         targetSection = 'inspecciones';
       } else if (readyToOrder.length > 0) {
@@ -330,8 +328,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
         stageLabel = t.readyToOrder;
         detail =
           lang === 'en'
-            ? `${readyToOrder.length} quoted parts ready to order`
-            : `${readyToOrder.length} ${readyToOrder.length === 1 ? 'pieza lista' : 'piezas listas'} para pedir`;
+            ? `${formatCount(readyToOrder.length, 'piezaLista', 'en')} ready to order`
+            : `${formatCount(readyToOrder.length, 'piezaLista', 'es')} para pedir`;
         statusTone = 'act';
         targetSection = 'inspecciones';
       } else if (isJustReceived) {
@@ -348,8 +346,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
         stageLabel = t.inTransit;
         detail =
           lang === 'en'
-            ? `${v.pendingOrders.length} parts ordered · ${maxDays}d ago`
-            : `${v.pendingOrders.length} ${v.pendingOrders.length === 1 ? 'pieza' : 'piezas'} en camino · hace ${maxDays} d`;
+            ? `${formatCount(v.pendingOrders.length, 'pieza', 'en')} ordered · ${maxDays}d ago`
+            : `${formatCount(v.pendingOrders.length, 'pieza', 'es')} en camino · hace ${maxDays} d`;
         statusTone = maxDays >= 3 ? 'warn' : 'act';
         targetSection = 'pedidos';
       } else if (v.openHoja) {
@@ -433,15 +431,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           lang === 'en'
             ? `Follow up with ${provs.join(', ')}`
             : `Reclamar a ${provs.join(', ')}`,
-        meta: `${items[0].marca} · ${items.length} ${
-          lang === 'en'
-            ? items.length === 1
-              ? 'part'
-              : 'parts'
-            : items.length === 1
-            ? 'pieza'
-            : 'piezas'
-        } · ${maxD} ${t.daysWaiting}`,
+        meta: `${items[0].marca} · ${formatCount(items.length, 'pieza', lang)} · ${maxD} ${t.daysWaiting}`,
         target: 'pedidos',
       });
     });
@@ -467,15 +457,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           lang === 'en'
             ? `Send order to ${provs.join(', ')}`
             : `Enviar pedido a ${provs.join(', ')}`,
-        meta: `${items[0].marca} · ${items.length} ${
-          lang === 'en'
-            ? items.length === 1
-              ? 'part pending to send'
-              : 'parts pending to send'
-            : items.length === 1
-            ? 'pieza pendiente de enviar'
-            : 'piezas pendientes de enviar'
-        }`,
+        meta: `${items[0].marca} · ${formatCount(items.length, 'piezaPendienteEnviar', lang)}`,
         target: 'pedidos',
         pedidosTab: 'por-enviar',
       });
@@ -496,10 +478,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
           plate: insp.matricula,
           title:
             lang === 'en'
-              ? `Order ${ready.length} quoted ${ready.length === 1 ? 'part' : 'parts'}`
-              : `Pedir ${ready.length} ${ready.length === 1 ? 'pieza' : 'piezas'} con precio`,
+              ? `Order ${formatCount(ready.length, 'piezaLista', 'en')}`
+              : `Pedir ${formatCount(ready.length, 'pieza', 'es')} con precio`,
           meta: `${insp.marca} · ${lang === 'en' ? 'from' : 'desde'} ${formatEur(
-            withVat(bestTotal)
+            withVat(bestTotal),
+            lang
           )} ${t.withVat}`,
           target: 'inspecciones',
         });
@@ -514,8 +497,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
           plate: insp.matricula,
           title:
             lang === 'en'
-              ? `Request quotes for ${missing.length} ${missing.length === 1 ? 'part' : 'parts'}`
-              : `Pedir precio de ${missing.length} ${missing.length === 1 ? 'pieza' : 'piezas'}`,
+              ? `Request quotes for ${formatCount(missing.length, 'pieza', 'en')}`
+              : `Pedir precio de ${formatCount(missing.length, 'pieza', 'es')}`,
           meta: `${insp.marca} · ${missing.map((m) => m.nombre).slice(0, 2).join(', ')}`,
           target: 'inspecciones',
         });
@@ -594,8 +577,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
         id: `ev_i_${i.id}`,
         text:
           lang === 'en'
-            ? `Inspection logged (${i.piezas.length} parts)`
-            : `Inspección abierta (${i.piezas.length} piezas)`,
+            ? `Inspection logged (${formatCount(i.piezas.length, 'pieza', 'en')})`
+            : `Inspección abierta (${formatCount(i.piezas.length, 'pieza', 'es')})`,
         plate: i.matricula,
         who: i.anotadoPor || 'Taller',
         date: i.creada,
@@ -965,7 +948,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <TarjetaDato
           etiqueta={t.carsInShop}
           valor={vehicles.length}
-          nota={`${inspecciones.length} ${lang === 'en' ? 'active inspections' : 'inspecciones registradas'}`}
+          nota={formatCount(inspecciones.length, 'inspeccionRegistrada', lang)}
           pista={
             lang === 'en'
               ? 'Cars with open inspections or ordered parts. Click to open.'
@@ -983,11 +966,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 ? `${overdueCount} overdue > 5 days`
                 : `${overdueCount} con retraso (+5 días)`
               : toSendOrders.length > 0
-              ? lang === 'en'
-                ? `${toSendOrders.length} pending to send`
-                : `${toSendOrders.length} ${
-                    toSendOrders.length === 1 ? 'pendiente de enviar' : 'pendientes de enviar'
-                  }`
+              ? formatCount(toSendOrders.length, 'pendienteEnviar', lang)
               : lang === 'en'
               ? 'No overdue parts'
               : 'Sin piezas con retraso'
@@ -1004,10 +983,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Parts in transit' : 'Pedidos en camino'}
           importe={pendingTotalVat}
+          lang={lang}
           nota={
             lang === 'en'
-              ? `${pendingOrders.length} ${pendingOrders.length === 1 ? 'part' : 'parts'} · incl. VAT`
-              : `${pendingOrders.length} ${pendingOrders.length === 1 ? 'pieza' : 'piezas'} · con IVA`
+              ? `${formatCount(pendingOrders.length, 'pieza', 'en')} · incl. VAT`
+              : `${formatCount(pendingOrders.length, 'pieza', 'es')} · con IVA`
           }
           pista={
             lang === 'en'
@@ -1019,13 +999,15 @@ export const InicioView: React.FC<InicioViewProps> = ({
         <TarjetaDato
           etiqueta={lang === 'en' ? 'Open work orders' : 'Hojas abiertas'}
           valor={openHojas.length}
-          nota={`${formatPanelCount(totalOpenPanels, lang)} ${
-            lang === 'en' ? 'body panels assigned' : 'piezas de carrocería asignadas'
-          }`}
+          nota={`${formatPanelCount(totalOpenPanels, lang)} ${pluralize(
+            totalOpenPanels,
+            'piezaCarroceriaAsignada',
+            lang
+          )}`}
           pista={
             lang === 'en'
-              ? 'Active body & paint sheets (blend-only counts as 0.5 panel).'
-              : 'Hojas activas de chapa y pintura (difuminar cuenta 0,5 pieza).'
+              ? 'Active body & paint sheets only (blend & mirrors = 0.5). Analytics includes completed sheets too.'
+              : 'Solo hojas abiertas en curso (difuminar y retrovisores = 0,5). Análisis suma también las terminadas.'
           }
           onClick={() => onNavigate('trabajos')}
         />
@@ -1080,8 +1062,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               ? `Plate variants: ${dup.rawPlates.join(' / ')}`
                               : `Variantes de matrícula: ${dup.rawPlates.join(' / ')}`
                             : lang === 'en'
-                            ? `${dup.inspectionCount} inspections for the same car`
-                            : `${dup.inspectionCount} inspecciones para el mismo coche`}
+                            ? `${formatCount(dup.inspectionCount, 'inspeccion', 'en')} for the same car`
+                            : `${formatCount(dup.inspectionCount, 'inspeccion', 'es')} para el mismo coche`}
                         </div>
                         <div className="text-[12px] text-[var(--muted)] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           {dup.models.length > 0 && <span>{dup.models.join(' · ')}</span>}
@@ -1434,7 +1416,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                           {t.carsInShop}
                         </h2>
                         <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-                          {vehicles.length} {lang === 'en' ? 'vehicles' : 'vehículos'}
+                          {formatCount(vehicles.length, 'vehiculo', lang)}
                         </span>
                       </span>
                     </button>
@@ -1497,14 +1479,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                 {etiquetaDia(dia, lang)}
                               </span>
                               <span className="text-[12px] text-[var(--muted)] font-data tabular">
-                                {dayVehicles.length}{' '}
-                                {lang === 'en'
-                                  ? dayVehicles.length === 1
-                                    ? 'vehicle'
-                                    : 'vehicles'
-                                  : dayVehicles.length === 1
-                                  ? 'vehículo'
-                                  : 'vehículos'}
+                                {formatCount(dayVehicles.length, 'vehiculo', lang)}
                               </span>
                             </div>,
                             ...dayVehicles.map((v) => {

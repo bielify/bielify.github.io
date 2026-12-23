@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Award, Info, TrendingUp } from 'lucide-react';
 import { PLANS } from '../data/plans';
-import { formatEur } from '../data/seedData';
 import { Inspeccion, Lang, Pedido, PlanId } from '../types/bielify';
+import { formatCount, formatEur, formatPct } from '../utils/format';
 import { calculateOrderSavingsSummary } from '../utils/savings';
 
 interface SupplierSavingsCardProps {
@@ -42,8 +42,13 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
 
   const formulaTooltip =
     lang === 'en'
-      ? 'Counts only parts actually ordered with 2+ supplier quotes: highest quote received minus the chosen supplier’s price, both excl. VAT. Single-quote parts count as €0. Discounts off list price are shown separately and never added. “Plan paid X× over” divides this total by the monthly plan price excl. VAT.'
+      ? 'Counts only parts actually ordered with 2+ supplier quotes: highest quote received minus the chosen supplier’s price, both excl. VAT. Single-quote parts count as €0. Discounts off list price are shown separately and never added. “Plan paid X times” divides this total by the monthly plan price excl. VAT.'
       : 'Solo cuenta piezas realmente pedidas con 2 o más presupuestos: presupuesto más alto recibido menos precio del proveedor elegido, ambos sin IVA. Con 1 solo presupuesto el ahorro es 0 €. Los descuentos sobre PVP se muestran aparte y nunca se suman. «Plan pagado X veces» divide este total entre la cuota mensual del plan sin IVA.';
+
+  const paybackText = formatCount(stats.planPaybackMultiplier, 'vez', lang, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
 
   return (
     <section className="tarjeta p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -66,13 +71,22 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
               </span>
               <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-data text-[12.5px] font-semibold tabular">
                 <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
-                {stats.topWinner.winRate}% {lang === 'en' ? 'win rate' : 'mejor precio'}
+                {formatPct(stats.topWinner.winRate, lang, { maximumFractionDigits: 0 })}{' '}
+                {lang === 'en' ? 'win rate' : 'mejor precio'}
               </span>
             </div>
             <p className="text-[13px] text-[var(--muted)] leading-snug">
               {lang === 'en'
-                ? `Won best price in ${stats.topWinner.wins} of ${stats.topWinner.comparisons} ordered comparisons, saving ${formatEur(stats.topWinner.savedNet)} excl. VAT vs highest quotes.`
-                : `Ganó el mejor precio en ${stats.topWinner.wins} de ${stats.topWinner.comparisons} comparativas pedidas, ahorrando ${formatEur(stats.topWinner.savedNet)} sin IVA frente a la tarifa más alta.`}
+                ? `Won best price in ${stats.topWinner.wins} of ${formatCount(
+                    stats.topWinner.comparisons,
+                    'comparativa',
+                    'en'
+                  )}, saving ${formatEur(stats.topWinner.savedNet, 'en')} excl. VAT vs highest quotes.`
+                : `Ganó el mejor precio en ${stats.topWinner.wins} de ${formatCount(
+                    stats.topWinner.comparisons,
+                    'comparativa',
+                    'es'
+                  )}, ahorrando ${formatEur(stats.topWinner.savedNet, 'es')} sin IVA frente a la tarifa más alta.`}
             </p>
           </>
         ) : (
@@ -126,7 +140,7 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
 
         <div className="flex items-baseline gap-2.5 flex-wrap">
           <span className="font-data text-[24px] font-bold tracking-tight text-[var(--st-ok)] tabular leading-none">
-            {formatEur(stats.comparisonSavingsNet)}
+            {formatEur(stats.comparisonSavingsNet, lang)}
           </span>
           <span className="text-[12px] text-[var(--muted)] font-medium">
             {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
@@ -135,8 +149,8 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
             <span className="inline-flex items-center gap-1.5 text-[var(--ink)] text-[12.5px] font-semibold">
               <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
               {lang === 'en'
-                ? `Plan paid ${stats.planPaybackMultiplier.toFixed(1)}× over`
-                : `Plan pagado ${stats.planPaybackMultiplier.toFixed(1).replace('.', ',')} veces`}
+                ? `Plan paid ${paybackText}`
+                : `Plan pagado ${paybackText}`}
             </span>
           )}
         </div>
@@ -145,12 +159,16 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
           <p>
             {stats.orderedMultiQuoteCount > 0
               ? lang === 'en'
-                ? `Comparing quotes across ${stats.orderedMultiQuoteCount} ordered ${
-                    stats.orderedMultiQuoteCount === 1 ? 'part' : 'parts'
-                  } (plan: ${formatEur(stats.planPriceNet)}/mo excl. VAT).`
-                : `Comparando presupuestos en ${stats.orderedMultiQuoteCount} ${
-                    stats.orderedMultiQuoteCount === 1 ? 'pieza pedida' : 'piezas pedidas'
-                  } (plan: ${formatEur(stats.planPriceNet)}/mes sin IVA).`
+                ? `Comparing quotes across ${formatCount(
+                    stats.orderedMultiQuoteCount,
+                    'piezaPedida',
+                    'en'
+                  )} (plan: ${formatEur(stats.planPriceNet, 'en')}/mo excl. VAT).`
+                : `Comparando presupuestos en ${formatCount(
+                    stats.orderedMultiQuoteCount,
+                    'piezaPedida',
+                    'es'
+                  )} (plan: ${formatEur(stats.planPriceNet, 'es')}/mes sin IVA).`
               : lang === 'en'
               ? 'Order parts with 2+ supplier quotes to measure comparison savings (single-quote parts count as €0).'
               : 'Pide piezas con 2 o más presupuestos para medir el ahorro por comparativa (con 1 presupuesto es 0 €).'}
@@ -161,7 +179,7 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
                 ? `Supplier discounts off list price (separate, not included above): `
                 : `Descuento sobre PVP (aparte, no sumado arriba): `}
               <span className="font-data font-medium text-[var(--ink-secondary)] tabular">
-                {formatEur(stats.supplierDiscountSavedNet)}
+                {formatEur(stats.supplierDiscountSavedNet, lang)}
               </span>{' '}
               {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
             </p>

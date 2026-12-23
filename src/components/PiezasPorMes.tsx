@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { formatPanelCount, sumPanels } from '../data/seedData';
+import { sumPanels } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
+import { formatCount, formatNumber, formatPanelCount, formatPct, pluralize } from '../utils/format';
 import { getMadridNowParts } from '../utils/madridDate';
 import { attributeHojaWork } from '../utils/workOrderRoles';
 
@@ -177,18 +178,12 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
   const nombreMes = (m: Mes) => `${nombres[m.mes]} ${m.anio}`;
   const corto = (m: Mes) => nombres[m.mes].slice(0, 3);
 
-  const metricUnitLabel =
+  const metricUnitFor = (val: number) =>
     vistaActiva === 'pintadas'
-      ? lang === 'en'
-        ? 'painted'
-        : 'pintadas'
+      ? pluralize(val, 'pintada', lang)
       : vistaActiva === 'preparadas'
-      ? lang === 'en'
-        ? 'prepped'
-        : 'preparadas'
-      : lang === 'en'
-      ? 'panels'
-      : 'piezas';
+      ? pluralize(val, 'preparada', lang)
+      : pluralize(val, 'piezaCarroceria', lang);
 
   if (datos.tecnicos.length === 0) return null;
 
@@ -268,7 +263,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
           <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink)] tabular">
             {formatPanelCount(vFoco, lang)}{' '}
             <span className="text-[12px] font-normal text-[var(--muted)]">
-              {metricUnitLabel}
+              {metricUnitFor(vFoco)}
             </span>
           </div>
           {tecnico && vistaActiva === 'todas' && rowFoco.pintadas > 0 && rowFoco.preparadas > 0 && (
@@ -303,7 +298,10 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
               ? '—'
               : `${diff > 0 ? '▲ +' : diff < 0 ? '▼ ' : ''}${formatPanelCount(diff, lang)}`}
             {pct !== null && diff !== 0 && (
-              <span className="text-[12px] font-medium"> ({pct > 0 ? '+' : ''}{pct} %)</span>
+              <span className="text-[12px] font-medium">
+                {' '}({pct > 0 ? '+' : ''}
+                {formatPct(pct, lang, { maximumFractionDigits: 0 })})
+              </span>
             )}
           </div>
         </div>
@@ -312,7 +310,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
             {lang === 'en' ? 'Monthly average' : 'Media mensual'}
           </div>
           <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink-secondary)] tabular">
-            {media.toLocaleString(lang === 'en' ? 'en-GB' : 'es-ES', { maximumFractionDigits: 1 })}
+            {formatNumber(media, lang, { maximumFractionDigits: 1 })}
           </div>
         </div>
       </div>
@@ -346,6 +344,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                   .filter(([n]) => !tecnico || n === tecnico)
                   .sort((a, b) => b[1].piezas - a[1].piezas);
                 const piezasTxt = formatPanelCount(val, lang);
+                const unitTxt = metricUnitFor(val);
                 return (
                   <button
                     key={m.clave}
@@ -355,7 +354,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                     onMouseLeave={() => setEncima(null)}
                     onFocus={() => setEncima(i)}
                     onBlur={() => setEncima(null)}
-                    aria-label={`${nombreMes(m)}: ${piezasTxt} ${metricUnitLabel}`}
+                    aria-label={`${nombreMes(m)}: ${piezasTxt} ${unitTxt}`}
                     className="relative flex-1 h-full flex flex-col justify-end items-center group outline-none"
                   >
                     {(esFoco || esAntes) && val > 0 && (
@@ -382,8 +381,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                       >
                         <span className="block font-semibold first-letter:uppercase">{nombreMes(m)}</span>
                         <span className="block font-data">
-                          {piezasTxt} {metricUnitLabel} · {v.hojas}{' '}
-                          {lang === 'en' ? (v.hojas === 1 ? 'sheet' : 'sheets') : v.hojas === 1 ? 'hoja' : 'hojas'}
+                          {piezasTxt} {unitTxt} · {formatCount(v.hojas, 'hojaCorta', lang)}
                         </span>
                         {tecnico && v.pintadas > 0 && v.preparadas > 0 && (
                           <span className="block opacity-85 font-data text-[12px]">

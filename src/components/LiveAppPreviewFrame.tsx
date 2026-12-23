@@ -102,7 +102,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
           <div className="flex items-center gap-2 h-7 px-3.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-data text-[var(--muted)] max-w-[270px] w-full justify-center truncate">
             <span className="w-1.5 h-1.5 rounded-full bg-[#15803d] shrink-0" />
             <span className="truncate">
-              bielify.app / {tabLabel(activeTab).toLowerCase()}
+              bielify.com / {tabLabel(activeTab).toLowerCase()}
             </span>
           </div>
 
