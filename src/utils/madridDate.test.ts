@@ -18,6 +18,7 @@ import {
   nextSpanishWorkingDay,
   todayMadridIso,
 } from './madridDate';
+import { agruparPorDia, contarGruposDia } from './dateGroups';
 
 test('todayMadridIso uses Europe/Madrid rather than UTC across midnight rollover', () => {
   // 2026-12-22 23:30 UTC is 2026-12-23 00:30 in Europe/Madrid (CET, UTC+1)
@@ -110,3 +111,23 @@ test('defaultDeliveryDateIso skips Saturday, Sunday, and Spanish national holida
   // Tue 2026-12-08 (Inmaculada) -> Wed 2026-12-09
   assert.equal(nextSpanishWorkingDay('2026-12-08'), '2026-12-09');
 });
+
+test('contarGruposDia counts all parts of a vehicle group (e.g. 6612 HVB with 2 parts across different dates)', () => {
+  const groups = [
+    {
+      matricula: '6612 HVB',
+      orders: [
+        { id: '1', fecha: '2026-12-19', pieza: 'Paragolpes delantero' },
+        { id: '2', fecha: '2026-12-23', pieza: 'Aleta delantera izquierda' },
+      ],
+    },
+  ];
+  const byDay = agruparPorDia(groups, (g) =>
+    g.orders.reduce((max, o) => (o.fecha > max ? o.fecha : max), '')
+  );
+  assert.equal(byDay.length, 1);
+  assert.equal(byDay[0].dia, '2026-12-23');
+  const counts = contarGruposDia(byDay[0].items);
+  assert.deepEqual(counts, { coches: 1, piezas: 2 });
+});
+

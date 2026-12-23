@@ -38,3 +38,18 @@ export function agruparPorDia<T>(
     })
     .map(([dia, lista]) => ({ dia, items: lista }));
 }
+
+/**
+ * Cuenta vehículos y piezas reales dentro de un grupo de día ya agrupado por vehículo,
+ * sin descartar piezas del mismo vehículo con fecha anterior a `ultimaFecha`.
+ */
+export function contarGruposDia<T extends { orders: readonly unknown[] }>(
+  gruposDia: readonly T[]
+): { coches: number; piezas: number } {
+  let piezas = 0;
+  for (const g of gruposDia) {
+    piezas += g.orders.length;
+  }
+  return { coches: gruposDia.length, piezas };
+}
+

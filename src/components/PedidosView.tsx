@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Check,
   ChevronDown,
@@ -8,9 +9,11 @@ import {
   ExternalLink,
   File as FileIcon,
   MessageSquare,
+  MoreHorizontal,
   Plus,
   RotateCcw,
   Send,
+  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react';
@@ -42,7 +45,6 @@ import {
 import { FrictionNudgeCard, InlineTipView, useOptionalTipKit } from '../tipkit';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
-import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 
 interface PedidosViewProps {
   pedidos: Pedido[];
@@ -86,7 +88,7 @@ interface MonthBucket {
   totalVat: number;
 }
 
-import { agruparPorDia, etiquetaDia } from '../utils/dateGroups';
+import { agruparPorDia, contarGruposDia, etiquetaDia } from '../utils/dateGroups';
 
 function refDateOf(p: Pedido): string {
   return p.estado === 'recibido' && p.fechaRecibido ? p.fechaRecibido : p.fechaPedido;
@@ -137,7 +139,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     }
   }, [initialFilter, initialFilterSeq]);
 
-  // Dedicated filter container state
+  // Dedicated filter container state (hidden behind Filtros button by default)
+  const [showFilters, setShowFilters] = useState<boolean>(false);
   const [selectedPlate, setSelectedPlate] = useState<string>('');
   const [selectedSupplier, setSelectedSupplier] = useState<string>('');
   const [selectedYear, setSelectedYear] = useState<string>('');
@@ -147,6 +150,12 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const [monthOverrides, setMonthOverrides] = useState<Record<string, boolean>>({});
   const [expandedVehicles, setExpandedVehicles] = useState<Set<string>>(() => new Set());
   const [claimOrder, setClaimOrder] = useState<Pedido | null>(null);
+  const [actionMenu, setActionMenu] = useState<{
+    order: Pedido;
+    top: number;
+    right: number;
+  } | null>(null);
+  const actionMenuRef = useRef<HTMLDivElement | null>(null);
   const [waGroup, setWaGroup] = useState<VehicleGroup | null>(null);
   const [waSupplier, setWaSupplier] = useState<string>('');
   const [waOnlySupplierParts, setWaOnlySupplierParts] = useState<boolean>(false);
@@ -155,6 +164,28 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const [waVin, setWaVin] = useState<string>('');
   const [waMessageEdited, setWaMessageEdited] = useState<string | null>(null);
   const [showSupplierWaModal, setShowSupplierWaModal] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!actionMenu) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (actionMenuRef.current && actionMenuRef.current.contains(e.target as Node)) return;
+      setActionMenu(null);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActionMenu(null);
+    };
+    const onScrollOrResize = () => setActionMenu(null);
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScrollOrResize, true);
+    window.addEventListener('resize', onScrollOrResize);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('scroll', onScrollOrResize, true);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, [actionMenu]);
 
   const q = searchQuery.trim().toLowerCase();
 
@@ -230,9 +261,12 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     return [...set].sort((a, b) => b.localeCompare(a));
   }, [pedidos, selectedYear]);
 
-  const hasActiveFilters = Boolean(
-    selectedPlate || selectedSupplier || selectedYear || selectedMonth
-  );
+  const activeFilterCount =
+    (selectedPlate ? 1 : 0) +
+    (selectedSupplier ? 1 : 0) +
+    (selectedYear ? 1 : 0) +
+    (selectedMonth ? 1 : 0);
+  const hasActiveFilters = activeFilterCount > 0;
 
   const clearFilters = () => {
     setSelectedPlate('');
@@ -600,82 +634,113 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   const selectCls =
     'h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] min-w-0';
 
-  const renderOrderActions = (p: Pedido) => (
-    <div className="inline-flex items-center gap-1.5">
-      {p.estado === 'pendiente_enviar' ? (
-        <>
-          <a
-            href={buildWhatsAppUrl(
-              rawSupplierPhone(p.proveedor),
-              buildSupplierOrderWaMessage(p, lang, vinByPlate[normalizePlate(p.matricula)])
+  const renderOrderActions = (p: Pedido) => {
+    const isOverdue = p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5;
+    const menuOpen = actionMenu?.order.id === p.id;
+    return (
+      <div className="inline-flex items-center gap-1.5">
+        {p.estado === 'pendiente_enviar' ? (
+          <>
+            <a
+              href={buildWhatsAppUrl(
+                rawSupplierPhone(p.proveedor),
+                buildSupplierOrderWaMessage(p, lang, vinByPlate[normalizePlate(p.matricula)])
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onPromptConfirmSent([p])}
+              className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors"
+              title={lang === 'en' ? 'Send via WhatsApp' : 'Enviar por WhatsApp'}
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">WhatsApp</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => onMarkSent([p.id])}
+              className="px-2.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+              title={
+                lang === 'en'
+                  ? 'Mark as sent (phone or email)'
+                  : 'Marcar como enviado (teléfono o email)'
+              }
+            >
+              <Send className="w-3 h-3" />
+              <span>{lang === 'en' ? 'Mark as sent' : 'Marcar como enviado'}</span>
+            </button>
+          </>
+        ) : p.estado === 'pedido' ? (
+          <>
+            {isOverdue && (
+              <button
+                type="button"
+                onClick={() => {
+                  tipkit?.invalidateTip('pedidos.receive_and_claim', 'actionPerformed');
+                  setClaimOrder(p);
+                }}
+                className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors cursor-pointer"
+                title={lang === 'en' ? 'Follow up with supplier' : 'Reclamar al proveedor'}
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {lang === 'en' ? 'Follow up' : 'Reclamar'}
+                </span>
+              </button>
             )}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => onPromptConfirmSent([p])}
-            className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors"
-            title={lang === 'en' ? 'Send via WhatsApp' : 'Enviar por WhatsApp'}
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">WhatsApp</span>
-          </a>
+            <button
+              type="button"
+              onClick={() => onMarkReceived(p.id)}
+              className="px-2.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>{lang === 'en' ? 'Receive' : 'Recibir'}</span>
+            </button>
+            {!isOverdue && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (menuOpen) {
+                    setActionMenu(null);
+                    return;
+                  }
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setActionMenu({
+                    order: p,
+                    top: rect.bottom + 6,
+                    right: Math.max(12, window.innerWidth - rect.right),
+                  });
+                }}
+                aria-label={lang === 'en' ? 'More actions' : 'Más acciones'}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                className="p-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                title={lang === 'en' ? 'More actions' : 'Más acciones'}
+              >
+                <MoreHorizontal className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </>
+        ) : (
           <button
             type="button"
-            onClick={() => onMarkSent([p.id])}
-            className="px-2.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
-            title={
-              lang === 'en'
-                ? 'Mark as sent (phone or email)'
-                : 'Marcar como enviado (teléfono o email)'
-            }
+            onClick={() => onReopenOrder(p.id)}
+            className="px-2.5 py-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
           >
-            <Send className="w-3 h-3" />
-            <span>{lang === 'en' ? 'Mark as sent' : 'Marcar como enviado'}</span>
+            {lang === 'en' ? 'Reopen' : 'Reabrir'}
           </button>
-        </>
-      ) : p.estado === 'pedido' ? (
-        <>
-          <button
-            type="button"
-            onClick={() => {
-              tipkit?.invalidateTip('pedidos.receive_and_claim', 'actionPerformed');
-              setClaimOrder(p);
-            }}
-            className="px-2.5 py-1.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] inline-flex items-center gap-1 transition-colors"
-            title={lang === 'en' ? 'Follow up with supplier' : 'Reclamar al proveedor'}
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">
-              {lang === 'en' ? 'Follow up' : 'Reclamar'}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onMarkReceived(p.id)}
-            className="px-2.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors"
-          >
-            <Check className="w-3.5 h-3.5" />
-            <span>{lang === 'en' ? 'Receive' : 'Recibir'}</span>
-          </button>
-        </>
-      ) : (
+        )}
         <button
           type="button"
-          onClick={() => onReopenOrder(p.id)}
-          className="px-2.5 py-1.5 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors"
+          onClick={() => onDeleteOrder(p.id)}
+          className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+          aria-label={lang === 'en' ? 'Delete order' : 'Eliminar pedido'}
         >
-          {lang === 'en' ? 'Reopen' : 'Reabrir'}
+          <Trash2 className="w-3.5 h-3.5" />
         </button>
-      )}
-      <button
-        type="button"
-        onClick={() => onDeleteOrder(p.id)}
-        className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors"
-        aria-label={lang === 'en' ? 'Delete order' : 'Eliminar pedido'}
-      >
-        <Trash2 className="w-3.5 h-3.5" />
-      </button>
-    </div>
-  );
+      </div>
+    );
+  };
 
   const renderStatusCell = (p: Pedido) => {
     if (p.estado === 'pendiente_enviar') {
@@ -737,9 +802,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   };
 
   // «Jueves, 3 de diciembre · 2 coches · 3 piezas»
-  const renderCabeceraDia = (dia: string, pedidosDia: Pedido[]) => {
-    const coches = new Set(pedidosDia.map((p) => p.matricula.toUpperCase())).size;
-    const n = pedidosDia.length;
+  const renderCabeceraDia = (dia: string, gruposDia: VehicleGroup[]) => {
+    const { coches, piezas: n } = contarGruposDia(gruposDia);
     return (
       <span className="flex items-baseline gap-2 flex-wrap">
         <span className="text-[13px] font-semibold text-[var(--ink)]">{etiquetaDia(dia, lang)}</span>
@@ -760,7 +824,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       <div className="divide-y divide-[var(--line-soft)]">
         {agruparPorDia(groups, ultimaFecha).flatMap(({ dia, items: gruposDia }) => [
           <div key={`dia_${scopeKey}_${dia}`} className="px-5 py-2.5 bg-[var(--surface)]">
-            {renderCabeceraDia(dia, gruposDia.flatMap((g) => g.orders.filter((p) => refDateOf(p).slice(0, 10) === dia)))}
+            {renderCabeceraDia(dia, gruposDia)}
           </div>,
           ...gruposDia.map((grp) => {
           const vKey = `${scopeKey}_${grp.matricula}`;
@@ -975,8 +1039,8 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Cabecera común: título; debajo pestañas + CSV a la izquierda y «Nuevo pedido» a la derecha */}
+    <div className="space-y-4 animate-fade-in">
+      {/* Cabecera común: título; debajo pestañas + Filtros + WhatsApp + CSV a la izquierda y «Nuevo pedido» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.pedidos}
         descripcion={
@@ -1022,6 +1086,25 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 );
               })}
             </div>
+            <button
+              type="button"
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              aria-controls="pedidos-filters-panel"
+              className={`${claseBotonSecundario}${
+                showFilters || activeFilterCount > 0
+                  ? ' !border-[var(--ink)]/35 !text-[var(--ink)]'
+                  : ''
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{lang === 'en' ? 'Filters' : 'Filtros'}</span>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[11px] font-data font-semibold tabular">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
             {pendingBySupplierMessages.length > 0 && (
               <button
                 type="button"
@@ -1042,10 +1125,12 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         }
       />
 
-      {/* Dedicated Filter Container: Vehicle, Supplier, Year, Month + View Toggle */}
+      {/* Dedicated Filter Container (opened via Filtros button) */}
+      {showFilters && (
       <section
+        id="pedidos-filters-panel"
         aria-label={lang === 'en' ? 'Order filters' : 'Filtros de pedidos'}
-        className="tarjeta p-4 space-y-3"
+        className="tarjeta p-4 space-y-3 animate-fade-in"
       >
         <div className="flex flex-col 2xl:flex-row 2xl:items-end gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
@@ -1227,76 +1312,118 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           </div>
         )}
       </section>
+      )}
 
-      {/* Resumen de la vista actual en tarjetas de cifra (refleja filtros y pestaña) */}
-      <RejillaDatos etiqueta={lang === 'en' ? 'Orders summary' : 'Resumen de pedidos'}>
-        <TarjetaDato
-          etiqueta={lang === 'en' ? 'Orders' : 'Pedidos'}
-          valor={summaryStats.orderCount}
-          nota={lang === 'en' ? 'shown in this view' : 'en esta vista'}
-          pista={
-            lang === 'en'
-              ? 'Total part orders matching your active tab and supplier/date filters.'
-              : 'Número total de recambios pedidos que coinciden con la pestaña y filtros activos.'
-          }
-        />
-        {filter === 'recibidos' || filter === 'por-enviar' ? (
-          <TarjetaDato
-            etiqueta={lang === 'en' ? 'Vehicles' : 'Vehículos'}
-            valor={summaryStats.vehicleCount}
-            nota={
-              filter === 'por-enviar'
-                ? lang === 'en'
-                  ? 'awaiting order dispatch'
-                  : 'con pedidos por enviar'
-                : lang === 'en'
-                ? 'in the period'
-                : 'en el periodo'
-            }
-            pista={
-              filter === 'por-enviar'
-                ? lang === 'en'
-                  ? 'Distinct vehicles with parts added to Orders but not yet sent to the supplier.'
-                  : 'Coches distintos con piezas añadidas a Pedidos pendientes de enviar al proveedor.'
-                : lang === 'en'
-                ? 'Distinct cars that received parts in this view.'
-                : 'Coches distintos que han recibido recambios en esta vista.'
-            }
-          />
-        ) : (
-          <TarjetaDato
-            etiqueta={lang === 'en' ? 'Overdue' : 'Retrasos'}
-            valor={summaryStats.lateCount}
-            tono={summaryStats.lateCount > 0 ? 'retraso' : 'normal'}
-            nota={lang === 'en' ? 'waiting more than 5 days' : 'más de 5 días esperando'}
-            pista={
-              lang === 'en'
-                ? 'Waiting over 5 days since sent. Use WhatsApp on any row to chase the supplier.'
-                : 'Llevan más de 5 días desde que se enviaron. Reclama por WhatsApp en cada pedido.'
-            }
-          />
-        )}
-        <TarjetaDato
-          etiqueta={lang === 'en' ? 'Net total' : 'Total neto'}
-          importe={summaryStats.baseTotal}
-          nota={lang === 'en' ? 'base, excl. VAT' : 'base, sin IVA'}
-          pista={
-            lang === 'en'
-              ? 'Net supplier cost after discounts, before 21% VAT.'
-              : 'Importe neto tras tus descuentos de recambista, sin IVA.'
-          }
-        />
-        <TarjetaDato
-          etiqueta={lang === 'en' ? 'Total incl. VAT' : 'Total con IVA'}
-          importe={summaryStats.vatTotal}
-          nota={lang === 'en' ? '21% VAT included' : 'IVA 21% incluido'}
-          pista={
-            lang === 'en'
-              ? 'Final supplier cost incl. 21% VAT for the orders shown.'
-              : 'Importe final con IVA 21 % de los pedidos mostrados.'
-          }
-        />
-      </RejillaDatos>
+      {/* Resumen compacto en una línea: pedidos, retrasos, total sin IVA, total con IVA */}
+      <div
+        aria-label={lang === 'en' ? 'Orders summary' : 'Resumen de pedidos'}
+        className="tarjeta px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[13px]"
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-baseline gap-1.5">
+            <strong className="font-data font-semibold text-[var(--ink)] tabular">
+              {summaryStats.orderCount}
+            </strong>
+            <span className="text-[var(--muted)]">
+              {lang === 'en'
+                ? summaryStats.orderCount === 1
+                  ? 'order'
+                  : 'orders'
+                : summaryStats.orderCount === 1
+                ? 'pedido'
+                : 'pedidos'}
+            </span>
+          </span>
+
+          <span aria-hidden="true" className="text-[var(--faint)]">
+            ·
+          </span>
+
+          <span className="inline-flex items-center gap-1.5">
+            {summaryStats.lateCount > 0 && (
+              <span className="status-led-dot bg-[var(--sig-late)]" aria-hidden="true" />
+            )}
+            <strong
+              className={`font-data font-semibold tabular ${
+                summaryStats.lateCount > 0 ? 'text-[var(--st-late)]' : 'text-[var(--ink)]'
+              }`}
+            >
+              {summaryStats.lateCount}
+            </strong>
+            <span className="text-[var(--muted)]">
+              {lang === 'en'
+                ? summaryStats.lateCount === 1
+                  ? 'delay'
+                  : 'delays'
+                : summaryStats.lateCount === 1
+                ? 'retraso'
+                : 'retrasos'}
+            </span>
+          </span>
+
+          <span aria-hidden="true" className="text-[var(--faint)]">
+            ·
+          </span>
+
+          <span className="inline-flex items-baseline gap-1.5">
+            <span className="text-[var(--muted)]">
+              {lang === 'en' ? 'Excl. VAT' : 'Sin IVA'}
+            </span>
+            <strong className="font-data font-semibold text-[var(--ink)] tabular">
+              {formatEur(summaryStats.baseTotal)}
+            </strong>
+          </span>
+
+          <span aria-hidden="true" className="text-[var(--faint)]">
+            ·
+          </span>
+
+          <span className="inline-flex items-baseline gap-1.5">
+            <span className="text-[var(--muted)]">
+              {lang === 'en' ? 'Incl. VAT' : 'Con IVA'}
+            </span>
+            <strong className="font-data font-semibold text-[var(--ink)] tabular">
+              {formatEur(summaryStats.vatTotal)}
+            </strong>
+          </span>
+        </div>
+
+        {(hasActiveFilters && !showFilters) || (useMonthArchive && monthBuckets.length > 1) ? (
+          <div className="flex items-center gap-3 text-[12px] text-[var(--muted)]">
+            {useMonthArchive && monthBuckets.length > 1 && (
+              <div className="inline-flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAllMonths(true)}
+                  className="hover:text-[var(--ink)] font-medium transition-colors cursor-pointer"
+                >
+                  {lang === 'en' ? 'Expand all' : 'Abrir meses'}
+                </button>
+                <span aria-hidden="true" className="text-[var(--faint)]">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAllMonths(false)}
+                  className="hover:text-[var(--ink)] font-medium transition-colors cursor-pointer"
+                >
+                  {lang === 'en' ? 'Collapse all' : 'Contraer meses'}
+                </button>
+              </div>
+            )}
+            {hasActiveFilters && !showFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex items-center gap-1 font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>{lang === 'en' ? 'Clear filters' : 'Limpiar filtros'}</span>
+              </button>
+            )}
+          </div>
+        ) : null}
+      </div>
 
       {(() => {
         const overdue = pedidos
@@ -1338,8 +1465,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           />
         );
       })()}
-
-      <InlineTipView tipId="pedidos.receive_and_claim" />
 
       {/* Main Orders Content: Collapsible Month Archive (Recibidos / Todos) OR Direct List */}
       {filtered.length === 0 ? (
@@ -1462,6 +1587,41 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
           {renderGroupedByVehicle(filtered, filter)}
         </section>
       )}
+
+      <InlineTipView tipId="pedidos.receive_and_claim" />
+
+      {/* Overflow ⋯ menu for Reclamar before 5 days (portaled so overflow-hidden never clips it) */}
+      {actionMenu &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={actionMenuRef}
+            role="menu"
+            style={{
+              position: 'fixed',
+              top: actionMenu.top,
+              right: actionMenu.right,
+              zIndex: 80,
+            }}
+            className="min-w-[168px] py-1 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_8px_24px_rgba(0,0,0,0.12)] animate-fade-in"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                const target = actionMenu.order;
+                setActionMenu(null);
+                tipkit?.invalidateTip('pedidos.receive_and_claim', 'actionPerformed');
+                setClaimOrder(target);
+              }}
+              className="w-full px-3.5 py-2 text-left text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--surface-hover)] flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <MessageSquare className="w-3.5 h-3.5 text-[var(--muted)] shrink-0" />
+              <span>{lang === 'en' ? 'Follow up' : 'Reclamar'}</span>
+            </button>
+          </div>,
+          document.body
+        )}
 
       {/* Supplier Claim / WhatsApp Message Modal */}
       {claimOrder && (

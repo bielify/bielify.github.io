@@ -126,9 +126,9 @@ export const BIELIFY_TIPS: TipDefinition[] = [
     titleEs: 'Marca entregas en un toque y reclama retrasos',
     titleEn: 'Mark deliveries & claim delays via WhatsApp',
     messageEs:
-      'Pulsa «Recibido» cuando entre el paquete. Si una pieza supera 5 días en camino, Bielify prepara el WhatsApp al proveedor.',
+      'Pulsa «Recibir» cuando entre el paquete. Si una pieza supera 5 días en camino, Bielify prepara el WhatsApp al proveedor.',
     messageEn:
-      'Tap “Received” when the box arrives. Orders delayed over 5 days are flagged with a ready-to-send supplier WhatsApp.',
+      'Tap “Receive” when the box arrives. Orders delayed over 5 days are flagged with a ready-to-send supplier WhatsApp.',
     maxDisplayCount: 12,
     isEligible: () => true,
   },
