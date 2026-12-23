@@ -32,18 +32,19 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
     [inspecciones, pedidos, planPriceNet]
   );
 
-  if (
-    stats.orderedMultiQuoteCount === 0 &&
-    stats.supplierDiscountSavedNet <= 0 &&
-    pedidos.length === 0
-  ) {
+  if (pedidos.length === 0) {
     return null;
   }
 
+  const headlineSavedNet =
+    stats.supplierDiscountSavedNet > 0
+      ? stats.supplierDiscountSavedNet
+      : stats.comparisonSavingsNet;
+
   const formulaTooltip =
     lang === 'en'
-      ? 'Counts only parts actually ordered with 2+ supplier quotes: highest quote received minus the chosen supplier’s price, both excl. VAT. Single-quote parts count as €0. Discounts off list price are shown separately and never added. “Plan paid X times” divides this total by the monthly plan price excl. VAT.'
-      : 'Solo cuenta piezas realmente pedidas con 2 o más presupuestos: presupuesto más alto recibido menos precio del proveedor elegido, ambos sin IVA. Con 1 solo presupuesto el ahorro es 0 €. Los descuentos sobre PVP se muestran aparte y nunca se suman. «Plan pagado X veces» divide este total entre la cuota mensual del plan sin IVA.';
+      ? 'Automatically totals the supplier discount off list price (PVP minus net, excl. VAT) across every ordered part, and ranks suppliers by total discount saved. “Plan paid X times” divides this total by the monthly plan price excl. VAT.'
+      : 'Suma automáticamente el descuento sobre PVP (PVP menos neto, sin IVA) de cada pieza pedida y define el mejor proveedor según el ahorro total acumulado. «Plan pagado X veces» divide este total entre la cuota mensual del plan sin IVA.';
 
   const paybackText = formatCount(stats.planPaybackMultiplier, 'vez', lang, {
     minimumFractionDigits: 1,
@@ -52,14 +53,14 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
 
   return (
     <section className="tarjeta p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-      {/* Left: Best-Price Supplier Winner (same ordered-only excl.-VAT formula) */}
+      {/* Left: Best Supplier (defined by discounts across all ordered parts) */}
       <div className="space-y-2.5">
         <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
           <Award className="w-4 h-4 text-[var(--accent)]" />
           <span>
             {lang === 'en'
-              ? 'Most frequent best-price supplier'
-              : 'Proveedor con mejor precio más frecuente'}
+              ? 'Best supplier by discounts'
+              : 'Mejor proveedor por descuentos'}
           </span>
         </div>
 
@@ -69,36 +70,79 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
               <span className="text-[20px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                 {stats.topWinner.nombre}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-data text-[12.5px] font-semibold tabular">
-                <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
-                {formatPct(stats.topWinner.winRate, lang, { maximumFractionDigits: 0 })}{' '}
-                {lang === 'en' ? 'win rate' : 'mejor precio'}
-              </span>
+              {stats.topWinner.effectiveDiscountPct > 0 ? (
+                <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-data text-[12.5px] font-semibold tabular">
+                  <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+                  {formatPct(stats.topWinner.effectiveDiscountPct, lang, {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  })}{' '}
+                  {lang === 'en' ? 'effective disc.' : 'dto. efectivo'}
+                </span>
+              ) : stats.topWinner.winRate > 0 ? (
+                <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-data text-[12.5px] font-semibold tabular">
+                  <span className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
+                  {formatPct(stats.topWinner.winRate, lang, { maximumFractionDigits: 0 })}{' '}
+                  {lang === 'en' ? 'win rate' : 'mejor precio'}
+                </span>
+              ) : null}
             </div>
             <p className="text-[13px] text-[var(--muted)] leading-snug">
-              {lang === 'en'
-                ? `Won best price in ${stats.topWinner.wins} of ${formatCount(
-                    stats.topWinner.comparisons,
-                    'comparativa',
-                    'en'
-                  )}, saving ${formatEur(stats.topWinner.savedNet, 'en')} excl. VAT vs highest quotes.`
-                : `Ganó el mejor precio en ${stats.topWinner.wins} de ${formatCount(
-                    stats.topWinner.comparisons,
-                    'comparativa',
-                    'es'
-                  )}, ahorrando ${formatEur(stats.topWinner.savedNet, 'es')} sin IVA frente a la tarifa más alta.`}
+              {stats.topWinner.discountSavedNet > 0
+                ? lang === 'en'
+                  ? `Saved ${formatEur(stats.topWinner.discountSavedNet, 'en')} excl. VAT in discounts across ${formatCount(
+                      stats.topWinner.ordersCount,
+                      'pedido',
+                      'en'
+                    )}${
+                      stats.topWinner.wins > 0
+                        ? ` · best price in ${stats.topWinner.wins} of ${formatCount(
+                            stats.topWinner.comparisons,
+                            'comparativa',
+                            'en'
+                          )}.`
+                        : '.'
+                    }`
+                  : `Ahorro de ${formatEur(stats.topWinner.discountSavedNet, 'es')} sin IVA en descuentos (${formatCount(
+                      stats.topWinner.ordersCount,
+                      'pedido',
+                      'es'
+                    )})${
+                      stats.topWinner.wins > 0
+                        ? ` · mejor precio en ${stats.topWinner.wins} de ${formatCount(
+                            stats.topWinner.comparisons,
+                            'comparativa',
+                            'es'
+                          )}.`
+                        : '.'
+                    }`
+                : stats.topWinner.wins > 0
+                ? lang === 'en'
+                  ? `Won best price in ${stats.topWinner.wins} of ${formatCount(
+                      stats.topWinner.comparisons,
+                      'comparativa',
+                      'en'
+                    )}, saving ${formatEur(stats.topWinner.savedNet, 'en')} excl. VAT vs highest quotes.`
+                  : `Ganó el mejor precio en ${stats.topWinner.wins} de ${formatCount(
+                      stats.topWinner.comparisons,
+                      'comparativa',
+                      'es'
+                    )}, ahorrando ${formatEur(stats.topWinner.savedNet, 'es')} sin IVA frente a la tarifa más alta.`
+                : lang === 'en'
+                ? `${formatCount(stats.topWinner.ordersCount, 'pedido', 'en')} placed (add supplier discounts to track savings automatically).`
+                : `${formatCount(stats.topWinner.ordersCount, 'pedido', 'es')} registrados (añade el descuento de proveedor para calcular el ahorro automáticamente).`}
             </p>
           </>
         ) : (
           <p className="text-[13px] text-[var(--muted)] leading-snug">
             {lang === 'en'
-              ? 'Order parts with 2+ supplier quotes in Inspections to see which supplier gives the best price most often.'
-              : 'Pide piezas con 2 o más presupuestos en Inspecciones para ver qué recambista te da mejor precio más a menudo.'}
+              ? 'Place parts orders with supplier discounts to identify your best supplier automatically.'
+              : 'Registra pedidos con descuento de proveedor para identificar automáticamente tu mejor recambista.'}
           </p>
         )}
       </div>
 
-      {/* Right: Real Comparison Savings vs. Subscription Cost */}
+      {/* Right: All Ordered Part Discounts vs. Subscription Cost */}
       <div className="md:border-l md:border-[var(--line-soft)] md:pl-6 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
@@ -118,8 +162,8 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
               aria-expanded={formulaOpen}
               aria-label={
                 lang === 'en'
-                  ? 'How comparison savings are calculated'
-                  : 'Cómo se calcula el ahorro real'
+                  ? 'How savings and best supplier are calculated'
+                  : 'Cómo se calculan el ahorro y el mejor proveedor'
               }
               className="inline-flex items-center justify-center w-6 h-6 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
             >
@@ -140,7 +184,7 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
 
         <div className="flex items-baseline gap-2.5 flex-wrap">
           <span className="font-data text-[24px] font-bold tracking-tight text-[var(--st-ok)] tabular leading-none">
-            {formatEur(stats.comparisonSavingsNet, lang)}
+            {formatEur(headlineSavedNet, lang)}
           </span>
           <span className="text-[12px] text-[var(--muted)] font-medium">
             {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
@@ -157,7 +201,19 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
 
         <div className="space-y-1 text-[13px] text-[var(--muted)] leading-snug">
           <p>
-            {stats.orderedMultiQuoteCount > 0
+            {stats.supplierDiscountSavedNet > 0
+              ? lang === 'en'
+                ? `Discounts across ${formatCount(
+                    stats.orderedPartsCount,
+                    'piezaPedida',
+                    'en'
+                  )} (plan: ${formatEur(stats.planPriceNet, 'en')}/mo excl. VAT).`
+                : `Descuentos acumulados en ${formatCount(
+                    stats.orderedPartsCount,
+                    'piezaPedida',
+                    'es'
+                  )} (plan: ${formatEur(stats.planPriceNet, 'es')}/mes sin IVA).`
+              : stats.orderedMultiQuoteCount > 0
               ? lang === 'en'
                 ? `Comparing quotes across ${formatCount(
                     stats.orderedMultiQuoteCount,
@@ -170,20 +226,30 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
                     'es'
                   )} (plan: ${formatEur(stats.planPriceNet, 'es')}/mes sin IVA).`
               : lang === 'en'
-              ? 'Order parts with 2+ supplier quotes to measure comparison savings (single-quote parts count as €0).'
-              : 'Pide piezas con 2 o más presupuestos para medir el ahorro por comparativa (con 1 presupuesto es 0 €).'}
+              ? 'Add supplier discounts or compare quotes on ordered parts to measure savings automatically.'
+              : 'Añade descuentos de proveedor o compara presupuestos en tus pedidos para medir el ahorro automáticamente.'}
           </p>
-          {stats.supplierDiscountSavedNet > 0 && (
-            <p className="text-[12px] text-[var(--faint)]">
-              {lang === 'en'
-                ? `Supplier discounts off list price (separate, not included above): `
-                : `Descuento sobre PVP (aparte, no sumado arriba): `}
-              <span className="font-data font-medium text-[var(--ink-secondary)] tabular">
-                {formatEur(stats.supplierDiscountSavedNet, lang)}
-              </span>{' '}
-              {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
-            </p>
-          )}
+          {stats.supplierDiscountSavedNet > 0 &&
+            stats.orderedMultiQuoteCount > 0 &&
+            stats.comparisonSavingsNet > 0 && (
+              <p className="text-[12px] text-[var(--faint)]">
+                {lang === 'en'
+                  ? `Quote comparisons (${formatCount(
+                      stats.orderedMultiQuoteCount,
+                      'piezaPedida',
+                      'en'
+                    )}): `
+                  : `Comparando presupuestos (${formatCount(
+                      stats.orderedMultiQuoteCount,
+                      'piezaPedida',
+                      'es'
+                    )}): `}
+                <span className="font-data font-medium text-[var(--ink-secondary)] tabular">
+                  {formatEur(stats.comparisonSavingsNet, lang)}
+                </span>{' '}
+                {lang === 'en' ? 'excl. VAT vs highest quotes' : 'sin IVA menos que la tarifa más alta'}
+              </p>
+            )}
         </div>
       </div>
     </section>

@@ -87,7 +87,7 @@ test('calculatePartComparisonSavings computes highest minus chosen without IVA',
   assert.equal(calculatePartComparisonSavings(headlightQuotes, 357), 54.84);
 });
 
-test('calculateOrderSavingsSummary ignores unordered inspection parts completely', () => {
+test('calculateOrderSavingsSummary ignores unordered inspection parts and still defines best supplier from actual order discounts', () => {
   const insp = makeInspection({
     piezas: [
       {
@@ -102,7 +102,7 @@ test('calculateOrderSavingsSummary ignores unordered inspection parts completely
     ],
   });
 
-  // Only an unrelated manual order with a supplier discount exists
+  // Only a manual order with a supplier discount exists
   const manualOrder = makeOrder({
     id: 'ped_manual',
     pieza: 'Aleta delantera izquierda',
@@ -119,14 +119,20 @@ test('calculateOrderSavingsSummary ignores unordered inspection parts completely
     planPriceNet: PRO_MONTHLY_EUR,
   });
 
+  // Unordered inspection part is ignored for comparison savings
   assert.equal(summary.orderedMultiQuoteCount, 0);
   assert.equal(summary.comparisonSavingsNet, 0);
+  // Real order's discount counts toward savings, payback, and best supplier
+  assert.equal(summary.orderedPartsCount, 1);
   assert.equal(summary.supplierDiscountSavedNet, 40.2);
-  assert.equal(summary.planPaybackMultiplier, 0);
-  assert.equal(summary.topWinner, null);
+  assert.ok(Math.abs(summary.planPaybackMultiplier - 40.2 / PRO_MONTHLY_EUR) < 1e-9);
+  assert.equal(summary.topWinner?.nombre, 'Recambios Oficial VAG');
+  assert.equal(summary.topWinner?.ordersCount, 1);
+  assert.equal(summary.topWinner?.discountSavedNet, 40.2);
+  assert.equal(summary.topWinner?.effectiveDiscountPct, 15);
 });
 
-test('calculateOrderSavingsSummary keeps supplier discounts separate from comparison savings and payback', () => {
+test('calculateOrderSavingsSummary counts all ordered part discounts to define best supplier and plan payback', () => {
   const insp = makeInspection({
     piezas: [
       {
@@ -153,7 +159,7 @@ test('calculateOrderSavingsSummary keeps supplier discounts separate from compar
         nombre: 'Rejilla inferior',
         estado: 'pedido',
         precios: [
-          { id: 'q6', proveedor: 'Recambios Levante', precio: 100, descuento: 25 }, // 75 net (PVP disc 25), single quote -> 0 comparison savings
+          { id: 'q6', proveedor: 'Recambios Levante', precio: 100, descuento: 25 }, // 75 net (PVP disc 25), single quote
         ],
       },
     ],
@@ -183,19 +189,22 @@ test('calculateOrderSavingsSummary keeps supplier discounts separate from compar
     planPriceNet: PRO_MONTHLY_EUR,
   });
 
-  // Comparison savings: 39 + 54.84 + 0 = 93.84 (excl. VAT)
+  // Comparison savings tracked accurately without double-counting: 39 + 54.84 + 0 = 93.84
   assert.equal(proSummary.orderedMultiQuoteCount, 2);
   assert.equal(proSummary.comparisonSavingsNet, 93.84);
 
-  // Supplier discounts off PVP (separate): 69 + 63 + 25 = 157.00 (NEVER added to 93.84!)
+  // All ordered part discounts off PVP: 69 + 63 + 25 = 157.00 (incl. single-quote order!)
+  assert.equal(proSummary.orderedPartsCount, 3);
   assert.equal(proSummary.supplierDiscountSavedNet, 157);
 
-  // Plan payback uses strictly comparisonSavingsNet / planPriceNet (excl. VAT)
-  assert.ok(Math.abs(proSummary.planPaybackMultiplier - 93.84 / 39) < 1e-9);
+  // Plan payback uses all ordered part discounts / planPriceNet (excl. VAT)
+  assert.ok(Math.abs(proSummary.planPaybackMultiplier - 157 / 39) < 1e-9);
 
-  // Top winner uses the exact same ordered-only excl.-VAT formula
+  // Best supplier ranked by total discounts saved across all ordered parts
   assert.ok(proSummary.topWinner);
   assert.equal(proSummary.topWinner.nombre, 'Recambios Levante');
+  assert.equal(proSummary.topWinner.ordersCount, 3);
+  assert.equal(proSummary.topWinner.discountSavedNet, 157);
   assert.equal(proSummary.topWinner.wins, 2);
   assert.equal(proSummary.topWinner.comparisons, 2);
   assert.equal(proSummary.topWinner.winRate, 100);
@@ -207,10 +216,10 @@ test('calculateOrderSavingsSummary keeps supplier discounts separate from compar
     pedidos,
     planPriceNet: BASIC_MONTHLY_EUR,
   });
-  assert.ok(Math.abs(basicSummary.planPaybackMultiplier - 93.84 / 19) < 1e-9);
+  assert.ok(Math.abs(basicSummary.planPaybackMultiplier - 157 / 19) < 1e-9);
 });
 
-test('calculateOrderSavingsSummary uses actual chosen supplier price when non-cheapest quote is ordered', () => {
+test('calculateOrderSavingsSummary defines best supplier from actual ordered supplier discounts even when another quote was cheaper', () => {
   const insp = makeInspection({
     piezas: [
       {
@@ -218,8 +227,8 @@ test('calculateOrderSavingsSummary uses actual chosen supplier price when non-ch
         nombre: 'Paragolpes delantero',
         estado: 'pedido',
         precios: [
-          { id: 'q1', proveedor: 'Recambios Levante', precio: 345, descuento: 20 }, // 276 net (best)
-          { id: 'q2', proveedor: 'AutoParts Iberia', precio: 350, descuento: 14 }, // 301 net (chosen)
+          { id: 'q1', proveedor: 'Recambios Levante', precio: 345, descuento: 20 }, // 276 net (best quote, not ordered)
+          { id: 'q2', proveedor: 'AutoParts Iberia', precio: 350, descuento: 14 }, // 301 net (chosen, 49 discount)
           { id: 'q3', proveedor: 'Recambios Oficial VAG', precio: 350, descuento: 10 }, // 315 net (highest)
         ],
       },
@@ -229,7 +238,7 @@ test('calculateOrderSavingsSummary uses actual chosen supplier price when non-ch
   const order = makeOrder({
     proveedor: 'AutoParts Iberia',
     precio: 350,
-    descuento: 14,
+    descuento: 14, // 49.00 discount saved
   });
 
   const summary = calculateOrderSavingsSummary({
@@ -238,13 +247,13 @@ test('calculateOrderSavingsSummary uses actual chosen supplier price when non-ch
     planPriceNet: BASIC_MONTHLY_EUR,
   });
 
-  // 315 - 301 = 14.00 (NOT 39.00)
+  // Comparison savings: 315 - 301 = 14.00
   assert.equal(summary.comparisonSavingsNet, 14);
   assert.equal(summary.orderedMultiQuoteCount, 1);
-  // Recambios Levante had lowest quote (1 win), but was not chosen so savedNet for it is 0
-  assert.equal(summary.topWinner?.nombre, 'Recambios Levante');
-  assert.equal(summary.topWinner?.wins, 1);
-  assert.equal(summary.topWinner?.savedNet, 0);
+  // Best supplier is AutoParts Iberia (actual ordered discount = 49.00)
+  assert.equal(summary.topWinner?.nombre, 'AutoParts Iberia');
+  assert.equal(summary.topWinner?.discountSavedNet, 49);
+  assert.equal(summary.topWinner?.ordersCount, 1);
 });
 
 test('calculateOrderSavingsSummary supports fallback matching by plate + part name for legacy orders', () => {

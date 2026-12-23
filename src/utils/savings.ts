@@ -10,10 +10,20 @@ export interface QuotePriceLike {
 
 export interface SupplierWinStat {
   nombre: string;
+  /** Number of ordered parts placed with this supplier. */
+  ordersCount: number;
+  /** Sum of list prices (PVP, excl. VAT) across this supplier's orders. */
+  grossNet: number;
+  /** Sum of net prices (excl. VAT) across this supplier's orders. */
+  netTotal: number;
+  /** Total supplier discount saved (PVP - net, excl. VAT) across all ordered parts from this supplier. */
+  discountSavedNet: number;
+  /** Weighted effective discount percentage across all ordered parts from this supplier. */
+  effectiveDiscountPct: number;
   wins: number;
   comparisons: number;
   winRate: number;
-  /** Net comparison savings (excl. VAT) achieved on ordered parts where this supplier was chosen. */
+  /** Net comparison savings (excl. VAT) achieved on ordered multi-quote parts where this supplier was chosen. */
   savedNet: number;
 }
 
@@ -22,13 +32,15 @@ export interface OrderSavingsSummary {
   comparisonSavingsNet: number;
   /** Number of actually ordered parts that had 2 or more quotes. */
   orderedMultiQuoteCount: number;
-  /** Separate figure: supplier discounts off list price (PVP - net, excl. VAT). Never added to comparisonSavingsNet. */
+  /** Total number of ordered parts evaluated. */
+  orderedPartsCount: number;
+  /** Total supplier discounts saved (PVP - net, excl. VAT) across ALL ordered parts. */
   supplierDiscountSavedNet: number;
   /** Monthly plan price (excl. VAT) used to compute plan payback. */
   planPriceNet: number;
-  /** comparisonSavingsNet / planPriceNet (0 if no comparison savings or invalid plan price). */
+  /** Payback multiplier based on ordered part discounts (falls back to comparison savings when orders have 0% discount). */
   planPaybackMultiplier: number;
-  /** Suppliers ranked by best-price wins on ordered multi-quote comparisons. */
+  /** Suppliers ranked by total discount saved across all ordered parts (with multi-quote wins and effective discount as tie-breakers). */
   topWinners: SupplierWinStat[];
   topWinner: SupplierWinStat | null;
 }
@@ -91,8 +103,7 @@ export function calculatePartComparisonSavings(
 }
 
 /**
- * Separate supplier discount figure (descuento sobre PVP, excl. VAT).
- * Never added to price-comparison savings.
+ * Total supplier discount figure (descuento sobre PVP, excl. VAT) across all ordered parts.
  */
 export function calculateSupplierDiscountSaved(
   pedidos: readonly Pick<Pedido, 'precio' | 'descuento'>[]
@@ -106,21 +117,21 @@ export function calculateSupplierDiscountSaved(
 }
 
 /**
- * Calculates "Plan pagado X veces" from net comparison savings and the monthly plan price without IVA.
+ * Calculates "Plan pagado X veces" from net savings and the monthly plan price without IVA.
  */
 export function calculatePlanPayback(
-  comparisonSavingsNet: number,
+  savingsNet: number,
   planPriceNet: number
 ): number {
   if (
-    !Number.isFinite(comparisonSavingsNet) ||
-    comparisonSavingsNet <= 0 ||
+    !Number.isFinite(savingsNet) ||
+    savingsNet <= 0 ||
     !Number.isFinite(planPriceNet) ||
     planPriceNet <= 0
   ) {
     return 0;
   }
-  return comparisonSavingsNet / planPriceNet;
+  return savingsNet / planPriceNet;
 }
 
 /**
@@ -144,8 +155,9 @@ export function formatCompactSavingsEur(amount: number, lang: Lang): string {
 }
 
 /**
- * Computes workshop-wide comparison savings, separate supplier discounts, plan payback,
- * and best-price supplier stats using ONLY parts that were actually ordered.
+ * Computes workshop-wide savings across ALL ordered parts (counting every ordered part's
+ * discount off PVP, excl. VAT), best-supplier ranking based on all ordered discounts,
+ * plan payback, and multi-quote comparison insight.
  */
 export function calculateOrderSavingsSummary({
   inspecciones,
@@ -204,7 +216,16 @@ export function calculateOrderSavingsSummary({
 
   const supplierStats = new Map<
     string,
-    { nombre: string; wins: number; comparisons: number; savedNet: number }
+    {
+      nombre: string;
+      ordersCount: number;
+      grossNet: number;
+      netTotal: number;
+      discountSavedNet: number;
+      wins: number;
+      comparisons: number;
+      savedNet: number;
+    }
   >();
 
   const getOrCreateSupplier = (rawName: string) => {
@@ -213,7 +234,16 @@ export function calculateOrderSavingsSummary({
     const key = clean.toLowerCase();
     let entry = supplierStats.get(key);
     if (!entry) {
-      entry = { nombre: clean, wins: 0, comparisons: 0, savedNet: 0 };
+      entry = {
+        nombre: clean,
+        ordersCount: 0,
+        grossNet: 0,
+        netTotal: 0,
+        discountSavedNet: 0,
+        wins: 0,
+        comparisons: 0,
+        savedNet: 0,
+      };
       supplierStats.set(key, entry);
     }
     return entry;
@@ -223,6 +253,22 @@ export function calculateOrderSavingsSummary({
   let orderedMultiQuoteCount = 0;
 
   for (const pedido of pedidos) {
+    const pvp = Number(pedido.precio) || 0;
+    const chosenNet = netPrice(pvp, pedido.descuento);
+    const orderDiscountSaved = Math.max(0, pvp - chosenNet);
+
+    // Count EVERY ordered part and its discount toward its supplier
+    const chosenName = (pedido.proveedor || '').trim();
+    const chosenEntry = chosenName ? getOrCreateSupplier(chosenName) : null;
+    if (chosenEntry) {
+      chosenEntry.ordersCount += 1;
+      chosenEntry.grossNet = roundCents(chosenEntry.grossNet + pvp);
+      chosenEntry.netTotal = roundCents(chosenEntry.netTotal + chosenNet);
+      chosenEntry.discountSavedNet = roundCents(
+        chosenEntry.discountSavedNet + orderDiscountSaved
+      );
+    }
+
     let linkedPieza: PiezaInspeccion | undefined;
     if (pedido.inspId && pedido.piezaId) {
       const exact = byExactKey.get(`${pedido.inspId}::${pedido.piezaId}`);
@@ -251,7 +297,6 @@ export function calculateOrderSavingsSummary({
     );
     if (validQuotes.length < 2) continue;
 
-    const chosenNet = netPrice(pedido.precio, pedido.descuento);
     const partSavings = calculatePartComparisonSavings(validQuotes, chosenNet);
 
     orderedMultiQuoteCount += 1;
@@ -275,19 +320,15 @@ export function calculateOrderSavingsSummary({
       }
     }
 
-    const chosenName = (pedido.proveedor || '').trim();
-    if (chosenName) {
+    if (chosenName && chosenEntry) {
       const chosenKey = chosenName.toLowerCase();
-      const chosenEntry = getOrCreateSupplier(chosenName);
-      if (chosenEntry) {
-        if (!seenSuppliers.has(chosenKey)) {
-          seenSuppliers.add(chosenKey);
-          chosenEntry.comparisons += 1;
-        }
-        chosenEntry.savedNet = roundCents(chosenEntry.savedNet + partSavings);
-        if (chosenNet <= lowestNet + 0.005) {
-          winningKeys.add(chosenKey);
-        }
+      if (!seenSuppliers.has(chosenKey)) {
+        seenSuppliers.add(chosenKey);
+        chosenEntry.comparisons += 1;
+      }
+      chosenEntry.savedNet = roundCents(chosenEntry.savedNet + partSavings);
+      if (chosenNet <= lowestNet + 0.005) {
+        winningKeys.add(chosenKey);
       }
     }
 
@@ -298,22 +339,37 @@ export function calculateOrderSavingsSummary({
   }
 
   const topWinners: SupplierWinStat[] = Array.from(supplierStats.values())
-    .filter((v) => v.wins > 0)
+    .filter((v) => v.ordersCount > 0 || v.wins > 0)
     .map((v) => ({
       nombre: v.nombre,
+      ordersCount: v.ordersCount,
+      grossNet: roundCents(v.grossNet),
+      netTotal: roundCents(v.netTotal),
+      discountSavedNet: roundCents(v.discountSavedNet),
+      effectiveDiscountPct:
+        v.grossNet > 0 ? Math.round((v.discountSavedNet / v.grossNet) * 1000) / 10 : 0,
       wins: v.wins,
       comparisons: v.comparisons,
       winRate: v.comparisons > 0 ? Math.round((v.wins / v.comparisons) * 100) : 0,
       savedNet: roundCents(v.savedNet),
     }))
-    .sort((a, b) => b.wins - a.wins || b.savedNet - a.savedNet || b.winRate - a.winRate);
+    .sort(
+      (a, b) =>
+        b.discountSavedNet - a.discountSavedNet ||
+        b.wins - a.wins ||
+        b.effectiveDiscountPct - a.effectiveDiscountPct ||
+        b.ordersCount - a.ordersCount
+    );
 
   const supplierDiscountSavedNet = calculateSupplierDiscountSaved(pedidos);
-  const planPaybackMultiplier = calculatePlanPayback(comparisonSavingsNet, planPriceNet);
+  const paybackBaseNet =
+    supplierDiscountSavedNet > 0 ? supplierDiscountSavedNet : comparisonSavingsNet;
+  const planPaybackMultiplier = calculatePlanPayback(paybackBaseNet, planPriceNet);
 
   return {
     comparisonSavingsNet,
     orderedMultiQuoteCount,
+    orderedPartsCount: pedidos.length,
     supplierDiscountSavedNet,
     planPriceNet,
     planPaybackMultiplier,
