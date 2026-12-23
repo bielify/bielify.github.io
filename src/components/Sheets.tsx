@@ -174,9 +174,11 @@ export const NewInspectionSheet: React.FC<{
   );
   const [perito, setPerito] = useState(initialInsp?.seguro?.perito || '');
 
-  // Check if an inspection already exists for this plate (ignoring spaces, hyphens, case)
-  const matchingExistingInsps = !isEditing && plateKey(matricula)
-    ? existingInspections.filter((i) => platesEqual(i.matricula, matricula))
+  // Check if another inspection already exists for this plate (ignoring spaces, hyphens, case)
+  const matchingExistingInsps = plateKey(matricula)
+    ? existingInspections.filter(
+        (i) => i.id !== initialInsp?.id && platesEqual(i.matricula, matricula)
+      )
     : [];
   const existingOpenInsp = matchingExistingInsps.find(
     (i) => i.piezas.length === 0 || i.piezas.some((p) => p.estado !== 'pedido')
@@ -267,7 +269,7 @@ export const NewInspectionSheet: React.FC<{
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isEditing && existingOpenInsp) return;
+    if (existingOpenInsp) return;
     const validParts = sinPiezas ? [] : partRows.filter((r) => r.nombre.trim());
     const nextErrors: { matricula?: string; piezas?: string } = {};
     if (!matricula.trim()) {
@@ -480,7 +482,7 @@ export const NewInspectionSheet: React.FC<{
         </div>
 
         {/* Duplicate Car Prevention Banner */}
-        {!isEditing && existingOpenInsp && (
+        {existingOpenInsp && (
           <div className="p-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-0.5">
               <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--ink)]">
@@ -901,7 +903,7 @@ export const NewInspectionSheet: React.FC<{
         </div>
 
         <div className="pt-4 border-t border-[var(--line)] flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
-          {!isEditing && existingOpenInsp && (
+          {existingOpenInsp && (
             <span className="text-[12px] text-[var(--muted)] mr-auto">
               {lang === 'en'
                 ? 'Blocked: open the existing inspection for this plate'
@@ -917,7 +919,7 @@ export const NewInspectionSheet: React.FC<{
           </button>
           <button
             type="submit"
-            disabled={!isEditing && Boolean(existingOpenInsp)}
+            disabled={Boolean(existingOpenInsp)}
             className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {isEditing

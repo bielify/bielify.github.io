@@ -126,6 +126,7 @@ import {
   buildKnownVehicles,
   findUbicacionByPlate,
   mapInspectionPartsToWorkOrderParts,
+  upsertUbicacionByPlate,
 } from './utils/vehicles';
 import {
   getPendingPartsForWorkOrder,
@@ -1198,19 +1199,16 @@ export default function App() {
     data: { ubicacion: string; llave: string; cliente?: string; telefonoCliente?: string }
   ) => {
     const normPlate = normalizePlate(plate);
-    const prevUbi = ubicaciones[normPlate];
-    const nextUbi: Record<string, UbicacionVehiculo> = {
-      ...ubicaciones,
-      [normPlate]: {
-        ...prevUbi,
-        matricula: normPlate,
-        ubicacion: data.ubicacion,
-        llave: data.llave,
-        cliente: data.cliente,
-        telefonoCliente: data.telefonoCliente,
-        updatedAt: isoDaysAgo(0),
-      },
-    };
+    const prevUbi = findUbicacionByPlate(ubicaciones, normPlate);
+    const nextUbi = upsertUbicacionByPlate(ubicaciones, normPlate, {
+      ...prevUbi,
+      matricula: normPlate,
+      ubicacion: data.ubicacion,
+      llave: data.llave,
+      cliente: data.cliente,
+      telefonoCliente: data.telefonoCliente,
+      updatedAt: isoDaysAgo(0),
+    });
     setUbicaciones(nextUbi);
     if (canSyncCloud()) {
       void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
@@ -2833,19 +2831,16 @@ export default function App() {
             if (enteredPhone !== undefined || cleanClient) {
               const prevUbi = findUbicacionByPlate(ubicaciones, normPlate);
               if (enteredPhone || (prevUbi && cleanClient && prevUbi.cliente !== cleanClient)) {
-                const nextUbi: Record<string, UbicacionVehiculo> = {
-                  ...ubicaciones,
-                  [normPlate]: {
-                    ...prevUbi,
-                    matricula: normPlate,
-                    ubicacion: prevUbi?.ubicacion || '',
-                    llave: prevUbi?.llave || '',
-                    cliente: cleanClient || prevUbi?.cliente,
-                    telefonoCliente:
-                      enteredPhone !== undefined ? enteredPhone : prevUbi?.telefonoCliente,
-                    updatedAt: isoDaysAgo(0),
-                  },
-                };
+                const nextUbi = upsertUbicacionByPlate(ubicaciones, normPlate, {
+                  ...prevUbi,
+                  matricula: normPlate,
+                  ubicacion: prevUbi?.ubicacion || '',
+                  llave: prevUbi?.llave || '',
+                  cliente: cleanClient || prevUbi?.cliente,
+                  telefonoCliente:
+                    enteredPhone !== undefined ? enteredPhone : prevUbi?.telefonoCliente,
+                  updatedAt: isoDaysAgo(0),
+                });
                 setUbicaciones(nextUbi);
                 if (canSyncCloud()) {
                   void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
@@ -2928,18 +2923,16 @@ export default function App() {
             syncTechsFromHoja(hoja);
             if (hoja.ubicacion || hoja.llave) {
               const normPlate = normalizePlate(hoja.matricula);
-              const nextUbi: Record<string, UbicacionVehiculo> = {
-                ...ubicaciones,
-                [normPlate]: {
-                  ...ubicaciones[normPlate],
-                  matricula: normPlate,
-                  ubicacion: hoja.ubicacion || ubicaciones[normPlate]?.ubicacion || '',
-                  llave: hoja.llave || ubicaciones[normPlate]?.llave || '',
-                  cliente: ubicaciones[normPlate]?.cliente,
-                  telefonoCliente: ubicaciones[normPlate]?.telefonoCliente,
-                  updatedAt: isoDaysAgo(0),
-                },
-              };
+              const prevUbi = findUbicacionByPlate(ubicaciones, normPlate);
+              const nextUbi = upsertUbicacionByPlate(ubicaciones, normPlate, {
+                ...prevUbi,
+                matricula: normPlate,
+                ubicacion: hoja.ubicacion || prevUbi?.ubicacion || '',
+                llave: hoja.llave || prevUbi?.llave || '',
+                cliente: prevUbi?.cliente,
+                telefonoCliente: prevUbi?.telefonoCliente,
+                updatedAt: isoDaysAgo(0),
+              });
               setUbicaciones(nextUbi);
               if (canSyncCloud()) {
                 void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});
@@ -2978,20 +2971,17 @@ export default function App() {
               const normPlate = normalizePlate(cita.matricula);
               const prevUbi = findUbicacionByPlate(ubicaciones, normPlate);
               if (!prevUbi?.telefonoCliente) {
-                const nextUbi: Record<string, UbicacionVehiculo> = {
-                  ...ubicaciones,
-                  [normPlate]: {
-                    ...prevUbi,
-                    matricula: normPlate,
-                    ubicacion: prevUbi?.ubicacion || '',
-                    llave: prevUbi?.llave || '',
-                    cliente:
-                      prevUbi?.cliente ||
-                      (cita.cliente && cita.cliente !== '—' ? cita.cliente : undefined),
-                    telefonoCliente: cita.telefono,
-                    updatedAt: isoDaysAgo(0),
-                  },
-                };
+                const nextUbi = upsertUbicacionByPlate(ubicaciones, normPlate, {
+                  ...prevUbi,
+                  matricula: normPlate,
+                  ubicacion: prevUbi?.ubicacion || '',
+                  llave: prevUbi?.llave || '',
+                  cliente:
+                    prevUbi?.cliente ||
+                    (cita.cliente && cita.cliente !== '—' ? cita.cliente : undefined),
+                  telefonoCliente: cita.telefono,
+                  updatedAt: isoDaysAgo(0),
+                });
                 setUbicaciones(nextUbi);
                 if (canSyncCloud()) {
                   void saveWorkshopSettingsCloud({ ubicaciones: nextUbi }).catch(() => {});

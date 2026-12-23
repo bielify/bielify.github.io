@@ -198,6 +198,33 @@ export function findUbicacionByPlate(
   return undefined;
 }
 
+/**
+ * Updates or inserts a UbicacionVehiculo entry under the canonical plate key
+ * without creating duplicate keys when an older unnormalized spelling (e.g. "6612HVB") exists.
+ */
+export function upsertUbicacionByPlate(
+  ubicaciones: Record<string, UbicacionVehiculo>,
+  rawPlate: string,
+  entry: UbicacionVehiculo
+): Record<string, UbicacionVehiculo> {
+  const normPlate = normalizePlate(rawPlate);
+  const targetKey = plateKey(normPlate);
+  if (!targetKey) return ubicaciones;
+
+  const next: Record<string, UbicacionVehiculo> = {};
+  for (const [k, v] of Object.entries(ubicaciones)) {
+    if (plateKey(v?.matricula || k) === targetKey && k !== normPlate) {
+      continue;
+    }
+    next[k] = v;
+  }
+  next[normPlate] = {
+    ...entry,
+    matricula: normPlate,
+  };
+  return next;
+}
+
 function expandPanelTokens(s: string): string {
   return foldText(s)
     .replace(/\bdel\b/g, 'delantera')

@@ -16,6 +16,7 @@ import {
   mapInspectionPartsToWorkOrderParts,
   mergeWorkOrderParts,
   searchKnownVehicles,
+  upsertUbicacionByPlate,
 } from './vehicles';
 
 test('plate comparison ignores spaces, hyphens, and case (6612HVB = 6612 HVB)', () => {
@@ -150,4 +151,34 @@ test('findDuplicateCars reports 0 duplicates in demo and detects plate variants 
   assert.equal(dup5834.canonicalPlate, '5834 LVR');
   assert.deepEqual(dup5834.rawPlates, ['5834 LVR', '5834-LVR']);
   assert.equal(dup5834.reason, 'both');
+});
+
+test('upsertUbicacionByPlate updates canonical key without creating duplicate plate variant keys', () => {
+  const existing = {
+    '6612HVB': {
+      matricula: '6612HVB',
+      ubicacion: 'Cabina',
+      llave: '#04',
+      updatedAt: '2026-12-20',
+    },
+    '4821 MKL': {
+      matricula: '4821 MKL',
+      ubicacion: 'Campa',
+      llave: '#05',
+      updatedAt: '2026-12-20',
+    },
+  };
+
+  const next = upsertUbicacionByPlate(existing, '6612-hvb', {
+    matricula: '6612-hvb',
+    ubicacion: 'Preparación',
+    llave: '#04',
+    telefonoCliente: '+34 600 111 222',
+    updatedAt: '2026-12-23',
+  });
+
+  assert.deepEqual(Object.keys(next).sort(), ['4821 MKL', '6612 HVB']);
+  assert.equal(next['6612 HVB'].ubicacion, 'Preparación');
+  assert.equal(next['6612 HVB'].telefonoCliente, '+34 600 111 222');
+  assert.equal(next['4821 MKL'].ubicacion, 'Campa');
 });
