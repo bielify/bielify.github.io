@@ -210,8 +210,6 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         }
       />
 
-      <InlineTipView tipId="trabajos.a4_sheet" />
-
       {/* Date-Grouped Work Orders List */}
       {filtered.length === 0 ? (
         <section className="tarjeta overflow-hidden">
@@ -243,13 +241,16 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
           </div>
         </section>
       ) : (
-        <div className="space-y-6">
-          {groupedByDay.map(({ dia, items: hojasDia }) => {
-            const totalPanelsDay = hojasDia.reduce((s, h) => s + sumPanels(h.piezas), 0);
-            return (
-              <section key={`dia_hojas_${dia}`} className="space-y-3">
-                <div className="px-1 flex items-baseline gap-2 flex-wrap">
-                  <h2 className="text-[14px] font-semibold text-[var(--ink)]">
+        <section className="tarjeta overflow-hidden">
+          <div className="divide-y divide-[var(--line-soft)]">
+            {groupedByDay.flatMap(({ dia, items: hojasDia }) => {
+              const totalPanelsDay = hojasDia.reduce((s, h) => s + sumPanels(h.piezas), 0);
+              return [
+                <div
+                  key={`dia_hojas_${dia}`}
+                  className="px-5 py-2.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap"
+                >
+                  <h2 className="text-[13px] font-semibold text-[var(--ink)]">
                     {etiquetaDia(dia, lang)}
                   </h2>
                   <span className="text-[12px] text-[var(--muted)] font-data tabular">
@@ -258,26 +259,24 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     {formatPanelCount(totalPanelsDay, lang)}{' '}
                     {panelUnitLabel(totalPanelsDay, lang)}
                   </span>
-                </div>
-
-                <div className="space-y-3">
-                  {hojasDia.map((h) => {
-                    const totalPiezas = sumPanels(h.piezas);
-                    const totalPulidos = countCountedPolishes(h.piezas);
-                    const roleEntries = getHojaRoleEntries(h);
-                    const hojaDept = getHojaDepartment(h);
-                    return (
-                      <article key={h.id} className="tarjeta group overflow-hidden">
-                        <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                          <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 min-w-0 flex-1">
-                            <span className="sm:w-[144px] shrink-0">
-                              <Matricula valor={h.matricula} tamano="lg" />
-                            </span>
-                            <div className="min-w-0 w-full sm:w-auto sm:flex-1">
-                              <div className="flex items-center gap-x-2.5 gap-y-1 flex-wrap">
-                                <span className="text-[15px] font-semibold text-[var(--ink)]">
-                                  {h.marca}
-                                </span>
+                </div>,
+                ...hojasDia.map((h) => {
+                  const totalPiezas = sumPanels(h.piezas);
+                  const totalPulidos = countCountedPolishes(h.piezas);
+                  const roleEntries = getHojaRoleEntries(h);
+                  const hojaDept = getHojaDepartment(h);
+                  return (
+                    <article key={h.id} className="group">
+                      <div className="px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 min-w-0 flex-1">
+                          <span className="sm:w-[144px] shrink-0">
+                            <Matricula valor={h.matricula} tamano="lg" />
+                          </span>
+                          <div className="min-w-0 w-full sm:w-auto sm:flex-1">
+                            <div className="flex items-center gap-x-2.5 gap-y-1 flex-wrap">
+                              <span className="text-[15px] font-semibold text-[var(--ink)]">
+                                {h.marca}
+                              </span>
                                 {showDeptSeparation && (
                                   <span className="status-led-pill">
                                     <span
@@ -447,15 +446,16 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                     )}
                   </div>
                 )}
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-        </div>
+                    </article>
+                  );
+                }),
+              ];
+            })}
+          </div>
+        </section>
       )}
+
+      <InlineTipView tipId="trabajos.a4_sheet" />
 
       {/* Hoja de trabajo: vista, documento A4, impresión y PDF */}
       {previewHoja && (

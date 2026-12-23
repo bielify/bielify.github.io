@@ -17,6 +17,10 @@ interface Props {
   lang: Lang;
   selectedYear: string;
   selectedMonth: string;
+  selectedWorker?: string;
+  onSelectWorker?: (worker: string) => void;
+  selectedMonthYm?: string;
+  onSelectMonthYm?: (ym: string) => void;
 }
 
 type Mes = { clave: string; anio: number; mes: number }; // mes 0-11
@@ -33,12 +37,38 @@ interface TechMonthStats {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selectedMonth }) => {
+export const PiezasPorMes: React.FC<Props> = ({
+  hojas,
+  lang,
+  selectedYear,
+  selectedMonth,
+  selectedWorker,
+  onSelectWorker,
+  selectedMonthYm,
+  onSelectMonthYm,
+}) => {
   const nombres = lang === 'en' ? MESES_EN : MESES_ES;
-  const [tecnico, setTecnico] = useState<string>(''); // '' = todo el taller
+  const [tecnicoLocal, setTecnicoLocal] = useState<string>(''); // '' = todo el taller
   const [vista, setVista] = useState<VistaTipo>('todas');
-  const [elegido, setElegido] = useState<string | null>(null); // mes a comparar
+  const [elegidoLocal, setElegidoLocal] = useState<string | null>(null); // mes a comparar
   const [encima, setEncima] = useState<number | null>(null);
+
+  const tecnico = selectedWorker !== undefined ? selectedWorker : tecnicoLocal;
+  const elegido =
+    selectedMonthYm !== undefined ? (selectedMonthYm || null) : elegidoLocal;
+
+  const seleccionarTecnico = (next: string) => {
+    setTecnicoLocal(next);
+    onSelectWorker?.(next);
+    setVista('todas');
+  };
+
+  const seleccionarMes = (clave: string) => {
+    setElegidoLocal(clave);
+    if (onSelectMonthYm) {
+      onSelectMonthYm(selectedMonthYm === clave ? '' : clave);
+    }
+  };
 
   // Ventana de 12 meses: acaba en el mes filtrado, en diciembre del año
   // filtrado (o el mes actual en Europe/Madrid si es este año) o, sin filtro, en el mes actual.
@@ -202,10 +232,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
               <button
                 key={n || '__todos'}
                 type="button"
-                onClick={() => {
-                  setTecnico(n);
-                  setVista('todas');
-                }}
+                onClick={() => seleccionarTecnico(n)}
                 aria-pressed={tecnico === n}
                 className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
                   tecnico === n
@@ -349,7 +376,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                   <button
                     key={m.clave}
                     type="button"
-                    onClick={() => setElegido(m.clave)}
+                    onClick={() => seleccionarMes(m.clave)}
                     onMouseEnter={() => setEncima(i)}
                     onMouseLeave={() => setEncima(null)}
                     onFocus={() => setEncima(i)}

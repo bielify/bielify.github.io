@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 import { ContainerHoverInfo, InlineTipView } from '../tipkit';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
@@ -26,11 +26,12 @@ import {
   formatPct,
   pluralize,
 } from '../utils/format';
-import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, PlanId, RolTecnico } from '../types/bielify';
+import { DensityMode, HojaTrabajo, Inspeccion, Lang, Pedido, PlanId } from '../types/bielify';
 import { ConfigNomina } from '../data/payroll';
 import { attributeHojaWork, roleLabel } from '../utils/workOrderRoles';
 import { plateKey, plateMatchesQuery } from '../utils/companion';
-import { daysBetweenIso } from '../utils/madridDate';
+import { daysBetweenIso, getMadridNowParts } from '../utils/madridDate';
+import { buildWorkerMonthlyStats } from '../utils/workerMonthlyStats';
 import { Matricula } from './Matricula';
 import { PiezasPorMes } from './PiezasPorMes';
 import { SupplierSavingsCard } from './SupplierSavingsCard';
@@ -221,6 +222,73 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
   const [partSort, setPartSort] = useState<PartSort>('spend');
   const [expandedSupplier, setExpandedSupplier] = useState<string | null>(null);
   const [expandedWorker, setExpandedWorker] = useState<string | null>(null);
+  const [selectedWorkerFilter, setSelectedWorkerFilter] = useState<string>('');
+  const [selectedWorkerMonthYm, setSelectedWorkerMonthYm] = useState<string>('');
+  const [expandedWorkerMonth, setExpandedWorkerMonth] = useState<string | null>(null);
+
+  const suppliersSectionRef = useRef<HTMLElement | null>(null);
+  const partsSectionRef = useRef<HTMLElement | null>(null);
+  const workersSectionRef = useRef<HTMLElement | null>(null);
+
+  const scrollSectionIntoView = (ref: React.RefObject<HTMLElement | null>) => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const el = ref.current;
+        if (!el) return;
+        const prefersReduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      });
+    });
+  };
+
+  const scrollExpandedRowIntoView = (rowEl: HTMLTableRowElement | null) => {
+    if (!rowEl) return;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const detailRow = rowEl.nextElementSibling as HTMLElement | null;
+        if (!detailRow) return;
+        const rect = detailRow.getBoundingClientRect();
+        if (rect.bottom > window.innerHeight - 16) {
+          const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          detailRow.scrollIntoView({
+            behavior: prefersReduced ? 'auto' : 'smooth',
+            block: 'nearest',
+          });
+        }
+      });
+    });
+  };
+
+  const toggleSuppliersOpen = () => {
+    setSuppliersOpen((prev) => {
+      const next = !prev;
+      if (next) scrollSectionIntoView(suppliersSectionRef);
+      return next;
+    });
+  };
+
+  const togglePartsOpen = (forceOpen?: boolean) => {
+    setPartsOpen((prev) => {
+      const next = forceOpen !== undefined ? forceOpen : !prev;
+      if (next && !prev) scrollSectionIntoView(partsSectionRef);
+      return next;
+    });
+  };
+
+  const toggleWorkersOpen = () => {
+    setWorkersOpen((prev) => {
+      const next = !prev;
+      if (next) scrollSectionIntoView(workersSectionRef);
+      return next;
+    });
+  };
 
   const q = searchQuery.trim().toLowerCase();
 
@@ -505,96 +573,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       });
 
     // 4) Bodywork by Workers (piezas pintadas y preparadas contadas aparte)
-    const workerMap = new Map<
-      string,
-      {
-        nombre: string;
-        roles: RolTecnico[];
-        sheets: HojaTrabajo[];
-        sheetPanels: Map<string, number>;
-        sheetRoles: Map<string, { role: RolTecnico | 'general'; panels: number; polish: number }[]>;
-        abiertas: number;
-        terminadas: number;
-        paneles: number;
-        reparar: number;
-        sustituir: number;
-        preparar: number;
-        pintar: number;
-        difuminar: number;
-        pulir: number;
-      }
-    >();
-    scopedHojas.forEach((h) => {
-      for (const attr of attributeHojaWork(h)) {
-        const curr = workerMap.get(attr.name) || {
-          nombre: attr.name,
-          roles: [],
-          sheets: [],
-          sheetPanels: new Map<string, number>(),
-          sheetRoles: new Map<
-            string,
-            { role: RolTecnico | 'general'; panels: number; polish: number }[]
-          >(),
-          abiertas: 0,
-          terminadas: 0,
-          paneles: 0,
-          reparar: 0,
-          sustituir: 0,
-          preparar: 0,
-          pintar: 0,
-          difuminar: 0,
-          pulir: 0,
-        };
-        if (attr.role !== 'general' && !curr.roles.includes(attr.role)) {
-          curr.roles.push(attr.role);
-        }
-        if (!curr.sheetPanels.has(h.id)) {
-          curr.sheetPanels.set(h.id, attr.panels);
-          curr.sheets.push(h);
-          if (h.estado === 'abierta') curr.abiertas += 1;
-          else curr.terminadas += 1;
-          curr.paneles = Math.round((curr.paneles + attr.panels) * 100) / 100;
-        } else {
-          const prevMax = curr.sheetPanels.get(h.id)!;
-          if (attr.panels > prevMax) {
-            curr.sheetPanels.set(h.id, attr.panels);
-            curr.paneles = Math.round((curr.paneles + (attr.panels - prevMax)) * 100) / 100;
-          }
-        }
-        const roleList = curr.sheetRoles.get(h.id) || [];
-        roleList.push({
-          role: attr.role,
-          panels: attr.panels,
-          polish: attr.actions.pulir,
-        });
-        curr.sheetRoles.set(h.id, roleList);
-
-        curr.reparar = Math.round((curr.reparar + attr.actions.reparar) * 100) / 100;
-        curr.sustituir = Math.round((curr.sustituir + attr.actions.sustituir) * 100) / 100;
-        curr.preparar =
-          Math.round((curr.preparar + attr.prepOps + attr.prepBlendOps * 0.5) * 100) / 100;
-        curr.pintar = Math.round((curr.pintar + attr.actions.pintar) * 100) / 100;
-        curr.difuminar = Math.round((curr.difuminar + attr.actions.difuminar) * 100) / 100;
-        curr.pulir = Math.round((curr.pulir + attr.actions.pulir) * 100) / 100;
-        workerMap.set(attr.name, curr);
-      }
-    });
-    const workers = [...workerMap.values()]
-      .map((w) => ({
-        ...w,
-        totalSheets: w.abiertas + w.terminadas,
-        avgPanelsPerSheet: w.sheets.length ? w.paneles / w.sheets.length : 0,
-      }))
-      .filter(
-        (w) =>
-          !q ||
-          w.nombre.toLowerCase().includes(q) ||
-          w.sheets.some(
-            (s) =>
-              s.matricula.toLowerCase().includes(q) || s.marca.toLowerCase().includes(q)
-          )
-      )
-      .sort((a, b) => b.paneles - a.paneles);
+    const workerStatsAll = buildWorkerMonthlyStats(scopedHojas, { searchQuery: q });
+    const workerStatsFiltered = selectedWorkerMonthYm
+      ? buildWorkerMonthlyStats(scopedHojas, {
+          monthYm: selectedWorkerMonthYm,
+          searchQuery: q,
+        })
+      : workerStatsAll;
 
     // Unique vehicle panels across work orders in the selected period (never triple-counted across roles)
     const totalBodyPanels =
@@ -625,16 +610,62 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       monthlySpend,
       suppliers,
       parts,
-      workers,
+      workers: workerStatsFiltered.workers,
+      allWorkers: workerStatsAll.workers,
+      workerSheetCountByMonth: workerStatsAll.sheetCountByMonth,
+      workerMonthsWithData: workerStatsAll.monthsWithData,
       totalBodyPanels,
       openHojasCount,
       finishedHojasCount,
     };
-  }, [scopedPedidos, scopedHojas, inspecciones, partSort, q]);
+  }, [scopedPedidos, scopedHojas, inspecciones, partSort, q, selectedWorkerMonthYm]);
+
+  // All selectable months for worker statistics (last 12 months + any month with sheets, newest first)
+  const workerMonthOptions = useMemo(() => {
+    const set = new Set<string>(metrics.workerMonthsWithData);
+    const now = getMadridNowParts();
+    let endYear = now.year;
+    let endMonth = now.month - 1;
+    if (selectedYear) {
+      endYear = Number(selectedYear);
+      if (selectedMonth) endMonth = Number(selectedMonth) - 1;
+      else if (endYear !== now.year) endMonth = 11;
+    }
+    if (selectedMonth && selectedYear) {
+      set.add(`${selectedYear}-${selectedMonth}`);
+    } else {
+      for (let i = 0; i < 12; i++) {
+        const d = new Date(Date.UTC(endYear, endMonth - i, 1));
+        const ym = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+        if (!selectedYear || ym.startsWith(`${selectedYear}-`)) {
+          set.add(ym);
+        }
+      }
+    }
+    return [...set].sort((a, b) => b.localeCompare(a));
+  }, [metrics.workerMonthsWithData, selectedYear, selectedMonth]);
+
+  const activeWorkerRow = useMemo(
+    () =>
+      selectedWorkerFilter
+        ? metrics.allWorkers.find((w) => w.nombre === selectedWorkerFilter) || null
+        : null,
+    [metrics.allWorkers, selectedWorkerFilter]
+  );
+
+  const activeWorkerMonths = useMemo(() => {
+    if (!activeWorkerRow) return [];
+    if (!selectedWorkerMonthYm) return activeWorkerRow.months;
+    return activeWorkerRow.months.filter((m) => m.ym === selectedWorkerMonthYm);
+  }, [activeWorkerRow, selectedWorkerMonthYm]);
 
   const maxMonthVat = Math.max(1, ...metrics.monthlySpend.map((m) => m.vat));
   const maxSupplierVat = Math.max(1, ...metrics.suppliers.map((s) => s.totalVat));
   const maxWorkerPanels = Math.max(1, ...metrics.workers.map((w) => w.paneles));
+  const maxActiveWorkerMonthPanels = Math.max(
+    1,
+    ...activeWorkerMonths.map((m) => m.paneles)
+  );
 
   const rowPy = density === 'compact' ? 'py-2.5' : 'py-3.5';
   const hasPeriodFilter = Boolean(selectedYear || selectedMonth);
@@ -657,6 +688,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           onChange={(e) => {
             setSelectedYear(e.target.value);
             setSelectedMonth('');
+            setSelectedWorkerMonthYm('');
+            setExpandedWorkerMonth(null);
           }}
           className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
         >
@@ -671,7 +704,11 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         <select
           aria-label={lang === 'en' ? 'Filter by month' : 'Filtrar por mes'}
           value={selectedMonth}
-          onChange={(e) => setSelectedMonth(e.target.value)}
+          onChange={(e) => {
+            setSelectedMonth(e.target.value);
+            setSelectedWorkerMonthYm('');
+            setExpandedWorkerMonth(null);
+          }}
           className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
         >
           <option value="">{lang === 'en' ? 'All months' : 'Todos los meses'}</option>
@@ -688,6 +725,8 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             onClick={() => {
               setSelectedYear('');
               setSelectedMonth('');
+              setSelectedWorkerMonthYm('');
+              setExpandedWorkerMonth(null);
             }}
             className="inline-flex items-center gap-1 h-9 px-3 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--accent-ink)]"
           >
@@ -979,10 +1018,10 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       />
 
       {/* SECTION 3: Detailed Statistics for Each Supplier (Collapsible) */}
-      <section className="tarjeta group overflow-hidden">
+      <section ref={suppliersSectionRef} className="tarjeta group overflow-hidden scroll-mt-20">
         <button
           type="button"
-          onClick={() => setSuppliersOpen((v) => !v)}
+          onClick={toggleSuppliersOpen}
           aria-expanded={suppliersOpen}
           className={`w-full px-5 py-4 ${
             suppliersOpen ? 'border-b border-[var(--line)]' : ''
@@ -1048,9 +1087,11 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                   return (
                     <React.Fragment key={sup.nombre}>
                       <tr
-                        onClick={() =>
-                          setExpandedSupplier(isOpen ? null : sup.nombre)
-                        }
+                        onClick={(e) => {
+                          const nextOpen = !isOpen;
+                          setExpandedSupplier(nextOpen ? sup.nombre : null);
+                          if (nextOpen) scrollExpandedRowIntoView(e.currentTarget);
+                        }}
                         className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
                       >
                         <td className={`${rowPy} pl-5 pr-3 align-middle`}>
@@ -1193,7 +1234,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       </section>
 
       {/* SECTION 4: Statistics for Each Car Part (Collapsible) */}
-      <section className="tarjeta group overflow-hidden">
+      <section ref={partsSectionRef} className="tarjeta group overflow-hidden scroll-mt-20">
         <div
           className={`px-5 py-4 ${
             partsOpen ? 'border-b border-[var(--line)]' : ''
@@ -1201,7 +1242,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         >
           <button
             type="button"
-            onClick={() => setPartsOpen((v) => !v)}
+            onClick={() => togglePartsOpen()}
             aria-expanded={partsOpen}
             className="flex items-center gap-3 text-left min-w-0 flex-1 cursor-pointer"
           >
@@ -1251,7 +1292,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             ) : (
               <button
                 type="button"
-                onClick={() => setPartsOpen(true)}
+                onClick={() => togglePartsOpen(true)}
                 className="font-data text-[12px] text-[var(--muted)] hover:text-[var(--ink)] tabular"
               >
                 {formatCount(metrics.parts.length, 'pieza', lang)}
@@ -1355,10 +1396,10 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       </section>
 
       {/* SECTION 5: Bodywork by Workers (Collapsible) */}
-      <section className="tarjeta group overflow-hidden">
+      <section ref={workersSectionRef} className="tarjeta group overflow-hidden scroll-mt-20">
         <button
           type="button"
-          onClick={() => setWorkersOpen((v) => !v)}
+          onClick={toggleWorkersOpen}
           aria-expanded={workersOpen}
           className={`w-full px-5 py-4 ${
             workersOpen ? 'border-b border-[var(--line)]' : ''
@@ -1378,13 +1419,13 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               </h2>
               <p className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
-                  ? 'Panels credited to each technician by role (mirrors & blend = 0.5; polishing separate). The workshop total above counts each vehicle panel once.'
-                  : 'Piezas atribuidas a cada técnico según su rol (retrovisores y difuminar = 0,5; pulido aparte). El total del taller de arriba cuenta cada pieza del coche una sola vez.'}
+                  ? 'Panels credited to each technician by role and by month (mirrors & blend = 0.5; polishing separate). The workshop total above counts each vehicle panel once.'
+                  : 'Piezas atribuidas a cada técnico por rol y por mes (retrovisores y difuminar = 0,5; pulido aparte). El total del taller de arriba cuenta cada pieza del coche una sola vez.'}
               </p>
             </div>
           </div>
           <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-            {formatCount(metrics.workers.length, 'tecnico', lang)}
+            {formatCount(metrics.allWorkers.length, 'tecnico', lang)}
           </span>
         </button>
 
@@ -1395,227 +1436,621 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               lang={lang}
               selectedYear={selectedYear}
               selectedMonth={selectedMonth}
+              selectedWorker={selectedWorkerFilter}
+              onSelectWorker={(next) => {
+                setSelectedWorkerFilter(next);
+                setExpandedWorkerMonth(null);
+              }}
+              selectedMonthYm={selectedWorkerMonthYm}
+              onSelectMonthYm={(ym) => {
+                setSelectedWorkerMonthYm(ym);
+                setExpandedWorkerMonth(null);
+              }}
             />
 
-            {metrics.workers.length === 0 ? (
-          <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
-            {lang === 'en'
-              ? 'No work orders in this period.'
-              : 'Sin hojas de trabajo en este periodo.'}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
-                  <th className="py-2.5 pl-5 pr-3 font-medium">
-                    {lang === 'en' ? 'Worker' : 'Trabajador'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Open / Done' : 'Abiertas / Term.'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Repair' : 'Reparar'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Replace' : 'Sustituir'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Prep' : 'Preparar'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Paint' : 'Pintar'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Blend' : 'Difuminar'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Polish' : 'Pulir'}
-                  </th>
-                  <th className="py-2.5 pl-3 pr-5 font-medium text-right">
-                    {lang === 'en' ? 'Worker panels' : 'Piezas del técnico'}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--line-soft)]">
-                {metrics.workers.map((w) => {
-                  const pct = Math.round((w.paneles / maxWorkerPanels) * 100);
-                  const isOpen = expandedWorker === w.nombre;
-                  const paintedTotal = Math.round((w.pintar + w.difuminar * 0.5) * 2) / 2;
-                  const hasBothPaintAndPrep = w.preparar > 0 && paintedTotal > 0;
-                  return (
-                    <React.Fragment key={w.nombre}>
-                      <tr
-                        onClick={() => setExpandedWorker(isOpen ? null : w.nombre)}
-                        className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
-                      >
-                        <td className={`${rowPy} pl-5 pr-3 align-middle`}>
-                          <div className="flex items-start gap-2.5">
-                            <span className="mt-0.5 text-[var(--muted)] shrink-0">
-                              {isOpen ? (
-                                <ChevronDown className="w-4 h-4" />
-                              ) : (
-                                <ChevronRight className="w-4 h-4" />
-                              )}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[14px] font-semibold text-[var(--ink)]">
-                                  {w.nombre}
-                                </span>
-                                {w.roles.map((role) => (
-                                  <span
-                                    key={role}
-                                    className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)]"
-                                  >
-                                    {roleLabel(role, lang)}
-                                  </span>
-                                ))}
-                              </div>
-                              <div className="mt-1.5 h-1.5 w-full max-w-[180px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-[var(--accent)]"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
-                              <div className="mt-1 text-[12px] text-[var(--muted)]">
-                                {formatNumber(w.avgPanelsPerSheet, lang, {
-                                  minimumFractionDigits: 1,
-                                  maximumFractionDigits: 1,
-                                })}{' '}
-                                {lang === 'en' ? 'panels / sheet avg' : 'piezas/hoja de media'}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
-                        <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] tabular whitespace-nowrap`}
-                        >
-                          <span className="font-semibold text-[var(--ink)]">{w.abiertas}</span>
-                          <span className="text-[var(--faint)]"> / </span>
-                          <span className="text-[var(--st-ok)] font-medium">{w.terminadas}</span>
-                        </td>
-                        <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
-                        >
-                          {formatPanelCount(w.reparar, lang)}
-                        </td>
-                        <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
-                        >
-                          {formatPanelCount(w.sustituir, lang)}
-                        </td>
-                        <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
-                        >
-                          {formatPanelCount(w.preparar, lang)}
-                        </td>
-                        <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
-                        >
-                          {formatPanelCount(w.pintar, lang)}
-                        </td>
-                        <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
-                        >
-                          {formatPanelCount(w.difuminar, lang)}
-                        </td>
-                        <td
-                          className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
-                        >
-                          {formatPanelCount(w.pulir, lang)}
-                        </td>
-                        <td
-                          className={`${rowPy} pl-3 pr-5 text-right align-middle font-data tabular`}
-                        >
-                          <div className="text-[14px] font-semibold text-[var(--ink)]">
-                            {formatPanelCount(w.paneles, lang)}
-                          </div>
-                          {hasBothPaintAndPrep && (
-                            <div className="text-[12px] font-normal text-[var(--muted)] whitespace-nowrap">
-                              {formatPanelCount(paintedTotal, lang)}{' '}
-                              {lang === 'en' ? 'paint' : 'pint'} ·{' '}
-                              {formatPanelCount(w.preparar, lang)}{' '}
-                              {lang === 'en' ? 'prep' : 'prep'}
-                            </div>
-                          )}
-                        </td>
-                      </tr>
+            {/* Per-worker & per-month filter bar */}
+            {metrics.allWorkers.length > 0 && (
+              <div
+                data-worker-monthly-controls
+                className="px-5 py-3 border-b border-[var(--line-soft)] bg-[var(--surface-subtle)]/50 flex flex-wrap items-center justify-between gap-2.5"
+              >
+                <div className="text-[12px] font-semibold text-[var(--ink-secondary)]">
+                  {selectedWorkerFilter
+                    ? lang === 'en'
+                      ? `Monthly statistics · ${selectedWorkerFilter}`
+                      : `Estadísticas por mes · ${selectedWorkerFilter}`
+                    : selectedWorkerMonthYm
+                    ? lang === 'en'
+                      ? `All workers · ${formatYm(selectedWorkerMonthYm, lang)}`
+                      : `Todos los trabajadores · ${formatYm(selectedWorkerMonthYm, lang)}`
+                    : lang === 'en'
+                    ? 'Statistics by worker & month'
+                    : 'Estadísticas por trabajador y mes'}
+                </div>
 
-                      {isOpen && (
-                        <tr>
-                          <td
-                            colSpan={9}
-                            className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-3"
-                          >
-                            <div className="divide-y divide-[var(--line-soft)]">
-                              {w.sheets.map((s) => {
-                                const rolesInSheet = w.sheetRoles.get(s.id) || [];
-                                return (
-                                  <div
-                                    key={s.id}
-                                    className="py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
-                                  >
-                                    <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                                      <Matricula valor={s.matricula} tamano="sm" />
-                                      <span className="text-[var(--ink)] font-medium">
-                                        {s.marca}
-                                      </span>
-                                      {rolesInSheet.map((entry, idx) => (
-                                        <span
-                                          key={`${s.id}_${entry.role}_${idx}`}
-                                          className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] font-data tabular"
-                                        >
-                                          {entry.role === 'general'
-                                            ? `${formatPanelCount(entry.panels, lang)} ${pluralize(
-                                                entry.panels,
-                                                'piezaCarroceria',
-                                                lang
-                                              )}`
-                                            : entry.role === 'pulidor'
-                                            ? `${roleLabel('pulidor', lang)} · ${formatPanelCount(entry.polish, lang)}`
-                                            : `${roleLabel(entry.role, lang)} · ${formatPanelCount(entry.panels, lang)}`}
-                                        </span>
-                                      ))}
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label={lang === 'en' ? 'Filter by worker' : 'Filtrar por trabajador'}
+                    value={selectedWorkerFilter}
+                    onChange={(e) => {
+                      setSelectedWorkerFilter(e.target.value);
+                      setExpandedWorkerMonth(null);
+                    }}
+                    className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                  >
+                    <option value="">
+                      {lang === 'en' ? 'All workers' : 'Todos los trabajadores'}
+                    </option>
+                    {metrics.allWorkers.map((w) => (
+                      <option key={w.nombre} value={w.nombre}>
+                        {w.nombre}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label={lang === 'en' ? 'Filter worker stats by month' : 'Filtrar estadísticas por mes'}
+                    value={selectedWorkerMonthYm}
+                    onChange={(e) => {
+                      setSelectedWorkerMonthYm(e.target.value);
+                      setExpandedWorkerMonth(null);
+                    }}
+                    className="h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                  >
+                    <option value="">
+                      {lang === 'en' ? 'All months' : 'Todos los meses'}
+                    </option>
+                    {workerMonthOptions.map((ym) => {
+                      const count = metrics.workerSheetCountByMonth.get(ym) || 0;
+                      return (
+                        <option key={ym} value={ym}>
+                          {formatYm(ym, lang)}
+                          {count > 0 ? ` (${formatCount(count, 'hoja', lang)})` : ''}
+                        </option>
+                      );
+                    })}
+                  </select>
+
+                  {(selectedWorkerFilter || selectedWorkerMonthYm) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedWorkerFilter('');
+                        setSelectedWorkerMonthYm('');
+                        setExpandedWorkerMonth(null);
+                      }}
+                      className="inline-flex items-center gap-1 h-9 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--accent-ink)] cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>{lang === 'en' ? 'All' : 'Ver todo'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Single-worker separate monthly statistics view */}
+            {activeWorkerRow ? (
+              activeWorkerMonths.length === 0 ? (
+                <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
+                  {selectedWorkerMonthYm
+                    ? lang === 'en'
+                      ? `${activeWorkerRow.nombre} has no recorded work orders in ${formatYm(selectedWorkerMonthYm, lang)}.`
+                      : `${activeWorkerRow.nombre} no tiene hojas registradas en ${formatYm(selectedWorkerMonthYm, lang)}.`
+                    : lang === 'en'
+                    ? 'No work orders in this period.'
+                    : 'Sin hojas de trabajo en este periodo.'}
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
+                        <th className="py-2.5 pl-5 pr-3 font-medium">
+                          {lang === 'en' ? 'Month' : 'Mes'}
+                        </th>
+                        <th className="py-2.5 px-3 font-medium text-right">
+                          {lang === 'en' ? 'Open / Done' : 'Abiertas / Term.'}
+                        </th>
+                        <th className="py-2.5 px-3 font-medium text-right">
+                          {lang === 'en' ? 'Repair' : 'Reparar'}
+                        </th>
+                        <th className="py-2.5 px-3 font-medium text-right">
+                          {lang === 'en' ? 'Replace' : 'Sustituir'}
+                        </th>
+                        <th className="py-2.5 px-3 font-medium text-right">
+                          {lang === 'en' ? 'Prep' : 'Preparar'}
+                        </th>
+                        <th className="py-2.5 px-3 font-medium text-right">
+                          {lang === 'en' ? 'Paint' : 'Pintar'}
+                        </th>
+                        <th className="py-2.5 px-3 font-medium text-right">
+                          {lang === 'en' ? 'Blend' : 'Difuminar'}
+                        </th>
+                        <th className="py-2.5 px-3 font-medium text-right">
+                          {lang === 'en' ? 'Polish' : 'Pulir'}
+                        </th>
+                        <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                          {lang === 'en' ? 'Worker panels' : 'Piezas del técnico'}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--line-soft)]">
+                      {activeWorkerMonths.map((mRow) => {
+                        const pct = Math.round(
+                          (mRow.paneles / maxActiveWorkerMonthPanels) * 100
+                        );
+                        const rowKey = `${activeWorkerRow.nombre}::${mRow.ym}`;
+                        const isMonthOpen =
+                          Boolean(selectedWorkerMonthYm) || expandedWorkerMonth === rowKey;
+                        const paintedTotal =
+                          Math.round((mRow.pintar + mRow.difuminar * 0.5) * 2) / 2;
+                        const hasBothPaintAndPrep = mRow.preparar > 0 && paintedTotal > 0;
+                        return (
+                          <React.Fragment key={rowKey}>
+                            <tr
+                              onClick={(e) => {
+                                const nextOpen = !isMonthOpen;
+                                setExpandedWorkerMonth(nextOpen ? rowKey : null);
+                                if (nextOpen) scrollExpandedRowIntoView(e.currentTarget);
+                              }}
+                              className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+                            >
+                              <td className={`${rowPy} pl-5 pr-3 align-middle`}>
+                                <div className="flex items-start gap-2.5">
+                                  <span className="mt-0.5 text-[var(--muted)] shrink-0">
+                                    {isMonthOpen ? (
+                                      <ChevronDown className="w-4 h-4" />
+                                    ) : (
+                                      <ChevronRight className="w-4 h-4" />
+                                    )}
+                                  </span>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="text-[14px] font-semibold text-[var(--ink)]">
+                                      {formatYm(mRow.ym, lang)}
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                      <span className="status-led-pill !text-[12px]">
-                                        <span
-                                          className={`status-led-dot ${
-                                            s.estado === 'terminada'
-                                              ? 'bg-[var(--sig-ok)]'
-                                              : 'bg-[var(--sig-act)]'
-                                          }`}
-                                          aria-hidden="true"
-                                        />
-                                        <span>
-                                          {s.estado === 'terminada'
-                                            ? lang === 'en'
-                                              ? 'Completed'
-                                              : 'Terminada'
-                                            : lang === 'en'
-                                            ? 'Open'
-                                            : 'Abierta'}
-                                        </span>
-                                      </span>
-                                      <span className="font-data text-[var(--muted)]">
-                                        {formatShortDate(s.fechaEntrega, lang)}
-                                      </span>
+                                    <div className="mt-1.5 h-1.5 w-full max-w-[180px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                                      <div
+                                        className="h-full rounded-full bg-[var(--accent)]"
+                                        style={{ width: `${pct}%` }}
+                                      />
+                                    </div>
+                                    <div className="mt-1 text-[12px] text-[var(--muted)]">
+                                      {formatCount(mRow.totalSheets, 'hoja', lang)}
                                     </div>
                                   </div>
-                                );
-                              })}
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
+                                </div>
+                              </td>
+                              <td
+                                className={`${rowPy} px-3 text-right align-middle font-data text-[13px] tabular whitespace-nowrap`}
+                              >
+                                <span className="font-semibold text-[var(--ink)]">
+                                  {mRow.abiertas}
+                                </span>
+                                <span className="text-[var(--faint)]"> / </span>
+                                <span className="text-[var(--st-ok)] font-medium">
+                                  {mRow.terminadas}
+                                </span>
+                              </td>
+                              <td
+                                className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                              >
+                                {formatPanelCount(mRow.reparar, lang)}
+                              </td>
+                              <td
+                                className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                              >
+                                {formatPanelCount(mRow.sustituir, lang)}
+                              </td>
+                              <td
+                                className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                              >
+                                {formatPanelCount(mRow.preparar, lang)}
+                              </td>
+                              <td
+                                className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                              >
+                                {formatPanelCount(mRow.pintar, lang)}
+                              </td>
+                              <td
+                                className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                              >
+                                {formatPanelCount(mRow.difuminar, lang)}
+                              </td>
+                              <td
+                                className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                              >
+                                {formatPanelCount(mRow.pulir, lang)}
+                              </td>
+                              <td
+                                className={`${rowPy} pl-3 pr-5 text-right align-middle font-data tabular`}
+                              >
+                                <div className="text-[14px] font-semibold text-[var(--ink)]">
+                                  {formatPanelCount(mRow.paneles, lang)}
+                                </div>
+                                {hasBothPaintAndPrep && (
+                                  <div className="text-[12px] font-normal text-[var(--muted)] whitespace-nowrap">
+                                    {formatPanelCount(paintedTotal, lang)}{' '}
+                                    {lang === 'en' ? 'paint' : 'pint'} ·{' '}
+                                    {formatPanelCount(mRow.preparar, lang)}{' '}
+                                    {lang === 'en' ? 'prep' : 'prep'}
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
+
+                            {isMonthOpen && (
+                              <tr>
+                                <td
+                                  colSpan={9}
+                                  className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-3"
+                                >
+                                  <div className="divide-y divide-[var(--line-soft)]">
+                                    {mRow.sheets.map((s) => {
+                                      const rolesInSheet = mRow.sheetRoles.get(s.id) || [];
+                                      return (
+                                        <div
+                                          key={s.id}
+                                          className="py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
+                                        >
+                                          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                                            <Matricula valor={s.matricula} tamano="sm" />
+                                            <span className="text-[var(--ink)] font-medium">
+                                              {s.marca}
+                                            </span>
+                                            {rolesInSheet.map((entry, idx) => (
+                                              <span
+                                                key={`${s.id}_${entry.role}_${idx}`}
+                                                className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] font-data tabular"
+                                              >
+                                                {entry.role === 'general'
+                                                  ? `${formatPanelCount(entry.panels, lang)} ${pluralize(
+                                                      entry.panels,
+                                                      'piezaCarroceria',
+                                                      lang
+                                                    )}`
+                                                  : entry.role === 'pulidor'
+                                                  ? `${roleLabel('pulidor', lang)} · ${formatPanelCount(entry.polish, lang)}`
+                                                  : `${roleLabel(entry.role, lang)} · ${formatPanelCount(entry.panels, lang)}`}
+                                              </span>
+                                            ))}
+                                          </div>
+                                          <div className="flex items-center gap-3">
+                                            <span className="status-led-pill !text-[12px]">
+                                              <span
+                                                className={`status-led-dot ${
+                                                  s.estado === 'terminada'
+                                                    ? 'bg-[var(--sig-ok)]'
+                                                    : 'bg-[var(--sig-act)]'
+                                                }`}
+                                                aria-hidden="true"
+                                              />
+                                              <span>
+                                                {s.estado === 'terminada'
+                                                  ? lang === 'en'
+                                                    ? 'Completed'
+                                                    : 'Terminada'
+                                                  : lang === 'en'
+                                                  ? 'Open'
+                                                  : 'Abierta'}
+                                              </span>
+                                            </span>
+                                            <span className="font-data text-[var(--muted)]">
+                                              {formatShortDate(s.fechaRecepcion, lang)}
+                                            </span>
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                          </React.Fragment>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )
+            ) : metrics.workers.length === 0 ? (
+              <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
+                {selectedWorkerMonthYm
+                  ? lang === 'en'
+                    ? `No work orders recorded in ${formatYm(selectedWorkerMonthYm, lang)}.`
+                    : `Sin hojas de trabajo registradas en ${formatYm(selectedWorkerMonthYm, lang)}.`
+                  : lang === 'en'
+                  ? 'No work orders in this period.'
+                  : 'Sin hojas de trabajo en este periodo.'}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
+                      <th className="py-2.5 pl-5 pr-3 font-medium">
+                        {lang === 'en' ? 'Worker' : 'Trabajador'}
+                      </th>
+                      <th className="py-2.5 px-3 font-medium text-right">
+                        {lang === 'en' ? 'Open / Done' : 'Abiertas / Term.'}
+                      </th>
+                      <th className="py-2.5 px-3 font-medium text-right">
+                        {lang === 'en' ? 'Repair' : 'Reparar'}
+                      </th>
+                      <th className="py-2.5 px-3 font-medium text-right">
+                        {lang === 'en' ? 'Replace' : 'Sustituir'}
+                      </th>
+                      <th className="py-2.5 px-3 font-medium text-right">
+                        {lang === 'en' ? 'Prep' : 'Preparar'}
+                      </th>
+                      <th className="py-2.5 px-3 font-medium text-right">
+                        {lang === 'en' ? 'Paint' : 'Pintar'}
+                      </th>
+                      <th className="py-2.5 px-3 font-medium text-right">
+                        {lang === 'en' ? 'Blend' : 'Difuminar'}
+                      </th>
+                      <th className="py-2.5 px-3 font-medium text-right">
+                        {lang === 'en' ? 'Polish' : 'Pulir'}
+                      </th>
+                      <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                        {lang === 'en' ? 'Worker panels' : 'Piezas del técnico'}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--line-soft)]">
+                    {metrics.workers.map((w) => {
+                      const pct = Math.round((w.paneles / maxWorkerPanels) * 100);
+                      const isOpen = expandedWorker === w.nombre;
+                      const paintedTotal = Math.round((w.pintar + w.difuminar * 0.5) * 2) / 2;
+                      const hasBothPaintAndPrep = w.preparar > 0 && paintedTotal > 0;
+                      return (
+                        <React.Fragment key={w.nombre}>
+                          <tr
+                            onClick={(e) => {
+                              const nextOpen = !isOpen;
+                              setExpandedWorker(nextOpen ? w.nombre : null);
+                              if (nextOpen) scrollExpandedRowIntoView(e.currentTarget);
+                            }}
+                            className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+                          >
+                            <td className={`${rowPy} pl-5 pr-3 align-middle`}>
+                              <div className="flex items-start gap-2.5">
+                                <span className="mt-0.5 text-[var(--muted)] shrink-0">
+                                  {isOpen ? (
+                                    <ChevronDown className="w-4 h-4" />
+                                  ) : (
+                                    <ChevronRight className="w-4 h-4" />
+                                  )}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-[14px] font-semibold text-[var(--ink)]">
+                                      {w.nombre}
+                                    </span>
+                                    {w.roles.map((role) => (
+                                      <span
+                                        key={role}
+                                        className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)]"
+                                      >
+                                        {roleLabel(role, lang)}
+                                      </span>
+                                    ))}
+                                  </div>
+                                  <div className="mt-1.5 h-1.5 w-full max-w-[180px] rounded-full bg-[var(--surface-subtle)] overflow-hidden">
+                                    <div
+                                      className="h-full rounded-full bg-[var(--accent)]"
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </div>
+                                  <div className="mt-1 text-[12px] text-[var(--muted)]">
+                                    {formatNumber(w.avgPanelsPerSheet, lang, {
+                                      minimumFractionDigits: 1,
+                                      maximumFractionDigits: 1,
+                                    })}{' '}
+                                    {lang === 'en' ? 'panels / sheet avg' : 'piezas/hoja de media'}
+                                    {w.months.length > 0 && (
+                                      <>
+                                        {' · '}
+                                        {w.months.length}{' '}
+                                        {lang === 'en'
+                                          ? w.months.length === 1
+                                            ? 'month'
+                                            : 'months'
+                                          : w.months.length === 1
+                                          ? 'mes'
+                                          : 'meses'}
+                                      </>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td
+                              className={`${rowPy} px-3 text-right align-middle font-data text-[13px] tabular whitespace-nowrap`}
+                            >
+                              <span className="font-semibold text-[var(--ink)]">{w.abiertas}</span>
+                              <span className="text-[var(--faint)]"> / </span>
+                              <span className="text-[var(--st-ok)] font-medium">{w.terminadas}</span>
+                            </td>
+                            <td
+                              className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                            >
+                              {formatPanelCount(w.reparar, lang)}
+                            </td>
+                            <td
+                              className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                            >
+                              {formatPanelCount(w.sustituir, lang)}
+                            </td>
+                            <td
+                              className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                            >
+                              {formatPanelCount(w.preparar, lang)}
+                            </td>
+                            <td
+                              className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                            >
+                              {formatPanelCount(w.pintar, lang)}
+                            </td>
+                            <td
+                              className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                            >
+                              {formatPanelCount(w.difuminar, lang)}
+                            </td>
+                            <td
+                              className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                            >
+                              {formatPanelCount(w.pulir, lang)}
+                            </td>
+                            <td
+                              className={`${rowPy} pl-3 pr-5 text-right align-middle font-data tabular`}
+                            >
+                              <div className="text-[14px] font-semibold text-[var(--ink)]">
+                                {formatPanelCount(w.paneles, lang)}
+                              </div>
+                              {hasBothPaintAndPrep && (
+                                <div className="text-[12px] font-normal text-[var(--muted)] whitespace-nowrap">
+                                  {formatPanelCount(paintedTotal, lang)}{' '}
+                                  {lang === 'en' ? 'paint' : 'pint'} ·{' '}
+                                  {formatPanelCount(w.preparar, lang)}{' '}
+                                  {lang === 'en' ? 'prep' : 'prep'}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+
+                          {isOpen && (
+                            <tr>
+                              <td
+                                colSpan={9}
+                                className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-3"
+                              >
+                                <div className="space-y-3">
+                                  {w.months.map((mRow) => (
+                                    <div
+                                      key={`${w.nombre}_${mRow.ym}`}
+                                      className="rounded-[10px] border border-[var(--line-soft)] overflow-hidden"
+                                    >
+                                      <div className="px-3.5 py-2 bg-[var(--surface-subtle)]/70 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                                        <span className="font-semibold text-[var(--ink)]">
+                                          {formatYm(mRow.ym, lang)}
+                                        </span>
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-data tabular text-[var(--ink-secondary)]">
+                                          <span>{formatCount(mRow.totalSheets, 'hoja', lang)}</span>
+                                          {mRow.reparar > 0 && (
+                                            <span>
+                                              {lang === 'en' ? 'Rep' : 'Rep'}:{' '}
+                                              {formatPanelCount(mRow.reparar, lang)}
+                                            </span>
+                                          )}
+                                          {mRow.sustituir > 0 && (
+                                            <span>
+                                              {lang === 'en' ? 'Repl' : 'Sust'}:{' '}
+                                              {formatPanelCount(mRow.sustituir, lang)}
+                                            </span>
+                                          )}
+                                          {mRow.preparar > 0 && (
+                                            <span>
+                                              {lang === 'en' ? 'Prep' : 'Prep'}:{' '}
+                                              {formatPanelCount(mRow.preparar, lang)}
+                                            </span>
+                                          )}
+                                          {mRow.pintar > 0 && (
+                                            <span>
+                                              {lang === 'en' ? 'Paint' : 'Pint'}:{' '}
+                                              {formatPanelCount(mRow.pintar, lang)}
+                                            </span>
+                                          )}
+                                          {mRow.difuminar > 0 && (
+                                            <span>
+                                              {lang === 'en' ? 'Blend' : 'Dif'}:{' '}
+                                              {formatPanelCount(mRow.difuminar, lang)}
+                                            </span>
+                                          )}
+                                          {mRow.pulir > 0 && (
+                                            <span>
+                                              {lang === 'en' ? 'Polish' : 'Pul'}:{' '}
+                                              {formatPanelCount(mRow.pulir, lang)}
+                                            </span>
+                                          )}
+                                          <strong className="font-semibold text-[var(--ink)]">
+                                            {formatPanelCount(mRow.paneles, lang)}{' '}
+                                            {pluralize(mRow.paneles, 'piezaCarroceria', lang)}
+                                          </strong>
+                                        </div>
+                                      </div>
+
+                                      <div className="divide-y divide-[var(--line-soft)] px-3.5">
+                                        {mRow.sheets.map((s) => {
+                                          const rolesInSheet = mRow.sheetRoles.get(s.id) || [];
+                                          return (
+                                            <div
+                                              key={s.id}
+                                              className="py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
+                                            >
+                                              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                                                <Matricula valor={s.matricula} tamano="sm" />
+                                                <span className="text-[var(--ink)] font-medium">
+                                                  {s.marca}
+                                                </span>
+                                                {rolesInSheet.map((entry, idx) => (
+                                                  <span
+                                                    key={`${s.id}_${entry.role}_${idx}`}
+                                                    className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] font-data tabular"
+                                                  >
+                                                    {entry.role === 'general'
+                                                      ? `${formatPanelCount(entry.panels, lang)} ${pluralize(
+                                                          entry.panels,
+                                                          'piezaCarroceria',
+                                                          lang
+                                                        )}`
+                                                      : entry.role === 'pulidor'
+                                                      ? `${roleLabel('pulidor', lang)} · ${formatPanelCount(entry.polish, lang)}`
+                                                      : `${roleLabel(entry.role, lang)} · ${formatPanelCount(entry.panels, lang)}`}
+                                                  </span>
+                                                ))}
+                                              </div>
+                                              <div className="flex items-center gap-3">
+                                                <span className="status-led-pill !text-[12px]">
+                                                  <span
+                                                    className={`status-led-dot ${
+                                                      s.estado === 'terminada'
+                                                        ? 'bg-[var(--sig-ok)]'
+                                                        : 'bg-[var(--sig-act)]'
+                                                    }`}
+                                                    aria-hidden="true"
+                                                  />
+                                                  <span>
+                                                    {s.estado === 'terminada'
+                                                      ? lang === 'en'
+                                                        ? 'Completed'
+                                                        : 'Terminada'
+                                                      : lang === 'en'
+                                                      ? 'Open'
+                                                      : 'Abierta'}
+                                                  </span>
+                                                </span>
+                                                <span className="font-data text-[var(--muted)]">
+                                                  {formatShortDate(s.fechaEntrega, lang)}
+                                                </span>
+                                              </div>
+                                            </div>
+                                          );
+                                        })}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </>
         )}
       </section>
