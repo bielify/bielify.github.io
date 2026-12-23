@@ -692,7 +692,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                   {lang === 'en' ? 'Workshop backups' : 'Copias de seguridad'}
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[11.5px] font-medium text-[var(--ink-secondary)]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)]">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
                     sesionIniciada && cloudSynced
@@ -834,7 +834,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                           {b.etiqueta}
                         </span>
                         {b.etiqueta.startsWith('Auto ·') && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[11px] font-medium text-[var(--muted)]">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)]">
                             {lang === 'en' ? 'Auto' : 'Automática'}
                           </span>
                         )}

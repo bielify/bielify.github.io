@@ -22,9 +22,9 @@
 
   --ink: #111111;
   --ink-secondary: #4D4D4D;
-  --muted: #616161;
-  --faint: #6B6B6B;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23616161' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --muted: #595959;
+  --faint: #666666;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23595959' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   --brand: #111111;
   --brand-hover: #333333;
@@ -73,9 +73,9 @@
 
   --ink: #f2f4fa;
   --ink-secondary: #bdc3d6;
-  --muted: #858ca6;
-  --faint: #626982;
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858ca6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --muted: #939ab5;
+  --faint: #878ea8;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23939ab5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   --brand: #eceef6;
   --brand-hover: #ffffff;
@@ -452,8 +452,8 @@
   --field-border: #ced1db;
   --ink: #16181d;
   --ink-secondary: #3e424c;
-  --muted: #686e7a;
-  --faint: #959ba6;
+  --muted: #595959;
+  --faint: #666666;
   --brand: #16181d;
   --on-brand: #ffffff;
   --accent: #16181d;
@@ -632,7 +632,7 @@
     margin: 0 -1px -1px 0;
   }
   .hoja-ficha dt {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -680,4 +680,29 @@ select:not([multiple]) {
     transition: none;
   }
 }
+
+/* Mobile ergonomics & legibility: >=44x44px tap areas for interactive controls and 14px key data */
+@media (max-width: 767px) {
+  button:not(.hoja-a4 *):not([data-calendar-mini-day]),
+  [role="button"]:not(.hoja-a4 *),
+  [role="tab"]:not(.hoja-a4 *),
+  a[class*="inline-flex"]:not(.hoja-a4 *),
+  a[class*="flex"]:not(.hoja-a4 *),
+  a[class*="rounded-"]:not(.hoja-a4 *) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  button:not(.hoja-a4 *):not([data-calendar-mini-day]):has(> svg:only-child),
+  a:not(.hoja-a4 *):has(> svg:only-child) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .status-led-pill {
+    font-size: 14px;
+  }
+}
+
 

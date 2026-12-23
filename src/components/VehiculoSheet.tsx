@@ -661,7 +661,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   {bastidor && (
                     <>
                       {(cliente !== '—' || seguro?.compania) && <span aria-hidden="true">·</span>}
-                      <span className="font-data text-[11.5px]">VIN {bastidor}</span>
+                      <span className="font-data text-[12px]">VIN {bastidor}</span>
                     </>
                   )}
                 </div>
@@ -694,7 +694,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                 </span>
               </div>
               {savedUbicacion?.updatedAt && (
-                <span className="text-[11px] text-[var(--faint)] font-data tabular">
+                <span className="text-[12px] text-[var(--faint)] font-data tabular">
                   {formatShortDate(savedUbicacion.updatedAt, lang)}
                 </span>
               )}
@@ -863,13 +863,13 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           {/* 3-Stat Summary Row */}
           <div className="grid grid-cols-3 gap-3">
             <div className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--line)]">
-              <div className="text-[11.5px] text-[var(--muted)]">
+              <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en' ? 'Ordered parts' : 'Total recambios'}
               </div>
               <div className="mt-1 font-data text-[17px] font-semibold text-[var(--ink)] tabular">
                 {formatEur(orderedStats.vat)}
               </div>
-              <div className="text-[11px] font-data text-[var(--muted)] tabular">
+              <div className="text-[12px] font-data text-[var(--muted)] tabular">
                 {formatEur(orderedStats.net)} {lang === 'en' ? 'net' : 'sin IVA'} ·{' '}
                 {vehPedidos.length}{' '}
                 {lang === 'en'
@@ -883,7 +883,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             </div>
 
             <div className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--line)]">
-              <div className="text-[11.5px] text-[var(--muted)]">
+              <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en' ? 'Bodywork' : 'Carrocería'}
               </div>
               <div className="mt-1 font-data text-[17px] font-semibold text-[var(--ink)] tabular">
@@ -892,7 +892,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   {panelUnitLabel(totalBodyworkPanels, lang)}
                 </span>
               </div>
-              <div className="text-[11px] text-[var(--muted)]">
+              <div className="text-[12px] text-[var(--muted)]">
                 {vehHojas.length}{' '}
                 {lang === 'en'
                   ? vehHojas.length === 1
@@ -905,13 +905,13 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             </div>
 
             <div className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--line)]">
-              <div className="text-[11.5px] text-[var(--muted)]">
+              <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en' ? 'Vehicle records' : 'Actividad ficha'}
               </div>
               <div className="mt-1 font-data text-[17px] font-semibold text-[var(--ink)] tabular">
                 {totalRecordsCount}
               </div>
-              <div className="text-[11px] text-[var(--muted)]">
+              <div className="text-[12px] text-[var(--muted)]">
                 {pendingPartsCount > 0
                   ? `${pendingPartsCount} ${
                       lang === 'en' ? 'parts pending' : 'piezas por pedir'
@@ -1068,7 +1068,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   >
                     <span>{item.label}</span>
                     {typeof item.count === 'number' && (
-                      <span className="font-data text-[12px] opacity-60 tabular">
+                      <span className="font-data text-[12px] text-[var(--faint)] tabular">
                         {item.count}
                       </span>
                     )}
@@ -1114,12 +1114,12 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
                       <div className="flex items-center gap-2 shrink-0 text-right">
                         <div>
-                          <div className="font-data text-[11.5px] text-[var(--muted)] tabular">
+                          <div className="font-data text-[12px] text-[var(--muted)] tabular">
                             {formatShortDate(ev.date, lang)}
                           </div>
                           {ev.badge && (
                             <span
-                              className={`mt-0.5 inline-block text-[11px] font-semibold ${toneBadgeClass(
+                              className={`mt-0.5 inline-block text-[12px] font-semibold ${toneBadgeClass(
                                 ev.tone
                               )}`}
                             >
@@ -1153,7 +1153,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                         onNavigate('pedidos', normPlate);
                         onClose();
                       }}
-                      className="text-[11.5px] font-semibold text-[var(--accent-ink)] hover:underline"
+                      className="text-[12px] font-semibold text-[var(--accent-ink)] hover:underline"
                     >
                       {lang === 'en' ? 'Open in Parts Orders' : 'Ver en Pedidos'}
                     </button>
@@ -1183,7 +1183,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                 {p.referencia && (
                                   <>
                                     <span aria-hidden="true">·</span>
-                                    <span className="font-data text-[11px]">{p.referencia}</span>
+                                    <span className="font-data text-[12px]">{p.referencia}</span>
                                   </>
                                 )}
                                 <span aria-hidden="true">·</span>
@@ -1225,7 +1225,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                               <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                                 {formatEur(vat)}
                               </div>
-                              <div className="font-data text-[11px] text-[var(--muted)] tabular">
+                              <div className="font-data text-[12px] text-[var(--muted)] tabular">
                                 {formatEur(net)} {lang === 'en' ? 'net' : 'base'}
                               </div>
                             </div>
@@ -1254,7 +1254,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                           onNavigate('inspecciones', normPlate);
                           onClose();
                         }}
-                        className="text-[11.5px] font-semibold text-[var(--accent-ink)] hover:underline"
+                        className="text-[12px] font-semibold text-[var(--accent-ink)] hover:underline"
                       >
                         {lang === 'en' ? 'Open in Inspections' : 'Ver en Inspecciones'}
                       </button>
@@ -1282,7 +1282,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                   </div>
                                   <div className="text-[12px] text-[var(--muted)] mt-0.5 flex flex-wrap items-center gap-1.5">
                                     {pz.referencia && (
-                                      <span className="font-data text-[11px]">
+                                      <span className="font-data text-[12px]">
                                         Ref. {pz.referencia}
                                       </span>
                                     )}
@@ -1308,7 +1308,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                       <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                                         {formatEur(bestVat)}
                                       </div>
-                                      <div className="text-[11px] text-[var(--muted)]">
+                                      <div className="text-[12px] text-[var(--muted)]">
                                         {lang === 'en' ? 'best quote' : 'mejor precio'}
                                       </div>
                                     </>
@@ -1407,7 +1407,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                               <span key={pz.id}>
                                 {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
                                 <span>{pz.nombre}</span>{' '}
-                                <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
+                                <span className="font-data text-[12px] text-[var(--accent-ink)] font-semibold">
                                   ({pz.acciones.map((a) => actionShort(a, lang)).join('/')}
                                   {isBlendOnly(pz) ? ` · ${formatPanelCount(0.5, lang)}` : ''})
                                 </span>

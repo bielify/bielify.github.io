@@ -151,7 +151,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 }`}
               >
                 <span>{lang === 'en' ? 'Open' : 'Abiertas'}</span>
-                <span className="font-data text-[13px] opacity-60 tabular">{openCount}</span>
+                <span className="font-data text-[13px] text-[var(--faint)] tabular">{openCount}</span>
               </button>
               <button
                 type="button"
@@ -165,13 +165,13 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 }`}
               >
                 <span>{lang === 'en' ? 'Completed' : 'Terminadas'}</span>
-                <span className="font-data text-[13px] opacity-60 tabular">{doneCount}</span>
+                <span className="font-data text-[13px] text-[var(--faint)] tabular">{doneCount}</span>
               </button>
             </div>
 
             {showDeptSeparation && (
               <div
-                className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+                className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full"
                 role="tablist"
                 aria-label={lang === 'en' ? 'Department filter' : 'Filtro de departamento'}
               >
@@ -197,7 +197,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                       }`}
                     >
                       <span>{lang === 'en' ? tab.en : tab.es}</span>
-                      <span className="font-data text-[12px] opacity-60 tabular">{tab.count}</span>
+                      <span className="font-data text-[12px] text-[var(--faint)] tabular">{tab.count}</span>
                     </button>
                   );
                 })}
@@ -279,7 +279,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                             <span className="sm:w-[144px] shrink-0">
                               <Matricula valor={h.matricula} tamano="lg" />
                             </span>
-                            <div className="min-w-0">
+                            <div className="min-w-0 w-full sm:w-auto sm:flex-1">
                               <div className="flex items-center gap-x-2.5 gap-y-1 flex-wrap">
                                 <span className="text-[15px] font-semibold text-[var(--ink)]">
                                   {h.marca}
@@ -310,7 +310,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                                     {roleEntries.map(({ role, name }) => (
                                       <span
                                         key={`${role}_${name}`}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[11.5px] text-[var(--muted)] whitespace-nowrap"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[14px] sm:text-[12px] text-[var(--muted)] whitespace-nowrap"
                                       >
                                         <span>{roleLabel(role, lang)}:</span>
                                         <strong className="font-semibold text-[var(--ink-secondary)]">
@@ -320,7 +320,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                                     ))}
                                   </span>
                                 ) : (
-                                  <span className="text-[13px] text-[var(--muted)] whitespace-nowrap">
+                                  <span className="text-[14px] sm:text-[13px] text-[var(--muted)] whitespace-nowrap">
                                     {lang === 'en' ? 'Tech:' : 'Técnico:'}{' '}
                                     <strong className="font-medium text-[var(--ink-secondary)]">
                                       {h.trabajador}
@@ -329,7 +329,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                                 )}
                               </div>
 
-                              <div className="mt-1 text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
+                              <div className="mt-1 text-[14px] sm:text-[12px] text-[var(--muted)] flex items-center gap-2 flex-wrap">
                                 <span>
                                   {lang === 'en' ? 'Received' : 'Recepción'}{' '}
                                   {formatShortDate(h.fechaRecepcion, lang)}
@@ -431,7 +431,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                             <span key={pz.id}>
                               {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
                               <span>{pz.nombre}</span>{' '}
-                              <span className="font-data text-[11px] text-[var(--accent-ink)] font-semibold">
+                              <span className="font-data text-[12px] text-[var(--accent-ink)] font-semibold">
                                 (
                                 {pz.acciones.map((a) => actionShort(a, lang)).join('/')}
                                 {half ? ` · ${formatPanelCount(0.5, lang)}` : ''}

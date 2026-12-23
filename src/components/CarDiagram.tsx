@@ -29,7 +29,7 @@ const ESTILO_PAPEL = `
 .car-papel .d-linea { fill: none; stroke: #141512; stroke-width: 1.1px; }
 .car-papel .d-suave { fill: none; stroke: #8f9188; stroke-width: 0.8px; }
 .car-papel .d-rueda { fill: #ffffff; stroke: #141512; stroke-width: 1.1px; }
-.car-papel .d-rotulo { fill: #8f9188; font-weight: 600; letter-spacing: 0.08em; }
+.car-papel .d-rotulo { fill: #666666; font-weight: 600; letter-spacing: 0.08em; }
 .car-papel .d-num { fill: #0d0f12; stroke: #ffffff; stroke-width: 1.5px; }
 .car-papel .d-num-t { fill: #ffffff; font-weight: 700; text-anchor: middle; }
 `;

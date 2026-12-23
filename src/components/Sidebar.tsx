@@ -252,7 +252,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
               {operatorName || (lang === 'en' ? 'Set operator' : 'Sin operario')}
             </div>
-            <div className="text-[11.5px] text-[var(--muted)] truncate">
+            <div className="text-[12px] text-[var(--muted)] truncate">
               {cloudSynced
                 ? signedInEmail || (lang === 'en' ? 'Active workshop' : 'Taller activo')
                 : lang === 'en'

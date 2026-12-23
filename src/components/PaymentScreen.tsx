@@ -231,7 +231,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             >
               <span>{lang === 'en' ? 'Yearly' : 'Anual'}</span>
               <span
-                className={`text-[11px] font-semibold ${
+                className={`text-[12px] font-semibold ${
                   cycle === 'annual'
                     ? 'text-white/75'
                     : 'text-[var(--st-ok)]'

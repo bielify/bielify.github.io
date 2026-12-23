@@ -225,7 +225,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
 
           {hasBothPaintAndPrep && (
             <div
-              className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[11.5px]"
+              className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[12px]"
               role="group"
               aria-label={lang === 'en' ? 'Role breakdown' : 'Desglose por tarea'}
             >
@@ -257,7 +257,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
       {/* Comparación: mes elegido frente al anterior */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[var(--line)] border border-[var(--line)] rounded-lg overflow-hidden">
         <div className="bg-[var(--surface)] px-3.5 py-2.5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)] first-letter:uppercase">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)] first-letter:uppercase">
             {nombreMes(foco)}
             {foco.clave === madridNow.monthKey && (
               <span className="normal-case tracking-normal font-medium text-[var(--accent-ink)]">
@@ -272,14 +272,14 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
             </span>
           </div>
           {tecnico && vistaActiva === 'todas' && rowFoco.pintadas > 0 && rowFoco.preparadas > 0 && (
-            <div className="mt-0.5 font-data text-[11px] text-[var(--muted)] tabular">
+            <div className="mt-0.5 font-data text-[12px] text-[var(--muted)] tabular">
               {formatPanelCount(rowFoco.pintadas, lang)} {lang === 'en' ? 'paint' : 'pint'} ·{' '}
               {formatPanelCount(rowFoco.preparadas, lang)} {lang === 'en' ? 'prep' : 'prep'}
             </div>
           )}
         </div>
         <div className="bg-[var(--surface)] px-3.5 py-2.5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
             {iFoco > 0 ? nombreMes(meses[iFoco - 1]) : lang === 'en' ? 'Previous month' : 'Mes anterior'}
           </div>
           <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink-secondary)] tabular">
@@ -287,7 +287,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
           </div>
         </div>
         <div className="bg-[var(--surface)] px-3.5 py-2.5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
             {lang === 'en' ? 'Change' : 'Diferencia'}
           </div>
           <div
@@ -308,7 +308,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
           </div>
         </div>
         <div className="bg-[var(--surface)] px-3.5 py-2.5">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
+          <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
             {lang === 'en' ? 'Monthly average' : 'Media mensual'}
           </div>
           <div className="mt-1 font-data text-[20px] font-semibold text-[var(--ink-secondary)] tabular">
@@ -319,7 +319,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
 
       {/* Gráfico de barras */}
       <div className="flex gap-2">
-        <div className="relative w-6 h-[180px] shrink-0 font-data text-[10px] text-[var(--faint)] tabular">
+        <div className="relative w-6 h-[180px] shrink-0 font-data text-[12px] text-[var(--faint)] tabular">
           {lineas.map((v, i) => (
             <span key={i} className="absolute right-0" style={{ bottom: `${(i / 4) * 100}%`, transform: 'translateY(50%)' }}>
               {v}
@@ -359,7 +359,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                     className="relative flex-1 h-full flex flex-col justify-end items-center group outline-none"
                   >
                     {(esFoco || esAntes) && val > 0 && (
-                      <span className="mb-1 font-data text-[11px] font-semibold text-[var(--ink)] tabular">
+                      <span className="mb-1 font-data text-[12px] font-semibold text-[var(--ink)] tabular">
                         {piezasTxt}
                       </span>
                     )}
@@ -386,7 +386,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                           {lang === 'en' ? (v.hojas === 1 ? 'sheet' : 'sheets') : v.hojas === 1 ? 'hoja' : 'hojas'}
                         </span>
                         {tecnico && v.pintadas > 0 && v.preparadas > 0 && (
-                          <span className="block opacity-85 font-data text-[11px]">
+                          <span className="block opacity-85 font-data text-[12px]">
                             {formatPanelCount(v.pintadas, lang)} {lang === 'en' ? 'paint' : 'pint'} ·{' '}
                             {formatPanelCount(v.preparadas, lang)} {lang === 'en' ? 'prep' : 'prep'}
                           </span>
@@ -396,7 +396,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
                             <span key={n} className="block opacity-80">
                               {n}: <span className="font-data">{formatPanelCount(st.piezas, lang)}</span>
                               {st.pintadas > 0 && st.preparadas > 0 && (
-                                <span className="font-data text-[10.5px] opacity-75">
+                                <span className="font-data text-[12px] text-[var(--muted)]">
                                   {' '}({formatPanelCount(st.pintadas, lang)}p / {formatPanelCount(st.preparadas, lang)}pr)
                                 </span>
                               )}
@@ -413,7 +413,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
             {meses.map((m, i) => (
               <span
                 key={m.clave}
-                className={`flex-1 text-center text-[10px] sm:text-[11px] ${
+                className={`flex-1 text-center text-[12px] sm:text-[12px] ${
                   i === iFoco ? 'font-semibold text-[var(--ink)]' : 'text-[var(--muted)]'
                 }`}
               >
@@ -424,7 +424,7 @@ export const PiezasPorMes: React.FC<Props> = ({ hojas, lang, selectedYear, selec
           </div>
         </div>
       </div>
-      <p className="text-[11px] text-[var(--faint)]">
+      <p className="text-[12px] text-[var(--faint)]">
         {lang === 'en'
           ? 'Click a month to compare it with the one before. Month = reception date of the sheet. Painted and prepped panels are counted separately.'
           : 'Pulsa un mes para compararlo con el anterior. El mes es el de la fecha de recepción de la hoja. Pintadas y preparadas se cuentan por separado.'}

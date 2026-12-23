@@ -857,17 +857,17 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       <ChevronRight className="w-4 h-4" />
                     )}
                   </span>
-                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
+                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0 flex-1">
                   <span className="sm:w-[116px] shrink-0">
                     <Matricula valor={grp.matricula} tamano="md" />
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 w-full sm:w-auto sm:flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
                         {grp.marca}
                       </span>
                     </div>
-                    <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+                    <div className="text-[14px] sm:text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
                       <span>
                         {grp.orders.length}{' '}
                         {lang === 'en'
@@ -937,7 +937,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     <div className="font-data text-[14px] font-semibold text-[var(--ink)] tabular">
                       {formatEur(grp.totalVat)}
                     </div>
-                    <div className="font-data text-[11px] text-[var(--muted)] tabular">
+                    <div className="font-data text-[12px] text-[var(--muted)] tabular">
                       {formatEur(grp.totalNet)} {t.base}
                     </div>
                   </div>
@@ -994,7 +994,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                                 {p.referencia && (
                                   <>
                                     <span aria-hidden="true">·</span>
-                                    <span className="font-data text-[11px]">
+                                    <span className="font-data text-[12px]">
                                       {p.referencia}
                                     </span>
                                   </>
@@ -1002,7 +1002,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                                 {p.descuento > 0 && (
                                   <>
                                     <span aria-hidden="true">·</span>
-                                    <span className="font-data text-[11px]">
+                                    <span className="font-data text-[12px]">
                                       -{formatPct(p.descuento, lang)}
                                     </span>
                                   </>
@@ -1016,7 +1016,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                               <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                                 {formatEur(vat)}
                               </div>
-                              <div className="font-data text-[11px] text-[var(--muted)] tabular">
+                              <div className="font-data text-[12px] text-[var(--muted)] tabular">
                                 {formatEur(net)} {t.base}
                               </div>
                             </td>
@@ -1077,7 +1077,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                           ? 'text-[var(--st-late)] font-semibold'
                           : btn.id === 'por-enviar' && btn.count > 0
                           ? 'text-[var(--st-warn)] font-semibold'
-                          : 'opacity-60'
+                          : 'text-[var(--faint)]'
                       }`}
                     >
                       {btn.count}
@@ -1100,7 +1100,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Filters' : 'Filtros'}</span>
               {activeFilterCount > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[11px] font-data font-semibold tabular">
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-data font-semibold tabular">
                   {activeFilterCount}
                 </span>
               )}
@@ -1317,7 +1317,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       {/* Resumen compacto en una línea: pedidos, retrasos, total sin IVA, total con IVA */}
       <div
         aria-label={lang === 'en' ? 'Orders summary' : 'Resumen de pedidos'}
-        className="tarjeta px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[13px]"
+        className="tarjeta px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[14px] sm:text-[13px]"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="inline-flex items-baseline gap-1.5">
@@ -1567,7 +1567,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     <span className="font-data text-[14px] font-semibold text-[var(--ink)] tabular">
                       {formatEur(bucket.totalVat)}
                     </span>
-                    <span className="hidden sm:inline font-data text-[11px] text-[var(--muted)] ml-2">
+                    <span className="hidden sm:inline font-data text-[12px] text-[var(--muted)] ml-2">
                       {t.withVat}
                     </span>
                   </div>
@@ -1821,7 +1821,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setWaMessageEdited(null)}
-                      className="text-[11.5px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+                      className="text-[12px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
                     >
                       {lang === 'en' ? 'Reset' : 'Restablecer'}
                     </button>

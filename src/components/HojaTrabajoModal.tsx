@@ -207,7 +207,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
       {/* 2. BLOQUE CENTRAL: lista de piezas marcadas a la izquierda + esquema vertical del coche a la derecha */}
       {isPureMechanical ? (
         <div className="space-y-2">
-          <div className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
+          <div className="text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
             {lang === 'en' ? 'Mechanical jobs & parts' : 'Trabajos de mecánica y piezas'}
           </div>
           <div className="border border-[var(--line)] rounded-[16px] divide-y divide-[var(--line-soft)] overflow-hidden">
@@ -222,7 +222,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                   </span>
                   <span className="font-semibold text-[var(--ink)] truncate">{pz.nombre}</span>
                 </div>
-                <span className="font-data text-[11px] font-semibold text-[var(--accent-ink)] whitespace-nowrap shrink-0">
+                <span className="font-data text-[12px] font-semibold text-[var(--accent-ink)] whitespace-nowrap shrink-0">
                   {pz.acciones.map((a) => actionShort(a, lang)).join(' · ')}
                 </span>
               </div>
@@ -231,7 +231,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
         </div>
       ) : (
         <div className="space-y-1.5">
-          <div className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
+          <div className="text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
             {lang === 'en' ? 'Parts summary' : 'Resumen de piezas'}
           </div>
           <div
@@ -259,7 +259,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                 return (
                   <li
                     key={panel.id}
-                    className={`px-4 py-[5px] first:pt-2.5 last:pb-2.5 flex items-center justify-between gap-2 text-[11px] leading-tight ${
+                    className={`px-4 py-[5px] first:pt-2.5 last:pb-2.5 flex items-center justify-between gap-2 text-[12px] leading-tight ${
                       checked ? 'bg-[var(--surface-subtle)]/55' : 'bg-[var(--surface)]'
                     }`}
                   >
@@ -283,7 +283,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                       </span>
                     </div>
                     {chosen && (
-                      <span className="font-data text-[10.5px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0">
+                      <span className="font-data text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0">
                         {chosen.acciones.map((a) => actionShort(a, lang)).join(' · ')}
                         {half && (
                           <span className="ml-1 font-normal text-[var(--muted)]">
@@ -308,7 +308,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                 return (
                   <li
                     key={pz.id}
-                    className="px-4 py-[5px] last:pb-2.5 flex items-center justify-between gap-2 text-[11px] leading-tight bg-[var(--surface-subtle)]/55"
+                    className="px-4 py-[5px] last:pb-2.5 flex items-center justify-between gap-2 text-[12px] leading-tight bg-[var(--surface-subtle)]/55"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
@@ -321,7 +321,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                         {pz.nombre}
                       </span>
                     </div>
-                    <span className="font-data text-[10.5px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0">
+                    <span className="font-data text-[12px] font-semibold text-[var(--ink)] whitespace-nowrap shrink-0">
                       {pz.acciones.map((a) => actionShort(a, lang)).join(' · ')}
                       {half && (
                         <span className="ml-1 font-normal text-[var(--muted)]">
@@ -357,7 +357,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
       {/* 3. TOTAL DE PIEZAS */}
       <div className="px-4 py-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface-subtle)]/55 flex flex-wrap items-center justify-between gap-2 text-[13px]">
         <div className="flex flex-wrap items-baseline gap-2 font-semibold text-[var(--ink)]">
-          <span className="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
+          <span className="text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
             {lang === 'en' ? 'Total parts:' : 'Total piezas:'}
           </span>
           <span className="font-data text-[15px] font-bold">
@@ -366,14 +366,14 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
           {totalPulidos > 0 && (
             <span className="font-data text-[13px] font-semibold text-[var(--ink-secondary)]">
               + {totalPulidos} {polishUnitLabel(totalPulidos, lang)}{' '}
-              <span className="font-sans font-normal text-[11.5px] text-[var(--muted)]">
+              <span className="font-sans font-normal text-[12px] text-[var(--muted)]">
                 ({lang === 'en' ? 'separate' : 'aparte'})
               </span>
             </span>
           )}
         </div>
         {hasHalfPanel && (
-          <span className="text-[11px] font-medium text-[var(--muted)]">
+          <span className="text-[12px] font-medium text-[var(--muted)]">
             {lang === 'en'
               ? 'Mirrors & blend = 0.5 panel'
               : 'Retrovisores y difuminado = 0,5 pieza'}
@@ -383,7 +383,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
 
       {/* 4. NOTAS / INDICACIONES AL FINAL DE TODO */}
       <div className="rounded-[16px] border border-[var(--line)] p-4 min-h-[88px] space-y-2">
-        <div className="text-[10.5px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
+        <div className="text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
           {lang === 'en' ? 'Notes' : 'Notas / Indicaciones'}
         </div>
         {hoja.notas ? (

@@ -284,7 +284,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {/* Right: Language switch + Sign In + Empieza gratis */}
           <div className="flex items-center gap-2 shrink-0">
             <div
-              className="hidden sm:inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[11.5px] font-medium text-[var(--muted)]"
+              className="hidden sm:inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[12px] font-medium text-[var(--muted)]"
               role="group"
               aria-label={lang === 'en' ? 'Language' : 'Idioma'}
             >
@@ -473,7 +473,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 >
                   <span>{lang === 'en' ? 'Yearly' : 'Anual'}</span>
                   <span
-                    className={`text-[11px] font-semibold ${
+                    className={`text-[12px] font-semibold ${
                       billingCycle === 'annual'
                         ? 'opacity-80'
                         : 'text-[var(--st-ok)]'
@@ -567,7 +567,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       >
                         {lang === 'en' ? 'Start free month' : 'Empezar mes gratis'}
                       </button>
-                      <p className="text-[11.5px] text-[var(--muted)] text-center">
+                      <p className="text-[12px] text-[var(--muted)] text-center">
                         {lang === 'en'
                           ? 'Month 1 runs with full Pro features + setup help.'
                           : 'Mes 1 con todo Pro + ayuda para meter tus primeros coches.'}
@@ -984,7 +984,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </button>
               </div>
 
-              <p className="text-[11.5px] text-[var(--faint)] text-center">
+              <p className="text-[12px] text-[var(--faint)] text-center">
                 {cloudEnabled
                   ? lang === 'en'
                     ? 'Synced with your workshop Supabase account across all devices.'

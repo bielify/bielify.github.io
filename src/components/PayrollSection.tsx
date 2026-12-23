@@ -330,7 +330,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
 
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                 {ACTION_FIELDS.map((f) => (
-                  <label key={f.key} className="text-[11.5px] font-medium text-[var(--muted)]">
+                  <label key={f.key} className="text-[12px] font-medium text-[var(--muted)]">
                     {lang === 'en' ? `${f.en} (€)` : `${f.es} (€)`}
                     <input
                       type="text"
@@ -389,7 +389,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                           <button
                             type="button"
                             onClick={() => resetWorkerRates(editingWorker)}
-                            className="text-[11.5px] font-medium text-[var(--muted)] hover:text-[var(--st-late)] cursor-pointer"
+                            className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--st-late)] cursor-pointer"
                           >
                             {lang === 'en' ? 'Use workshop default' : 'Usar tarifa base'}
                           </button>
@@ -403,7 +403,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                           return (
                             <label
                               key={f.key}
-                              className="text-[11.5px] font-medium text-[var(--muted)]"
+                              className="text-[12px] font-medium text-[var(--muted)]"
                             >
                               {lang === 'en' ? `${f.en} (€)` : `${f.es} (€)`}
                               <input
@@ -468,13 +468,13 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                             {r.roles.map((role) => (
                               <span
                                 key={role}
-                                className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--ink-secondary)]"
+                                className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)]"
                               >
                                 {roleLabel(role, lang)}
                               </span>
                             ))}
                             {r.hasCustomRates && (
-                              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-secondary)]">
+                              <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink-secondary)]">
                                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)]" />
                                 {lang === 'en' ? 'Custom rate' : 'Tarifa propia'}
                               </span>
@@ -520,7 +520,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                             setShowRatesPanel(true);
                             setEditingWorker(r.trabajador);
                           }}
-                          className="h-7 px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[11.5px] font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                          className="h-7 px-2.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
                         >
                           {lang === 'en' ? 'Rates' : 'Tarifas'}
                         </button>
@@ -528,7 +528,7 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                           <div className="text-[16px] font-bold text-[var(--ink)]">
                             {formatEur(r.totalEur)}
                           </div>
-                          <div className="text-[11px] text-[var(--muted)]">
+                          <div className="text-[12px] text-[var(--muted)]">
                             {lang === 'en' ? 'earned' : 'devengado'}
                           </div>
                         </div>
@@ -548,15 +548,15 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                                 {job.marca}
                               </span>
                               {job.role !== 'general' && (
-                                <span className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--ink-secondary)]">
+                                <span className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)]">
                                   {roleLabel(job.role, lang)}
                                 </span>
                               )}
-                              <span className="text-[var(--muted)] font-data text-[11.5px]">
+                              <span className="text-[var(--muted)] font-data text-[12px]">
                                 {formatShortDate(job.fecha, lang)}
                               </span>
                               {job.estado === 'abierta' && (
-                                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink)]">
+                                <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink)]">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)]" />
                                   {lang === 'en' ? 'Open' : 'En curso'}
                                 </span>

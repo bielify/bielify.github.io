@@ -355,7 +355,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                   }`}
                 >
                   <span>{cat.label}</span>
-                  <span className="font-data text-[13px] opacity-60 tabular">
+                  <span className="font-data text-[13px] text-[var(--faint)] tabular">
                     {categoryCounts[cat.id]}
                   </span>
                 </button>
@@ -436,7 +436,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                         <div className="text-[14px] font-semibold text-[var(--ink)] leading-snug">
                           {question}
                         </div>
-                        <div className="mt-1 text-[11px] font-medium text-[var(--muted)]">
+                        <div className="mt-1 text-[12px] font-medium text-[var(--muted)]">
                           {catLabel}
                         </div>
                       </div>
@@ -604,7 +604,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                         <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
                           {tk.subject}
                         </div>
-                        <div className="text-[11px] text-[var(--muted)] mt-0.5">
+                        <div className="text-[12px] text-[var(--muted)] mt-0.5">
                           {getTopicLabel(tk.topic)} · {formatTicketTime(tk.createdAt)}
                         </div>
                       </div>
@@ -637,7 +637,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                     <div className="font-medium text-[var(--ink)] truncate">
                       {SUPPORT_EMAIL}
                     </div>
-                    <div className="text-[11.5px] text-[var(--muted)]">
+                    <div className="text-[12px] text-[var(--muted)]">
                       {lang === 'en' ? 'Direct workshop support email' : 'Correo directo de soporte'}
                     </div>
                   </div>
@@ -660,7 +660,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                       ? 'Monday to Friday · 09:00 – 19:00 CET'
                       : 'Lunes a viernes · 09:00 – 19:00 CET'}
                   </div>
-                  <div className="text-[11.5px] text-[var(--muted)]">
+                  <div className="text-[12px] text-[var(--muted)]">
                     {plan === 'pro'
                       ? lang === 'en'
                         ? 'Priority response included with Workshop Pro'
@@ -678,7 +678,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                   <div className="font-medium text-[var(--ink)] truncate">
                     {workshopName || 'Bielify'} · {getPlanLabel(plan, lang)}
                   </div>
-                  <div className="text-[11.5px] text-[var(--muted)] truncate">
+                  <div className="text-[12px] text-[var(--muted)] truncate">
                     {operatorName || (lang === 'en' ? 'Local device' : 'Dispositivo local')} ·{' '}
                     {cloudSynced
                       ? signedInEmail || (lang === 'en' ? 'Cloud synced' : 'Sincronizado')
@@ -730,7 +730,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                         {lang === 'en' ? item.titleEn : item.titleEs}
                       </span>
                     </span>
-                    <span className="font-data text-[11.5px] text-[var(--muted)] shrink-0">
+                    <span className="font-data text-[12px] text-[var(--muted)] shrink-0">
                       /{slug}
                     </span>
                   </a>

@@ -752,7 +752,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         {/* Hero Welcome & 3-Step Interactive Onboarding Card */}
         <section className="tarjeta p-6 sm:p-8 space-y-6">
           <div className="max-w-2xl space-y-2">
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
               <Sparkles className="w-3.5 h-3.5 text-[var(--ink)]" />
               <span>
                 {lang === 'en' ? 'Clean workspace · Ready to try' : 'Taller limpio · Listo para empezar'}
@@ -781,7 +781,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--surface)] ring-1 ring-black/[0.08] font-data text-[11.5px] font-semibold text-[var(--ink)]">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--surface)] ring-1 ring-black/[0.08] font-data text-[12px] font-semibold text-[var(--ink)]">
                       {step.num}
                     </span>
                     <ArrowRight className="w-4 h-4 text-[var(--faint)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 transition-all" />
@@ -1217,22 +1217,22 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               className={`w-full ${rowPad} flex items-center justify-between gap-4 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
                             >
                               {/* Matrícula primero (columna fija para que los textos queden alineados) y luego el texto */}
-                              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
+                              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0 w-full flex-1">
                                 <span className="sm:w-[96px] shrink-0">
                                   <Matricula valor={item.plate} tamano="sm" />
                                 </span>
                                 {/* Icono en su propia columna: título y detalle empiezan en la misma línea */}
-                                <div className="flex items-center gap-3 min-w-0">
+                                <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto sm:flex-1">
                                   <span
                                     className={`shrink-0 self-center ${toneIconColor[item.tone]}`}
                                   >
                                     {renderToneIcon(item.tone)}
                                   </span>
-                                  <div className="min-w-0">
+                                  <div className="min-w-0 flex-1">
                                     <div className="text-[14px] font-semibold text-[var(--ink)] sm:truncate">
                                       {item.title}
                                     </div>
-                                    <div className="text-[13px] text-[var(--muted)] sm:truncate mt-0.5">
+                                    <div className="text-[14px] sm:text-[13px] text-[var(--muted)] sm:truncate mt-0.5">
                                       {item.meta}
                                     </div>
                                   </div>
@@ -1339,16 +1339,16 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenVehicle(car.matricula)}
-                          className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                          className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0 w-full flex-1 text-left cursor-pointer"
                         >
                           <span className="sm:w-[96px] shrink-0">
                             <Matricula valor={car.matricula} tamano="sm" />
                           </span>
-                          <div className="min-w-0">
+                          <div className="min-w-0 w-full sm:w-auto sm:flex-1">
                             <div className="text-[14px] font-semibold text-[var(--ink)] truncate">
                               {car.marca || (lang === 'en' ? 'Unspecified model' : 'Sin modelo')}
                             </div>
-                            <div className="text-[12.5px] text-[var(--muted)] mt-0.5 truncate">
+                            <div className="text-[14px] sm:text-[12.5px] text-[var(--muted)] mt-0.5 truncate">
                               {car.cliente || '—'}
                               {car.fechaListo ? (
                                 <>
@@ -1411,61 +1411,68 @@ export const InicioView: React.FC<InicioViewProps> = ({
             return (
               <section className="tarjeta group">
                 <div
-                  className={`px-5 py-3.5 min-h-[52px] flex flex-wrap items-center justify-between gap-3 rounded-t-[15px] ${
+                  className={`px-5 py-3.5 min-h-[52px] flex flex-col gap-2.5 rounded-t-[15px] ${
                     vehiclesCollapsed ? 'rounded-b-[15px]' : 'border-b border-[var(--line)]'
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setVehiclesCollapsed((v) => !v)}
-                    aria-expanded={!vehiclesCollapsed}
-                    className="flex items-center gap-2.5 text-left min-w-0 flex-1 py-0.5 cursor-pointer group/hdr focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:rounded-md"
-                  >
-                    <span className="text-[var(--muted)] group-hover/hdr:text-[var(--ink)] transition-colors shrink-0">
-                      {vehiclesCollapsed ? (
-                        <ChevronRight className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
-                    </span>
-                    <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
-                      {t.carsInShop}
-                    </h2>
-                    <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-                      {vehicles.length} {lang === 'en' ? 'vehicles' : 'vehículos'}
-                    </span>
-                  </button>
+                  <div className="flex items-center justify-between gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setVehiclesCollapsed((v) => !v)}
+                      aria-expanded={!vehiclesCollapsed}
+                      className="flex items-center gap-2 text-left min-w-0 flex-1 py-0.5 cursor-pointer group/hdr focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:rounded-md"
+                    >
+                      <span className="text-[var(--muted)] group-hover/hdr:text-[var(--ink)] transition-colors shrink-0">
+                        {vehiclesCollapsed ? (
+                          <ChevronRight className="w-4 h-4" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4" />
+                        )}
+                      </span>
+                      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+                        <h2 className="text-[15px] font-semibold text-[var(--ink)] whitespace-nowrap">
+                          {t.carsInShop}
+                        </h2>
+                        <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
+                          {vehicles.length} {lang === 'en' ? 'vehicles' : 'vehículos'}
+                        </span>
+                      </span>
+                    </button>
 
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <ContainerHoverInfo
-                      title={lang === 'en' ? 'Unified vehicle dossier' : 'Ficha completa del coche'}
-                      text={
-                        lang === 'en'
-                          ? 'Click any row to open client contact, WhatsApp templates, and CSV export.'
-                          : 'Pulsa cualquier coche para abrir contacto del cliente, WhatsApp y exportación CSV.'
-                      }
-                    />
-                    {!vehiclesCollapsed && vehicles.length > 1 && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <ContainerHoverInfo
+                        title={lang === 'en' ? 'Unified vehicle dossier' : 'Ficha completa del coche'}
+                        text={
+                          lang === 'en'
+                            ? 'Click any row to open client contact, WhatsApp templates, and CSV export.'
+                            : 'Pulsa cualquier coche para abrir contacto del cliente, WhatsApp y exportación CSV.'
+                        }
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setVehiclesCollapsed((v) => !v)}
+                        className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap px-1"
+                      >
+                        {vehiclesCollapsed
+                          ? lang === 'en'
+                            ? 'Expand'
+                            : 'Extender'
+                          : lang === 'en'
+                          ? 'Collapse'
+                          : 'Contraer'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {!vehiclesCollapsed && vehicles.length > 1 && (
+                    <div className="flex items-center">
                       <DateSortToggle
                         order={vehiclesSortOrder}
                         onChange={setVehiclesSortOrder}
                         lang={lang}
                       />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setVehiclesCollapsed((v) => !v)}
-                      className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      {vehiclesCollapsed
-                        ? lang === 'en'
-                          ? 'Expand'
-                          : 'Extender'
-                        : lang === 'en'
-                        ? 'Collapse'
-                        : 'Contraer'}
-                    </button>
-                  </div>
+                    </div>
+                  )}
                 </div>
 
                 {!vehiclesCollapsed && (
@@ -1509,15 +1516,15 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                   className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.95fr)_144px_48px] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
                                 >
                                   {/* Plate + Model/Client */}
-                                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
+                                  <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0 w-full">
                                     <span className="sm:w-[96px] shrink-0">
                                       <Matricula valor={v.matricula} tamano="sm" />
                                     </span>
-                                    <div className="min-w-0">
+                                    <div className="min-w-0 w-full sm:w-auto sm:flex-1">
                                       <div className="text-[14px] font-semibold text-[var(--ink)] truncate">
                                         {v.marca}
                                       </div>
-                                      <div className="text-[12.5px] text-[var(--muted)] mt-0.5 truncate">
+                                      <div className="text-[14px] sm:text-[12.5px] text-[var(--muted)] mt-0.5 truncate">
                                         {v.cliente}
                                         <span className="sm:hidden"> · {v.detail}</span>
                                       </div>
@@ -1669,7 +1676,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular leading-5">
                           {c.hora || '—'}
                         </div>
-                        <div className="text-[11px] text-[var(--faint)]">
+                        <div className="text-[12px] text-[var(--faint)]">
                           {formatShortDate(c.fecha, lang)}
                         </div>
                       </div>

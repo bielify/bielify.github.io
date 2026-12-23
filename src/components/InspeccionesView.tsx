@@ -431,7 +431,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                     }`}
                   >
                     <span>{btn.label}</span>
-                    <span className="font-data text-[13px] opacity-60 tabular">
+                    <span className="font-data text-[13px] text-[var(--faint)] tabular">
                       {btn.count}
                     </span>
                   </button>
@@ -568,26 +568,26 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         )}
                       </span>
                       {/* Móvil: matrícula encima del texto; ordenador: al lado */}
-                      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0">
+                      <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4 min-w-0 flex-1">
                       <span className="sm:w-[116px] shrink-0">
                         <Matricula valor={insp.matricula} tamano="md" />
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 w-full sm:w-auto sm:flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
                             {insp.marca}
                           </span>
-                          <span className="text-[13px] text-[var(--muted)] truncate">
+                          <span className="text-[14px] sm:text-[13px] text-[var(--muted)] truncate">
                             · {insp.cliente}
                           </span>
                         </div>
-                        <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+                        <div className="text-[14px] sm:text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
                           {insp.seguro?.compania && (
                             <>
                               <span className="font-medium text-[var(--ink-secondary)]">
                                 {insp.seguro.compania}
                                 {insp.seguro.numeroSiniestro ? (
-                                  <span className="font-data text-[11px] text-[var(--muted)]">
+                                  <span className="font-data text-[12px] text-[var(--muted)]">
                                     {' '}
                                     · {lang === 'en' ? 'Claim' : 'Sin.'}{' '}
                                     {insp.seguro.numeroSiniestro}
@@ -606,7 +606,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           )}
                           {insp.bastidor && (
                             <>
-                              <span className="font-data text-[11px]">
+                              <span className="font-data text-[12px]">
                                 VIN {insp.bastidor}
                               </span>
                               <span aria-hidden="true">·</span>
@@ -806,13 +806,13 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                       </div>
                                       <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-2 flex-wrap">
                                         {pz.referencia && (
-                                          <span className="font-data text-[11px]">
+                                          <span className="font-data text-[12px]">
                                             Ref. {pz.referencia}
                                           </span>
                                         )}
                                         {typeof pz.precioPerito === 'number' &&
                                           pz.precioPerito > 0 && (
-                                            <span className="font-data text-[11px] text-[var(--ink-secondary)] tabular inline-flex items-center gap-1">
+                                            <span className="font-data text-[12px] text-[var(--ink-secondary)] tabular inline-flex items-center gap-1">
                                               {pz.referencia ? <span>·</span> : null}
                                               <SourceProofHint
                                                 sourceTitle={[
@@ -859,7 +859,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                         )}
                                       </div>
                                       {pz.nota && (
-                                        <div className="text-[11px] text-[var(--muted)] mt-0.5">
+                                        <div className="text-[12px] text-[var(--muted)] mt-0.5">
                                           {pz.nota}
                                         </div>
                                       )}
@@ -927,7 +927,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                       {qt.proveedor}
                                                     </div>
                                                     {qt.descuento > 0 && (
-                                                      <div className="text-[11px] text-[var(--muted)] font-data tabular leading-tight mt-0.5">
+                                                      <div className="text-[12px] text-[var(--muted)] font-data tabular leading-tight mt-0.5">
                                                         -{formatPct(qt.descuento, lang)}{' '}
                                                         {lang === 'en' ? 'off' : 'dto.'}
                                                       </div>
@@ -968,7 +968,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                     >
                                                       {formatEur(qtVat)}
                                                     </div>
-                                                    <div className="font-data text-[11px] text-[var(--muted)] tabular leading-tight mt-0.5 whitespace-nowrap">
+                                                    <div className="font-data text-[12px] text-[var(--muted)] tabular leading-tight mt-0.5 whitespace-nowrap">
                                                       {formatEur(qtNet)}{' '}
                                                       {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                                                     </div>
@@ -1050,7 +1050,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             )}
                                           </div>
                                           {chosenQuote && (
-                                            <div className="text-[11px] text-[var(--muted)] max-w-[180px] truncate">
+                                            <div className="text-[12px] text-[var(--muted)] max-w-[180px] truncate">
                                               {chosenQuote.proveedor} ·{' '}
                                               <span className="font-data text-[var(--ink-secondary)]">
                                                 {formatEur(chosenVat)}
@@ -1083,7 +1083,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                   setEditingPart(null);
                                                   setEditPartError(null);
                                                 }}
-                                                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--st-late)] hover:underline cursor-pointer"
+                                                className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--st-late)] hover:underline cursor-pointer"
                                               >
                                                 <Trash2 className="w-3.5 h-3.5" />
                                                 <span>
@@ -1094,7 +1094,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                           </div>
 
                                           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                                            <label className="sm:col-span-5 text-[11.5px] text-[var(--muted)]">
+                                            <label className="sm:col-span-5 text-[12px] text-[var(--muted)]">
                                               {lang === 'en' ? 'Part name' : 'Nombre de la pieza'}
                                               <input
                                                 type="text"
@@ -1117,12 +1117,12 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 } bg-[var(--surface)] text-[13px] text-[var(--ink)]`}
                                               />
                                               {editPartError && (
-                                                <p role="alert" className="mt-1 text-[11.5px] font-medium text-[var(--st-late)]">
+                                                <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
                                                   {editPartError}
                                                 </p>
                                               )}
                                             </label>
-                                            <label className="sm:col-span-3 text-[11.5px] text-[var(--muted)]">
+                                            <label className="sm:col-span-3 text-[12px] text-[var(--muted)]">
                                               {lang === 'en' ? 'OEM Ref.' : 'Referencia'}
                                               <input
                                                 type="text"
@@ -1135,7 +1135,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 className="mt-1 w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)]"
                                               />
                                             </label>
-                                            <label className="sm:col-span-2 text-[11.5px] text-[var(--muted)]">
+                                            <label className="sm:col-span-2 text-[12px] text-[var(--muted)]">
                                               {lang === 'en' ? 'Adjuster (€)' : 'Perito (€)'}
                                               <input
                                                 type="text"
@@ -1151,7 +1151,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 className="mt-1 w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)]"
                                               />
                                             </label>
-                                            <label className="sm:col-span-2 text-[11.5px] text-[var(--muted)]">
+                                            <label className="sm:col-span-2 text-[12px] text-[var(--muted)]">
                                               {lang === 'en' ? 'Note' : 'Nota'}
                                               <input
                                                 type="text"
@@ -1168,7 +1168,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
 
                                           <div className="space-y-2 pt-1">
                                             <div className="flex items-center justify-between gap-2">
-                                              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
+                                              <span className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
                                                 {lang === 'en'
                                                   ? 'Saved supplier quotes'
                                                   : 'Precios de proveedor guardados'}
@@ -1193,7 +1193,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                       : prev
                                                   )
                                                 }
-                                                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+                                                className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
                                               >
                                                 <Plus className="w-3 h-3" />
                                                 <span>{lang === 'en' ? 'Add price' : 'Añadir precio'}</span>
@@ -1392,7 +1392,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                   } bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data`}
                                                 />
                                                 {quoteErrors.price && (
-                                                  <p role="alert" className="mt-1 text-[11.5px] font-medium text-[var(--st-late)]">
+                                                  <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
                                                     {quoteErrors.price}
                                                   </p>
                                                 )}
@@ -1428,7 +1428,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                               </div>
                                             </div>
                                             {hasQ && (
-                                              <div className="text-[11px] font-data tabular text-[var(--muted)]">
+                                              <div className="text-[12px] font-data tabular text-[var(--muted)]">
                                                 <strong className="font-semibold text-[var(--ink)]">
                                                   {formatEur(qVat)}
                                                 </strong>{' '}
@@ -1591,7 +1591,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                     } bg-[var(--surface)] text-[13px] text-[var(--ink)]`}
                                   />
                                   {newPartError && (
-                                    <p role="alert" className="mt-1 text-[11.5px] font-medium text-[var(--st-late)]">
+                                    <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
                                       {newPartError}
                                     </p>
                                   )}
@@ -1642,7 +1642,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                   className="h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] font-data w-20"
                                 />
                                 {hasInlineBudget && (
-                                  <span className="text-[11px] font-data tabular text-[var(--muted)] px-1 whitespace-nowrap">
+                                  <span className="text-[12px] font-data tabular text-[var(--muted)] px-1 whitespace-nowrap">
                                     <strong className="font-semibold text-[var(--ink)]">
                                       {formatEur(inlineVat)}
                                     </strong>{' '}

@@ -560,10 +560,10 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
               <span className="hidden sm:inline">{periodoLabel}</span>
             </h2>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">
               {/* Menú interior de escala: Año / Mes / Semana / Día */}
               <div
-                className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+                className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full"
                 role="tablist"
                 aria-label={lang === 'en' ? 'Calendar view' : 'Vista del calendario'}
               >
@@ -650,13 +650,13 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           {monthTitle}
                         </span>
                         {monthCount > 0 && (
-                          <span className="font-data text-[11px] font-semibold text-[var(--accent-ink)] bg-[var(--accent-soft)] px-2 py-0.5 rounded-full tabular">
+                          <span className="font-data text-[12px] font-semibold text-[var(--accent-ink)] bg-[var(--accent-soft)] px-2 py-0.5 rounded-full tabular">
                             {monthCount}
                           </span>
                         )}
                       </button>
 
-                      <div className="grid grid-cols-7 text-center text-[10px] font-medium text-[var(--faint)]">
+                      <div className="grid grid-cols-7 text-center text-[12px] font-medium text-[var(--faint)]">
                         {wdShort.map((w, wi) => (
                           <span key={wi} className="py-0.5">{w}</span>
                         ))}
@@ -670,13 +670,14 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                             <button
                               key={cell.iso}
                               type="button"
+                              data-calendar-mini-day
                               onClick={() => {
                                 irAFecha(cell.iso);
                                 setVista(count > 0 ? 'dia' : 'mes');
                               }}
-                              className={`h-6 w-6 mx-auto rounded-full text-[11px] font-data tabular flex flex-col items-center justify-center relative transition-colors ${
+                              className={`min-h-[44px] w-full md:min-h-0 md:h-6 md:w-6 mx-auto rounded-full text-[12px] font-data tabular flex flex-col items-center justify-center relative transition-colors ${
                                 !cell.inMonth
-                                  ? 'text-[var(--faint)]/40'
+                                  ? 'text-[var(--faint)]'
                                   : isToday
                                   ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
                                   : count > 0
@@ -730,8 +731,12 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                         }
                       }}
                       className={`min-h-[88px] p-2 text-left flex flex-col justify-between transition-colors cursor-pointer ${
-                        isSelected ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-hover)]'
-                      } ${!cell.currentMonth ? 'opacity-45' : ''}`}
+                        isSelected
+                          ? 'bg-[var(--accent-soft)]'
+                          : !cell.currentMonth
+                          ? 'bg-[var(--surface-subtle)]/55 hover:bg-[var(--surface-hover)]'
+                          : 'hover:bg-[var(--surface-hover)]'
+                      }`}
                     >
                       <div className="flex items-center justify-between">
                         <span
@@ -740,13 +745,15 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                               ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
                               : isSelected
                               ? 'text-[var(--accent-ink)] font-bold'
+                              : !cell.currentMonth
+                              ? 'text-[var(--faint)]'
                               : 'text-[var(--ink-secondary)]'
                           }`}
                         >
                           {cell.day}
                         </span>
                         {items.length > 0 && (
-                          <span className="font-data text-[11px] font-semibold text-[var(--accent-ink)] tabular">
+                          <span className="font-data text-[12px] font-semibold text-[var(--accent-ink)] tabular">
                             {items.length}
                           </span>
                         )}
@@ -772,7 +779,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                                       }${c.motivo}`
                                     : `${c.hora} · ${c.matricula} · ${c.motivo}`
                                 }
-                                className="w-full text-left px-1 py-0.5 -mx-1 rounded hover:bg-[var(--surface)] text-[11px] text-[var(--ink)] truncate leading-tight transition-colors flex items-center gap-1"
+                                className="w-full text-left px-1 py-0.5 -mx-1 rounded hover:bg-[var(--surface)] text-[12px] text-[var(--ink)] truncate leading-tight transition-colors flex items-center gap-1"
                               >
                                 {isNota && (
                                   <span
@@ -796,7 +803,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                             );
                           })}
                           {items.length > 2 && (
-                            <div className="text-[10px] text-[var(--muted)]">
+                            <div className="text-[12px] text-[var(--muted)]">
                               +{items.length - 2} {lang === 'en' ? 'more' : 'más'}
                             </div>
                           )}
@@ -843,7 +850,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                         </span>
                       </span>
                       {items.length > 0 && (
-                        <span className="ml-auto md:hidden font-data text-[11px] font-semibold text-[var(--accent-ink)] tabular">
+                        <span className="ml-auto md:hidden font-data text-[12px] font-semibold text-[var(--accent-ink)] tabular">
                           {items.length}
                         </span>
                       )}
@@ -881,7 +888,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                                   {c.hora}
                                 </span>
                               )}
-                              <span className="text-[11px] font-medium text-[var(--accent-ink)] truncate">
+                              <span className="text-[12px] font-medium text-[var(--accent-ink)] truncate">
                                 {TIPO_LABEL[c.tipo][lang]}
                               </span>
                             </div>
@@ -890,7 +897,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                                 {c.matricula}
                               </div>
                             )}
-                            <div className="text-[11px] text-[var(--muted)] line-clamp-2">
+                            <div className="text-[12px] text-[var(--muted)] line-clamp-2">
                               {isNota ? c.motivo : c.marca}
                             </div>
                           </button>
@@ -920,7 +927,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                 {allDayItems.length > 0 && (
                   <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 px-3 sm:px-5 py-3 bg-[var(--surface-subtle)]/40">
                     <div className="w-12 shrink-0 pt-2">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--muted)]">
+                      <span className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--muted)]">
                         {lang === 'en' ? 'Notes' : 'Notas'}
                       </span>
                     </div>

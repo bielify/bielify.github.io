@@ -110,7 +110,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
             <button
               type="button"
               onClick={() => setUserPaused((p) => !p)}
-              className="hidden sm:inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[11px] font-medium text-[var(--ink-secondary)] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors cursor-pointer"
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
@@ -152,7 +152,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
               </div>
 
               <div className="space-y-1">
-                <div className="px-2.5 pb-1 text-[11px] font-medium text-[var(--faint)]">
+                <div className="px-2.5 pb-1 text-[12px] font-medium text-[var(--faint)]">
                   {lang === 'en' ? 'Operations' : 'Operaciones'}
                 </div>
 
@@ -189,7 +189,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[var(--line-soft)] px-2 text-[11.5px] text-[var(--muted)] leading-snug">
+            <div className="pt-3 border-t border-[var(--line-soft)] px-2 text-[12px] text-[var(--muted)] leading-snug">
               {lang === 'en'
                 ? 'Click any tab or button — this is the real Bielify interface.'
                 : 'Pulsa cualquier pestaña o botón — es el interfaz real de Bielify.'}
@@ -202,7 +202,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
             <div className="h-12 px-4 sm:px-5 bg-[var(--surface)] border-b border-[var(--line)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-[12.5px] min-w-0">
                 <span className="font-logo text-[12.5px] text-[var(--muted)]">BIELIFY</span>
-                <span className="text-[#D4D4D4]">/</span>
+                <span className="text-[var(--faint)]">/</span>
                 <span className="font-semibold text-[var(--ink)] truncate">
                   {tabLabel(activeTab)}
                 </span>
@@ -215,7 +215,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                     key={tab}
                     type="button"
                     onClick={() => handleManualTab(tab)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full text-[12px] transition-colors cursor-pointer ${
                       activeTab === tab
                         ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-2xs'
                         : 'text-[var(--muted)]'
@@ -271,14 +271,14 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                               · Mutua Madrileña · A. Ruiz
                             </span>
                           </div>
-                          <div className="text-[11.5px] text-[var(--muted)] flex items-center gap-2 mt-0.5">
+                          <div className="text-[12px] text-[var(--muted)] flex items-center gap-2 mt-0.5">
                             <span>
                               {lang === 'en' ? 'Today · 3 supplier quotes' : 'Hoy · 3 presupuestos'}
                             </span>
                           </div>
                         </div>
                       </div>
-                      <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] text-[11.5px] font-semibold text-[var(--ink-secondary)]">
+                      <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink-secondary)]">
                         {lang === 'en' ? 'Dossier' : 'Ficha'}
                       </span>
                     </div>
@@ -289,7 +289,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                         <div className="text-[13.5px] font-semibold text-[var(--ink)]">
                           {lang === 'en' ? 'Front bumper' : 'Paragolpes delantero'}
                         </div>
-                        <div className="text-[11.5px] font-data text-[var(--muted)] mt-0.5">
+                        <div className="text-[12px] font-data text-[var(--muted)] mt-0.5">
                           Ref. 5FF807217GRU · {lang === 'en' ? 'Ref.' : 'Perito'}: 365,00 €
                         </div>
                       </div>
@@ -319,17 +319,17 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                               <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate">
                                 Recambios Levante
                               </div>
-                              <div className="text-[10.5px] font-data text-[var(--muted)]">-20% dto.</div>
+                              <div className="text-[12px] font-data text-[var(--muted)]">-20% dto.</div>
                             </div>
                           </div>
                           <div className="flex items-center justify-end gap-2 shrink-0">
-                            <span className="inline-flex items-center gap-1 text-[var(--ink)] text-[11px] font-semibold whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1 text-[var(--ink)] text-[12px] font-semibold whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
                               {lang === 'en' ? 'Best price' : 'Mejor precio'}
                             </span>
                             <div className="text-right font-data tabular shrink-0 min-w-[78px]">
                               <div className="text-[13px] font-semibold text-[var(--ink)]">333,96 €</div>
-                              <div className="text-[10.5px] text-[var(--muted)]">
+                              <div className="text-[12px] text-[var(--muted)]">
                                 276,00 € {lang === 'en' ? 'net' : 'sin IVA'}
                               </div>
                             </div>
@@ -344,16 +344,16 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                               <div className="text-[12px] font-medium text-[var(--ink-secondary)] truncate">
                                 AutoParts Iberia
                               </div>
-                              <div className="text-[10.5px] font-data text-[var(--faint)]">-14% dto.</div>
+                              <div className="text-[12px] font-data text-[var(--faint)]">-14% dto.</div>
                             </div>
                           </div>
                           <div className="flex items-center justify-end gap-2 shrink-0">
-                            <span className="font-data text-[10.5px] text-[var(--muted)] whitespace-nowrap">
+                            <span className="font-data text-[12px] text-[var(--muted)] whitespace-nowrap">
                               +30,25 €
                             </span>
                             <div className="text-right font-data tabular shrink-0 min-w-[78px]">
                               <div className="text-[12px] font-medium text-[var(--ink-secondary)]">364,21 €</div>
-                              <div className="text-[10.5px] text-[var(--faint)]">
+                              <div className="text-[12px] text-[var(--faint)]">
                                 301,00 € {lang === 'en' ? 'net' : 'sin IVA'}
                               </div>
                             </div>
@@ -368,16 +368,16 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                               <div className="text-[12px] font-medium text-[var(--ink-secondary)] truncate">
                                 Recambios Oficial VAG
                               </div>
-                              <div className="text-[10.5px] font-data text-[var(--faint)]">-10% dto.</div>
+                              <div className="text-[12px] font-data text-[var(--faint)]">-10% dto.</div>
                             </div>
                           </div>
                           <div className="flex items-center justify-end gap-2 shrink-0">
-                            <span className="font-data text-[10.5px] text-[var(--muted)] whitespace-nowrap">
+                            <span className="font-data text-[12px] text-[var(--muted)] whitespace-nowrap">
                               +47,19 €
                             </span>
                             <div className="text-right font-data tabular shrink-0 min-w-[78px]">
                               <div className="text-[12px] font-medium text-[var(--ink-secondary)]">381,15 €</div>
-                              <div className="text-[10.5px] text-[var(--faint)]">
+                              <div className="text-[12px] text-[var(--faint)]">
                                 315,00 € {lang === 'en' ? 'net' : 'sin IVA'}
                               </div>
                             </div>
@@ -413,10 +413,10 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           )}
                         </button>
                         <div className="text-right space-y-0.5">
-                          <div className="text-[11px] font-data text-[var(--muted)] tabular">
+                          <div className="text-[12px] font-data text-[var(--muted)] tabular">
                             333,96 €
                           </div>
-                          <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink)]">
+                          <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink)]">
                             <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
                             <span>
                               {lang === 'en'
@@ -457,12 +457,12 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           <div className="text-[13.5px] font-semibold text-[var(--ink)] truncate">
                             Cupra Formentor VZ
                           </div>
-                          <div className="text-[11.5px] text-[var(--muted)]">
+                          <div className="text-[12px] text-[var(--muted)]">
                             {lang === 'en' ? 'Ordered today · 2 suppliers' : 'Pedido hoy · 2 recambistas'}
                           </div>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink)] transition-colors">
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink)] transition-colors">
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                             phase >= 1 ? 'bg-[var(--sig-ok)]' : 'bg-[var(--sig-act)]'
@@ -483,7 +483,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                         <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
                           {lang === 'en' ? 'Front left fender' : 'Aleta delantera izquierda'}
                         </div>
-                        <div className="text-[11.5px] text-[var(--muted)] font-data">
+                        <div className="text-[12px] text-[var(--muted)] font-data">
                           Recambios Oficial VAG · -15% · Ref. 5FF821105
                         </div>
                       </div>
@@ -491,7 +491,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                         <span className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                           275,64 €
                         </span>
-                        <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink)]">
+                        <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink)]">
                           <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sig-ok)]" />
                           {lang === 'en' ? 'Received' : 'Recibido'}
                         </span>
@@ -503,7 +503,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                         <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
                           {lang === 'en' ? 'Front bumper' : 'Paragolpes delantero'}
                         </div>
-                        <div className="text-[11.5px] text-[var(--muted)] font-data">
+                        <div className="text-[12px] text-[var(--muted)] font-data">
                           Recambios Levante · -20% · Ref. 5FF807217GRU
                         </div>
                       </div>
@@ -517,7 +517,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             setUserPaused(true);
                             setPhase(1);
                           }}
-                          className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11.5px] font-semibold transition-all duration-300 cursor-pointer ${
+                          className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[12px] font-semibold transition-all duration-300 cursor-pointer ${
                             phase >= 1
                               ? 'border border-[var(--line)] bg-[var(--surface)] text-[var(--st-ok)]'
                               : 'btn-brand ring-4 ring-black/10'
@@ -563,7 +563,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                           <div className="text-[13.5px] font-semibold text-[var(--ink)]">
                             Cupra Formentor VZ
                           </div>
-                          <div className="text-[11.5px] text-[var(--muted)]">
+                          <div className="text-[12px] text-[var(--muted)]">
                             {lang === 'en'
                               ? 'Tech: Miguel Ángel · 2.5 panels'
                               : 'Técnico: Miguel Ángel · 2,5 piezas'}
@@ -572,7 +572,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[11.5px] font-semibold text-[var(--ink)]">
+                        <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)]">
                           <FileText className="w-3 h-3" />
                           <span>{lang === 'en' ? 'View A4' : 'Ver A4'}</span>
                         </span>
@@ -582,7 +582,7 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             setUserPaused(true);
                             setPhase(1);
                           }}
-                          className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[11.5px] font-semibold transition-all duration-300 cursor-pointer ${
+                          className={`inline-flex items-center gap-1 h-7 px-3 rounded-full text-[12px] font-semibold transition-all duration-300 cursor-pointer ${
                             phase >= 1
                               ? 'border border-[var(--line)] bg-[var(--surface)] text-[var(--st-ok)]'
                               : 'btn-brand'
@@ -628,11 +628,11 @@ export const LiveAppPreviewFrame: React.FC<LiveAppPreviewFrameProps> = ({
                             <span className="text-[12px] font-semibold text-[var(--ink)] truncate">
                               {row.part}
                             </span>
-                            <span className="font-data text-[11px] font-semibold text-[var(--st-act)] tabular">
+                            <span className="font-data text-[12px] font-semibold text-[var(--st-act)] tabular">
                               {row.weight}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[var(--muted)]">{row.ops}</div>
+                          <div className="text-[12px] text-[var(--muted)]">{row.ops}</div>
                         </div>
                       ))}
                     </div>

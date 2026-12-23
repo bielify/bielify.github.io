@@ -3173,7 +3173,7 @@ export default function App() {
                         {part.nombre}
                       </div>
                       {(part.proveedor || part.referencia) && (
-                        <div className="text-[11.5px] text-[var(--muted)] truncate">
+                        <div className="text-[12px] text-[var(--muted)] truncate">
                           {[part.proveedor, part.referencia ? `Ref. ${part.referencia}` : '']
                             .filter(Boolean)
                             .join(' · ')}

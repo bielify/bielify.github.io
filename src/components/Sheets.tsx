@@ -660,7 +660,7 @@ export const NewInspectionSheet: React.FC<{
               {/* Editable Supplier Quotes for This Part */}
               <div className="space-y-2 pt-0.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium text-[var(--muted)]">
+                  <span className="text-[12px] font-medium text-[var(--muted)]">
                     {row.isOrdered
                       ? lang === 'en'
                         ? 'Prices (already in Parts Orders)'
@@ -680,7 +680,7 @@ export const NewInspectionSheet: React.FC<{
                         )
                       )
                     }
-                    className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent-ink)] hover:underline cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                     <span>{lang === 'en' ? 'Add price' : 'Añadir precio'}</span>
@@ -788,7 +788,7 @@ export const NewInspectionSheet: React.FC<{
                         )}
                       </div>
                       {hasBudget && (
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-data tabular text-[var(--muted)] px-0.5">
+                        <div className="flex items-center justify-between gap-2 text-[12px] font-data tabular text-[var(--muted)] px-0.5">
                           <span>
                             {lang === 'en' ? 'Total with VAT' : 'Total con IVA'}
                           </span>
@@ -843,7 +843,7 @@ export const NewInspectionSheet: React.FC<{
                   ? 'Damage photos at intake (optional)'
                   : 'Fotos de daños al recibir (opcional)'}
               </div>
-              <div className="text-[11.5px] text-[var(--muted)]">
+              <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en'
                   ? 'Attach scratches or impact photos to document the car condition on arrival.'
                   : 'Documenta arañazos o golpes al recibir el coche para evitar malentendidos.'}
@@ -1847,7 +1847,7 @@ export const WorkOrderSheet: React.FC<{
               <span className="text-[13px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Technicians by role' : 'Técnicos por función'}
               </span>
-              <span className="ml-2 text-[11.5px] text-[var(--muted)]">
+              <span className="ml-2 text-[12px] text-[var(--muted)]">
                 {lang === 'en'
                   ? 'Logged separately to technician productivity'
                   : 'Se registra por separado en productividad por técnico'}
@@ -1857,7 +1857,7 @@ export const WorkOrderSheet: React.FC<{
               <button
                 type="button"
                 onClick={() => setShowTeamManager((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
                   showTeamManager
                     ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
                     : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:border-[var(--ink)]/30'
@@ -2158,7 +2158,7 @@ export const WorkOrderSheet: React.FC<{
                 </button>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-[var(--muted)] mr-0.5">
+                <span className="text-[12px] text-[var(--muted)] mr-0.5">
                   {lang === 'en' ? 'Quick add:' : 'Frecuentes:'}
                 </span>
                 {(isMechOrder
@@ -2186,7 +2186,7 @@ export const WorkOrderSheet: React.FC<{
                     key={preset.label}
                     type="button"
                     onClick={() => addCustomPart(preset.label, preset.actions)}
-                    className="px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[11.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
                   >
                     + {preset.label}
                   </button>
@@ -2214,7 +2214,7 @@ export const WorkOrderSheet: React.FC<{
                   : 'Qué hay que hacer en cada trabajo / pieza'}
               </div>
               {!isMechOrder && (
-                <span className="text-[11px] text-[var(--muted)]">
+                <span className="text-[12px] text-[var(--muted)]">
                   {lang === 'en'
                     ? 'Mirrors & blend = 0.5 panel · Polish tracked separately'
                     : 'Retrovisores y difuminar = 0,5 pieza · Pulido aparte'}
@@ -2247,12 +2247,12 @@ export const WorkOrderSheet: React.FC<{
                           {pz.nombre}
                         </span>
                         {pz.esPersonalizada && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--muted)] shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--muted)] shrink-0">
                             {lang === 'en' ? 'Custom' : 'Manual'}
                           </span>
                         )}
                         {(mirrorHalf || blendHalf) && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[11px] font-medium text-[var(--muted)] tabular shrink-0">
+                          <span className="px-1.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[12px] font-medium text-[var(--muted)] tabular shrink-0">
                             {formatPanelCount(0.5, lang)}
                           </span>
                         )}
@@ -2310,7 +2310,7 @@ export const WorkOrderSheet: React.FC<{
 
                     {hasPolish && (
                       <div className="pl-5 flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--line-soft)]">
-                        <span className="text-[11.5px] text-[var(--muted)]">
+                        <span className="text-[12px] text-[var(--muted)]">
                           {lang === 'en'
                             ? 'Polishing work (tracked separately):'
                             : 'Trabajo de pulido (se cuenta aparte):'}
@@ -2321,7 +2321,7 @@ export const WorkOrderSheet: React.FC<{
                             onClick={() => {
                               if (!polishCounted) togglePolishCounted(pz.id);
                             }}
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
                               polishCounted
                                 ? 'bg-[var(--st-ok-bg)] text-[var(--st-ok)]'
                                 : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -2335,7 +2335,7 @@ export const WorkOrderSheet: React.FC<{
                             onClick={() => {
                               if (polishCounted) togglePolishCounted(pz.id);
                             }}
-                            className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                            className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
                               !polishCounted
                                 ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
                                 : 'text-[var(--muted)] hover:text-[var(--ink)]'

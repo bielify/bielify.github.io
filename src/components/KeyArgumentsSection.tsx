@@ -215,7 +215,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-data text-[11px] font-semibold text-[var(--faint)]">
+                        <span className="font-data text-[12px] font-semibold text-[var(--faint)]">
                           {step.num}
                         </span>
                         <span
@@ -252,7 +252,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                       </div>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] font-data text-[11px] font-semibold text-[var(--ink-secondary)]">
+                  <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] font-data text-[12px] font-semibold text-[var(--ink-secondary)]">
                     {lang === 'en'
                       ? `Step ${cycleStep + 1} / 7`
                       : `Paso ${cycleStep + 1} / 7`}
@@ -286,7 +286,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           <span className="font-medium text-[var(--ink)]">
                             {lang === 'en' ? 'Front bumper' : 'Paragolpes del.'}
                           </span>
-                          <span className="status-led-pill !text-[11px]">
+                          <span className="status-led-pill !text-[12px]">
                             <span className="status-led-dot bg-[var(--sig-act)]" />
                             <span>{lang === 'en' ? 'Replace' : 'Sustituir'}</span>
                           </span>
@@ -295,7 +295,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           <span className="font-medium text-[var(--ink)]">
                             {lang === 'en' ? 'FR fender' : 'Aleta del. der.'}
                           </span>
-                          <span className="status-led-pill !text-[11px]">
+                          <span className="status-led-pill !text-[12px]">
                             <span className="status-led-dot bg-[var(--sig-warn)]" />
                             <span>{lang === 'en' ? 'Repair + Paint' : 'Reparar + Pintar'}</span>
                           </span>
@@ -304,7 +304,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           <span className="font-medium text-[var(--ink)]">
                             {lang === 'en' ? 'FR door' : 'Puerta del. der.'}
                           </span>
-                          <span className="status-led-pill !text-[11px]">
+                          <span className="status-led-pill !text-[12px]">
                             <span className="status-led-dot bg-[var(--sig-ok)]" />
                             <span>{lang === 'en' ? 'Blend (0.5)' : 'Difuminar (0,5)'}</span>
                           </span>
@@ -354,7 +354,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                             <div className="text-[13.5px] font-semibold text-[var(--ink)] truncate">
                               {row.name}
                             </div>
-                            <div className="text-[11.5px] font-data text-[var(--muted)]">
+                            <div className="text-[12px] font-data text-[var(--muted)]">
                               Ref. {row.ref}
                             </div>
                           </div>
@@ -395,7 +395,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                         >
                           <span className="text-[13px] font-semibold text-[var(--ink)]">
                             {q.supplier}{' '}
-                            <span className="font-data text-[11.5px] font-normal text-[var(--muted)]">
+                            <span className="font-data text-[12px] font-normal text-[var(--muted)]">
                               ({q.disc})
                             </span>
                           </span>
@@ -412,7 +412,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                               <div className="font-data text-[13.5px] font-bold text-[var(--ink)] leading-tight">
                                 {q.total}
                               </div>
-                              <div className="font-data text-[10.5px] text-[var(--muted)] leading-tight">
+                              <div className="font-data text-[12px] text-[var(--muted)] leading-tight">
                                 {q.net} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                               </div>
                             </div>
@@ -462,7 +462,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                             ? 'Monthly productivity by technician'
                             : 'Productividad mensual por técnico'}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--st-act)]">
+                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--st-act)]">
                           <FileText className="w-3.5 h-3.5" />
                           <span>{lang === 'en' ? 'CSV export' : 'Exportar CSV'}</span>
                         </span>
@@ -495,7 +495,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                             <div className="font-data text-[14.5px] font-bold text-[var(--ink)] tabular">
                               {w.parts}
                             </div>
-                            <div className="text-[11.5px] text-[var(--muted)] font-data tabular">
+                            <div className="text-[12px] text-[var(--muted)] font-data tabular">
                               {w.cars}
                             </div>
                           </div>

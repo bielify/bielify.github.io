@@ -95,11 +95,11 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
               {lang === 'en' ? 'Front right Full LED headlight' : 'Faro delantero derecho Full LED'}
             </div>
-            <div className="text-[11px] font-data text-[var(--muted)]">
+            <div className="text-[12px] font-data text-[var(--muted)]">
               6612 HVB · Ref. 5FF941008B
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink)] transition-all duration-300 shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink)] transition-all duration-300 shrink-0">
             <span
               className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                 phase === 2 ? 'bg-[var(--sig-ok)]' : 'bg-[var(--sig-act)]'
@@ -139,7 +139,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate">
                 Recambios Levante
               </div>
-              <div className="text-[10.5px] font-data text-[var(--muted)]">
+              <div className="text-[12px] font-data text-[var(--muted)]">
                 -15% {lang === 'en' ? 'disc.' : 'dto.'}
               </div>
             </div>
@@ -147,7 +147,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 
           <div className="flex items-center justify-end gap-2 shrink-0">
             <span
-              className={`inline-flex items-center gap-1 text-[10.5px] font-semibold whitespace-nowrap transition-opacity duration-300 text-[var(--ink)] ${
+              className={`inline-flex items-center gap-1 text-[12px] font-semibold whitespace-nowrap transition-opacity duration-300 text-[var(--ink)] ${
                 phase >= 1 ? 'opacity-100' : 'opacity-45'
               }`}
             >
@@ -159,7 +159,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                 431,97 €
               </div>
-              <div className="font-data text-[10.5px] text-[var(--muted)] tabular">
+              <div className="font-data text-[12px] text-[var(--muted)] tabular">
                 357,00 € {lang === 'en' ? 'net' : 'sin IVA'}
               </div>
             </div>
@@ -174,20 +174,20 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               <div className="text-[12px] font-medium text-[var(--ink-secondary)] truncate">
                 AutoParts Iberia
               </div>
-              <div className="text-[10.5px] font-data text-[var(--faint)]">
+              <div className="text-[12px] font-data text-[var(--faint)]">
                 -10% {lang === 'en' ? 'disc.' : 'dto.'}
               </div>
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 shrink-0">
-            <span className="font-data text-[10.5px] text-[var(--muted)] whitespace-nowrap">
+            <span className="font-data text-[12px] text-[var(--muted)] whitespace-nowrap">
               +33,88 €
             </span>
             <div className="text-right shrink-0 min-w-[78px]">
               <div className="font-data text-[12px] font-medium text-[var(--ink-secondary)] tabular">
                 465,85 €
               </div>
-              <div className="font-data text-[10.5px] text-[var(--faint)] tabular">
+              <div className="font-data text-[12px] text-[var(--faint)] tabular">
                 385,00 € {lang === 'en' ? 'net' : 'sin IVA'}
               </div>
             </div>
@@ -202,20 +202,20 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               <div className="text-[12px] font-medium text-[var(--ink-secondary)] truncate">
                 Recambios Oficial VAG
               </div>
-              <div className="text-[10.5px] font-data text-[var(--faint)]">
+              <div className="text-[12px] font-data text-[var(--faint)]">
                 -12% {lang === 'en' ? 'disc.' : 'dto.'}
               </div>
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 shrink-0">
-            <span className="font-data text-[10.5px] text-[var(--muted)] whitespace-nowrap">
+            <span className="font-data text-[12px] text-[var(--muted)] whitespace-nowrap">
               +66,36 €
             </span>
             <div className="text-right shrink-0 min-w-[78px]">
               <div className="font-data text-[12px] font-medium text-[var(--ink-secondary)] tabular">
                 498,33 €
               </div>
-              <div className="font-data text-[10.5px] text-[var(--faint)] tabular">
+              <div className="font-data text-[12px] text-[var(--faint)] tabular">
                 411,84 € {lang === 'en' ? 'net' : 'sin IVA'}
               </div>
             </div>
@@ -224,7 +224,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 
         {/* Action row inside card */}
         <div className="pt-1 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-data text-[var(--ink)] font-medium tabular">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-data text-[var(--ink)] font-medium tabular">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" aria-hidden="true" />
             <span>
               {lang === 'en'
@@ -233,7 +233,7 @@ const AnimatedQuotesVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
             </span>
           </span>
           <span
-            className={`inline-flex items-center gap-1.5 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
+            className={`inline-flex items-center gap-1.5 h-7 px-3.5 rounded-full text-[12px] font-semibold transition-all duration-300 ${
               phase === 2
                 ? 'border border-[var(--line)] bg-[var(--surface)] text-[var(--st-ok)] scale-100'
                 : phase === 1
@@ -271,21 +271,21 @@ const AnimatedWhatsAppOrderVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
           <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
             Recambios Levante
           </div>
-          <div className="text-[11px] font-data text-[var(--muted)]">
+          <div className="text-[12px] font-data text-[var(--muted)]">
             {lang === 'en' ? '2 parts · 2 cars grouped' : '2 piezas · 2 coches'}
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--ink)] shrink-0">
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink)] shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
           WhatsApp
         </span>
       </div>
 
-      <div className="space-y-1.5 text-[11.5px]">
+      <div className="space-y-1.5 text-[12px]">
         <div className="px-2.5 py-2 rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.04] space-y-0.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-data font-semibold text-[var(--ink)]">6612 HVB</span>
-            <span className="font-data text-[10.5px] text-[var(--muted)]">5FF807217GRU</span>
+            <span className="font-data text-[12px] text-[var(--muted)]">5FF807217GRU</span>
           </div>
           <div className="text-[var(--ink-secondary)] truncate">
             {lang === 'en' ? 'Front bumper' : 'Paragolpes delantero'}
@@ -295,7 +295,7 @@ const AnimatedWhatsAppOrderVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         <div className="px-2.5 py-2 rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.04] space-y-0.5">
           <div className="flex items-center justify-between gap-2">
             <span className="font-data font-semibold text-[var(--ink)]">1945 MNP</span>
-            <span className="font-data text-[10.5px] text-[var(--muted)]">92102N7110</span>
+            <span className="font-data text-[12px] text-[var(--muted)]">92102N7110</span>
           </div>
           <div className="text-[var(--ink-secondary)] truncate">
             {lang === 'en' ? 'Full LED headlight' : 'Faro Full LED'}
@@ -305,7 +305,7 @@ const AnimatedWhatsAppOrderVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
 
       <div className="flex items-center justify-end">
         <span
-          className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
+          className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[12px] font-semibold transition-all duration-300 ${
             phase === 1
               ? 'border border-[var(--line)] bg-[var(--surface)] text-[var(--st-ok)]'
               : 'btn-brand'
@@ -361,7 +361,7 @@ const AnimatedTeamVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
               <div className="mt-2 text-[12px] font-semibold text-[var(--ink)]">
                 {tech.name}
               </div>
-              <div className="font-data text-[11px] text-[var(--muted)] tabular">
+              <div className="font-data text-[12px] text-[var(--muted)] tabular">
                 {lang === 'en' ? tech.panelsEn : tech.panelsEs}
               </div>
             </div>
@@ -369,7 +369,7 @@ const AnimatedTeamVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         })}
       </div>
 
-      <div className="rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.05] px-3 py-2 flex items-center justify-between text-[11.5px]">
+      <div className="rounded-[8px] bg-[var(--bg)] ring-1 ring-black/[0.05] px-3 py-2 flex items-center justify-between text-[12px]">
         <span className="text-[var(--muted)]">
           {lang === 'en' ? 'Monthly output' : 'Producción mensual'}
         </span>
@@ -430,7 +430,7 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
         <span className="text-[12.5px] font-medium text-[var(--ink)] truncate">
           {current.q}
         </span>
-        <span className="ml-auto font-data text-[10.5px] font-semibold text-[var(--st-ok)] shrink-0">
+        <span className="ml-auto font-data text-[12px] font-semibold text-[var(--st-ok)] shrink-0">
           {lang === 'en' ? '< 5 sec' : '< 5 seg'}
         </span>
       </div>
@@ -442,7 +442,7 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
       >
         <div className="flex items-center justify-between gap-2">
           <Matricula valor={current.plate} tamano="sm" />
-          <span className="inline-flex items-center gap-1.5 text-[var(--ink)] text-[10.5px] font-medium whitespace-nowrap">
+          <span className="inline-flex items-center gap-1.5 text-[var(--ink)] text-[12px] font-medium whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-act)] shrink-0" />
             {lang === 'en' ? current.badgeEn : current.badgeEs}
           </span>
@@ -451,7 +451,7 @@ const AnimatedInstantSearchVisual: React.FC<{ lang: Lang }> = ({ lang }) => {
           <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
             {lang === 'en' ? current.titleEn : current.titleEs}
           </div>
-          <div className="text-[11.5px] font-data text-[var(--muted)] shrink-0">
+          <div className="text-[12px] font-data text-[var(--muted)] shrink-0">
             {lang === 'en' ? current.metaEn : current.metaEs}
           </div>
         </div>
@@ -562,7 +562,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
             {/* Right Column: Clean Flat #F7F7F7 Stage */}
             <div className="lg:col-span-7 rounded-[16px] bg-[#F7F7F7] border border-[#E6E6E6] p-5 sm:p-8 flex flex-col justify-between min-h-[380px] sm:min-h-[430px] relative overflow-hidden">
               {/* Subtle top stage tag */}
-              <div className="relative z-10 flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[var(--ink-secondary)]">
+              <div className="relative z-10 flex items-center justify-between gap-2 text-[12px] font-semibold text-[var(--ink-secondary)]">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)]">
                   <span className="font-data text-[var(--st-act)]">0{activeStep + 1}</span>
                   <span>
@@ -579,7 +579,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                       : 'Hoja A4 y WhatsApp'}
                   </span>
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[11px] text-[var(--ink-secondary)]">
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] font-data text-[12px] text-[var(--ink-secondary)]">
                   {lang === 'en' ? 'Real UI' : 'Interfaz real'}
                 </span>
               </div>
@@ -598,12 +598,12 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           <div className="text-[13.5px] font-semibold text-[var(--ink)]">
                             Valoracion_Audatex_1945MNP.pdf
                           </div>
-                          <div className="text-[11.5px] text-[var(--muted)]">
+                          <div className="text-[12px] text-[var(--muted)]">
                             AXA Seguros · {lang === 'en' ? 'Logged in 40 sec' : 'Anotado en 40 seg'}
                           </div>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink)] shrink-0 transition-all duration-300">
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink)] shrink-0 transition-all duration-300">
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                             microPhase === 1 ? 'bg-[var(--sig-ok)]' : 'bg-[var(--sig-act)]'
@@ -626,7 +626,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           Hyundai Tucson N-Line
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-[11.5px] text-[var(--ink-secondary)] font-medium font-data tabular">
+                      <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--ink-secondary)] font-medium font-data tabular">
                         {lang === 'en' ? '6 OEM parts · Today' : '6 piezas OEM · Hoy'}
                       </span>
                     </div>
@@ -655,7 +655,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                         >
                           <div className="min-w-0">
                             <span className="font-medium text-[var(--ink)]">{row.p}</span>
-                            <span className="ml-2 font-data text-[11px] text-[var(--faint)]">
+                            <span className="ml-2 font-data text-[12px] text-[var(--faint)]">
                               {row.ref}
                             </span>
                           </div>
@@ -677,7 +677,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           Cupra Formentor VZ
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink)] transition-colors">
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink)] transition-colors">
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                             microPhase === 1 ? 'bg-[var(--sig-ok)]' : 'bg-[var(--sig-act)]'
@@ -701,19 +701,19 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                             <div className="text-[13px] font-semibold text-[var(--ink)] truncate">
                               Recambios Levante
                             </div>
-                            <div className="text-[11px] text-[var(--muted)] font-data">
+                            <div className="text-[12px] text-[var(--muted)] font-data">
                               -15% {lang === 'en' ? 'disc.' : 'dto.'}
                             </div>
                           </div>
                         </div>
                         <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="inline-flex items-center gap-1 text-[var(--ink)] text-[10.5px] font-semibold shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[var(--ink)] text-[12px] font-semibold shrink-0">
                             <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-ok)] shrink-0" />
                             {lang === 'en' ? 'Best price' : 'Mejor precio'}
                           </span>
                           <div className="text-right font-data tabular shrink-0 min-w-[84px]">
                             <div className="text-[13.5px] font-semibold text-[var(--ink)]">431,97 €</div>
-                            <div className="text-[10.5px] text-[var(--muted)]">
+                            <div className="text-[12px] text-[var(--muted)]">
                               357,00 € {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                             </div>
                           </div>
@@ -727,16 +727,16 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                             <div className="text-[12.5px] font-medium text-[var(--ink-secondary)] truncate">
                               AutoParts Iberia
                             </div>
-                            <div className="text-[11px] text-[var(--faint)] font-data">
+                            <div className="text-[12px] text-[var(--faint)] font-data">
                               -10% {lang === 'en' ? 'disc.' : 'dto.'}
                             </div>
                           </div>
                         </div>
                         <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="font-data text-[10.5px] text-[var(--muted)] shrink-0">+33,88 €</span>
+                          <span className="font-data text-[12px] text-[var(--muted)] shrink-0">+33,88 €</span>
                           <div className="text-right font-data tabular shrink-0 min-w-[84px]">
                             <div className="text-[12.5px] font-medium text-[var(--ink-secondary)]">465,85 €</div>
-                            <div className="text-[10.5px] text-[var(--faint)]">
+                            <div className="text-[12px] text-[var(--faint)]">
                               385,00 € {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                             </div>
                           </div>
@@ -750,16 +750,16 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                             <div className="text-[12.5px] font-medium text-[var(--ink-secondary)] truncate">
                               Recambios Oficial VAG
                             </div>
-                            <div className="text-[11px] text-[var(--faint)] font-data">
+                            <div className="text-[12px] text-[var(--faint)] font-data">
                               -12% {lang === 'en' ? 'disc.' : 'dto.'}
                             </div>
                           </div>
                         </div>
                         <div className="flex items-center justify-end gap-2.5 shrink-0">
-                          <span className="font-data text-[10.5px] text-[var(--muted)] shrink-0">+66,36 €</span>
+                          <span className="font-data text-[12px] text-[var(--muted)] shrink-0">+66,36 €</span>
                           <div className="text-right font-data tabular shrink-0 min-w-[84px]">
                             <div className="text-[12.5px] font-medium text-[var(--ink-secondary)]">498,33 €</div>
-                            <div className="text-[10.5px] text-[var(--faint)]">
+                            <div className="text-[12px] text-[var(--faint)]">
                               411,84 € {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                             </div>
                           </div>
@@ -774,7 +774,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           : 'Aviso automático si supera 5 días'}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 h-7 px-3.5 rounded-full text-[11.5px] font-semibold transition-all duration-300 ${
+                        className={`inline-flex items-center gap-1 h-7 px-3.5 rounded-full text-[12px] font-semibold transition-all duration-300 ${
                           microPhase === 1
                             ? 'border border-[var(--line)] bg-[var(--surface)] text-[var(--st-ok)]'
                             : 'btn-brand'
@@ -802,7 +802,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                           Cupra Formentor VZ
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-[var(--ink)] text-[11px] font-medium">
+                      <span className="inline-flex items-center gap-1.5 text-[var(--ink)] text-[12px] font-medium">
                         <Wrench className="w-3.5 h-3.5 text-[var(--sig-ok)]" />
                         {lang === 'en' ? '2.5 panels · Ready' : '2,5 piezas · Listo'}
                       </span>
@@ -816,7 +816,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                             : 'bg-[var(--bg)]'
                         }`}
                       >
-                        <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
+                        <div className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
                           <span>{lang === 'en' ? 'Printable A4 sheet' : 'Hoja A4 taller'}</span>
                           <FileText className="w-3.5 h-3.5 text-[var(--st-act)]" />
                         </div>
@@ -835,7 +835,7 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                             : 'bg-[var(--bg)]'
                         }`}
                       >
-                        <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[var(--st-ok)]">
+                        <div className="flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--st-ok)]">
                           <span>{lang === 'en' ? 'Client WhatsApp' : 'WhatsApp cliente'}</span>
                           <MessageSquare className="w-3.5 h-3.5" />
                         </div>
@@ -853,11 +853,11 @@ export const WorkflowShowcase: React.FC<WorkflowShowcaseProps> = ({
                         {lang === 'en' ? 'Tech: Miguel Ángel' : 'Técnico: Miguel Ángel'}
                       </span>
                       <div className="flex items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[11.5px] font-semibold text-[var(--ink)]">
+                        <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-semibold text-[var(--ink)]">
                           <FileText className="w-3 h-3" />
                           <span>{lang === 'en' ? 'View A4' : 'Ver hoja'}</span>
                         </span>
-                        <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full btn-brand text-[11.5px] font-semibold">
+                        <span className="inline-flex items-center gap-1 h-7 px-3 rounded-full btn-brand text-[12px] font-semibold">
                           <Check className="w-3 h-3" />
                           <span>{lang === 'en' ? 'Finish' : 'Terminar'}</span>
                         </span>

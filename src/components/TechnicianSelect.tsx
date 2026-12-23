@@ -55,7 +55,7 @@ export const TechnicianSelect: React.FC<TechnicianSelectProps> = ({
           {required && <span className="text-[var(--accent)]"> *</span>}
         </span>
         {hint && (
-          <span className="text-[11px] text-[var(--muted)] truncate">{hint}</span>
+          <span className="text-[12px] text-[var(--muted)] truncate">{hint}</span>
         )}
       </div>
 

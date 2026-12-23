@@ -166,7 +166,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     Cupra Formentor VZ
                   </span>
                 </div>
-                <span className="text-[11.5px] font-data font-medium text-[var(--muted)] tabular">
+                <span className="text-[12px] font-data font-medium text-[var(--muted)] tabular">
                   OEM 5FF807217GRU
                 </span>
               </div>
@@ -229,7 +229,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         >
                           {q.supplier}
                         </div>
-                        <div className="text-[11.5px] font-data text-[var(--muted)] tabular">
+                        <div className="text-[12px] font-data text-[var(--muted)] tabular">
                           {q.disc} {lang === 'en' ? 'discount' : 'dto.'} · {q.lead}
                         </div>
                       </div>
@@ -259,7 +259,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         >
                           {q.total}
                         </div>
-                        <div className="font-data text-[11px] text-[var(--muted)] tabular mt-0.5">
+                        <div className="font-data text-[12px] text-[var(--muted)] tabular mt-0.5">
                           {q.net} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                         </div>
                       </div>

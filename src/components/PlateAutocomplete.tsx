@@ -156,7 +156,7 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
       )}
 
       {showUnknownHint && (
-        <p className="mt-1 flex items-start gap-1.5 text-[11.5px] font-normal text-[var(--muted)] leading-snug">
+        <p className="mt-1 flex items-start gap-1.5 text-[12px] font-normal text-[var(--muted)] leading-snug">
           <span className="status-led-dot bg-[var(--sig-warn)] shrink-0 mt-[4px]" aria-hidden="true" />
           <span>
             <strong className="font-medium text-[var(--ink)]">
@@ -186,7 +186,7 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
             }}
             className="rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_12px_32px_rgba(13,15,18,0.14)] py-1 max-h-60 overflow-y-auto"
           >
-            <li className="px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.04em] text-[var(--muted)] border-b border-[var(--line-soft)]">
+            <li className="px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--muted)] border-b border-[var(--line-soft)]">
               {lang === 'en' ? 'Existing cars in workshop' : 'Coches existentes en el taller'}
             </li>
             {suggestions.map((v, idx) => {
@@ -217,7 +217,7 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
                           {v.marca || (lang === 'en' ? 'Unspecified model' : 'Sin modelo')}
                         </div>
                         {sub && (
-                          <div className="text-[11.5px] text-[var(--muted)] truncate">
+                          <div className="text-[12px] text-[var(--muted)] truncate">
                             {sub}
                           </div>
                         )}

@@ -262,7 +262,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
         className="z-10 rounded-[16px] bg-[var(--surface)] ring-1 ring-black/[0.08] shadow-[0_24px_60px_rgba(13,15,18,0.22)] p-6 space-y-4 animate-fade-in"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[var(--ink-secondary)]">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--ink-secondary)]">
             <span className="text-[var(--ink)]">{renderIcon()}</span>
             <span>{lang === 'en' ? step.badgeEn : step.badgeEs}</span>
           </span>

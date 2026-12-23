@@ -951,7 +951,7 @@ export const PeritacionImportSheet: React.FC<{
                             ? 'Expand existing inspection'
                             : 'Ampliar inspección existente'}
                         </div>
-                        <div className="text-[11px] text-[var(--muted)]">
+                        <div className="text-[12px] text-[var(--muted)]">
                           {lang === 'en'
                             ? 'Adds checked parts & insurance info without touching existing quotes.'
                             : 'Añade las piezas marcadas y ficha de seguro sin tocar cotizaciones previas.'}
@@ -984,7 +984,7 @@ export const PeritacionImportSheet: React.FC<{
                             ? 'Create separate inspection'
                             : 'Crear inspección nueva'}
                         </div>
-                        <div className="text-[11px] text-[var(--muted)]">
+                        <div className="text-[12px] text-[var(--muted)]">
                           {lang === 'en'
                             ? 'Logs a new independent claim for this plate.'
                             : 'Abre un expediente nuevo e independiente para esta matrícula.'}
@@ -1018,7 +1018,7 @@ export const PeritacionImportSheet: React.FC<{
                     />
                     {matricula.trim().length >= 3 &&
                       validateSpanishPlate(matricula).kind === 'unknown' && (
-                        <p className="mt-1 flex items-start gap-1.5 text-[11.5px] font-normal text-[var(--muted)] leading-snug">
+                        <p className="mt-1 flex items-start gap-1.5 text-[12px] font-normal text-[var(--muted)] leading-snug">
                           <span
                             className="status-led-dot bg-[var(--sig-warn)] shrink-0 mt-[4px]"
                             aria-hidden="true"
@@ -1149,7 +1149,7 @@ export const PeritacionImportSheet: React.FC<{
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="bg-[var(--surface-subtle)] border-b border-[var(--line)] text-[11px] text-[var(--muted)]">
+                        <tr className="bg-[var(--surface-subtle)] border-b border-[var(--line)] text-[12px] text-[var(--muted)]">
                           <th className="py-2 pl-3 pr-2 w-9">
                             <input
                               type="checkbox"
@@ -1230,7 +1230,7 @@ export const PeritacionImportSheet: React.FC<{
                                     className="w-full h-8 px-2.5 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] text-[13px] text-[var(--ink)] focus:border-[var(--accent)]"
                                   />
                                   {(dup || row.nota) && (
-                                    <div className="mt-0.5 text-[11px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
+                                    <div className="mt-0.5 text-[12px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
                                       {dup && (
                                         <span className="text-[var(--st-warn)] font-medium">
                                           {lang === 'en'
@@ -1401,7 +1401,7 @@ export const PeritacionImportSheet: React.FC<{
                               <button
                                 type="button"
                                 onClick={() => setShowTeamManager((v) => !v)}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold border transition-colors cursor-pointer ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
                                   showTeamManager
                                     ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
                                     : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
@@ -1536,13 +1536,13 @@ export const PeritacionImportSheet: React.FC<{
                           >
                             <div className="min-w-0">
                               <div className="text-[13px] font-medium text-[var(--ink)] flex items-center gap-1.5">
-                                <span className="font-data text-[11px] text-[var(--muted)]">
+                                <span className="font-data text-[12px] text-[var(--muted)]">
                                   {idx + 1}.
                                 </span>
                                 <span className="truncate">{pz.nombre}</span>
                               </div>
                               {pz.nota && (
-                                <div className="text-[11px] text-[var(--muted)] mt-0.5">
+                                <div className="text-[12px] text-[var(--muted)] mt-0.5">
                                   {pz.nota}
                                 </div>
                               )}
@@ -1556,7 +1556,7 @@ export const PeritacionImportSheet: React.FC<{
                                     key={act.id}
                                     type="button"
                                     onClick={() => toggleBodyAction(pz.id, act.id)}
-                                    className={`px-2 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                                    className={`px-2 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
                                       active
                                         ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
                                         : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'

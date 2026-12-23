@@ -1033,7 +1033,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                 <span className="text-[14px] font-semibold text-[var(--ink)]">
                                   {sup.nombre}
                                 </span>
-                                <span className="font-data text-[11px] text-[var(--muted)] tabular">
+                                <span className="font-data text-[12px] text-[var(--muted)] tabular">
                                   {sup.sharePct.toFixed(0)}%
                                 </span>
                               </div>
@@ -1071,7 +1071,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                           <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                             {sup.avgDisc.toFixed(1)}%
                           </div>
-                          <div className="font-data text-[11px] text-[var(--faint)] tabular">
+                          <div className="font-data text-[12px] text-[var(--faint)] tabular">
                             {sup.minDisc === sup.maxDisc
                               ? `${sup.minDisc}%`
                               : `${sup.minDisc}%–${sup.maxDisc}%`}
@@ -1096,7 +1096,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                           <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
                             {formatEur(sup.totalVat)}
                           </div>
-                          <div className="font-data text-[11px] text-[var(--muted)] tabular">
+                          <div className="font-data text-[12px] text-[var(--muted)] tabular">
                             {formatEur(sup.net)} {t.base}
                           </div>
                         </td>
@@ -1261,7 +1261,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                       <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-1.5 flex-wrap">
                         {pt.referencia && (
                           <>
-                            <span className="font-data text-[11px]">{pt.referencia}</span>
+                            <span className="font-data text-[12px]">{pt.referencia}</span>
                             <span aria-hidden="true">·</span>
                           </>
                         )}
@@ -1282,7 +1282,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         {pt.bestSupplier}
                       </div>
                       {pt.supplierList.length > 1 && (
-                        <div className="text-[11px] text-[var(--faint)]">
+                        <div className="text-[12px] text-[var(--faint)]">
                           +{pt.supplierList.length - 1}{' '}
                           {lang === 'en' ? 'other' : 'más'}
                         </div>
@@ -1429,7 +1429,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                 {w.roles.map((role) => (
                                   <span
                                     key={role}
-                                    className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--ink-secondary)]"
+                                    className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)]"
                                   >
                                     {roleLabel(role, lang)}
                                   </span>
@@ -1492,7 +1492,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                             {formatPanelCount(w.paneles, lang)}
                           </div>
                           {hasBothPaintAndPrep && (
-                            <div className="text-[11px] font-normal text-[var(--muted)] whitespace-nowrap">
+                            <div className="text-[12px] font-normal text-[var(--muted)] whitespace-nowrap">
                               {formatPanelCount(paintedTotal, lang)}{' '}
                               {lang === 'en' ? 'paint' : 'pint'} ·{' '}
                               {formatPanelCount(w.preparar, lang)}{' '}
@@ -1524,7 +1524,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                       {rolesInSheet.map((entry, idx) => (
                                         <span
                                           key={`${s.id}_${entry.role}_${idx}`}
-                                          className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium text-[var(--ink-secondary)] font-data tabular"
+                                          className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] font-data tabular"
                                         >
                                           {entry.role === 'general'
                                             ? `${formatPanelCount(entry.panels, lang)} ${lang === 'en' ? 'panels' : 'piezas'}`

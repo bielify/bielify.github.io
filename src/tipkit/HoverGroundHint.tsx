@@ -133,7 +133,7 @@ export const SourceProofHint: React.FC<SourceProofHintProps> = ({
             : 'opacity-0 translate-y-1 group-hover/proof:opacity-100 group-hover/proof:translate-y-0'
         }`}
       >
-        <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--accent-ink)] mb-1">
+        <span className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--accent-ink)] mb-1">
           <Search className="w-3 h-3 shrink-0 text-[var(--accent)]" />
           <span className="truncate">{sourceTitle}</span>
         </span>
@@ -141,7 +141,7 @@ export const SourceProofHint: React.FC<SourceProofHintProps> = ({
           {proofText}
         </span>
         {meta && (
-          <span className="block text-[11.5px] text-[var(--muted)] mt-1 leading-snug font-normal">
+          <span className="block text-[12px] text-[var(--muted)] mt-1 leading-snug font-normal">
             {meta}
           </span>
         )}

@@ -54,7 +54,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
           </div>
 
           <div
-            className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[11.5px] font-medium text-[var(--muted)]"
+            className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[12px] font-medium text-[var(--muted)]"
             role="group"
             aria-label={lang === 'en' ? 'Language' : 'Idioma'}
           >
