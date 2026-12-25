@@ -505,11 +505,12 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
     vehHojas.forEach((h) => {
       const panels = sumPanels(h.piezas);
+      const isDone = h.estado === 'terminada';
       entries.push({
         id: `tl_hoj_open_${h.id}`,
         sortKey: `${h.fechaRecepcion}T10:00`,
         date: h.fechaRecepcion,
-        kind: 'hoja-abierta',
+        kind: isDone ? 'hoja-terminada' : 'hoja-abierta',
         title:
           lang === 'en'
             ? `Bodywork sheet · ${h.trabajador}`
@@ -517,8 +518,14 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
         detail: `${formatPanelCount(panels, lang)} ${panelUnitLabel(panels, lang)}${
           h.notas ? ` · ${h.notas}` : ''
         }`,
-        badge: lang === 'en' ? 'Work area' : 'Carrocería',
-        tone: h.estado === 'terminada' ? 'ok' : 'act',
+        badge: isDone
+          ? lang === 'en'
+            ? 'Completed'
+            : 'Terminada'
+          : lang === 'en'
+          ? 'Work area'
+          : 'Carrocería',
+        tone: isDone ? 'ok' : 'act',
         onOpen: () =>
           setPreviewHoja({
             ...h,
@@ -527,11 +534,12 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           }),
       });
 
-      if (h.estado === 'terminada' && h.fechaTerminada) {
+      const doneDate = h.fechaTerminada || h.fechaEntrega;
+      if (isDone && doneDate) {
         entries.push({
           id: `tl_hoj_done_${h.id}`,
-          sortKey: `${h.fechaTerminada}T18:00`,
-          date: h.fechaTerminada,
+          sortKey: `${doneDate}T18:00`,
+          date: doneDate,
           kind: 'hoja-terminada',
           title:
             lang === 'en'

@@ -5,6 +5,7 @@ import { HojaTrabajo, Inspeccion, Pedido, UbicacionVehiculo } from '../types/bie
 import {
   getPendingPartsForWorkOrder,
   getReadyForDeliveryCars,
+  isFinishedHojaForCurrentVisit,
   resolveCustomerContactForPlate,
   resolveReviewPartsTarget,
 } from './workOrderFinish';
@@ -208,3 +209,77 @@ test('resolveCustomerContactForPlate finds phone from ubicaciones or citas and f
   const contactMissing = resolveCustomerContactForPlate('0000 XXX', [], [], {});
   assert.equal(contactMissing.telefono, '');
 });
+
+test('getReadyForDeliveryCars matches ubicaciones stored without spaces and excludes delivered variants', () => {
+  const hoja: HojaTrabajo = {
+    id: 'h-nospace',
+    matricula: '4455 BCD',
+    marca: 'Seat Ibiza',
+    trabajador: 'Carlos',
+    fechaRecepcion: '2026-12-20',
+    fechaEntrega: '2026-12-22',
+    piezas: [],
+    estado: 'terminada',
+    fechaTerminada: '2026-12-22',
+  };
+  const ubiNoSpace: Record<string, UbicacionVehiculo> = {
+    '4455BCD': {
+      matricula: '4455BCD',
+      ubicacion: 'Listo entrega',
+      llave: 'L3',
+      listoEntregaDesde: '2026-12-22',
+      updatedAt: '2026-12-22',
+    },
+  };
+  const ready = getReadyForDeliveryCars([hoja], [], [], ubiNoSpace);
+  assert.deepEqual(
+    ready.map((c) => c.matricula),
+    ['4455 BCD']
+  );
+
+  const delivered = getReadyForDeliveryCars([hoja], [], [], {
+    '4455BCD': {
+      ...ubiNoSpace['4455BCD'],
+      entregadoEn: '2026-12-23',
+    },
+  });
+  assert.equal(delivered.length, 0);
+});
+
+test('isFinishedHojaForCurrentVisit distinguishes current completed repair from past visit or delivered car', () => {
+  const finishedNow: HojaTrabajo = {
+    id: 'h-done',
+    matricula: '7788 KLM',
+    marca: 'Peugeot 208',
+    trabajador: 'Raúl',
+    fechaRecepcion: '2026-12-21',
+    fechaEntrega: '2026-12-24',
+    piezas: [],
+    estado: 'terminada',
+  };
+  // Finished work order without fechaTerminada whose delivery date >= part received date -> Ready for delivery
+  assert.equal(isFinishedHojaForCurrentVisit(finishedNow, '2026-12-23'), true);
+
+  // Archived work order from 6 months ago before a new visit's received parts -> NOT covering current visit
+  const oldVisit: HojaTrabajo = {
+    ...finishedNow,
+    id: 'h-old',
+    fechaRecepcion: '2026-06-01',
+    fechaEntrega: '2026-06-03',
+    fechaTerminada: '2026-06-03',
+  };
+  assert.equal(isFinishedHojaForCurrentVisit(oldVisit, '2026-12-23'), false);
+
+  // Delivered car -> false
+  assert.equal(
+    isFinishedHojaForCurrentVisit(finishedNow, '2026-12-23', {
+      matricula: '7788 KLM',
+      ubicacion: 'Listo entrega',
+      llave: '',
+      entregadoEn: '2026-12-24',
+      updatedAt: '2026-12-24',
+    }),
+    false
+  );
+});
+

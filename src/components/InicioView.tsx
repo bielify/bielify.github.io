@@ -47,7 +47,10 @@ import {
 import { formatMadridTodayLong, todayMadridIso } from '../utils/madridDate';
 import { normalizePlate, plateKey, plateMatchesQuery } from '../utils/companion';
 import { findUbicacionByPlate } from '../utils/vehicles';
-import { getReadyForDeliveryCars } from '../utils/workOrderFinish';
+import {
+  getReadyForDeliveryCars,
+  isFinishedHojaForCurrentVisit,
+} from '../utils/workOrderFinish';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { ContainerHoverInfo, InlineTipView, useOptionalTipKit } from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
@@ -158,16 +161,20 @@ export const InicioView: React.FC<InicioViewProps> = ({
     setVehiclesTab(nextTab);
   };
 
+  const allReadyForDelivery = useMemo(
+    () => getReadyForDeliveryCars(hojas, inspecciones, citas, ubicaciones),
+    [hojas, inspecciones, citas, ubicaciones]
+  );
+
   const readyForDelivery = useMemo(() => {
-    const cars = getReadyForDeliveryCars(hojas, inspecciones, citas, ubicaciones);
-    if (!q) return cars;
-    return cars.filter(
+    if (!q) return allReadyForDelivery;
+    return allReadyForDelivery.filter(
       (c) =>
         plateMatchesQuery(c.matricula, q) ||
         c.marca.toLowerCase().includes(q) ||
         c.cliente.toLowerCase().includes(q)
     );
-  }, [hojas, inspecciones, citas, ubicaciones, q]);
+  }, [allReadyForDelivery, q]);
 
   const resolveLoc = (plate: string) => {
     const saved = findUbicacionByPlate(ubicaciones, plate);
@@ -188,6 +195,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
   // Build unified vehicle pipeline (mirrors Bielify's cochesDelTaller logic)
   const vehicles = useMemo<VehiclePipeline[]>(() => {
+    const readyByKey = new Map(
+      allReadyForDelivery.map((c) => [plateKey(c.matricula), c] as const)
+    );
     const map = new Map<
       string,
       {
@@ -200,6 +210,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         recentReceived: Pedido[];
         openHoja: HojaTrabajo | null;
         finishedHoja: HojaTrabajo | null;
+        isReadyForDelivery: boolean;
         latestDate: string;
       }
     >();
@@ -217,6 +228,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           recentReceived: [],
           openHoja: null,
           finishedHoja: null,
+          isReadyForDelivery: false,
           latestDate: '',
         });
       }
@@ -253,6 +265,10 @@ export const InicioView: React.FC<InicioViewProps> = ({
         v.marca = v.marca || p.marca;
         bumpDate(v, p.fechaPedido);
       } else if (p.estado === 'recibido' && p.fechaRecibido && daysSince(p.fechaRecibido) <= 3) {
+        const ubi = findUbicacionByPlate(ubicaciones, p.matricula);
+        if (ubi?.entregadoEn && p.fechaRecibido.slice(0, 10) <= ubi.entregadoEn.slice(0, 10)) {
+          return;
+        }
         const v = ensure(p.matricula);
         v.recentReceived.push(p);
         v.marca = v.marca || p.marca;
@@ -263,21 +279,49 @@ export const InicioView: React.FC<InicioViewProps> = ({
     hojas.forEach((h) => {
       const ubi = findUbicacionByPlate(ubicaciones, h.matricula);
       const isDelivered = Boolean(ubi?.entregadoEn);
+      const k = plateKey(h.matricula);
+      const existing = map.get(k);
       const isAwaitingDelivery =
         !isDelivered &&
-        (Boolean(ubi?.listoEntregaDesde) ||
+        (readyByKey.has(k) ||
+          Boolean(ubi?.listoEntregaDesde) ||
           ubi?.ubicacion === 'Listo entrega' ||
           h.ubicacion === 'Listo entrega');
-      const isRecentFinished =
+      const latestRecDate = existing?.recentReceived.length
+        ? existing.recentReceived.reduce(
+            (max, p) => ((p.fechaRecibido || '') > max ? p.fechaRecibido || '' : max),
+            ''
+          )
+        : '';
+      const isFinishedForCurrentVisit =
         h.estado === 'terminada' &&
         !isDelivered &&
-        (isAwaitingDelivery || Boolean(h.fechaTerminada && daysSince(h.fechaTerminada) <= 3));
-      if (h.estado !== 'abierta' && !isRecentFinished) return;
+        (isAwaitingDelivery ||
+          Boolean(h.fechaTerminada && daysSince(h.fechaTerminada) <= 3) ||
+          (Boolean(existing && existing.recentReceived.length > 0) &&
+            isFinishedHojaForCurrentVisit(h, latestRecDate, ubi)));
+      if (h.estado !== 'abierta' && !isFinishedForCurrentVisit) return;
       const v = ensure(h.matricula);
       if (h.estado === 'abierta') v.openHoja = h;
-      else if (!v.finishedHoja) v.finishedHoja = h;
+      else if (
+        !v.finishedHoja ||
+        (h.fechaTerminada || h.fechaEntrega || '') >=
+          (v.finishedHoja.fechaTerminada || v.finishedHoja.fechaEntrega || '')
+      ) {
+        v.finishedHoja = h;
+      }
+      if (isAwaitingDelivery) v.isReadyForDelivery = true;
       v.marca = v.marca || h.marca;
       bumpDate(v, h.estado === 'terminada' ? h.fechaTerminada || h.fechaEntrega : h.fechaRecepcion);
+    });
+
+    // Ensure every car awaiting delivery in Listos para entregar also reflects Ready for delivery in Todos
+    allReadyForDelivery.forEach((readyCar) => {
+      const v = ensure(readyCar.matricula);
+      v.isReadyForDelivery = true;
+      v.marca = v.marca || readyCar.marca;
+      v.cliente = v.cliente || readyCar.cliente;
+      bumpDate(v, readyCar.fechaListo);
     });
 
     // Hydrate client names from inspections when the inspection was already completed
@@ -305,7 +349,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
         v.pendingOrders.length === 0 &&
         v.recentReceived.length === 0 &&
         !v.openHoja &&
-        !v.finishedHoja;
+        !v.finishedHoja &&
+        !v.isReadyForDelivery;
 
       let stage: 1 | 2 | 3 | 4 = 4;
       let stageLabel: string = t.readyToFit;
@@ -374,7 +419,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
             : `${formatPanelCount(panels, lang)} ${panelUnitLabel(panels, lang)} · entrega ${formatShortDate(v.openHoja.fechaEntrega, lang)}`;
         statusTone = 'act';
         targetSection = 'trabajos';
-      } else if (v.finishedHoja) {
+      } else if (v.finishedHoja || v.isReadyForDelivery) {
         stage = 4;
         stageLabel = t.readyForDelivery;
         detail =
@@ -417,7 +462,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
       if (dateCmp !== 0) return dateCmp;
       return toneRank[a.statusTone] - toneRank[b.statusTone] || b.daysWaiting - a.daysWaiting;
     });
-  }, [inspecciones, pedidos, hojas, q, lang, t, vehiclesSortOrder]);
+  }, [inspecciones, pedidos, hojas, ubicaciones, allReadyForDelivery, q, lang, t, vehiclesSortOrder]);
 
   // Prioritized attention queue
   const attentionItems = useMemo<AttentionItem[]>(() => {

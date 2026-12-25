@@ -8,6 +8,7 @@ import {
   UbicacionVehiculo,
 } from '../types/bielify';
 import { normalizePlate } from './companion';
+import { findUbicacionByPlate } from './vehicles';
 
 export type PendingPartReason =
   | 'sin_precio'
@@ -115,7 +116,7 @@ export function resolveCustomerContactForPlate(
   ubicaciones: Record<string, UbicacionVehiculo>
 ): { cliente: string; telefono: string } {
   const plate = normalizePlate(matricula);
-  const ubi = ubicaciones[plate];
+  const ubi = findUbicacionByPlate(ubicaciones, plate);
 
   const matchingCitas = citas
     .filter((c) => normalizePlate(c.matricula) === plate)
@@ -191,7 +192,7 @@ export function getReadyForDeliveryCars(
 
   for (const plate of candidatePlates) {
     if (!plate) continue;
-    const ubi = ubicaciones[plate];
+    const ubi = findUbicacionByPlate(ubicaciones, plate);
     if (ubi?.entregadoEn) continue;
 
     const meta = plateMeta.get(plate);
@@ -234,4 +235,31 @@ export function getReadyForDeliveryCars(
     const byDate = (b.fechaListo || '').localeCompare(a.fechaListo || '');
     return byDate !== 0 ? byDate : a.matricula.localeCompare(b.matricula);
   });
+}
+
+/**
+ * Determines whether a finished work order (`estado === 'terminada'`) belongs to the
+ * vehicle's current workshop visit (as opposed to an archived sheet from a past visit)
+ * when the car also has recently received parts on Home.
+ */
+export function isFinishedHojaForCurrentVisit(
+  hoja: HojaTrabajo,
+  latestReceivedDate: string,
+  ubi?: UbicacionVehiculo
+): boolean {
+  if (hoja.estado !== 'terminada') return false;
+  if (ubi?.entregadoEn) return false;
+  if (
+    Boolean(ubi?.listoEntregaDesde) ||
+    ubi?.ubicacion === 'Listo entrega' ||
+    hoja.ubicacion === 'Listo entrega'
+  ) {
+    return true;
+  }
+  const hojaRef = (hoja.fechaTerminada || hoja.fechaEntrega || hoja.fechaRecepcion || '').slice(
+    0,
+    10
+  );
+  if (!latestReceivedDate || !hojaRef) return true;
+  return hojaRef >= latestReceivedDate;
 }
