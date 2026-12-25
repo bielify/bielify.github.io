@@ -16,6 +16,7 @@ interface SidebarProps {
     pedidosPendientes: number;
     pedidosRetraso: number;
     trabajosAbiertos: number;
+    citasHoy?: number;
   };
   operatorName: string;
   lang: Lang;
@@ -79,11 +80,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const mgmtItems: {
     id: NavSection;
     label: string;
+    count?: number;
     locked?: boolean;
   }[] = [
     {
       id: 'calendario',
       label: t.nav.calendario,
+      count: counts.citasHoy,
     },
     {
       id: 'analisis',

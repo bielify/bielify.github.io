@@ -65,6 +65,7 @@ import {
   saveWorkshopConfig,
 } from './utils/workshopConfig';
 import { getHojaRoleEntries } from './utils/workOrderRoles';
+import { todayMadridIso } from './utils/madridDate';
 import {
   canSyncCloud,
   createBackupCloud,
@@ -1053,13 +1054,18 @@ export default function App() {
       (p) => p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5
     ).length;
     const openTrab = hojas.filter((h) => h.estado === 'abierta').length;
+    const todayIso = todayMadridIso();
+    const citasHoy = citas.filter(
+      (c) => c.fecha === todayIso && c.tipo !== 'nota'
+    ).length;
     return {
       inspecciones: activeInsp,
       pedidosPendientes: activePed.length,
       pedidosRetraso: latePed,
       trabajosAbiertos: openTrab,
+      citasHoy,
     };
-  }, [inspecciones, pedidos, hojas]);
+  }, [inspecciones, pedidos, hojas, citas]);
 
   const vinByPlate = useMemo(() => {
     const map: Record<string, string> = {};
@@ -1110,11 +1116,6 @@ export default function App() {
     showToast(lang === 'en' ? `Palette: ${label}` : `Paleta activa: ${label}`);
   };
 
-  // Historial propio de secciones para que «Atrás» vuelva exactamente un paso
-  // atrás (tanto en la web como en vistas incrustadas o móvil).
-  const [navHistory, setNavHistory] = useState<
-    { section: NavSection; plate?: string; pedidosTab?: 'por-enviar' | 'pendientes' }[]
-  >([]);
   const irA = (
     section: NavSection,
     plate?: string,
@@ -1133,33 +1134,15 @@ export default function App() {
     plate?: string,
     pedidosTab?: 'por-enviar' | 'pendientes'
   ) => {
-    if (section === active && (plate || '') === (focusedPlate || '')) {
-      irA(section, plate, pedidosTab);
-      return;
-    }
-    setNavHistory((prev) => [
-      ...prev.slice(-49),
-      { section: active, plate: focusedPlate },
-    ]);
     irA(section, plate, pedidosTab);
   };
-  // Cambio de sección desde una acción (guardar un formulario…): se apunta
-  // en el historial sin tocar la búsqueda ni la matrícula enfocada.
+  // Cambio de sección desde una acción (guardar un formulario…) sin tocar la búsqueda ni la matrícula enfocada.
   const cambiarSeccion = (section: NavSection) => {
     if (section === active) return;
-    setNavHistory((prev) => [
-      ...prev.slice(-49),
-      { section: active, plate: focusedPlate },
-    ]);
     setActive(section);
   };
+  // «Atrás» vuelve siempre directamente a la pantalla de Inicio.
   const goBack = () => {
-    if (navHistory.length > 0) {
-      const prev = navHistory[navHistory.length - 1];
-      setNavHistory((h) => h.slice(0, -1));
-      irA(prev.section, prev.plate, prev.pedidosTab);
-      return;
-    }
     irA('inicio');
   };
 
