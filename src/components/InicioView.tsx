@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
@@ -136,6 +136,27 @@ export const InicioView: React.FC<InicioViewProps> = ({
   const [vehiclesShowAll, setVehiclesShowAll] = useState(false);
   const [readyShowAll, setReadyShowAll] = useState(false);
   const [vehiclesSortOrder, setVehiclesSortOrder] = useState<DateSortOrder>('desc');
+  const vehiclesCardRef = useRef<HTMLElement | null>(null);
+  const [vehiclesLockedMinHeight, setVehiclesLockedMinHeight] = useState<number | null>(null);
+
+  useEffect(() => {
+    setVehiclesLockedMinHeight(null);
+  }, [q]);
+
+  useEffect(() => {
+    const clearLock = () => setVehiclesLockedMinHeight(null);
+    window.addEventListener('resize', clearLock);
+    return () => window.removeEventListener('resize', clearLock);
+  }, []);
+
+  const handleSwitchVehiclesTab = (nextTab: 'todos' | 'listos') => {
+    if (nextTab === vehiclesTab) return;
+    if (nextTab === 'listos' && vehiclesCardRef.current) {
+      const h = Math.ceil(vehiclesCardRef.current.getBoundingClientRect().height);
+      if (h > 0) setVehiclesLockedMinHeight(h);
+    }
+    setVehiclesTab(nextTab);
+  };
 
   const readyForDelivery = useMemo(() => {
     const cars = getReadyForDeliveryCars(hojas, inspecciones, citas, ubicaciones);
@@ -1164,7 +1185,15 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 : canToggleReady && readyShowAll;
 
             return (
-              <section className="tarjeta group">
+              <section
+                ref={vehiclesCardRef}
+                style={
+                  vehiclesTab === 'listos' && vehiclesLockedMinHeight
+                    ? { minHeight: `${vehiclesLockedMinHeight}px` }
+                    : undefined
+                }
+                className="tarjeta group"
+              >
                 <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] rounded-t-[15px] flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
                     <div className="flex items-center gap-2 shrink-0">
@@ -1191,11 +1220,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         type="button"
                         role="tab"
                         aria-selected={vehiclesTab === 'todos'}
-                        onClick={() => setVehiclesTab('todos')}
-                        className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
+                        onClick={() => handleSwitchVehiclesTab('todos')}
+                        className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           vehiclesTab === 'todos'
-                            ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                            : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
+                            : 'text-[var(--muted)] hover:text-[var(--ink)]'
                         }`}
                       >
                         <span>{lang === 'en' ? 'All' : 'Todos'}</span>
@@ -1207,11 +1236,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         type="button"
                         role="tab"
                         aria-selected={vehiclesTab === 'listos'}
-                        onClick={() => setVehiclesTab('listos')}
-                        className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[12.5px] transition-colors cursor-pointer whitespace-nowrap ${
+                        onClick={() => handleSwitchVehiclesTab('listos')}
+                        className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           vehiclesTab === 'listos'
-                            ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                            : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
+                            : 'text-[var(--muted)] hover:text-[var(--ink)]'
                         }`}
                       >
                         <span
@@ -1229,12 +1258,21 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2.5 shrink-0 ml-auto">
-                    {vehiclesTab === 'todos' && vehicles.length > 1 && (
-                      <DateSortToggle
-                        order={vehiclesSortOrder}
-                        onChange={setVehiclesSortOrder}
-                        lang={lang}
-                      />
+                    {vehicles.length > 1 && (
+                      <div
+                        className={
+                          vehiclesTab === 'todos'
+                            ? ''
+                            : 'invisible pointer-events-none select-none'
+                        }
+                        aria-hidden={vehiclesTab !== 'todos'}
+                      >
+                        <DateSortToggle
+                          order={vehiclesSortOrder}
+                          onChange={setVehiclesSortOrder}
+                          lang={lang}
+                        />
+                      </div>
                     )}
                     {showTopLessButton && (
                       <button
