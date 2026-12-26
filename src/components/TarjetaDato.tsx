@@ -181,14 +181,15 @@ export const BloqueDatoUnificado: React.FC<BloqueDatoUnificadoProps> = ({
 
   // Dividers stay cleanly inset inside the parent .tarjeta p-4 sm:p-6 padding,
   // matching SupplierSavingsCard (seamless 2x2 cross on <lg, 4 columns with vertical lines on lg+).
+  // Use max-lg:border-t (not bare border-t) so .tarjeta > .border-t::before never draws a top rule on desktop.
   const dividerClasses =
     indice === 0
       ? 'pb-4 pr-4 sm:pb-5 sm:pr-5 lg:pb-0 lg:pr-6'
       : indice === 1
       ? 'border-l border-[var(--line-soft)] pb-4 pl-4 sm:pb-5 sm:pl-5 lg:pb-0 lg:px-6'
       : indice === 2
-      ? 'border-t border-[var(--line-soft)] pt-4 pr-4 sm:pt-5 sm:pr-5 lg:border-t-0 lg:border-l lg:pt-0 lg:px-6'
-      : 'border-t border-l border-[var(--line-soft)] pt-4 pl-4 sm:pt-5 sm:pl-5 lg:border-t-0 lg:pt-0 lg:pl-6';
+      ? 'max-lg:border-t lg:border-l border-[var(--line-soft)] pt-4 pr-4 sm:pt-5 sm:pr-5 lg:pt-0 lg:px-6'
+      : 'max-lg:border-t border-l border-[var(--line-soft)] pt-4 pl-4 sm:pt-5 sm:pl-5 lg:pt-0 lg:pl-6';
 
   const contenido = (
     <>

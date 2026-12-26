@@ -1,15 +1,32 @@
-import React from 'react';
-import { Plus } from 'lucide-react';
+import React, { createContext, useContext } from 'react';
+import { ChevronLeft, Plus } from 'lucide-react';
 
 // ============================================================
 //  Cabecera común de todas las secciones (una sola regla):
-//    1) Título y descripción.
+//    1) Título (con «<» inline a su izquierda fuera de Inicio) y descripción.
 //    2) Fila de herramientas: a la izquierda los controles de la
 //       sección (pestañas, filtros) y acciones secundarias (CSV,
 //       importar PDF); a la derecha el botón principal negro.
 //    Si la sección no tiene herramientas, el botón va a la derecha
 //    del título (sin fila vacía).
 // ============================================================
+
+interface CabeceraBackContextValue {
+  onBack?: () => void;
+  backLabel?: string;
+}
+
+const CabeceraBackContext = createContext<CabeceraBackContextValue>({});
+
+export const CabeceraBackProvider: React.FC<{
+  onBack?: () => void;
+  backLabel?: string;
+  children: React.ReactNode;
+}> = ({ onBack, backLabel, children }) => (
+  <CabeceraBackContext.Provider value={{ onBack, backLabel }}>
+    {children}
+  </CabeceraBackContext.Provider>
+);
 
 interface AccionPrincipal {
   etiqueta: string;
@@ -33,6 +50,8 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
   accionesExtra,
   accion,
 }) => {
+  const { onBack, backLabel } = useContext(CabeceraBackContext);
+
   const boton = accion && (
     <button
       type="button"
@@ -50,9 +69,22 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
       {/* Sin herramientas, el botón sube a la fila del título alineado en un solo nivel */}
       <div className={herramientas ? '' : 'flex flex-wrap items-center justify-between gap-x-6 gap-y-3'}>
         <div className="min-w-0">
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight balance">
-            {titulo}
-          </h1>
+          <div className="flex items-center gap-0 md:gap-0.5">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label={backLabel || 'Atrás'}
+                title={backLabel || 'Atrás'}
+                className="no-print -ml-3 md:-ml-2 inline-flex items-center justify-center w-8 h-8 rounded-full text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors shrink-0 cursor-pointer"
+              >
+                <ChevronLeft className="w-[22px] h-[22px]" strokeWidth={2.25} />
+              </button>
+            )}
+            <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-tight balance">
+              {titulo}
+            </h1>
+          </div>
           {descripcion && <p className="text-[13px] text-[var(--muted)] mt-0.5">{descripcion}</p>}
         </div>
         {!herramientas && (accionesExtra || boton) && (

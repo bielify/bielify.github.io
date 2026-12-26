@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, MessageCircle, RotateCcw, Send, X } from 'lucide-react';
 import { AjustesView } from './components/AjustesView';
 import { AnalisisView, buildAnalyticsCsv } from './components/AnalisisView';
+import { CabeceraBackProvider } from './components/CabeceraPagina';
 import { CalendarioView } from './components/CalendarioView';
 import { InicioView } from './components/InicioView';
 import { InspeccionesView } from './components/InspeccionesView';
@@ -2382,17 +2383,10 @@ export default function App() {
         />
 
         <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          {/* Atrás: arriba a la izquierda del contenido, bajo el menú (nunca en Inicio) */}
-          {active !== 'inicio' && (
-            <button
-              type="button"
-              onClick={goBack}
-              className="no-print -mt-2 sm:-mt-4 mb-2 -ml-2 flex w-fit items-center gap-1.5 h-7 pl-2 pr-2.5 rounded-full text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
-              {lang === 'en' ? 'Back' : 'Atrás'}
-            </button>
-          )}
+          <CabeceraBackProvider
+            onBack={active !== 'inicio' ? goBack : undefined}
+            backLabel={lang === 'en' ? 'Back to Home' : 'Volver a Inicio'}
+          >
           {active === 'inicio' && (
             <InicioView
               onNewInspection={() => setSheet({ type: 'insp' })}
@@ -2761,6 +2755,7 @@ export default function App() {
               onToast={showToast}
             />
           )}
+          </CabeceraBackProvider>
         </main>
       </div>
 
