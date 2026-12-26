@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
+import { UnderlineTabs } from './UnderlineTabs';
 import {
   CheckCircle2,
   Edit3,
@@ -135,74 +136,29 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         }
         accion={{ etiqueta: t.cta.trabajos, onClick: onOpenNewHoja }}
         herramientas={
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <div
-              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
-              role="tablist"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter === 'abierta'}
-                onClick={() => setFilter('abierta')}
-                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 cursor-pointer ${
-                  filter === 'abierta'
-                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                }`}
-              >
-                <span>{lang === 'en' ? 'Open' : 'Abiertas'}</span>
-                <span className="font-data text-[13px] text-[var(--faint)] tabular">{openCount}</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={filter === 'terminada'}
-                onClick={() => setFilter('terminada')}
-                className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 cursor-pointer ${
-                  filter === 'terminada'
-                    ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                }`}
-              >
-                <span>{lang === 'en' ? 'Completed' : 'Terminadas'}</span>
-                <span className="font-data text-[13px] text-[var(--faint)] tabular">{doneCount}</span>
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 min-w-0">
+            <UnderlineTabs
+              items={[
+                { id: 'abierta' as const, label: lang === 'en' ? 'Open' : 'Abiertas', count: openCount },
+                { id: 'terminada' as const, label: lang === 'en' ? 'Completed' : 'Terminadas', count: doneCount },
+              ]}
+              activeId={filter}
+              onChange={(id) => setFilter(id)}
+              ariaLabel={t.nav.trabajos}
+            />
 
             {showDeptSeparation && (
-              <div
-                className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full"
-                role="tablist"
-                aria-label={lang === 'en' ? 'Department filter' : 'Filtro de departamento'}
-              >
-                {(
-                  [
-                    { id: 'todas' as const, es: 'Todas', en: 'All', count: statusScoped.length },
-                    { id: 'carroceria' as const, es: 'Chapa y pintura', en: 'Body & paint', count: bodyCount },
-                    { id: 'mecanica' as const, es: 'Mecánica', en: 'Mechanical', count: mechCount },
-                  ]
-                ).map((tab) => {
-                  const active = deptFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setDeptFilter(tab.id)}
-                      className={`px-3 py-1.5 rounded-full text-[12.5px] transition-colors whitespace-nowrap flex items-baseline gap-1.5 cursor-pointer ${
-                        active
-                          ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                          : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                      }`}
-                    >
-                      <span>{lang === 'en' ? tab.en : tab.es}</span>
-                      <span className="font-data text-[12px] text-[var(--faint)] tabular">{tab.count}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <UnderlineTabs
+                items={[
+                  { id: 'todas' as const, label: lang === 'en' ? 'All' : 'Todas', count: statusScoped.length },
+                  { id: 'carroceria' as const, label: lang === 'en' ? 'Body & paint' : 'Chapa y pintura', count: bodyCount },
+                  { id: 'mecanica' as const, label: lang === 'en' ? 'Mechanical' : 'Mecánica', count: mechCount },
+                ]}
+                activeId={deptFilter}
+                onChange={(id) => setDeptFilter(id)}
+                ariaLabel={lang === 'en' ? 'Department filter' : 'Filtro de departamento'}
+                size="sm"
+              />
             )}
 
             <DateSortToggle order={sortOrder} onChange={setSortOrder} lang={lang} />

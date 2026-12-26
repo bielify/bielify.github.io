@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { UnderlineTabs } from './UnderlineTabs';
 import {
   Camera,
   CheckCircle2,
@@ -418,33 +419,16 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
         accion={{ etiqueta: t.cta.inspecciones, onClick: onOpenNewInsp }}
         herramientas={
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <div
-              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
-              role="tablist"
-            >
-              {filterButtons.map((btn) => {
-                const active = filter === btn.id;
-                return (
-                  <button
-                    key={btn.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFilter(btn.id)}
-                    className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-baseline gap-1.5 ${
-                      active
-                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                    }`}
-                  >
-                    <span>{btn.label}</span>
-                    <span className="font-data text-[13px] text-[var(--faint)] tabular">
-                      {btn.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <UnderlineTabs
+              items={filterButtons.map((btn) => ({
+                id: btn.id,
+                label: btn.label,
+                count: btn.count,
+              }))}
+              activeId={filter}
+              onChange={(id) => setFilter(id)}
+              ariaLabel={t.nav.inspecciones}
+            />
             <DateSortToggle order={sortOrder} onChange={setSortOrder} lang={lang} />
           </div>
         }

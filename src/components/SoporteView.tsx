@@ -19,6 +19,7 @@ import { getPlanLabel } from '../data/plans';
 import { COPY } from '../data/seedData';
 import { Lang, PlanId } from '../types/bielify';
 import { CabeceraPagina } from './CabeceraPagina';
+import { UnderlineTabs } from './UnderlineTabs';
 
 interface SoporteViewProps {
   lang: Lang;
@@ -334,34 +335,16 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
             : 'Resuelve dudas rápidas, consulta las preguntas frecuentes o escribe directamente al equipo de Bielify.'
         }
         herramientas={
-          <div
-            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full min-w-0"
-            role="tablist"
-            aria-label={lang === 'en' ? 'Help topics' : 'Categorías de ayuda'}
-          >
-            {categories.map((cat) => {
-              const active = category === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-baseline gap-1.5 ${
-                    active
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  <span className="font-data text-[13px] text-[var(--faint)] tabular">
-                    {categoryCounts[cat.id]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <UnderlineTabs
+            items={categories.map((cat) => ({
+              id: cat.id,
+              label: cat.label,
+              count: categoryCounts[cat.id],
+            }))}
+            activeId={category}
+            onChange={setCategory}
+            ariaLabel={lang === 'en' ? 'Help topics' : 'Categorías de ayuda'}
+          />
         }
       />
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { UnderlineTabs } from './UnderlineTabs';
 import {
   Check,
   ChevronDown,
@@ -1052,41 +1053,22 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         accion={{ etiqueta: t.cta.pedidos, onClick: onOpenNewOrder }}
         herramientas={
           <>
-            <div
-              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto min-w-0 max-w-full"
-              role="tablist"
-            >
-              {filterButtons.map((btn) => {
-                const active = filter === btn.id;
-                return (
-                  <button
-                    key={btn.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFilter(btn.id)}
-                    className={`px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap shrink-0 flex items-baseline gap-1.5 ${
-                      active
-                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                    }`}
-                  >
-                    <span>{btn.label}</span>
-                    <span
-                      className={`font-data text-[13px] tabular ${
-                        btn.id === 'retraso' && btn.count > 0
-                          ? 'text-[var(--st-late)] font-semibold'
-                          : btn.id === 'por-enviar' && btn.count > 0
-                          ? 'text-[var(--st-warn)] font-semibold'
-                          : 'text-[var(--faint)]'
-                      }`}
-                    >
-                      {btn.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <UnderlineTabs
+              items={filterButtons.map((btn) => ({
+                id: btn.id,
+                label: btn.label,
+                count: btn.count,
+                countTone:
+                  btn.id === 'retraso'
+                    ? 'late'
+                    : btn.id === 'por-enviar'
+                    ? 'warn'
+                    : 'default',
+              }))}
+              activeId={filter}
+              onChange={(id) => setFilter(id)}
+              ariaLabel={t.nav.pedidos}
+            />
             <button
               type="button"
               onClick={() => setShowFilters((v) => !v)}

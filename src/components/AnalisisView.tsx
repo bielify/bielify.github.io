@@ -35,6 +35,7 @@ import { buildWorkerMonthlyStats } from '../utils/workerMonthlyStats';
 import { Matricula } from './Matricula';
 import { PiezasPorMes } from './PiezasPorMes';
 import { SupplierSavingsCard } from './SupplierSavingsCard';
+import { UnderlineTabs } from './UnderlineTabs';
 
 interface AnalisisViewProps {
   pedidos: Pedido[];
@@ -1267,28 +1268,18 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
 
           <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
             {partsOpen ? (
-              <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
-                {(
-                  [
-                    { id: 'spend', es: 'Mayor gasto', en: 'Top spend' },
-                    { id: 'count', es: 'Más pedidas', en: 'Most ordered' },
-                    { id: 'discount', es: 'Mayor dto.', en: 'Best discount' },
-                  ] as const
-                ).map((btn) => (
-                  <button
-                    key={btn.id}
-                    type="button"
-                    onClick={() => setPartSort(btn.id)}
-                    className={`px-2.5 py-1 rounded-full text-[12px] transition-colors whitespace-nowrap ${
-                      partSort === btn.id
-                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                        : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {lang === 'en' ? btn.en : btn.es}
-                  </button>
-                ))}
-              </div>
+              <UnderlineTabs
+                items={[
+                  { id: 'spend', label: lang === 'en' ? 'Top spend' : 'Mayor gasto' },
+                  { id: 'count', label: lang === 'en' ? 'Most ordered' : 'Más pedidas' },
+                  { id: 'discount', label: lang === 'en' ? 'Best discount' : 'Mayor dto.' },
+                ]}
+                activeId={partSort}
+                onChange={setPartSort}
+                ariaLabel={lang === 'en' ? 'Sort parts by' : 'Ordenar piezas por'}
+                size="sm"
+                hideTrackLine
+              />
             ) : (
               <button
                 type="button"

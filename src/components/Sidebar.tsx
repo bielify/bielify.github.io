@@ -27,6 +27,7 @@ interface SidebarProps {
   onCycleTheme: () => void;
   onOpenPayment: (plan?: PlanId) => void;
   onSignOut?: () => void;
+  onExitDemo?: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -44,6 +45,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCycleTheme,
   onOpenPayment,
   onSignOut,
+  onExitDemo,
   mobileOpen,
   onCloseMobile,
 }) => {
@@ -265,18 +267,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </button>
 
-        {cloudSynced && onSignOut && (
+        {cloudSynced && onSignOut ? (
           <button
             type="button"
             onClick={() => {
               onSignOut();
               onCloseMobile();
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[12.5px] text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
+            className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[12.5px] text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>{lang === 'en' ? 'Sign out' : 'Cerrar sesión'}</span>
           </button>
+        ) : (
+          !cloudSynced &&
+          onExitDemo && (
+            <button
+              type="button"
+              onClick={() => {
+                onExitDemo();
+                onCloseMobile();
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[12.5px] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              <span>{lang === 'en' ? 'Exit demo' : 'Salir de la demo'}</span>
+            </button>
+          )
         )}
       </div>
     </div>

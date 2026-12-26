@@ -4,6 +4,7 @@ import { HojaTrabajo, Lang } from '../types/bielify';
 import { formatCount, formatNumber, formatPanelCount, formatPct, pluralize } from '../utils/format';
 import { getMadridNowParts } from '../utils/madridDate';
 import { attributeHojaWork } from '../utils/workOrderRoles';
+import { UnderlineTabs } from './UnderlineTabs';
 
 // Piezas trabajadas por mes (12 meses), por técnico o de todo el taller.
 // El mes de cada hoja es el de su fecha de recepción, igual que el resto de
@@ -246,32 +247,18 @@ export const PiezasPorMes: React.FC<Props> = ({
           </div>
 
           {hasBothPaintAndPrep && (
-            <div
-              className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[12px]"
-              role="group"
-              aria-label={lang === 'en' ? 'Role breakdown' : 'Desglose por tarea'}
-            >
-              {(
-                [
-                  { id: 'todas', es: 'Todas', en: 'All' },
-                  { id: 'pintadas', es: 'Pintadas', en: 'Painted' },
-                  { id: 'preparadas', es: 'Preparadas', en: 'Prepped' },
-                ] as { id: VistaTipo; es: string; en: string }[]
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setVista(opt.id)}
-                  className={`px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                    vistaActiva === opt.id
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-2xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {lang === 'en' ? opt.en : opt.es}
-                </button>
-              ))}
-            </div>
+            <UnderlineTabs<VistaTipo>
+              items={[
+                { id: 'todas', label: lang === 'en' ? 'All' : 'Todas' },
+                { id: 'pintadas', label: lang === 'en' ? 'Painted' : 'Pintadas' },
+                { id: 'preparadas', label: lang === 'en' ? 'Prepped' : 'Preparadas' },
+              ]}
+              activeId={vistaActiva}
+              onChange={setVista}
+              ariaLabel={lang === 'en' ? 'Role breakdown' : 'Desglose por tarea'}
+              size="sm"
+              hideTrackLine
+            />
           )}
         </div>
       </div>

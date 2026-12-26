@@ -23,6 +23,7 @@ import {
 } from '../data/seedData';
 import { formatCount, formatEur, formatPanelCount, pluralize } from '../utils/format';
 import { getMadridMonthKey } from '../utils/madridDate';
+import { UnderlineTabs } from './UnderlineTabs';
 import { HojaTrabajo, Lang } from '../types/bielify';
 import { downloadTextFile } from '../utils/companion';
 import { getDistinctTechnicians, roleLabel } from '../utils/workOrderRoles';
@@ -252,30 +253,17 @@ export const PayrollSection: React.FC<PayrollSectionProps> = ({
                 </select>
               </label>
 
-              <div className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[12px]">
-                <button
-                  type="button"
-                  onClick={() => setIncludeOpen(false)}
-                  className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
-                    !includeOpen
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-2xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {lang === 'en' ? 'Completed only' : 'Solo terminadas'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIncludeOpen(true)}
-                  className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
-                    includeOpen
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-2xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {lang === 'en' ? 'Completed + open' : 'Terminadas + abiertas'}
-                </button>
-              </div>
+              <UnderlineTabs<'completed' | 'all'>
+                items={[
+                  { id: 'completed', label: lang === 'en' ? 'Completed only' : 'Solo terminadas' },
+                  { id: 'all', label: lang === 'en' ? 'Completed + open' : 'Terminadas + abiertas' },
+                ]}
+                activeId={includeOpen ? 'all' : 'completed'}
+                onChange={(id) => setIncludeOpen(id === 'all')}
+                ariaLabel={lang === 'en' ? 'Work order scope' : 'Alcance de hojas'}
+                size="sm"
+                hideTrackLine
+              />
             </div>
 
             <div className="text-[12px] text-[var(--muted)] font-data tabular">

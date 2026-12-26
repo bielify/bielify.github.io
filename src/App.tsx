@@ -2305,13 +2305,26 @@ export default function App() {
             className="w-full bg-[var(--surface-subtle)] border-b border-[var(--line)] no-print"
           >
             <div className="w-full px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--ink)]">
-                <span
-                  className="w-2 h-2 rounded-full bg-[var(--sig-act)] shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  {lang === 'en' ? "You're in the demo" : 'Estás en la demo'}
+              <div className="flex items-center gap-3 text-[13px] font-medium text-[var(--ink)]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSurface('landing');
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                  }}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                  <span>{lang === 'en' ? 'Back to home' : 'Volver a portada'}</span>
+                </button>
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    className="w-2 h-2 rounded-full bg-[var(--sig-act)] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {lang === 'en' ? "You're in the demo" : 'Estás en la demo'}
+                  </span>
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -2350,6 +2363,10 @@ export default function App() {
           openPaymentScreen(targetPlan ?? plan, billingCycle, 'app')
         }
         onSignOut={handleSignOut}
+        onExitDemo={() => {
+          setSurface('landing');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />

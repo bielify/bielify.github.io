@@ -27,6 +27,7 @@ import {
 } from '../utils/madridDate';
 import { InlineTipView } from '../tipkit';
 import { Matricula } from './Matricula';
+import { UnderlineTabs } from './UnderlineTabs';
 
 interface CalendarioViewProps {
   citas: CitaCalendario[];
@@ -507,13 +508,6 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
   }, [dayCitas]);
   const horaActual = getMadridHour();
 
-  const pestanaClase = (activa: boolean) =>
-    `px-3 py-1.5 rounded-full text-[13px] transition-colors whitespace-nowrap ${
-      activa
-        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-    }`;
-
   const tarjetaProps = {
     workshopName,
     lang,
@@ -563,24 +557,14 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
 
             <div className="flex flex-wrap items-center gap-2.5 min-w-0 max-w-full">
               {/* Menú interior de escala: Año / Mes / Semana / Día */}
-              <div
-                className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full"
-                role="tablist"
-                aria-label={lang === 'en' ? 'Calendar view' : 'Vista del calendario'}
-              >
-                {VISTAS.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={vista === v.id}
-                    onClick={() => setVista(v.id)}
-                    className={pestanaClase(vista === v.id)}
-                  >
-                    {v[lang]}
-                  </button>
-                ))}
-              </div>
+              <UnderlineTabs
+                items={VISTAS.map((v) => ({ id: v.id, label: v[lang] }))}
+                activeId={vista}
+                onChange={setVista}
+                ariaLabel={lang === 'en' ? 'Calendar view' : 'Vista del calendario'}
+                size="sm"
+                hideTrackLine
+              />
 
               <div className="flex items-center gap-1.5 shrink-0">
                 <button

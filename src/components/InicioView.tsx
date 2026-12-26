@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
+import { UnderlineTabs } from './UnderlineTabs';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
 import {
   AlertTriangle,
@@ -1256,50 +1257,27 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       />
                     </div>
 
-                    <div
-                      role="tablist"
-                      aria-label={t.carsInShop}
-                      className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] max-w-full overflow-x-auto"
-                    >
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={vehiclesTab === 'todos'}
-                        onClick={() => handleSwitchVehiclesTab('todos')}
-                        className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                          vehiclesTab === 'todos'
-                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                            : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                        }`}
-                      >
-                        <span>{lang === 'en' ? 'All' : 'Todos'}</span>
-                        <span className="font-data text-[12px] text-[var(--faint)] tabular">
-                          {vehicles.length}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={vehiclesTab === 'listos'}
-                        onClick={() => handleSwitchVehiclesTab('listos')}
-                        className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                          vehiclesTab === 'listos'
-                            ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                            : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                        }`}
-                      >
-                        <span
-                          className="w-2 h-2 rounded-full bg-[var(--sig-ok)] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {lang === 'en' ? 'Ready for delivery' : 'Listos para entregar'}
-                        </span>
-                        <span className="font-data text-[12px] text-[var(--faint)] tabular">
-                          {readyForDelivery.length}
-                        </span>
-                      </button>
-                    </div>
+                    <UnderlineTabs
+                      items={[
+                        {
+                          id: 'todos' as const,
+                          label: lang === 'en' ? 'All' : 'Todos',
+                          count: vehicles.length,
+                        },
+                        {
+                          id: 'listos' as const,
+                          label: lang === 'en' ? 'Ready for delivery' : 'Listos para entregar',
+                          count: readyForDelivery.length,
+                          dotClassName: 'bg-[var(--sig-ok)]',
+                        },
+                      ]}
+                      activeId={vehiclesTab}
+                      onChange={handleSwitchVehiclesTab}
+                      ariaLabel={t.carsInShop}
+                      size="sm"
+                      stableWidth
+                      hideTrackLine
+                    />
                   </div>
 
                   <div className="flex items-center gap-2.5 shrink-0 ml-auto">

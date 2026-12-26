@@ -61,6 +61,7 @@ import {
 } from '../utils/companion';
 import { HojaTrabajoModal } from './HojaTrabajoModal';
 import { Matricula } from './Matricula';
+import { UnderlineTabs } from './UnderlineTabs';
 
 interface VehiculoSheetProps {
   plate: string;
@@ -1061,37 +1062,15 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             );
           })()}
 
-          {/* Segmented Dossier Tabs */}
+          {/* Dossier Tabs */}
           <div className="space-y-3">
-            <div
-              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full"
-              role="tablist"
-            >
-              {tabs.map((item) => {
-                const active = tab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setTab(item.id)}
-                    className={`px-3 py-1.5 rounded-full text-[12.5px] transition-colors whitespace-nowrap shrink-0 flex items-baseline gap-1.5 ${
-                      active
-                        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {typeof item.count === 'number' && (
-                      <span className="font-data text-[12px] text-[var(--faint)] tabular">
-                        {item.count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            <UnderlineTabs
+              items={tabs}
+              activeId={tab}
+              onChange={setTab}
+              ariaLabel={lang === 'en' ? 'Vehicle sections' : 'Secciones del vehículo'}
+              fullWidth
+            />
 
             {/* Tab 1: Unified Timeline */}
             {tab === 'historial' && (
