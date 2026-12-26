@@ -620,7 +620,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   return (
                     <div
                       key={mIdx}
-                      className="rounded-[16px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] p-3.5 flex flex-col gap-2"
+                      className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] p-3.5 flex flex-col gap-2"
                     >
                       <button
                         type="button"
@@ -859,7 +859,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                                   }${c.motivo}`
                                 : `${c.hora} · ${c.matricula} · ${c.marca} · ${c.motivo}`
                             }
-                            className="w-full text-left rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--field-border)] hover:shadow-xs px-2.5 py-2 transition-all space-y-1"
+                            className="w-full text-left rounded-lg border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--field-border)] px-2.5 py-2 transition-all space-y-1"
                           >
                             <div className="flex items-center gap-1.5 min-w-0">
                               <span
@@ -922,7 +922,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           key={c.id}
                           c={c}
                           {...tarjetaProps}
-                          className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_2px_10px_rgba(13,15,18,0.05)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.08)] px-4 py-3.5"
+                          className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] px-4 py-3.5"
                         />
                       ))}
                     </div>
@@ -966,7 +966,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                             key={c.id}
                             c={c}
                             {...tarjetaProps}
-                            className="rounded-[16px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(13,15,18,0.06)] hover:shadow-[0_4px_14px_rgba(13,15,18,0.09)] px-4 py-3.5"
+                            className="rounded-[16px] bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] px-4 py-3.5"
                           />
                         ))}
                       </div>

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
 import { UnderlineTabs } from './UnderlineTabs';
-import { RejillaDatos, TarjetaDato } from './TarjetaDato';
+import { BarraDatosUnificada, BloqueDatoUnificado } from './TarjetaDato';
 import {
   AlertTriangle,
   ArrowRight,
@@ -1000,10 +1000,10 @@ export const InicioView: React.FC<InicioViewProps> = ({
         </div>
       )}
 
-      {/* Resumen en tarjetas de cifra */}
-      <RejillaDatos etiqueta={lang === 'en' ? 'Workshop summary' : 'Resumen numérico'}>
-        <TarjetaDato
-          disposicion="horizontal"
+      {/* Resumen en un solo contenedor con 4 secciones separadas por líneas verticales */}
+      <BarraDatosUnificada etiqueta={lang === 'en' ? 'Workshop summary' : 'Resumen numérico'}>
+        <BloqueDatoUnificado
+          indice={0}
           etiqueta={t.carsInShop}
           valor={vehicles.length}
           nota={formatCount(inspecciones.length, 'inspeccionRegistrada', lang)}
@@ -1014,8 +1014,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
           }
           onClick={() => onNavigate('inspecciones')}
         />
-        <TarjetaDato
-          disposicion="horizontal"
+        <BloqueDatoUnificado
+          indice={1}
           etiqueta={t.attention}
           valor={attentionItems.length}
           tono={overdueCount > 0 ? 'retraso' : 'normal'}
@@ -1039,8 +1039,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
             onNavigate('pedidos', undefined, toSendOrders.length > 0 ? 'por-enviar' : undefined)
           }
         />
-        <TarjetaDato
-          disposicion="horizontal"
+        <BloqueDatoUnificado
+          indice={2}
           etiqueta={lang === 'en' ? 'Parts in transit' : 'Pedidos en camino'}
           valor={pendingOrders.length}
           nota={
@@ -1059,8 +1059,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
           }
           onClick={() => onNavigate('pedidos')}
         />
-        <TarjetaDato
-          disposicion="horizontal"
+        <BloqueDatoUnificado
+          indice={3}
           etiqueta={lang === 'en' ? 'Open work orders' : 'Hojas abiertas'}
           valor={openHojas.length}
           nota={`${formatPanelCount(totalOpenPanels, lang)} ${pluralize(
@@ -1075,7 +1075,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           }
           onClick={() => onNavigate('trabajos')}
         />
-      </RejillaDatos>
+      </BarraDatosUnificada>
 
       {/* Main 2-Column Asymmetric Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

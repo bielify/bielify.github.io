@@ -1059,7 +1059,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                         <form
                                           noValidate
                                           onSubmit={submitEditPart}
-                                          className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_2px_12px_rgba(13,15,18,0.05)] space-y-3"
+                                          className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-3"
                                         >
                                           <div className="flex items-center justify-between gap-2">
                                             <span className="text-[12px] font-semibold text-[var(--ink)]">
@@ -1326,7 +1326,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                           <form
                                             noValidate
                                             onSubmit={submitQuote}
-                                            className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_2px_10px_rgba(13,15,18,0.04)] space-y-2"
+                                            className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2"
                                           >
                                             <div className="flex flex-wrap items-start gap-3">
                                               <label className="flex-1 min-w-[160px] text-[12px] text-[var(--muted)]">
@@ -1633,7 +1633,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                             <form
                               noValidate
                               onSubmit={(e) => submitPart(e, insp.id)}
-                              className="w-full p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_2px_10px_rgba(13,15,18,0.04)] space-y-2.5"
+                              className="w-full p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2.5"
                             >
                               <div className="flex flex-wrap items-start gap-2">
                                 <div className="flex-1 min-w-[200px]">
