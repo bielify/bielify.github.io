@@ -23,7 +23,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   const t = COPY[lang];
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-[var(--surface)] border-b border-[var(--line)] no-print">
+    <header className="sticky top-0 z-30 h-16 bg-[var(--surface)] no-print">
       <div className="h-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4 sm:gap-6">
         {/* Zone 1: Active Section Title */}
         <div className="flex items-center gap-3 min-w-0 shrink-0 lg:w-[220px]">
