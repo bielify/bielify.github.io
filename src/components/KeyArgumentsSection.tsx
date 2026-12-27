@@ -1,14 +1,5 @@
-import React, { useState } from 'react';
-import {
-  BarChart3,
-  Camera,
-  ClipboardCheck,
-  FileText,
-  MessageSquare,
-  Package,
-  Scale,
-  Wrench,
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
 import { netPrice, withVat } from '../data/seedData';
 import { Lang } from '../types/bielify';
 import { formatEur, formatPct } from '../utils/format';
@@ -17,7 +8,6 @@ import {
   formatCompactSavingsEur,
 } from '../utils/savings';
 import { CarDiagram } from './CarDiagram';
-import { LiveAppPreviewFrame } from './LiveAppPreviewFrame';
 import { Matricula } from './Matricula';
 
 interface KeyArgumentsSectionProps {
@@ -25,595 +15,570 @@ interface KeyArgumentsSectionProps {
   onEnterApp: () => void;
 }
 
-const DEMO_BUMPER_QUOTES = [
+const STEP_DURATION_MS = 4800;
+
+const STEP_QUOTES = [
   {
     supplier: 'Recambios Levante',
     precio: 345,
     descuento: 20,
-    disc: '-20%',
-    net: '276,00 €',
-    total: '333,96 €',
+    lead: '24 h',
     best: true,
   },
   {
     supplier: 'AutoParts Iberia',
     precio: 350,
     descuento: 14,
-    disc: '-14%',
-    net: '301,00 €',
-    total: '364,21 €',
+    lead: '24 h',
     best: false,
   },
   {
     supplier: 'Recambios Oficial VAG',
     precio: 350,
     descuento: 10,
-    disc: '-10%',
-    net: '315,00 €',
-    total: '381,15 €',
+    lead: '48 h',
     best: false,
   },
 ];
 
-const DEMO_BUMPER_SAVINGS_NET = calculatePartComparisonSavings(
-  DEMO_BUMPER_QUOTES,
-  netPrice(DEMO_BUMPER_QUOTES[0].precio, DEMO_BUMPER_QUOTES[0].descuento)
+const STEP_SAVINGS_NET = calculatePartComparisonSavings(
+  STEP_QUOTES,
+  netPrice(STEP_QUOTES[0].precio, STEP_QUOTES[0].descuento)
 );
+
+const STEP_PANELS = ['paragolpes-del', 'aleta-del-der', 'puerta-del-der'] as const;
 
 export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
   lang,
   onEnterApp,
 }) => {
-  const [cycleStep, setCycleStep] = useState(1); // Start on visual car diagram (step 2)
-  const [demoPanels, setDemoPanels] = useState<string[]>([
-    'paragolpes-del',
-    'aleta-del-der',
-    'puerta-del-der',
-  ]);
+  const [step, setStep] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [diagramCount, setDiagramCount] = useState(1);
 
-  const toggleDemoPanel = (id: string) => {
-    setDemoPanels((prev) =>
-      prev.includes(id)
-        ? prev.length > 1
-          ? prev.filter((x) => x !== id)
-          : prev
-        : [...prev, id]
-    );
-  };
+  const isRunning = !paused && !hoverPaused;
 
-  const carCycleSteps = [
+  // Auto-advance through the 4 steps like an animated walkthrough video
+  useEffect(() => {
+    if (!isRunning) return;
+    const timer = window.setTimeout(() => {
+      setStep((prev) => (prev + 1) % 4);
+    }, STEP_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [step, isRunning]);
+
+  // Animate car diagram panels lighting up sequentially during Step 1
+  useEffect(() => {
+    if (step !== 0) {
+      setDiagramCount(3);
+      return;
+    }
+    setDiagramCount(1);
+    const t1 = window.setTimeout(() => setDiagramCount(2), 950);
+    const t2 = window.setTimeout(() => setDiagramCount(3), 1900);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [step]);
+
+  const steps = [
     {
       num: '01',
-      icon: Camera,
-      titleEn: 'Car arrives',
-      titleEs: 'Entrada del coche',
-      descEn:
-        'Customer drops off the car — create one record with plate, contact details, and intake damage photos.',
-      descEs:
-        'El cliente deja el coche — crea una ficha con matrícula, contacto y fotos de daños al recibirlo.',
+      titleEs: 'Entrada e inspección',
+      titleEn: 'Car arrives & inspection',
+      captionEs: 'Anotas matrícula, cliente y marcas los daños sobre el coche.',
+      captionEn: 'Log plate, customer, and mark damage directly on the car.',
     },
     {
       num: '02',
-      icon: ClipboardCheck,
-      titleEn: 'Inspection & visual car diagram',
-      titleEs: 'Inspección y esquema visual de daños',
-      descEn:
-        'Mark damage directly on the car diagram: what to paint, where body repair is needed, and which part to replace.',
-      descEs:
-        'Marca los daños sobre el esquema del coche: qué pintar, dónde reparar chapa y qué pieza sustituir.',
+      titleEs: 'Piezas a sustituir',
+      titleEn: 'Parts to replace',
+      captionEs: 'Cada recambio y referencia OEM queda unido a la misma ficha.',
+      captionEn: 'Every part and OEM reference stays linked to the same car.',
     },
     {
       num: '03',
-      icon: Package,
-      titleEn: 'Parts to replace',
-      titleEs: 'Piezas a sustituir',
-      descEn:
-        'Add every needed part and OEM reference straight into the same vehicle record — nothing scribbled on paper.',
-      descEs:
-        'Añade cada recambio y referencia OEM en la misma ficha del coche — nada suelto en papeles.',
+      titleEs: 'Precios de proveedores',
+      titleEn: 'Supplier prices',
+      captionEs: 'Comparas ofertas sin IVA y pides al mejor proveedor en un clic.',
+      captionEn: 'Compare quotes excl. VAT and order the best offer in one click.',
     },
     {
       num: '04',
-      icon: Scale,
-      titleEn: 'Supplier prices',
-      titleEs: 'Precios de proveedores',
-      descEn:
-        'Enter several supplier prices per part — Bielify highlights the best offer and discounts immediately.',
-      descEs:
-        'Introduce varios precios por pieza — Bielify resalta al instante la mejor oferta y los descuentos.',
-    },
-    {
-      num: '05',
-      icon: Wrench,
-      titleEn: 'Work order for the technician',
-      titleEs: 'Orden de trabajo para el técnico',
-      descEn:
-        'Generate the clear work order: exact panels to paint, repair, replace, blend (0.5), or polish.',
-      descEs:
-        'Genera la orden clara para el técnico: qué piezas pintar, reparar, sustituir, difuminar (0,5) o pulir.',
-    },
-    {
-      num: '06',
-      icon: MessageSquare,
-      titleEn: 'Completion & pickup notice',
-      titleEs: 'Trabajo terminado y aviso al cliente',
-      descEn:
-        'Work is logged automatically against the technician and the customer gets a 1-click WhatsApp or SMS notice.',
-      descEs:
-        'El trabajo queda registrado al técnico y avisas al cliente por WhatsApp o SMS en un clic.',
-    },
-    {
-      num: '07',
-      icon: BarChart3,
-      titleEn: 'Monthly technician productivity',
-      titleEs: 'Productividad mensual del equipo',
-      descEn:
-        'See automatically how many parts and jobs each technician completed over the month — without counting sheets by hand.',
-      descEs:
-        'Consulta al instante cuántas piezas y trabajos completó cada técnico en el mes — sin contar partes a mano.',
+      titleEs: 'Orden y entrega',
+      titleEn: 'Work order & delivery',
+      captionEs: 'El equipo recibe su hoja y avisas al cliente cuando está listo.',
+      captionEn: 'Technicians get a clear sheet and the client gets a pickup notice.',
     },
   ];
+
+  const activeStep = steps[step];
+  const bestVat = withVat(netPrice(STEP_QUOTES[0].precio, STEP_QUOTES[0].descuento));
 
   return (
     <section
       id="about"
-      className="border-t border-[var(--line)] bg-[var(--surface)] py-20 sm:py-28 scroll-mt-16"
+      className="border-t border-[var(--line)] bg-[#FFFFFF] py-20 sm:py-28 scroll-mt-16"
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-20">
-        {/* ============================================================
-            THE FULL CAR CYCLE IN ONE PLACE (7-STEP FLOW + VISUAL CAR DIAGRAM + FULL INTERFACE)
-           ============================================================ */}
-        <div className="space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
-            <div className="lg:col-span-7 space-y-4">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
-                {lang === 'en' ? 'Full car cycle' : 'Ciclo completo del coche'}
-              </div>
-              <h2 className="font-heading text-[30px] sm:text-[40px] font-bold tracking-[-0.025em] leading-[1.08] text-[var(--ink)] balance">
-                {lang === 'en'
-                  ? 'The full car cycle in one place'
-                  : 'Todo el ciclo del coche en una sola ficha'}
-              </h2>
-              <blockquote className="pl-4 border-l-2 border-[var(--accent)] text-[17px] sm:text-[18.5px] font-semibold text-[var(--ink)] leading-snug">
-                {lang === 'en'
-                  ? '“You always know what is happening with every car in the bay.”'
-                  : '«Siempre sabes qué está pasando con cada coche en el taller.»'}
-              </blockquote>
-            </div>
-            <p className="lg:col-span-5 text-[14.5px] text-[var(--ink-secondary)] leading-relaxed">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-14">
+        {/* Clean Section Heading */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2.5 max-w-xl">
+            <h2 className="font-heading text-[30px] sm:text-[40px] font-bold tracking-[-0.025em] leading-[1.06] text-[var(--ink)] balance">
               {lang === 'en'
-                ? 'Intake inspection, visual car damage diagram, parts to replace, supplier prices, technician work order, completion, and monthly analytics — all in one car record. Nothing gets lost between phone calls, notebooks, and verbal instructions.'
-                : 'Recepción, esquema visual de daños del coche, piezas a sustituir, precios de proveedores, orden para el técnico, trabajo terminado y analítica mensual — todo en la misma ficha. Nada se pierde entre llamadas, libretas e instrucciones de palabra.'}
+                ? 'One car in Bielify, start to finish'
+                : 'Un coche en Bielify, de principio a fin'}
+            </h2>
+            <p className="text-[15.5px] text-[var(--ink-secondary)] leading-relaxed">
+              {lang === 'en'
+                ? activeStep.captionEn
+                : activeStep.captionEs}
             </p>
           </div>
 
-          {/* Interactive 7-Step Full Car Cycle */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* Left: 7 Clickable Steps */}
-            <div className="lg:col-span-5 space-y-1.5">
-              {carCycleSteps.map((step, idx) => {
-                const Icon = step.icon;
-                const active = cycleStep === idx;
-                return (
-                  <button
-                    key={step.num}
-                    type="button"
-                    onClick={() => setCycleStep(idx)}
-                    className={`w-full text-left px-4 py-3 rounded-[12px] transition-all cursor-pointer flex items-start gap-3 ${
-                      active
-                        ? 'bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)]'
-                        : 'border border-transparent hover:bg-[#F7F7F7]'
-                    }`}
-                  >
-                    <span
-                      className={`mt-0.5 w-7 h-7 rounded-[8px] grid place-items-center shrink-0 transition-colors ${
-                        active
-                          ? 'bg-[var(--brand)] text-[var(--on-brand)]'
-                          : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-data text-[12px] font-semibold text-[var(--faint)]">
-                          {step.num}
-                        </span>
-                        <span
-                          className={`text-[14px] font-semibold ${
-                            active ? 'text-[var(--ink)]' : 'text-[var(--ink-secondary)]'
-                          }`}
-                        >
-                          {lang === 'en' ? step.titleEn : step.titleEs}
-                        </span>
-                      </div>
-                      {active && (
-                        <p className="mt-1 text-[13px] text-[var(--ink-secondary)] leading-relaxed">
-                          {lang === 'en' ? step.descEn : step.descEs}
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right: Live Car Record Preview with Real 18-Zone Visual Car Diagram */}
-            <div className="lg:col-span-7 rounded-[20px] bg-[#F7F7F7] border border-[#E6E6E6] p-4 sm:p-6">
-              <div className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] overflow-hidden">
-                <div className="px-5 py-4 bg-[var(--surface-subtle)] border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Matricula valor="6612 HVB" tamano="sm" />
-                    <div className="min-w-0">
-                      <div className="text-[14.5px] font-semibold text-[var(--ink)] truncate">
-                        Cupra Formentor VZ · Alejandro Ruiz
-                      </div>
-                      <div className="text-[12px] text-[var(--muted)]">
-                        +34 639 815 440 · Mutua Madrileña
-                      </div>
-                    </div>
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] font-data text-[12px] font-semibold text-[var(--ink-secondary)]">
-                    {lang === 'en'
-                      ? `Step ${cycleStep + 1} / 7`
-                      : `Paso ${cycleStep + 1} / 7`}
-                  </span>
-                </div>
-
-                <div className="p-5 space-y-4">
-                  {(cycleStep === 0 || cycleStep === 1 || cycleStep === 4) && (
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                        <span className="font-semibold text-[var(--ink)]">
-                          {lang === 'en'
-                            ? 'Visual car diagram (click any panel to toggle)'
-                            : 'Esquema visual del coche (pulsa cualquier zona)'}
-                        </span>
-                        <span className="font-data text-[var(--muted)]">
-                          {demoPanels.length}{' '}
-                          {lang === 'en' ? 'marked zones' : 'zonas marcadas'}
-                        </span>
-                      </div>
-                      <div className="rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-3">
-                        <CarDiagram
-                          selectedIds={demoPanels}
-                          onToggle={toggleDemoPanel}
-                          lang={lang}
-                          horizontal
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[12px]">
-                        <div className="px-3 py-2 rounded-[8px] border border-[var(--line)] flex items-center justify-between gap-2">
-                          <span className="font-medium text-[var(--ink)]">
-                            {lang === 'en' ? 'Front bumper' : 'Paragolpes del.'}
-                          </span>
-                          <span className="status-led-pill !text-[12px]">
-                            <span className="status-led-dot bg-[var(--sig-act)]" />
-                            <span>{lang === 'en' ? 'Replace' : 'Sustituir'}</span>
-                          </span>
-                        </div>
-                        <div className="px-3 py-2 rounded-[8px] border border-[var(--line)] flex items-center justify-between gap-2">
-                          <span className="font-medium text-[var(--ink)]">
-                            {lang === 'en' ? 'FR fender' : 'Aleta del. der.'}
-                          </span>
-                          <span className="status-led-pill !text-[12px]">
-                            <span className="status-led-dot bg-[var(--sig-warn)]" />
-                            <span>{lang === 'en' ? 'Repair + Paint' : 'Reparar + Pintar'}</span>
-                          </span>
-                        </div>
-                        <div className="px-3 py-2 rounded-[8px] border border-[var(--line)] flex items-center justify-between gap-2">
-                          <span className="font-medium text-[var(--ink)]">
-                            {lang === 'en' ? 'FR door' : 'Puerta del. der.'}
-                          </span>
-                          <span className="status-led-pill !text-[12px]">
-                            <span className="status-led-dot bg-[var(--sig-ok)]" />
-                            <span>{lang === 'en' ? 'Blend (0.5)' : 'Difuminar (0,5)'}</span>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {cycleStep === 2 && (
-                    <div className="space-y-2.5">
-                      <div className="text-[12.5px] font-semibold text-[var(--ink)]">
-                        {lang === 'en'
-                          ? 'Parts to replace linked to 6612 HVB'
-                          : 'Piezas a sustituir asociadas a 6612 HVB'}
-                      </div>
-                      {[
-                        {
-                          name: lang === 'en' ? 'Front bumper' : 'Paragolpes delantero',
-                          ref: '5FF807217GRU',
-                          dot: 'bg-[var(--sig-warn)]',
-                          status: lang === 'en' ? '3 quotes ready' : '3 precios cargados',
-                        },
-                        {
-                          name:
-                            lang === 'en'
-                              ? 'Front right Full LED headlight'
-                              : 'Faro delantero derecho Full LED',
-                          ref: '5FF941008B',
-                          dot: 'bg-[var(--sig-act)]',
-                          status: lang === 'en' ? 'Ordered · In transit' : 'Pedido · En camino',
-                        },
-                        {
-                          name:
-                            lang === 'en'
-                              ? 'Front left fender'
-                              : 'Aleta delantera izquierda',
-                          ref: '5FF821105',
-                          dot: 'bg-[var(--sig-ok)]',
-                          status: lang === 'en' ? 'Received' : 'Recibido',
-                        },
-                      ].map((row) => (
-                        <div
-                          key={row.ref}
-                          className="px-3.5 py-2.5 rounded-[10px] border border-[var(--line)] flex items-center justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="text-[13.5px] font-semibold text-[var(--ink)] truncate">
-                              {row.name}
-                            </div>
-                            <div className="text-[12px] font-data text-[var(--muted)]">
-                              Ref. {row.ref}
-                            </div>
-                          </div>
-                          <span className="status-led-pill shrink-0">
-                            <span className={`status-led-dot ${row.dot}`} />
-                            <span>{row.status}</span>
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {cycleStep === 3 && (
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 text-[12.5px]">
-                        <span className="font-semibold text-[var(--ink)]">
-                          {lang === 'en'
-                            ? 'Front bumper — 3 supplier prices'
-                            : 'Paragolpes delantero — 3 proveedores'}
-                        </span>
-                        <span className="status-led-pill font-data font-semibold text-[var(--ink)] tabular shrink-0">
-                          <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
-                          <span>
-                            {lang === 'en'
-                              ? `Save ${formatCompactSavingsEur(DEMO_BUMPER_SAVINGS_NET, 'en')} excl. VAT`
-                              : `Ahorras ${formatCompactSavingsEur(DEMO_BUMPER_SAVINGS_NET, 'es')} sin IVA`}
-                          </span>
-                        </span>
-                      </div>
-                      {DEMO_BUMPER_QUOTES.map((q) => {
-                        const qNet = netPrice(q.precio, q.descuento);
-                        const qVat = withVat(qNet);
-                        return (
-                        <div
-                          key={q.supplier}
-                          className={`px-3.5 py-2.5 rounded-[10px] flex items-center justify-between gap-2 ${
-                            q.best
-                              ? 'bg-[var(--surface-subtle)] border border-[var(--accent)]'
-                              : 'border border-[var(--line)] bg-[var(--surface)]'
-                          }`}
-                        >
-                          <span className="text-[13px] font-semibold text-[var(--ink)]">
-                            {q.supplier}{' '}
-                            <span className="font-data text-[12px] font-normal text-[var(--muted)]">
-                              (-{formatPct(q.descuento, lang)})
-                            </span>
-                          </span>
-                          <div className="flex items-center gap-2.5">
-                            {q.best && (
-                              <span className="status-led-pill">
-                                <span className="status-led-dot bg-[var(--sig-ok)]" />
-                                <span className="font-semibold text-[var(--ink)]">
-                                  {lang === 'en' ? 'Best offer' : 'Mejor oferta'}
-                                </span>
-                              </span>
-                            )}
-                            <div className="text-right">
-                              <div className="font-data text-[13.5px] font-bold text-[var(--ink)] leading-tight">
-                                {formatEur(qVat, lang)}
-                              </div>
-                              <div className="font-data text-[12px] text-[var(--muted)] leading-tight">
-                                {formatEur(qNet, lang)} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {cycleStep === 5 && (
-                    <div className="p-4 rounded-[12px] border border-[var(--line)] space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[13px] font-semibold text-[var(--ink)]">
-                          {lang === 'en'
-                            ? 'Work completed by Miguel Ángel'
-                            : 'Trabajo completado por Miguel Ángel'}
-                        </span>
-                        <span className="status-led-pill">
-                          <span className="status-led-dot bg-[var(--sig-ok)]" />
-                          <span>
-                            {lang === 'en' ? '2.5 panels logged' : '2,5 piezas registradas'}
-                          </span>
-                        </span>
-                      </div>
-                      <p className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
-                        {lang === 'en'
-                          ? '“Hi Alejandro, your Cupra Formentor VZ (6612 HVB) is finished and ready for pickup at Bielify Workshop. Let us know what time works best.”'
-                          : '«Hola Alejandro, tu Cupra Formentor VZ (6612 HVB) ya está terminado y listo para recoger en el taller. Confírmanos a qué hora te viene bien pasar.»'}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <span className="btn-brand inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold">
-                          <MessageSquare className="w-3 h-3" />
-                          <span>WhatsApp</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink)] text-[12px] font-semibold">
-                          <span>SMS</span>
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {cycleStep === 6 && (
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 text-[12.5px]">
-                        <span className="font-semibold text-[var(--ink)]">
-                          {lang === 'en'
-                            ? 'Monthly productivity by technician'
-                            : 'Productividad mensual por técnico'}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--st-act)]">
-                          <FileText className="w-3.5 h-3.5" />
-                          <span>{lang === 'en' ? 'CSV export' : 'Exportar CSV'}</span>
-                        </span>
-                      </div>
-                      {[
-                        {
-                          tech: 'Miguel Ángel',
-                          role: lang === 'en' ? 'Painter · Prep' : 'Pintor · Preparador',
-                          parts: lang === 'en' ? '42.5 parts' : '42,5 piezas',
-                          cars: lang === 'en' ? '14 cars' : '14 coches',
-                        },
-                        {
-                          tech: 'Carlos Ruiz',
-                          role: lang === 'en' ? 'Body repair' : 'Chapista',
-                          parts: lang === 'en' ? '36.0 parts' : '36,0 piezas',
-                          cars: lang === 'en' ? '11 cars' : '11 coches',
-                        },
-                      ].map((w) => (
-                        <div
-                          key={w.tech}
-                          className="px-3.5 py-2.5 rounded-[10px] border border-[var(--line)] flex items-center justify-between gap-3"
-                        >
-                          <div>
-                            <div className="text-[13.5px] font-semibold text-[var(--ink)]">
-                              {w.tech}
-                            </div>
-                            <div className="text-[12px] text-[var(--muted)]">{w.role}</div>
-                          </div>
-                          <div className="text-right">
-                            <div className="font-data text-[14.5px] font-bold text-[var(--ink)] tabular">
-                              {w.parts}
-                            </div>
-                            <div className="text-[12px] text-[var(--muted)] font-data tabular">
-                              {w.cars}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Full Interactive Interface Window (moved here from Hero where it fits the full car cycle) */}
-          <div className="pt-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[13px] font-semibold text-[var(--ink-secondary)]">
-                {lang === 'en'
-                  ? 'Live workspace preview — click Inspections, Parts Orders, or Work area'
-                  : 'Vista real del programa — cambia entre Inspecciones, Pedidos y Área de trabajo'}
-              </div>
-            </div>
-            <LiveAppPreviewFrame lang={lang} onEnterApp={onEnterApp} />
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[#FFFFFF] hover:bg-[#FAFAFA] text-[12.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+              aria-pressed={paused}
+            >
+              {paused ? (
+                <Play className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <Pause className="w-3.5 h-3.5 fill-current" />
+              )}
+              <span>
+                {paused
+                  ? lang === 'en'
+                    ? 'Play'
+                    : 'Reproducir'
+                  : lang === 'en'
+                  ? 'Pause'
+                  : 'Pausar'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onEnterApp}
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>{lang === 'en' ? 'Open live demo' : 'Abrir demo'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
-        {/* ============================================================
-            WORKS ALONGSIDE YOUR ACCOUNTING + TEAM PRODUCTIVITY
-           ============================================================ */}
-        <div className="pt-14 sm:pt-16 border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-2 gap-6">
-          <article className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] p-6 sm:p-8 flex flex-col justify-between gap-5">
-            <div className="space-y-4">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
-                {lang === 'en' ? 'Zero disruption' : 'Sin cambiar tu programa'}
-              </div>
-              <h3 className="font-heading text-[23px] sm:text-[26px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-                {lang === 'en'
-                  ? 'Works alongside your accounting'
-                  : 'Funciona junto a tu facturación actual'}
-              </h3>
-              <blockquote className="pl-3.5 border-l-2 border-[var(--accent)] text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
-                {lang === 'en'
-                  ? '“Don’t change your invoicing software. Bielify handles everything that happens in the shop before the invoice.”'
-                  : '«No cambies tu programa de facturación. Bielify se encarga de todo lo que pasa en el taller antes de la factura.»'}
-              </blockquote>
-              <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
-                {lang === 'en'
-                  ? 'Built in a shop, for shops — body, paint, mechanical, and mixed. It replaces notebooks, calls “from memory”, Excel sheets, and verbal instructions to staff. Works on computer, tablet, and phone with nothing to install.'
-                  : 'Hecho en un taller, para talleres de chapa, pintura y mecánica. Sustituye libretas, llamadas «de memoria», hojas de Excel e instrucciones verbales al equipo. Funciona en el ordenador, la tablet y el móvil. Sin instalar nada.'}
-              </p>
-            </div>
-
-            <div className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center gap-2 text-[12px]">
-              <span className="text-[var(--muted)] font-medium">
-                {lang === 'en' ? 'Replaces:' : 'Sustituye:'}
-              </span>
-              {(lang === 'en'
-                ? ['Notebooks', '“From memory” calls', 'Excel sheets', 'Verbal instructions']
-                : ['Libretas', 'Llamadas «de memoria»', 'Hojas Excel', 'Notas verbales']
-              ).map((item) => (
-                <span
-                  key={item}
-                  className="px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[var(--ink-secondary)] font-medium"
+        {/* Self-Playing Animated Walkthrough Stage */}
+        <div
+          className="space-y-5"
+          onMouseEnter={() => setHoverPaused(true)}
+          onMouseLeave={() => setHoverPaused(false)}
+        >
+          {/* 4 Step Tabs with Animated Progress Bar */}
+          <div
+            role="tablist"
+            aria-label={lang === 'en' ? 'Workflow steps' : 'Pasos del flujo'}
+            className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 border-b border-[var(--line)]"
+          >
+            {steps.map((item, idx) => {
+              const active = idx === step;
+              return (
+                <button
+                  key={item.num}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setStep(idx)}
+                  className="relative pb-3.5 pt-1 text-left transition-colors cursor-pointer group"
                 >
-                  {item}
-                </span>
-              ))}
-            </div>
-          </article>
+                  <div className="flex items-baseline gap-2">
+                    <span
+                      className={`font-data text-[12px] tabular ${
+                        active ? 'font-semibold text-[var(--ink)]' : 'text-[var(--faint)]'
+                      }`}
+                    >
+                      {item.num}
+                    </span>
+                    <span
+                      className={`text-[13.5px] sm:text-[14px] leading-snug transition-colors ${
+                        active
+                          ? 'font-semibold text-[var(--ink)]'
+                          : 'font-medium text-[var(--muted)] group-hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {lang === 'en' ? item.titleEn : item.titleEs}
+                    </span>
+                  </div>
 
-          <article className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] p-6 sm:p-8 flex flex-col justify-between gap-5">
-            <div className="space-y-4">
-              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
-                {lang === 'en' ? 'Team productivity' : 'Productividad del equipo'}
+                  {/* Animated progress underline on the active tab */}
+                  {active && (
+                    <span
+                      key={`bar-${step}`}
+                      className={`reel-progress-bar ${
+                        !isRunning ? 'reel-progress-paused' : ''
+                      } absolute left-0 right-0 -bottom-px h-[2px] bg-[var(--ink)]`}
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Wide Flat Cinema Frame */}
+          <div className="rounded-[20px] bg-[#F7F7F7] border border-[#E6E6E6] p-3 sm:p-5">
+            <div className="rounded-[14px] bg-[#FFFFFF] border border-[#E6E6E6] overflow-hidden">
+              {/* Minimal Vehicle Window Header */}
+              <div className="px-4 sm:px-6 py-3.5 border-b border-[#E6E6E6] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Matricula valor="6612 HVB" tamano="sm" />
+                  <div className="min-w-0">
+                    <span className="text-[14px] font-semibold text-[var(--ink)]">
+                      Cupra Formentor VZ
+                    </span>
+                    <span className="hidden sm:inline text-[13px] text-[var(--muted)]">
+                      {' '}· Alejandro Ruiz · Mutua Madrileña
+                    </span>
+                  </div>
+                </div>
+                <span className="font-data text-[12px] font-medium text-[var(--muted)] tabular">
+                  {activeStep.num} / 04
+                </span>
               </div>
-              <h3 className="font-heading text-[23px] sm:text-[26px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-tight">
-                {lang === 'en'
-                  ? 'Technician productivity & parts count'
-                  : 'Productividad del equipo y recuento de piezas'}
-              </h3>
-              <blockquote className="pl-3.5 border-l-2 border-[var(--accent)] text-[15.5px] font-semibold text-[var(--ink)] leading-snug">
-                {lang === 'en'
-                  ? '“See each technician’s real workload and completed parts — without counting work orders by hand at month-end.”'
-                  : '«Conoce la carga real y las piezas completadas por cada técnico — sin contar órdenes a mano a final de mes.»'}
-              </blockquote>
-              <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
-                {lang === 'en'
-                  ? 'Every finished work order counts completed parts automatically per technician and role — body repair, prep, paint, or mechanical (with 0.5 blends counted accurately). Export clean monthly CSV summaries anytime.'
-                  : 'Cada orden terminada suma automáticamente las piezas completadas por técnico y rol — chapa, preparación, pintura o mecánica (con difuminados a 0,5 exactos). Exporta resúmenes mensuales en CSV cuando quieras.'}
-              </p>
-            </div>
 
-            <div className="pt-4 border-t border-[var(--line-soft)] flex flex-wrap items-center gap-2 text-[12px]">
-              {(lang === 'en'
-                ? [
-                    'Parts completed per month',
-                    'Split by role (body, prep, paint, mech)',
-                    '0.5 blend accuracy',
-                    'CSV summary export',
-                  ]
-                : [
-                    'Piezas completadas al mes',
-                    'Desglose por rol (chapa, pintura, mecánica)',
-                    'Difuminados a 0,5',
-                    'Exportación CSV',
-                  ]
-              ).map((item) => (
-                <span key={item} className="status-led-pill">
-                  <span className="status-led-dot bg-[var(--sig-ok)]" />
-                  <span>{item}</span>
-                </span>
-              ))}
+              {/* Fixed-Height Scene Area (prevents layout jump while steps switch) */}
+              <div className="p-5 sm:p-8 min-h-[340px] sm:min-h-[350px] flex flex-col justify-center">
+                {/* STEP 01: Car Arrives & Visual Inspection */}
+                {step === 0 && (
+                  <div
+                    key="scene-0"
+                    className="reel-step-enter grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
+                  >
+                    <div className="lg:col-span-5 space-y-4">
+                      <div>
+                        <div className="text-[16px] font-semibold text-[var(--ink)]">
+                          {lang === 'en' ? 'Intake inspection' : 'Inspección de entrada'}
+                        </div>
+                        <div className="text-[13px] text-[var(--muted)] mt-0.5">
+                          {lang === 'en'
+                            ? 'Today · 09:15 · +34 639 815 440'
+                            : 'Hoy · 09:15 · +34 639 815 440'}
+                        </div>
+                      </div>
+
+                      <div className="divide-y divide-[var(--line-soft)] border-t border-b border-[var(--line-soft)]">
+                        {[
+                          {
+                            es: 'Paragolpes delantero',
+                            en: 'Front bumper',
+                            opEs: 'Sustituir',
+                            opEn: 'Replace',
+                          },
+                          {
+                            es: 'Aleta delantera derecha',
+                            en: 'Front right fender',
+                            opEs: 'Reparar + Pintar',
+                            opEn: 'Repair + Paint',
+                          },
+                          {
+                            es: 'Puerta delantera derecha',
+                            en: 'Front right door',
+                            opEs: 'Difuminar (0,5)',
+                            opEn: 'Blend (0.5)',
+                          },
+                        ].map((row, idx) => {
+                          const lit = idx < diagramCount;
+                          return (
+                            <div
+                              key={row.es}
+                              className={`py-3 flex items-center justify-between gap-3 text-[13.5px] transition-opacity duration-300 ${
+                                lit ? 'opacity-100' : 'opacity-35'
+                              }`}
+                            >
+                              <span className="font-medium text-[var(--ink)]">
+                                {lang === 'en' ? row.en : row.es}
+                              </span>
+                              <span className="text-[12.5px] text-[var(--muted)] whitespace-nowrap">
+                                {lang === 'en' ? row.opEn : row.opEs}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-7 flex flex-col items-center justify-center">
+                      <CarDiagram
+                        selectedIds={[...STEP_PANELS.slice(0, diagramCount)]}
+                        readOnly
+                        horizontal
+                        sinBorde
+                        anchoMax="max-w-[500px]"
+                        lang={lang}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 02: Parts to Replace */}
+                {step === 1 && (
+                  <div key="scene-1" className="reel-step-enter space-y-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="text-[16px] font-semibold text-[var(--ink)]">
+                        {lang === 'en' ? 'Parts to replace' : 'Piezas a sustituir'}
+                      </div>
+                      <span className="font-data text-[12.5px] text-[var(--muted)] tabular">
+                        {lang === 'en' ? '3 parts linked to 6612 HVB' : '3 piezas en 6612 HVB'}
+                      </span>
+                    </div>
+
+                    <div className="rounded-[12px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
+                      {[
+                        {
+                          es: 'Paragolpes delantero',
+                          en: 'Front bumper',
+                          oem: '5FF807217GRU',
+                          quotesEs: '3 presupuestos',
+                          quotesEn: '3 quotes',
+                          dot: 'bg-[var(--sig-act)]',
+                        },
+                        {
+                          es: 'Faro delantero derecho Full LED',
+                          en: 'Front right Full LED headlamp',
+                          oem: '5FA941008B',
+                          quotesEs: '3 presupuestos',
+                          quotesEn: '3 quotes',
+                          dot: 'bg-[var(--sig-act)]',
+                        },
+                        {
+                          es: 'Rejilla inferior central',
+                          en: 'Lower center grille',
+                          oem: '5FF853667A',
+                          quotesEs: '2 presupuestos',
+                          quotesEn: '2 quotes',
+                          dot: 'bg-[var(--sig-act)]',
+                        },
+                      ].map((part, idx) => (
+                        <div
+                          key={part.oem}
+                          style={{ animationDelay: `${idx * 120}ms` }}
+                          className="reel-step-enter px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-[14px] font-semibold text-[var(--ink)]">
+                              {lang === 'en' ? part.en : part.es}
+                            </div>
+                            <div className="font-data text-[12px] text-[var(--muted)] tabular mt-0.5">
+                              OEM {part.oem}
+                            </div>
+                          </div>
+                          <span className="status-led-pill">
+                            <span className={`status-led-dot ${part.dot}`} aria-hidden="true" />
+                            <span>{lang === 'en' ? part.quotesEn : part.quotesEs}</span>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 03: Supplier Prices Compared */}
+                {step === 2 && (
+                  <div key="scene-2" className="reel-step-enter space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="text-[16px] font-semibold text-[var(--ink)]">
+                          {lang === 'en'
+                            ? 'Front bumper · 3 supplier quotes'
+                            : 'Paragolpes delantero · 3 proveedores'}
+                        </div>
+                        <div className="font-data text-[12px] text-[var(--muted)] mt-0.5">
+                          OEM 5FF807217GRU
+                        </div>
+                      </div>
+                      <span className="status-led-pill font-data font-semibold tabular">
+                        <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
+                        <span>
+                          {lang === 'en'
+                            ? `Save ${formatCompactSavingsEur(STEP_SAVINGS_NET, 'en')} excl. VAT`
+                            : `Ahorras ${formatCompactSavingsEur(STEP_SAVINGS_NET, 'es')} sin IVA`}
+                        </span>
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      {STEP_QUOTES.map((q, idx) => {
+                        const qNet = netPrice(q.precio, q.descuento);
+                        const qVat = withVat(qNet);
+                        const deltaVat = Math.max(0, qVat - bestVat);
+                        return (
+                          <div
+                            key={q.supplier}
+                            style={{ animationDelay: `${idx * 100}ms` }}
+                            className={`reel-step-enter px-4 py-3 flex flex-wrap items-center justify-between gap-3 ${
+                              q.best
+                                ? 'bg-[#F7F7F7] border border-[var(--accent)] rounded-[10px]'
+                                : 'border-b border-[var(--line-soft)] last:border-b-0'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 ${
+                                  q.best
+                                    ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                                    : 'border-[var(--field-border)] bg-[#FFFFFF]'
+                                }`}
+                              >
+                                {q.best && <span className="w-1.5 h-1.5 rounded-full bg-current" />}
+                              </span>
+                              <div className="min-w-0">
+                                <div
+                                  className={`text-[14px] ${
+                                    q.best
+                                      ? 'font-semibold text-[var(--ink)]'
+                                      : 'font-medium text-[var(--ink-secondary)]'
+                                  }`}
+                                >
+                                  {q.supplier}
+                                </div>
+                                <div className="font-data text-[12px] text-[var(--muted)] tabular">
+                                  -{formatPct(q.descuento, lang)} · {q.lead}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-4">
+                              {q.best ? (
+                                <span className="status-led-pill">
+                                  <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
+                                  <span className="font-semibold">
+                                    {lang === 'en' ? 'Best offer' : 'Mejor oferta'}
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="font-data text-[12px] text-[var(--muted)] tabular">
+                                  +{formatEur(deltaVat, lang)}
+                                </span>
+                              )}
+                              <div className="text-right min-w-[92px]">
+                                <div className="font-data text-[15px] font-semibold text-[var(--ink)] tabular">
+                                  {formatEur(qVat, lang)}
+                                </div>
+                                <div className="font-data text-[12px] text-[var(--muted)] tabular">
+                                  {formatEur(qNet, lang)} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* STEP 04: Work Order & Ready for Delivery */}
+                {step === 3 && (
+                  <div
+                    key="scene-3"
+                    className="reel-step-enter grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"
+                  >
+                    <div className="rounded-[12px] border border-[var(--line)] p-5 flex flex-col justify-between gap-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[14.5px] font-semibold text-[var(--ink)]">
+                          {lang === 'en' ? 'Work order completed' : 'Hoja de trabajo terminada'}
+                        </span>
+                        <span className="status-led-pill">
+                          <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
+                          <span>{lang === 'en' ? 'Done' : 'Terminada'}</span>
+                        </span>
+                      </div>
+
+                      <div className="divide-y divide-[var(--line-soft)] text-[13.5px]">
+                        <div className="py-2.5 flex items-center justify-between gap-3">
+                          <div>
+                            <div className="font-medium text-[var(--ink)]">Carlos</div>
+                            <div className="text-[12px] text-[var(--muted)]">
+                              {lang === 'en' ? 'Body repair' : 'Chapista'}
+                            </div>
+                          </div>
+                          <span className="font-data font-semibold text-[var(--ink)] tabular">
+                            {lang === 'en' ? '1.0 panel' : '1,0 pieza'}
+                          </span>
+                        </div>
+                        <div className="py-2.5 flex items-center justify-between gap-3">
+                          <div>
+                            <div className="font-medium text-[var(--ink)]">Miguel Ángel</div>
+                            <div className="text-[12px] text-[var(--muted)]">
+                              {lang === 'en' ? 'Prep · Paint' : 'Preparador · Pintor'}
+                            </div>
+                          </div>
+                          <span className="font-data font-semibold text-[var(--ink)] tabular">
+                            {lang === 'en' ? '2.5 panels' : '2,5 piezas'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-[12px] bg-[#F7F7F7] border border-[var(--line)] p-5 flex flex-col justify-between gap-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[14.5px] font-semibold text-[var(--ink)]">
+                          {lang === 'en' ? 'Pickup notice' : 'Aviso al cliente'}
+                        </span>
+                        <span className="status-led-pill">
+                          <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
+                          <span>{lang === 'en' ? 'Ready for delivery' : 'Listo para entregar'}</span>
+                        </span>
+                      </div>
+
+                      <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed bg-[#FFFFFF] border border-[var(--line)] rounded-[10px] p-3.5">
+                        {lang === 'en'
+                          ? '“Hi Alejandro, your Cupra Formentor VZ (6612 HVB) is finished and ready for pickup.”'
+                          : '«Hola Alejandro, tu Cupra Formentor VZ (6612 HVB) ya está terminado y listo para recoger.»'}
+                      </p>
+
+                      <div className="text-[12.5px] text-[var(--muted)]">
+                        {lang === 'en'
+                          ? 'Sent via WhatsApp in 1 click · Monthly worker stats updated automatically.'
+                          : 'Enviado por WhatsApp en 1 clic · Estadísticas mensuales del equipo actualizadas.'}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          </article>
+          </div>
+        </div>
+
+        {/* Two Quiet Editorial Columns (Zero Cards, Zero Blockquotes, Zero Pill Clutter) */}
+        <div className="pt-10 sm:pt-12 border-t border-[var(--line)] grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-16">
+          <div className="space-y-2">
+            <h3 className="font-heading text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+              {lang === 'en'
+                ? 'Works alongside your invoicing'
+                : 'Funciona junto a tu facturación'}
+            </h3>
+            <p className="text-[14.5px] text-[var(--ink-secondary)] leading-relaxed">
+              {lang === 'en'
+                ? 'Keep your current invoicing software. Bielify handles everything that happens on the shop floor before the invoice — on desktop, tablet, or phone, with nothing to install.'
+                : 'No cambies tu programa de facturas. Bielify ordena todo lo que pasa en el taller antes de facturar — en ordenador, tablet o móvil, sin instalar nada.'}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="font-heading text-[20px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+              {lang === 'en'
+                ? 'Automatic count per technician'
+                : 'Recuento automático por técnico'}
+            </h3>
+            <p className="text-[14.5px] text-[var(--ink-secondary)] leading-relaxed">
+              {lang === 'en'
+                ? 'Every finished work order totals completed parts by technician and role (including 0.5 blends) without counting sheets by hand at month-end. Export CSV anytime.'
+                : 'Cada hoja terminada suma las piezas completadas por trabajador y rol (incluidos difuminados a 0,5) sin contar partes a mano a final de mes. Exporta CSV cuando quieras.'}
+            </p>
+          </div>
         </div>
       </div>
     </section>

@@ -20,7 +20,6 @@ import {
 import { formatEur } from '../data/seedData';
 import { LandingHero } from './LandingHero';
 import { KeyArgumentsSection } from './KeyArgumentsSection';
-import { WorkflowShowcase } from './WorkflowShowcase';
 import {
   BillingCycle,
   Lang,
@@ -408,22 +407,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </header>
 
       <main className="flex-1">
-        {/* HERO SECTION — 2-Column First Screen (Headline Left | 3-Supplier Proof Card Right) */}
+        {/* HERO SECTION — Headline Left | 3-Supplier Proof Card Right + Combined 6-Month Proof */}
         <LandingHero
           lang={lang}
           onEnterApp={onEnterApp}
           onOpenSignUp={() => openAuth('signup')}
-          onScrollToProducts={() => scrollToSection('products')}
+          onScrollToProducts={() => scrollToSection('about')}
         />
 
-        {/* FULL CAR CYCLE + MOVED LIVE INTERFACE + ACCOUNTING & PRODUCTIVITY */}
+        {/* SELF-PLAYING 4-STEP ANIMATED WALKTHROUGH + QUIET EDITORIAL COLUMNS */}
         <KeyArgumentsSection lang={lang} onEnterApp={onEnterApp} />
-
-        {/* PRODUCTS SECTION — 3-Step Animated Switcher & 6-Card Animated Bento Grid */}
-        <WorkflowShowcase
-          lang={lang}
-          onOpenProPlan={() => onOpenPayment('pro', billingCycle)}
-        />
 
         {/* PRICING SECTION — Basic €19 & Pro €39 + Yearly (2 Months Free) */}
         <section
@@ -495,7 +488,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 return (
                   <section
                     key={planKey}
-                    className={`rounded-[16px] bg-[var(--surface)] p-7 sm:p-8 flex flex-col justify-between gap-7 transition-all shadow-[0_12px_36px_rgba(0,0,0,.07)] ${
+                    className={`rounded-[16px] bg-[var(--surface)] p-7 sm:p-8 flex flex-col justify-between gap-7 transition-all ${
                       isPro
                         ? 'border-2 border-[var(--brand)]'
                         : 'border border-[#E6E6E6]'
@@ -579,7 +572,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Clean Side-by-Side Comparison Table */}
-            <div className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] overflow-hidden">
+            <div className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -640,7 +633,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           className="border-t border-[var(--line)] bg-[#FFFFFF] py-16 sm:py-20 scroll-mt-16"
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-[20px] bg-[var(--surface)] border border-[#E6E6E6] shadow-[0_12px_36px_rgba(0,0,0,.07)] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="rounded-[20px] bg-[var(--surface)] border border-[#E6E6E6] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
                 <h2 className="font-heading text-[24px] sm:text-[30px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-tight">
                   {lang === 'en'

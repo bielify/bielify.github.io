@@ -716,5 +716,49 @@ select:not([multiple]) {
   display: none;
 }
 
+@keyframes reel-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes reel-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reel-progress-bar {
+  transform-origin: left center;
+  animation: reel-progress 4800ms linear forwards;
+}
+
+.reel-progress-paused {
+  animation-play-state: paused;
+}
+
+.reel-step-enter {
+  animation: reel-fade-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-progress-bar {
+    animation: none;
+    transform: scaleX(1);
+  }
+  .reel-step-enter {
+    animation: none;
+  }
+}
+
+
 
 
