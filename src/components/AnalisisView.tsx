@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 import { ContainerHoverInfo, InlineTipView } from '../tipkit';
 import { RejillaDatos, TarjetaDato } from './TarjetaDato';
@@ -217,35 +217,15 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
   const t = COPY[lang];
   const [selectedYear, setSelectedYear] = useState<string>('');
   const [selectedMonth, setSelectedMonth] = useState<string>('');
-  const [suppliersOpen, setSuppliersOpen] = useState(false);
-  const [partsOpen, setPartsOpen] = useState(false);
-  const [workersOpen, setWorkersOpen] = useState(false);
+  const [suppliersShowAll, setSuppliersShowAll] = useState(false);
+  const [partsShowAll, setPartsShowAll] = useState(false);
+  const [workersListOpen, setWorkersListOpen] = useState(false);
   const [partSort, setPartSort] = useState<PartSort>('spend');
   const [expandedSupplier, setExpandedSupplier] = useState<string | null>(null);
   const [expandedWorker, setExpandedWorker] = useState<string | null>(null);
   const [selectedWorkerFilter, setSelectedWorkerFilter] = useState<string>('');
   const [selectedWorkerMonthYm, setSelectedWorkerMonthYm] = useState<string>('');
   const [expandedWorkerMonth, setExpandedWorkerMonth] = useState<string | null>(null);
-
-  const suppliersSectionRef = useRef<HTMLElement | null>(null);
-  const partsSectionRef = useRef<HTMLElement | null>(null);
-  const workersSectionRef = useRef<HTMLElement | null>(null);
-
-  const scrollSectionIntoView = (ref: React.RefObject<HTMLElement | null>) => {
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        const el = ref.current;
-        if (!el) return;
-        const prefersReduced =
-          typeof window !== 'undefined' &&
-          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        el.scrollIntoView({
-          behavior: prefersReduced ? 'auto' : 'smooth',
-          block: 'start',
-        });
-      });
-    });
-  };
 
   const scrollExpandedRowIntoView = (rowEl: HTMLTableRowElement | null) => {
     if (!rowEl) return;
@@ -264,30 +244,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
           });
         }
       });
-    });
-  };
-
-  const toggleSuppliersOpen = () => {
-    setSuppliersOpen((prev) => {
-      const next = !prev;
-      if (next) scrollSectionIntoView(suppliersSectionRef);
-      return next;
-    });
-  };
-
-  const togglePartsOpen = (forceOpen?: boolean) => {
-    setPartsOpen((prev) => {
-      const next = forceOpen !== undefined ? forceOpen : !prev;
-      if (next && !prev) scrollSectionIntoView(partsSectionRef);
-      return next;
-    });
-  };
-
-  const toggleWorkersOpen = () => {
-    setWorkersOpen((prev) => {
-      const next = !prev;
-      if (next) scrollSectionIntoView(workersSectionRef);
-      return next;
     });
   };
 
@@ -671,6 +627,20 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
   const rowPy = density === 'compact' ? 'py-2.5' : 'py-3.5';
   const hasPeriodFilter = Boolean(selectedYear || selectedMonth);
 
+  const SUPPLIERS_PREVIEW_LIMIT = 4;
+  const visibleSuppliers = suppliersShowAll
+    ? metrics.suppliers
+    : metrics.suppliers.slice(0, SUPPLIERS_PREVIEW_LIMIT);
+  const hiddenSuppliersCount = Math.max(0, metrics.suppliers.length - SUPPLIERS_PREVIEW_LIMIT);
+  const canToggleSuppliers = metrics.suppliers.length > SUPPLIERS_PREVIEW_LIMIT;
+
+  const PARTS_PREVIEW_LIMIT = 4;
+  const visibleParts = partsShowAll
+    ? metrics.parts
+    : metrics.parts.slice(0, PARTS_PREVIEW_LIMIT);
+  const hiddenPartsCount = Math.max(0, metrics.parts.length - PARTS_PREVIEW_LIMIT);
+  const canToggleParts = metrics.parts.length > PARTS_PREVIEW_LIMIT;
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Cabecera común: título; debajo periodo + CSV a la izquierda (aquí no hay nada que crear) */}
@@ -1018,71 +988,68 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
         lang={lang}
       />
 
-      {/* SECTION 3: Detailed Statistics for Each Supplier (Collapsible) */}
-      <section ref={suppliersSectionRef} className="tarjeta group overflow-hidden scroll-mt-20">
-        <button
-          type="button"
-          onClick={toggleSuppliersOpen}
-          aria-expanded={suppliersOpen}
-          className={`w-full px-5 py-4 ${
-            suppliersOpen ? 'border-b border-[var(--line)]' : ''
-          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="text-[var(--muted)] shrink-0">
-              {suppliersOpen ? (
-                <ChevronDown className="w-4 h-4" />
-              ) : (
-                <ChevronRight className="w-4 h-4" />
-              )}
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
-              </h2>
-              <p className="text-[12px] text-[var(--muted)] mt-0.5">
-                {lang === 'en'
-                  ? 'Volume, average & range of discounts, savings, delivery speed, and delays. Click a row to inspect orders.'
-                  : 'Volumen, descuento medio y rango, ahorro logrado, plazo medio de entrega y retrasos. Pulsa para ver sus pedidos.'}
-              </p>
-            </div>
+      {/* SECTION 3: Detailed Statistics for Each Supplier (Always open, 4-row preview + Show more / Show less) */}
+      <section className="tarjeta group overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Statistics by supplier' : 'Estadísticas por proveedor'}
+            </h2>
+            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+              {lang === 'en'
+                ? 'Volume, average & range of discounts, savings, delivery speed, and delays. Click a row to inspect orders.'
+                : 'Volumen, descuento medio y rango, ahorro logrado, plazo medio de entrega y retrasos. Pulsa para ver sus pedidos.'}
+            </p>
           </div>
-          <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-            {formatCount(metrics.suppliers.length, 'proveedor', lang)}
-          </span>
-        </button>
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="font-data text-[12px] text-[var(--muted)] tabular">
+              {formatCount(metrics.suppliers.length, 'proveedor', lang)}
+            </span>
+            {canToggleSuppliers && suppliersShowAll && (
+              <button
+                type="button"
+                onClick={() => setSuppliersShowAll(false)}
+                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <span>{lang === 'en' ? 'Show less' : 'Mostrar menos'}</span>
+                <ChevronDown className="w-3.5 h-3.5 rotate-180" />
+              </button>
+            )}
+          </div>
+        </div>
 
-        {suppliersOpen && (metrics.suppliers.length === 0 ? (
+        {metrics.suppliers.length === 0 ? (
           <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
             {t.emptySearch}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
-                  <th className="py-2.5 pl-5 pr-3 font-medium">
-                    {lang === 'en' ? 'Supplier' : 'Proveedor'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Orders' : 'Pedidos'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Discount' : 'Descuento'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Saved' : 'Ahorro'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Avg. delivery' : 'Plazo med.'}
-                  </th>
-                  <th className="py-2.5 pl-3 pr-5 font-medium text-right">
-                    {lang === 'en' ? 'Total (VAT)' : 'Total (IVA)'}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--line-soft)]">
-                {metrics.suppliers.map((sup) => {
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
+                    <th className="py-2.5 pl-5 pr-3 font-medium">
+                      {lang === 'en' ? 'Supplier' : 'Proveedor'}
+                    </th>
+                    <th className="py-2.5 px-3 font-medium text-right">
+                      {lang === 'en' ? 'Orders' : 'Pedidos'}
+                    </th>
+                    <th className="py-2.5 px-3 font-medium text-right">
+                      {lang === 'en' ? 'Discount' : 'Descuento'}
+                    </th>
+                    <th className="py-2.5 px-3 font-medium text-right">
+                      {lang === 'en' ? 'Saved' : 'Ahorro'}
+                    </th>
+                    <th className="py-2.5 px-3 font-medium text-right">
+                      {lang === 'en' ? 'Avg. delivery' : 'Plazo med.'}
+                    </th>
+                    <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                      {lang === 'en' ? 'Total (VAT)' : 'Total (IVA)'}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--line-soft)]">
+                  {visibleSuppliers.map((sup) => {
                   const pct = Math.round((sup.totalVat / maxSupplierVat) * 100);
                   const isOpen = expandedSupplier === sup.nombre;
                   return (
@@ -1228,223 +1195,109 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                     </React.Fragment>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
-        ))}
-      </section>
-
-      {/* SECTION 4: Statistics for Each Car Part (Collapsible) */}
-      <section ref={partsSectionRef} className="tarjeta group overflow-hidden scroll-mt-20">
-        <div
-          className={`px-5 py-4 ${
-            partsOpen ? 'border-b border-[var(--line)]' : ''
-          } flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
-        >
-          <button
-            type="button"
-            onClick={() => togglePartsOpen()}
-            aria-expanded={partsOpen}
-            className="flex items-center gap-3 text-left min-w-0 flex-1 cursor-pointer"
-          >
-            <span className="text-[var(--muted)] group-hover:text-[var(--ink)] shrink-0">
-              {partsOpen ? (
-                <ChevronDown className="w-4 h-4" />
-              ) : (
-                <ChevronRight className="w-4 h-4" />
-              )}
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
-              </h2>
-              <p className="text-[12px] text-[var(--muted)] mt-0.5">
-                {lang === 'en'
-                  ? 'Frequency, average net cost, supplier discount, best supplier, and total spend per part.'
-                  : 'Frecuencia de compra, coste neto medio, descuento, mejor proveedor y gasto acumulado por recambio.'}
-              </p>
+                </tbody>
+              </table>
             </div>
-          </button>
 
-          <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
-            {partsOpen ? (
-              <UnderlineTabs
-                items={[
-                  { id: 'spend', label: lang === 'en' ? 'Top spend' : 'Mayor gasto' },
-                  { id: 'count', label: lang === 'en' ? 'Most ordered' : 'Más pedidas' },
-                  { id: 'discount', label: lang === 'en' ? 'Best discount' : 'Mayor dto.' },
-                ]}
-                activeId={partSort}
-                onChange={setPartSort}
-                ariaLabel={lang === 'en' ? 'Sort parts by' : 'Ordenar piezas por'}
-                size="sm"
-                hideTrackLine
-              />
-            ) : (
+            {canToggleSuppliers && (
               <button
                 type="button"
-                onClick={() => togglePartsOpen(true)}
-                className="font-data text-[12px] text-[var(--muted)] hover:text-[var(--ink)] tabular"
+                onClick={() => setSuppliersShowAll((v) => !v)}
+                className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
               >
-                {formatCount(metrics.parts.length, 'pieza', lang)}
+                <span>
+                  {suppliersShowAll
+                    ? lang === 'en'
+                      ? 'Show less'
+                      : 'Mostrar menos'
+                    : lang === 'en'
+                    ? `Show all ${metrics.suppliers.length} (${hiddenSuppliersCount} more)`
+                    : `Mostrar los ${metrics.suppliers.length} (${hiddenSuppliersCount} más)`}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    suppliersShowAll ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            )}
+          </>
+        )}
+      </section>
+
+      {/* SECTION 4: Bodywork by Workers (Moved above Car Parts; graph always shown, workers list toggleable) */}
+      <section className="tarjeta group overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
+            </h2>
+            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+              {lang === 'en'
+                ? 'Panels credited to each technician by role and by month (mirrors & blend = 0.5; polishing separate). The workshop total above counts each vehicle panel once.'
+                : 'Piezas atribuidas a cada técnico por rol y por mes (retrovisores y difuminar = 0,5; pulido aparte). El total del taller de arriba cuenta cada pieza del coche una sola vez.'}
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="font-data text-[12px] text-[var(--muted)] tabular">
+              {formatCount(metrics.allWorkers.length, 'tecnico', lang)}
+            </span>
+            {metrics.allWorkers.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setWorkersListOpen((v) => !v)}
+                aria-expanded={workersListOpen}
+                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <span>
+                  {workersListOpen
+                    ? lang === 'en'
+                      ? 'Hide workers'
+                      : 'Ocultar lista'
+                    : lang === 'en'
+                    ? 'Show workers'
+                    : 'Ver trabajadores'}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    workersListOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
             )}
           </div>
         </div>
 
-        {partsOpen && (metrics.parts.length === 0 ? (
+        <PiezasPorMes
+          hojas={hojas}
+          lang={lang}
+          selectedYear={selectedYear}
+          selectedMonth={selectedMonth}
+          selectedWorker={selectedWorkerFilter}
+          onSelectWorker={(next) => {
+            setSelectedWorkerFilter(next);
+            setExpandedWorkerMonth(null);
+          }}
+          selectedMonthYm={selectedWorkerMonthYm}
+          onSelectMonthYm={(ym) => {
+            setSelectedWorkerMonthYm(ym);
+            setExpandedWorkerMonth(null);
+          }}
+        />
+
+        {metrics.allWorkers.length === 0 && (
           <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
-            {t.emptySearch}
+            {lang === 'en' ? 'No work orders in this period.' : 'Sin hojas de trabajo en este periodo.'}
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
-                  <th className="py-2.5 pl-5 pr-3 font-medium">
-                    {lang === 'en' ? 'Car part' : 'Pieza / recambio'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium">
-                    {lang === 'en' ? 'Best supplier' : 'Mejor proveedor'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Orders' : 'Veces'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Avg. net' : 'Neto med.'}
-                  </th>
-                  <th className="py-2.5 px-3 font-medium text-right">
-                    {lang === 'en' ? 'Avg. disc.' : 'Dto. med.'}
-                  </th>
-                  <th className="py-2.5 pl-3 pr-5 font-medium text-right">
-                    {lang === 'en' ? 'Total (VAT)' : 'Total (IVA)'}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--line-soft)]">
-                {metrics.parts.map((pt) => (
-                  <tr
-                    key={pt.key}
-                    className="hover:bg-[var(--surface-hover)] transition-colors"
-                  >
-                    <td className={`${rowPy} pl-5 pr-3 align-middle`}>
-                      <div className="text-[14px] font-medium text-[var(--ink)]">
-                        {pt.nombre}
-                      </div>
-                      <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-1.5 flex-wrap">
-                        {pt.referencia && (
-                          <>
-                            <span className="font-data text-[12px]">{pt.referencia}</span>
-                            <span aria-hidden="true">·</span>
-                          </>
-                        )}
-                        <span>
-                          {formatCount(
-                            pt.vehicleCount,
-                            lang === 'en' ? 'vehiculo' : 'coche',
-                            lang
-                          )}
-                        </span>
-                      </div>
-                    </td>
-                    <td className={`${rowPy} px-3 align-middle`}>
-                      <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
-                        {pt.bestSupplier}
-                      </div>
-                      {pt.supplierList.length > 1 && (
-                        <div className="text-[12px] text-[var(--faint)]">
-                          +{formatNumber(pt.supplierList.length - 1, lang)}{' '}
-                          {lang === 'en' ? 'other' : 'más'}
-                        </div>
-                      )}
-                    </td>
-                    <td
-                      className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
-                    >
-                      {formatNumber(pt.count, lang)}
-                    </td>
-                    <td
-                      className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular whitespace-nowrap`}
-                    >
-                      {formatEur(pt.avgNet, lang)}
-                    </td>
-                    <td
-                      className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--st-ok)] font-medium tabular`}
-                    >
-                      {formatPct(pt.avgDisc, lang, { maximumFractionDigits: 0 })}
-                    </td>
-                    <td
-                      className={`${rowPy} pl-3 pr-5 text-right align-middle font-data text-[13px] font-semibold text-[var(--ink)] tabular whitespace-nowrap`}
-                    >
-                      {formatEur(pt.totalVat, lang)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
-      </section>
+        )}
 
-      {/* SECTION 5: Bodywork by Workers (Collapsible) */}
-      <section ref={workersSectionRef} className="tarjeta group overflow-hidden scroll-mt-20">
-        <button
-          type="button"
-          onClick={toggleWorkersOpen}
-          aria-expanded={workersOpen}
-          className={`w-full px-5 py-4 ${
-            workersOpen ? 'border-b border-[var(--line)]' : ''
-          } flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="text-[var(--muted)] shrink-0">
-              {workersOpen ? (
-                <ChevronDown className="w-4 h-4" />
-              ) : (
-                <ChevronRight className="w-4 h-4" />
-              )}
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[var(--ink)]">
-                {lang === 'en' ? 'Bodywork by workers' : 'Chapa y pintura por trabajador'}
-              </h2>
-              <p className="text-[12px] text-[var(--muted)] mt-0.5">
-                {lang === 'en'
-                  ? 'Panels credited to each technician by role and by month (mirrors & blend = 0.5; polishing separate). The workshop total above counts each vehicle panel once.'
-                  : 'Piezas atribuidas a cada técnico por rol y por mes (retrovisores y difuminar = 0,5; pulido aparte). El total del taller de arriba cuenta cada pieza del coche una sola vez.'}
-              </p>
-            </div>
-          </div>
-          <span className="font-data text-[12px] text-[var(--muted)] tabular shrink-0">
-            {formatCount(metrics.allWorkers.length, 'tecnico', lang)}
-          </span>
-        </button>
-
-        {workersOpen && (
+        {workersListOpen && metrics.allWorkers.length > 0 && (
           <>
-            <PiezasPorMes
-              hojas={hojas}
-              lang={lang}
-              selectedYear={selectedYear}
-              selectedMonth={selectedMonth}
-              selectedWorker={selectedWorkerFilter}
-              onSelectWorker={(next) => {
-                setSelectedWorkerFilter(next);
-                setExpandedWorkerMonth(null);
-              }}
-              selectedMonthYm={selectedWorkerMonthYm}
-              onSelectMonthYm={(ym) => {
-                setSelectedWorkerMonthYm(ym);
-                setExpandedWorkerMonth(null);
-              }}
-            />
-
             {/* Per-worker & per-month filter bar */}
-            {metrics.allWorkers.length > 0 && (
-              <div
-                data-worker-monthly-controls
-                className="px-5 py-3 border-b border-[var(--line-soft)] bg-[var(--surface-subtle)]/50 flex flex-wrap items-center justify-between gap-2.5"
-              >
+            <div
+              data-worker-monthly-controls
+              className="px-5 py-3 border-b border-[var(--line-soft)] bg-[var(--surface-subtle)]/50 flex flex-wrap items-center justify-between gap-2.5"
+            >
                 <div className="text-[12px] font-semibold text-[var(--ink-secondary)]">
                   {selectedWorkerFilter
                     ? lang === 'en'
@@ -1518,7 +1371,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                   )}
                 </div>
               </div>
-            )}
 
             {/* Single-worker separate monthly statistics view */}
             {activeWorkerRow ? (
@@ -2041,6 +1893,187 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                   </tbody>
                 </table>
               </div>
+            )}
+          </>
+        )}
+
+        {metrics.allWorkers.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setWorkersListOpen((v) => !v)}
+            aria-expanded={workersListOpen}
+            className={`w-full px-5 py-3 ${
+              workersListOpen ? 'border-t border-[var(--line-soft)]' : ''
+            } rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
+          >
+            <span>
+              {workersListOpen
+                ? lang === 'en'
+                  ? 'Hide workers list'
+                  : 'Ocultar lista de trabajadores'
+                : lang === 'en'
+                ? `Show workers list (${metrics.allWorkers.length})`
+                : `Mostrar lista de trabajadores (${metrics.allWorkers.length})`}
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 transition-transform ${workersListOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+        )}
+      </section>
+
+      {/* SECTION 5: Statistics for Each Car Part (Always open, 4-row preview + Show more / Show less) */}
+      <section className="tarjeta group overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-[15px] font-semibold text-[var(--ink)]">
+              {lang === 'en' ? 'Statistics by car part' : 'Estadísticas por pieza'}
+            </h2>
+            <p className="text-[12px] text-[var(--muted)] mt-0.5">
+              {lang === 'en'
+                ? 'Frequency, average net cost, supplier discount, best supplier, and total spend per part.'
+                : 'Frecuencia de compra, coste neto medio, descuento, mejor proveedor y gasto acumulado por recambio.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0 self-start sm:self-auto">
+            <UnderlineTabs
+              items={[
+                { id: 'spend', label: lang === 'en' ? 'Top spend' : 'Mayor gasto' },
+                { id: 'count', label: lang === 'en' ? 'Most ordered' : 'Más pedidas' },
+                { id: 'discount', label: lang === 'en' ? 'Best discount' : 'Mayor dto.' },
+              ]}
+              activeId={partSort}
+              onChange={setPartSort}
+              ariaLabel={lang === 'en' ? 'Sort parts by' : 'Ordenar piezas por'}
+              size="sm"
+              hideTrackLine
+            />
+            {canToggleParts && partsShowAll && (
+              <button
+                type="button"
+                onClick={() => setPartsShowAll(false)}
+                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <span>{lang === 'en' ? 'Show less' : 'Mostrar menos'}</span>
+                <ChevronDown className="w-3.5 h-3.5 rotate-180" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {metrics.parts.length === 0 ? (
+          <div className="px-5 py-10 text-center text-[13px] text-[var(--muted)]">
+            {t.emptySearch}
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--line-soft)] text-[12px] text-[var(--muted)]">
+                    <th className="py-2.5 pl-5 pr-3 font-medium">
+                      {lang === 'en' ? 'Car part' : 'Pieza / recambio'}
+                    </th>
+                    <th className="py-2.5 px-3 font-medium">
+                      {lang === 'en' ? 'Best supplier' : 'Mejor proveedor'}
+                    </th>
+                    <th className="py-2.5 px-3 font-medium text-right">
+                      {lang === 'en' ? 'Orders' : 'Veces'}
+                    </th>
+                    <th className="py-2.5 px-3 font-medium text-right">
+                      {lang === 'en' ? 'Avg. net' : 'Neto med.'}
+                    </th>
+                    <th className="py-2.5 px-3 font-medium text-right">
+                      {lang === 'en' ? 'Avg. disc.' : 'Dto. med.'}
+                    </th>
+                    <th className="py-2.5 pl-3 pr-5 font-medium text-right">
+                      {lang === 'en' ? 'Total (VAT)' : 'Total (IVA)'}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--line-soft)]">
+                  {visibleParts.map((pt) => (
+                    <tr
+                      key={pt.key}
+                      className="hover:bg-[var(--surface-hover)] transition-colors"
+                    >
+                      <td className={`${rowPy} pl-5 pr-3 align-middle`}>
+                        <div className="text-[14px] font-medium text-[var(--ink)]">
+                          {pt.nombre}
+                        </div>
+                        <div className="text-[12px] text-[var(--muted)] mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          {pt.referencia && (
+                            <>
+                              <span className="font-data text-[12px]">{pt.referencia}</span>
+                              <span aria-hidden="true">·</span>
+                            </>
+                          )}
+                          <span>
+                            {formatCount(
+                              pt.vehicleCount,
+                              lang === 'en' ? 'vehiculo' : 'coche',
+                              lang
+                            )}
+                          </span>
+                        </div>
+                      </td>
+                      <td className={`${rowPy} px-3 align-middle`}>
+                        <div className="text-[13px] font-medium text-[var(--ink-secondary)]">
+                          {pt.bestSupplier}
+                        </div>
+                        {pt.supplierList.length > 1 && (
+                          <div className="text-[12px] text-[var(--faint)]">
+                            +{formatNumber(pt.supplierList.length - 1, lang)}{' '}
+                            {lang === 'en' ? 'other' : 'más'}
+                          </div>
+                        )}
+                      </td>
+                      <td
+                        className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular`}
+                      >
+                        {formatNumber(pt.count, lang)}
+                      </td>
+                      <td
+                        className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--ink-secondary)] tabular whitespace-nowrap`}
+                      >
+                        {formatEur(pt.avgNet, lang)}
+                      </td>
+                      <td
+                        className={`${rowPy} px-3 text-right align-middle font-data text-[13px] text-[var(--st-ok)] font-medium tabular`}
+                      >
+                        {formatPct(pt.avgDisc, lang, { maximumFractionDigits: 0 })}
+                      </td>
+                      <td
+                        className={`${rowPy} pl-3 pr-5 text-right align-middle font-data text-[13px] font-semibold text-[var(--ink)] tabular whitespace-nowrap`}
+                      >
+                        {formatEur(pt.totalVat, lang)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {canToggleParts && (
+              <button
+                type="button"
+                onClick={() => setPartsShowAll((v) => !v)}
+                className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+              >
+                <span>
+                  {partsShowAll
+                    ? lang === 'en'
+                      ? 'Show less'
+                      : 'Mostrar menos'
+                    : lang === 'en'
+                    ? `Show all ${metrics.parts.length} (${hiddenPartsCount} more)`
+                    : `Mostrar las ${metrics.parts.length} (${hiddenPartsCount} más)`}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${partsShowAll ? 'rotate-180' : ''}`}
+                />
+              </button>
             )}
           </>
         )}
