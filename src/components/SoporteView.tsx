@@ -329,11 +329,6 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
     <div className="space-y-6 animate-fade-in">
       <CabeceraPagina
         titulo={t.nav.soporte}
-        descripcion={
-          lang === 'en'
-            ? 'Find quick answers, browse frequently asked questions, or message the Bielify support team directly.'
-            : 'Resuelve dudas rápidas, consulta las preguntas frecuentes o escribe directamente al equipo de Bielify.'
-        }
         herramientas={
           <UnderlineTabs
             items={categories.map((cat) => ({

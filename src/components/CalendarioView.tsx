@@ -522,11 +522,6 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
       {/* Cabecera común: título a la izquierda, «Nueva nota» + «Nueva cita» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.calendario}
-        descripcion={
-          lang === 'en'
-            ? 'Schedule vehicle drop-offs and workshop notes in 24-hour time. Click any item to edit or start an inspection.'
-            : 'Organiza citas y notas del taller en horario europeo (24 h). Pulsa cualquier apunte para editarlo o abrir una inspección.'
-        }
         accionesExtra={
           <button
             type="button"

@@ -781,7 +781,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
       <div className="space-y-6 animate-fade-in">
         <CabeceraPagina
           titulo={todayFormatted}
-          descripcion={t.greeting}
           accion={{
             etiqueta: t.cta.inicio,
             onClick: onNewInspection,
@@ -919,7 +918,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
       {/* Cabecera común: título y fecha; debajo «Nueva inspección» a la derecha */}
       <CabeceraPagina
         titulo={todayFormatted}
-        descripcion={t.greeting}
         accion={{
           etiqueta: t.cta.inicio,
           onClick: onNewInspection,
@@ -1418,20 +1416,19 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   </div>
                 ) : (
                   <>
-                    <div className="divide-y divide-[var(--line-soft)]">
-                      {groupedVehicles.flatMap(({ dia, items: dayVehicles }) => [
-                        <div
-                          key={`dia_veh_${dia}`}
-                          className="px-5 py-2.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap"
-                        >
-                          <span className="text-[13px] font-semibold text-[var(--ink)]">
-                            {etiquetaDia(dia, lang)}
-                          </span>
-                          <span className="text-[12px] text-[var(--muted)] font-data tabular">
-                            {formatCount(dayVehicles.length, 'vehiculo', lang)}
-                          </span>
-                        </div>,
-                        ...dayVehicles.map((v) => {
+                    <div className="py-2 space-y-4">
+                      {groupedVehicles.map(({ dia, items: dayVehicles }) => (
+                        <div key={`dia_veh_${dia}`}>
+                          <div className="px-5 pt-2.5 pb-1.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap">
+                            <span className="text-[13px] font-semibold text-[var(--ink)]">
+                              {etiquetaDia(dia, lang)}
+                            </span>
+                            <span className="text-[12px] text-[var(--muted)] font-data tabular">
+                              {formatCount(dayVehicles.length, 'vehiculo', lang)}
+                            </span>
+                          </div>
+                          <div className="divide-y divide-[var(--line-soft)]">
+                            {dayVehicles.map((v) => {
                           return (
                             <button
                               key={v.matricula}
@@ -1507,8 +1504,10 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               </div>
                             </button>
                           );
-                        }),
-                      ])}
+                        })}
+                          </div>
+                        </div>
+                      ))}
                     </div>
 
                     {canToggleVehicles && (

@@ -646,11 +646,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       {/* Cabecera común: título; debajo periodo + CSV a la izquierda (aquí no hay nada que crear) */}
       <CabeceraPagina
         titulo={t.nav.analisis}
-        descripcion={
-          lang === 'en'
-            ? 'Detailed parts spend, supplier discounts, per-supplier & per-part stats, and bodywork by worker.'
-            : 'Desglose de gasto en piezas, descuentos, estadísticas por proveedor y recambio, y carrocería por técnico.'
-        }
         herramientas={
           <>
         <select

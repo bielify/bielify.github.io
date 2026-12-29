@@ -823,12 +823,14 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     const ultimaFecha = (g: VehicleGroup) =>
       g.orders.reduce((max, p) => (refDateOf(p) > max ? refDateOf(p) : max), '');
     return (
-      <div className="divide-y divide-[var(--line-soft)]">
-        {agruparPorDia(groups, ultimaFecha).flatMap(({ dia, items: gruposDia }) => [
-          <div key={`dia_${scopeKey}_${dia}`} className="px-5 py-2.5 bg-[var(--surface)]">
-            {renderCabeceraDia(dia, gruposDia)}
-          </div>,
-          ...gruposDia.map((grp) => {
+      <div className="py-2 space-y-4">
+        {agruparPorDia(groups, ultimaFecha).map(({ dia, items: gruposDia }) => (
+          <div key={`dia_${scopeKey}_${dia}`}>
+            <div className="px-5 pt-2.5 pb-1.5 bg-[var(--surface)]">
+              {renderCabeceraDia(dia, gruposDia)}
+            </div>
+            <div className="divide-y divide-[var(--line-soft)]">
+              {gruposDia.map((grp) => {
           const vKey = `${scopeKey}_${grp.matricula}`;
           const isExpanded =
             selectedPlate === grp.matricula ||
@@ -1034,8 +1036,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               )}
             </div>
           );
-        }),
-        ])}
+        })}
+            </div>
+          </div>
+        ))}
       </div>
     );
   };
@@ -1045,11 +1049,6 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       {/* Cabecera común: título; debajo pestañas + Filtros + WhatsApp + CSV a la izquierda y «Nuevo pedido» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.pedidos}
-        descripcion={
-          lang === 'en'
-            ? 'Filter by vehicle, supplier, year, or month. Received history groups automatically by month.'
-            : 'Filtra por vehículo, proveedor, año o mes. Los recibidos se agrupan automáticamente por mes.'
-        }
         accion={{ etiqueta: t.cta.pedidos, onClick: onOpenNewOrder }}
         herramientas={
           <>

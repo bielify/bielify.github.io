@@ -129,11 +129,6 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
       {/* Cabecera común: título; debajo pestañas + filtro departamento + orden por fecha */}
       <CabeceraPagina
         titulo={t.nav.trabajos}
-        descripcion={
-          lang === 'en'
-            ? 'Separate body/paint and mechanical work orders, assign technicians by role, and print shop-floor sheets.'
-            : 'Separa órdenes de chapa/pintura y mecánica, asigna técnicos por función e imprime la hoja para el taller.'
-        }
         accion={{ etiqueta: t.cta.trabajos, onClick: onOpenNewHoja }}
         herramientas={
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 min-w-0">
@@ -198,25 +193,24 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         </section>
       ) : (
         <section className="tarjeta overflow-hidden">
-          <div className="divide-y divide-[var(--line-soft)]">
-            {groupedByDay.flatMap(({ dia, items: hojasDia }) => {
+          <div className="py-2 space-y-4">
+            {groupedByDay.map(({ dia, items: hojasDia }) => {
               const totalPanelsDay = hojasDia.reduce((s, h) => s + sumPanels(h.piezas), 0);
-              return [
-                <div
-                  key={`dia_hojas_${dia}`}
-                  className="px-5 py-2.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap"
-                >
-                  <h2 className="text-[13px] font-semibold text-[var(--ink)]">
-                    {etiquetaDia(dia, lang)}
-                  </h2>
-                  <span className="text-[12px] text-[var(--muted)] font-data tabular">
-                    {formatCount(hojasDia.length, 'hoja', lang)}
-                    {' · '}
-                    {formatPanelCount(totalPanelsDay, lang)}{' '}
-                    {panelUnitLabel(totalPanelsDay, lang)}
-                  </span>
-                </div>,
-                ...hojasDia.map((h) => {
+              return (
+                <div key={`dia_hojas_${dia}`}>
+                  <div className="px-5 pt-2.5 pb-1.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap">
+                    <h2 className="text-[13px] font-semibold text-[var(--ink)]">
+                      {etiquetaDia(dia, lang)}
+                    </h2>
+                    <span className="text-[12px] text-[var(--muted)] font-data tabular">
+                      {formatCount(hojasDia.length, 'hoja', lang)}
+                      {' · '}
+                      {formatPanelCount(totalPanelsDay, lang)}{' '}
+                      {panelUnitLabel(totalPanelsDay, lang)}
+                    </span>
+                  </div>
+                  <div className="divide-y divide-[var(--line-soft)]">
+                    {hojasDia.map((h) => {
                   const totalPiezas = sumPanels(h.piezas);
                   const totalPulidos = countCountedPolishes(h.piezas);
                   const roleEntries = getHojaRoleEntries(h);
@@ -404,8 +398,10 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 )}
                     </article>
                   );
-                }),
-              ];
+                })}
+                  </div>
+                </div>
+              );
             })}
           </div>
         </section>

@@ -216,11 +216,6 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
     <div className="space-y-6 animate-fade-in">
       <CabeceraPagina
         titulo={t.nav.ajustes}
-        descripcion={
-          lang === 'en'
-            ? 'Operator name, workshop team, language, interface hints, and workshop backups.'
-            : 'Nombre del operario, equipo del taller, idioma, consejos y copias de seguridad.'
-        }
       />
 
       {/* Client Preferences */}

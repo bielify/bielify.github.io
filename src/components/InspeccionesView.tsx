@@ -411,11 +411,6 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
       {/* Cabecera común: título; debajo pestañas + importar PDF a la izquierda y «Nueva inspección» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.inspecciones}
-        descripcion={
-          lang === 'en'
-            ? 'Log detected parts, compare supplier quotes, and convert directly into parts orders.'
-            : 'Anota las piezas detectadas, compara precios de proveedor y pásalas a Pedidos en un clic.'
-        }
         accion={{ etiqueta: t.cta.inspecciones, onClick: onOpenNewInsp }}
         herramientas={
           <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -505,20 +500,19 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
             )}
           </div>
         ) : (
-          <div className="divide-y divide-[var(--line-soft)]">
-            {agruparPorDia(filtered, (i) => i.creada, sortOrder).flatMap(({ dia, items: inspDia }) => [
-              <div
-                key={`dia_insp_${dia}`}
-                className="px-5 py-2.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap"
-              >
-                <span className="text-[13px] font-semibold text-[var(--ink)]">
-                  {etiquetaDia(dia, lang)}
-                </span>
-                <span className="text-[12px] text-[var(--muted)] font-data tabular">
-                  {formatCount(inspDia.length, 'inspeccion', lang)}
-                </span>
-              </div>,
-              ...inspDia.map((insp) => {
+          <div className="py-2 space-y-4">
+            {agruparPorDia(filtered, (i) => i.creada, sortOrder).map(({ dia, items: inspDia }) => (
+              <div key={`dia_insp_${dia}`}>
+                <div className="px-5 pt-2.5 pb-1.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap">
+                  <span className="text-[13px] font-semibold text-[var(--ink)]">
+                    {etiquetaDia(dia, lang)}
+                  </span>
+                  <span className="text-[12px] text-[var(--muted)] font-data tabular">
+                    {formatCount(inspDia.length, 'inspeccion', lang)}
+                  </span>
+                </div>
+                <div className="divide-y divide-[var(--line-soft)]">
+                  {inspDia.map((insp) => {
                 const isOpen = expandedIds.has(insp.id);
                 const orderedCount = insp.piezas.filter((p) => p.estado === 'pedido').length;
                 const missingQuoteCount = insp.piezas.filter(
@@ -1784,8 +1778,10 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                   )}
                 </div>
               );
-            }),
-            ])}
+            })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </section>
