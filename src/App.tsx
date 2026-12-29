@@ -2372,7 +2372,7 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col bg-[var(--surface)]">
+      <div className="flex-1 min-w-0 flex flex-col bg-[var(--bg)]">
         <TopBar
           active={active}
           searchQuery={searchQuery}
@@ -2382,34 +2382,6 @@ export default function App() {
           lang={lang}
         />
 
-        {/* Sticky top-left rounded frame seam so the workspace keeps a crisp 16px curve even while scrolling */}
-        <div
-          aria-hidden="true"
-          className="sticky top-16 z-30 h-0 overflow-visible pointer-events-none no-print"
-        >
-          <div className="relative w-full">
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 17 17"
-              className="hidden lg:block absolute top-0 left-0"
-            >
-              <path
-                d="M0 0 H17 V0.5 A16 16 0 0 0 0.5 17 H0 Z"
-                fill="var(--surface)"
-              />
-              <path
-                d="M17 0.5 A16 16 0 0 0 0.5 17"
-                fill="none"
-                stroke="var(--line)"
-                strokeWidth="1"
-              />
-            </svg>
-            <div className="absolute top-0 left-0 lg:left-[17px] right-0 h-px bg-[var(--line)]" />
-          </div>
-        </div>
-
-        <div className="flex-1 flex flex-col bg-[var(--bg)] lg:border-l border-[var(--line)] lg:rounded-tl-[16px]">
         <main className="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <CabeceraBackProvider
             onBack={active !== 'inicio' ? goBack : undefined}
@@ -2785,7 +2757,6 @@ export default function App() {
           )}
           </CabeceraBackProvider>
         </main>
-        </div>
       </div>
 
       {/* Unified Vehicle Dossier Slide-Over */}

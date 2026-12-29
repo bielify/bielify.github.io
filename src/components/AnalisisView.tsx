@@ -1203,7 +1203,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSuppliersShowAll((v) => !v)}
-                className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
               >
                 <span>
                   {suppliersShowAll
@@ -1904,7 +1904,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             aria-expanded={workersListOpen}
             className={`w-full px-5 py-3 ${
               workersListOpen ? 'border-t border-[var(--line-soft)]' : ''
-            } rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
+            } rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
           >
             <span>
               {workersListOpen
@@ -2059,7 +2059,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPartsShowAll((v) => !v)}
-                className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
               >
                 <span>
                   {partsShowAll

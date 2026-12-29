@@ -879,7 +879,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             const isSelected =
                                               !isOrdered && chosenQuote?.id === qt.id;
 
-                                            const rowClasses = `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[10px] text-left transition-all ${
+                                            const rowClasses = `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[8px] text-left transition-all ${
                                               isOrdered
                                                 ? isBest
                                                   ? 'bg-[var(--surface-subtle)] border border-[var(--line)]'
@@ -1797,7 +1797,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
           onClick={() => setLightboxPhoto(null)}
         >
           <div
-            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[16px] overflow-hidden shadow-2xl"
+            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[8px] overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3 border-b border-[var(--line)] flex items-center justify-between gap-2">

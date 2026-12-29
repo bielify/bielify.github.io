@@ -751,7 +751,7 @@ export const PeritacionImportSheet: React.FC<{
                     fileInputRef.current?.click();
                   }
                 }}
-                className={`rounded-[16px] border border-dashed p-10 text-center cursor-pointer transition-colors ${
+                className={`rounded-[8px] border border-dashed p-10 text-center cursor-pointer transition-colors ${
                   dragging
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]/40'
                     : 'border-[var(--field-border)] bg-[var(--bg)]/50 hover:border-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]'

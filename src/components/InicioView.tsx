@@ -1096,7 +1096,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
             );
             return (
               <section className="tarjeta group">
-                <div className="px-5 py-3.5 min-h-[52px] flex items-center justify-between gap-3 rounded-t-[15px] border-b border-[var(--line)]">
+                <div className="px-5 py-3.5 min-h-[52px] flex items-center justify-between gap-3 rounded-t-[7px] border-b border-[var(--line)]">
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
                       {t.attention}
@@ -1178,7 +1178,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setAttentionShowAll((v) => !v)}
-                        className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                        className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                       >
                         <span>
                           {attentionShowAll
@@ -1240,7 +1240,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 }
                 className="tarjeta group"
               >
-                <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] rounded-t-[15px] flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] rounded-t-[7px] flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
                     <div className="flex items-center gap-2 shrink-0">
                       <h2 className="text-[15px] font-semibold text-[var(--ink)] whitespace-nowrap">
@@ -1388,7 +1388,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setReadyShowAll((v) => !v)}
-                          className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                          className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                         >
                           <span>
                             {readyShowAll
@@ -1515,7 +1515,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setVehiclesShowAll((v) => !v)}
-                        className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[15px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                        className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                       >
                         <span>
                           {vehiclesShowAll

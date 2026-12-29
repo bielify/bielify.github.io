@@ -13,6 +13,7 @@ interface LandingHeroProps {
   lang: Lang;
   onEnterApp: () => void;
   onOpenSignUp: () => void;
+  onOpenSignIn: () => void;
   onScrollToProducts?: () => void;
 }
 
@@ -22,7 +23,6 @@ const PROOF_QUOTES = [
     precio: 345,
     descuento: 20,
     disc: '-20%',
-    lead: '24 h',
     net: '276,00 €',
     total: '333,96 €',
     diff: '',
@@ -33,7 +33,6 @@ const PROOF_QUOTES = [
     precio: 350,
     descuento: 14,
     disc: '-14%',
-    lead: '24 h',
     net: '301,00 €',
     total: '364,21 €',
     diff: '+30,25 €',
@@ -44,7 +43,6 @@ const PROOF_QUOTES = [
     precio: 350,
     descuento: 10,
     disc: '-10%',
-    lead: '48 h',
     net: '315,00 €',
     total: '381,15 €',
     diff: '+47,19 €',
@@ -61,6 +59,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   lang,
   onEnterApp,
   onOpenSignUp,
+  onOpenSignIn,
 }) => {
   const proofMetrics = [
     {
@@ -101,7 +100,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 : 'Desde la recepción hasta la entrega: sabes qué pasa con cada coche y pagas menos por cada pieza.'}
             </p>
 
-            {/* Primary CTA Button + Secondary Inline Text Link */}
+            {/* Primary CTA Button + Secondary Sign-In Action for Existing Accounts */}
             <div className="pt-1 space-y-3">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <button
@@ -117,13 +116,13 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
                 <button
                   type="button"
-                  onClick={onEnterApp}
+                  onClick={onOpenSignIn}
                   className="inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap group"
                 >
                   <span className="underline decoration-[var(--field-border)] underline-offset-4 group-hover:decoration-[var(--ink)] transition-colors">
                     {lang === 'en'
-                      ? 'Try demo without sign-up'
-                      : 'Ver demo sin registro'}
+                      ? 'Already have an account? Sign in'
+                      : '¿Ya tienes cuenta? Inicia sesión'}
                   </span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                 </button>
@@ -137,32 +136,32 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             </div>
           </div>
 
-          {/* Right Column: Flat-Bordered 3-Supplier Quote Card */}
+          {/* Right Column: In-App .tarjeta 3-Supplier Quote Comparison Card */}
           <div className="lg:col-span-6">
-            <div className="rounded-[16px] bg-[var(--surface)] border border-[#E6E6E6] overflow-hidden">
-              {/* Top Metadata Strip */}
-              <div className="bg-[var(--surface-subtle)] border-b border-[var(--line)] px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="tarjeta overflow-hidden">
+              {/* Top Metadata Strip (pure white, matches in-app Inspecciones card header) */}
+              <div className="px-5 py-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Matricula valor="6612 HVB" tamano="sm" />
-                  <span className="text-[13px] font-semibold text-[var(--ink)] truncate">
+                  <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
                     Cupra Formentor VZ
                   </span>
                 </div>
                 <span className="text-[12px] font-data font-medium text-[var(--muted)] tabular">
-                  OEM 5FF807217GRU
+                  Ref. 5FF807217GRU
                 </span>
               </div>
 
               {/* Part Header + Savings Callout */}
               <div className="px-5 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[17px] font-bold tracking-[-0.015em] text-[var(--ink)] leading-snug">
+                  <div className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink)] leading-snug">
                     {lang === 'en' ? 'Front bumper' : 'Paragolpes delantero'}
                   </div>
-                  <div className="text-[12.5px] text-[var(--muted)] mt-0.5">
+                  <div className="text-[12px] text-[var(--muted)] mt-0.5">
                     {lang === 'en'
-                      ? '3 supplier quotes compared'
-                      : '3 precios de recambistas comparados'}
+                      ? 'Supplier quotes (incl. VAT)'
+                      : 'Precios de proveedor (con IVA)'}
                   </div>
                 </div>
 
@@ -176,25 +175,23 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 </span>
               </div>
 
-              {/* 3 Supplier Quotes List */}
-              <div className="px-5 pb-4 space-y-1.5">
+              {/* 3 Supplier Quotes List — exact in-app InspeccionesView quote row style */}
+              <div className="px-5 pb-4 space-y-2">
                 {(() => {
                   const bestVat = withVat(
                     netPrice(PROOF_QUOTES[0].precio, PROOF_QUOTES[0].descuento)
                   );
-                  return PROOF_QUOTES.map((q, idx) => {
+                  return PROOF_QUOTES.map((q) => {
                     const qNet = netPrice(q.precio, q.descuento);
                     const qVat = withVat(qNet);
                     const deltaVat = Math.max(0, qVat - bestVat);
                     return (
                       <div
                         key={q.supplier}
-                        className={`px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 ${
+                        className={`w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 px-3.5 py-2.5 rounded-[8px] text-left transition-all ${
                           q.best
-                            ? 'bg-[var(--surface-subtle)] border border-[var(--accent)] rounded-[10px]'
-                            : idx === 2
-                            ? 'border-t border-[var(--line-soft)]'
-                            : ''
+                            ? 'bg-[var(--surface-subtle)] border border-[var(--accent)]'
+                            : 'bg-[var(--surface)] border border-[var(--line)]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -204,6 +201,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                                 ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
                                 : 'border-[var(--field-border)] bg-[var(--surface)]'
                             }`}
+                            aria-hidden="true"
                           >
                             {q.best && (
                               <span className="w-1.5 h-1.5 rounded-full bg-current" />
@@ -211,21 +209,21 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                           </span>
                           <div className="min-w-0">
                             <div
-                              className={`text-[13.5px] leading-snug truncate ${
+                              className={`text-[13px] leading-snug truncate ${
                                 q.best
-                                  ? 'font-bold text-[var(--ink)]'
+                                  ? 'font-semibold text-[var(--ink)]'
                                   : 'font-medium text-[var(--ink-secondary)]'
                               }`}
                             >
                               {q.supplier}
                             </div>
-                            <div className="text-[12px] font-data text-[var(--muted)] tabular">
-                              -{formatPct(q.descuento, lang)} {lang === 'en' ? 'discount' : 'dto.'} · {q.lead}
+                            <div className="text-[12px] font-data text-[var(--muted)] tabular leading-tight mt-0.5">
+                              -{formatPct(q.descuento, lang)} {lang === 'en' ? 'off' : 'dto.'}
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-6 sm:pl-0">
+                        <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3 shrink-0 pl-6 sm:pl-0">
                           {q.best ? (
                             <span className="status-led-pill">
                               <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
@@ -234,16 +232,16 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                               </span>
                             </span>
                           ) : (
-                            <span className="font-data text-[12px] text-[var(--muted)] whitespace-nowrap tabular">
+                            <span className="font-data text-[12px] font-medium text-[var(--muted)] whitespace-nowrap tabular">
                               +{formatEur(deltaVat, lang)}
                             </span>
                           )}
 
-                          <div className="text-right min-w-[88px]">
+                          <div className="text-right shrink-0 whitespace-nowrap min-w-[96px]">
                             <div
-                              className={`font-data text-[15px] tabular leading-tight ${
+                              className={`font-data text-[15px] tabular leading-tight whitespace-nowrap ${
                                 q.best
-                                  ? 'font-bold text-[var(--ink)]'
+                                  ? 'font-semibold text-[var(--ink)]'
                                   : 'font-medium text-[var(--ink-secondary)]'
                               }`}
                             >
@@ -260,8 +258,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 })()}
               </div>
 
-              {/* Footer Payoff Strip */}
-              <div className="bg-[var(--surface-subtle)] border-t border-[var(--line)] px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+              {/* Footer Strip (pure white, matches in-app card footer bar) */}
+              <div className="border-t border-[var(--line-soft)] px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
                 <span className="text-[var(--ink-secondary)] font-medium">
                   {lang === 'en'
                     ? 'Save on one part and the month (€19) pays for itself.'

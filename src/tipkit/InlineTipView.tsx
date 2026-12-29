@@ -104,7 +104,7 @@ export const InlineTipView: React.FC<InlineTipViewProps> = ({
         <aside
           role="note"
           aria-label={title}
-          className="relative rounded-[16px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4"
+          className="relative rounded-[8px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4"
         >
           <div className="flex items-start gap-3">
             {/* Bare feature icon */}

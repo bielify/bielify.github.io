@@ -229,10 +229,10 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
           </div>
 
           {/* Wide Flat Cinema Frame */}
-          <div className="rounded-[20px] bg-[#F7F7F7] border border-[#E6E6E6] p-3 sm:p-5">
-            <div className="rounded-[14px] bg-[#FFFFFF] border border-[#E6E6E6] overflow-hidden">
+          <div className="rounded-[8px] bg-[#F7F7F7] border border-[var(--line)] p-3 sm:p-5">
+            <div className="tarjeta overflow-hidden">
               {/* Minimal Vehicle Window Header */}
-              <div className="px-4 sm:px-6 py-3.5 border-b border-[#E6E6E6] flex flex-wrap items-center justify-between gap-3">
+              <div className="px-4 sm:px-6 py-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <Matricula valor="6612 HVB" tamano="sm" />
                   <div className="min-w-0">
@@ -259,7 +259,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                   >
                     <div className="lg:col-span-5 space-y-4">
                       <div>
-                        <div className="text-[16px] font-semibold text-[var(--ink)]">
+                        <div className="text-[15px] font-semibold text-[var(--ink)]">
                           {lang === 'en' ? 'Intake inspection' : 'Inspección de entrada'}
                         </div>
                         <div className="text-[13px] text-[var(--muted)] mt-0.5">
@@ -327,7 +327,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                 {step === 1 && (
                   <div key="scene-1" className="reel-step-enter space-y-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="text-[16px] font-semibold text-[var(--ink)]">
+                      <div className="text-[15px] font-semibold text-[var(--ink)]">
                         {lang === 'en' ? 'Parts to replace' : 'Piezas a sustituir'}
                       </div>
                       <span className="font-data text-[12.5px] text-[var(--muted)] tabular">
@@ -335,7 +335,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                       </span>
                     </div>
 
-                    <div className="rounded-[12px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
+                    <div className="rounded-[8px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
                       {[
                         {
                           es: 'Paragolpes delantero',
@@ -372,7 +372,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                               {lang === 'en' ? part.en : part.es}
                             </div>
                             <div className="font-data text-[12px] text-[var(--muted)] tabular mt-0.5">
-                              OEM {part.oem}
+                              Ref. {part.oem}
                             </div>
                           </div>
                           <span className="status-led-pill">
@@ -385,18 +385,18 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                   </div>
                 )}
 
-                {/* STEP 03: Supplier Prices Compared */}
+                {/* STEP 03: Supplier Prices Compared (exact in-app InspeccionesView quote row design) */}
                 {step === 2 && (
                   <div key="scene-2" className="reel-step-enter space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <div className="text-[16px] font-semibold text-[var(--ink)]">
+                        <div className="text-[15px] font-semibold text-[var(--ink)]">
                           {lang === 'en'
                             ? 'Front bumper · 3 supplier quotes'
                             : 'Paragolpes delantero · 3 proveedores'}
                         </div>
                         <div className="font-data text-[12px] text-[var(--muted)] mt-0.5">
-                          OEM 5FF807217GRU
+                          Ref. 5FF807217GRU
                         </div>
                       </div>
                       <span className="status-led-pill font-data font-semibold tabular">
@@ -409,7 +409,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                       </span>
                     </div>
 
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       {STEP_QUOTES.map((q, idx) => {
                         const qNet = netPrice(q.precio, q.descuento);
                         const qVat = withVat(qNet);
@@ -418,10 +418,10 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                           <div
                             key={q.supplier}
                             style={{ animationDelay: `${idx * 100}ms` }}
-                            className={`reel-step-enter px-4 py-3 flex flex-wrap items-center justify-between gap-3 ${
+                            className={`reel-step-enter w-full px-3.5 py-2.5 rounded-[8px] flex flex-wrap items-center justify-between gap-3 ${
                               q.best
-                                ? 'bg-[#F7F7F7] border border-[var(--accent)] rounded-[10px]'
-                                : 'border-b border-[var(--line-soft)] last:border-b-0'
+                                ? 'bg-[var(--surface-subtle)] border border-[var(--accent)]'
+                                : 'bg-[var(--surface)] border border-[var(--line)]'
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -429,14 +429,15 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                                 className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 ${
                                   q.best
                                     ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
-                                    : 'border-[var(--field-border)] bg-[#FFFFFF]'
+                                    : 'border-[var(--field-border)] bg-[var(--surface)]'
                                 }`}
+                                aria-hidden="true"
                               >
                                 {q.best && <span className="w-1.5 h-1.5 rounded-full bg-current" />}
                               </span>
                               <div className="min-w-0">
                                 <div
-                                  className={`text-[14px] ${
+                                  className={`text-[13px] leading-snug ${
                                     q.best
                                       ? 'font-semibold text-[var(--ink)]'
                                       : 'font-medium text-[var(--ink-secondary)]'
@@ -444,30 +445,36 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                                 >
                                   {q.supplier}
                                 </div>
-                                <div className="font-data text-[12px] text-[var(--muted)] tabular">
-                                  -{formatPct(q.descuento, lang)} · {q.lead}
+                                <div className="font-data text-[12px] text-[var(--muted)] tabular leading-tight mt-0.5">
+                                  -{formatPct(q.descuento, lang)} {lang === 'en' ? 'off' : 'dto.'}
                                 </div>
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-3">
                               {q.best ? (
                                 <span className="status-led-pill">
                                   <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
-                                  <span className="font-semibold">
+                                  <span className="font-semibold text-[var(--ink)]">
                                     {lang === 'en' ? 'Best offer' : 'Mejor oferta'}
                                   </span>
                                 </span>
                               ) : (
-                                <span className="font-data text-[12px] text-[var(--muted)] tabular">
+                                <span className="font-data text-[12px] font-medium text-[var(--muted)] tabular">
                                   +{formatEur(deltaVat, lang)}
                                 </span>
                               )}
-                              <div className="text-right min-w-[92px]">
-                                <div className="font-data text-[15px] font-semibold text-[var(--ink)] tabular">
+                              <div className="text-right min-w-[96px]">
+                                <div
+                                  className={`font-data text-[15px] tabular leading-tight ${
+                                    q.best
+                                      ? 'font-semibold text-[var(--ink)]'
+                                      : 'font-medium text-[var(--ink-secondary)]'
+                                  }`}
+                                >
                                   {formatEur(qVat, lang)}
                                 </div>
-                                <div className="font-data text-[12px] text-[var(--muted)] tabular">
+                                <div className="font-data text-[12px] text-[var(--muted)] tabular mt-0.5">
                                   {formatEur(qNet, lang)} {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                                 </div>
                               </div>
@@ -485,7 +492,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                     key="scene-3"
                     className="reel-step-enter grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"
                   >
-                    <div className="rounded-[12px] border border-[var(--line)] p-5 flex flex-col justify-between gap-4">
+                    <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[14.5px] font-semibold text-[var(--ink)]">
                           {lang === 'en' ? 'Work order completed' : 'Hoja de trabajo terminada'}
@@ -522,7 +529,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                       </div>
                     </div>
 
-                    <div className="rounded-[12px] bg-[#F7F7F7] border border-[var(--line)] p-5 flex flex-col justify-between gap-4">
+                    <div className="rounded-[8px] bg-[var(--surface)] border border-[var(--line)] p-5 flex flex-col justify-between gap-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[14.5px] font-semibold text-[var(--ink)]">
                           {lang === 'en' ? 'Pickup notice' : 'Aviso al cliente'}
@@ -533,7 +540,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                         </span>
                       </div>
 
-                      <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed bg-[#FFFFFF] border border-[var(--line)] rounded-[10px] p-3.5">
+                      <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed bg-[var(--surface-subtle)] border border-[var(--line)] rounded-[8px] p-3.5">
                         {lang === 'en'
                           ? '“Hi Alejandro, your Cupra Formentor VZ (6612 HVB) is finished and ready for pickup.”'
                           : '«Hola Alejandro, tu Cupra Formentor VZ (6612 HVB) ya está terminado y listo para recoger.»'}

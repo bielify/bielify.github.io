@@ -1556,7 +1556,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           onClick={() => setLightboxPhoto(null)}
         >
           <div
-            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[16px] overflow-hidden shadow-2xl"
+            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[8px] overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3 border-b border-[var(--line)] flex items-center justify-between gap-2">

@@ -81,7 +81,7 @@ export const FrictionNudgeCard: React.FC<FrictionNudgeCardProps> = ({
       <div className="tipkit-collapse-inner">
         <aside
           role="alert"
-          className="rounded-[16px] bg-[var(--surface)] border-[1.5px] border-[var(--st-late)]/65 shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+          className="rounded-[8px] bg-[var(--surface)] border-[1.5px] border-[var(--st-late)]/65 shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
         >
           <div className="flex items-start gap-3 min-w-0">
             <AlertCircle className="w-4 h-4 text-[var(--sig-late)] shrink-0 mt-1" />

@@ -302,7 +302,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-[248px] shrink-0 h-screen sticky top-0 no-print">
+      <aside className="hidden lg:block w-[248px] shrink-0 h-screen sticky top-0 border-r border-[var(--line)] no-print">
         {content}
       </aside>
 
