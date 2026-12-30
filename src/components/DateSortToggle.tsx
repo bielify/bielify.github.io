@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide } from 'lucide-react';
 import { Lang } from '../types/bielify';
 import { DateSortOrder } from '../utils/dateGroups';
+import { claseBotonSecundario } from './CabeceraPagina';
 
 interface DateSortToggleProps {
   order: DateSortOrder;
@@ -24,7 +25,7 @@ export const DateSortToggle: React.FC<DateSortToggleProps> = ({
           ? `Sort by date: ${isDesc ? 'Newest first' : 'Oldest first'}`
           : `Ordenar por fecha: ${isDesc ? 'Más recientes primero' : 'Más antiguos primero'}`
       }
-      className="inline-flex items-center gap-1.5 h-[36px] px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+      className={claseBotonSecundario}
     >
       {isDesc ? (
         <ArrowDownWideNarrow className="w-3.5 h-3.5 text-[var(--muted)]" />

@@ -781,7 +781,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
       {/* SECTION 1 & 2: Detailed Total Parts Spent + Monthly Spend & Discount Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Detailed Parts Spend Accounting Breakdown (5 cols) */}
-        <section className="lg:col-span-5 tarjeta group">
+        <section className="lg:col-span-5 tarjeta tarjeta-sin-inset group overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--line)] flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[15px] font-semibold text-[var(--ink)]">
@@ -850,7 +850,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             </div>
           </div>
 
-          <div className="px-5 py-3.5 flex items-center justify-between gap-4 bg-[var(--surface-subtle)]/75 text-[13px]">
+          <div className="px-5 py-3.5 border-y border-[var(--line)] flex items-center justify-between gap-4 bg-[var(--surface-subtle)] text-[13px]">
             <span className="min-w-0 font-semibold text-[var(--ink)]">
               {lang === 'en' ? 'Total spend (incl. VAT)' : 'Gasto total (con IVA)'}
             </span>
@@ -1050,12 +1050,22 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                   return (
                     <React.Fragment key={sup.nombre}>
                       <tr
+                        tabIndex={0}
+                        aria-expanded={isOpen}
                         onClick={(e) => {
                           const nextOpen = !isOpen;
                           setExpandedSupplier(nextOpen ? sup.nombre : null);
                           if (nextOpen) scrollExpandedRowIntoView(e.currentTarget);
                         }}
-                        className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            const nextOpen = !isOpen;
+                            setExpandedSupplier(nextOpen ? sup.nombre : null);
+                            if (nextOpen) scrollExpandedRowIntoView(e.currentTarget);
+                          }
+                        }}
+                        className="hover:bg-[var(--surface-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] cursor-pointer transition-colors"
                       >
                         <td className={`${rowPy} pl-5 pr-3 align-middle`}>
                           <div className="flex items-start gap-2.5">
@@ -1198,7 +1208,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSuppliersShowAll((v) => !v)}
-                className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                className="w-full px-5 py-3 border-t border-[var(--line-soft)] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
               >
                 <span>
                   {suppliersShowAll
@@ -1237,29 +1247,6 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             <span className="font-data text-[12px] text-[var(--muted)] tabular">
               {formatCount(metrics.allWorkers.length, 'tecnico', lang)}
             </span>
-            {metrics.allWorkers.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setWorkersListOpen((v) => !v)}
-                aria-expanded={workersListOpen}
-                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <span>
-                  {workersListOpen
-                    ? lang === 'en'
-                      ? 'Hide workers'
-                      : 'Ocultar lista'
-                    : lang === 'en'
-                    ? 'Show workers'
-                    : 'Ver trabajadores'}
-                </span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform ${
-                    workersListOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-            )}
           </div>
         </div>
 
@@ -1427,12 +1414,22 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                         return (
                           <React.Fragment key={rowKey}>
                             <tr
+                              tabIndex={0}
+                              aria-expanded={isMonthOpen}
                               onClick={(e) => {
                                 const nextOpen = !isMonthOpen;
                                 setExpandedWorkerMonth(nextOpen ? rowKey : null);
                                 if (nextOpen) scrollExpandedRowIntoView(e.currentTarget);
                               }}
-                              className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  const nextOpen = !isMonthOpen;
+                                  setExpandedWorkerMonth(nextOpen ? rowKey : null);
+                                  if (nextOpen) scrollExpandedRowIntoView(e.currentTarget);
+                                }
+                              }}
+                              className="hover:bg-[var(--surface-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] cursor-pointer transition-colors"
                             >
                               <td className={`${rowPy} pl-5 pr-3 align-middle`}>
                                 <div className="flex items-start gap-2.5">
@@ -1554,7 +1551,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                             ))}
                                           </div>
                                           <div className="flex items-center gap-3">
-                                            <span className="status-led-pill !text-[12px]">
+                                            <span className="status-led-pill">
                                               <span
                                                 className={`status-led-dot ${
                                                   s.estado === 'terminada'
@@ -1644,12 +1641,22 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                       return (
                         <React.Fragment key={w.nombre}>
                           <tr
+                            tabIndex={0}
+                            aria-expanded={isOpen}
                             onClick={(e) => {
                               const nextOpen = !isOpen;
                               setExpandedWorker(nextOpen ? w.nombre : null);
                               if (nextOpen) scrollExpandedRowIntoView(e.currentTarget);
                             }}
-                            className="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                const nextOpen = !isOpen;
+                                setExpandedWorker(nextOpen ? w.nombre : null);
+                                if (nextOpen) scrollExpandedRowIntoView(e.currentTarget);
+                              }
+                            }}
+                            className="hover:bg-[var(--surface-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] cursor-pointer transition-colors"
                           >
                             <td className={`${rowPy} pl-5 pr-3 align-middle`}>
                               <div className="flex items-start gap-2.5">
@@ -1767,9 +1774,9 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                   {w.months.map((mRow) => (
                                     <div
                                       key={`${w.nombre}_${mRow.ym}`}
-                                      className="rounded-[10px] border border-[var(--line-soft)] overflow-hidden"
+                                      className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] overflow-hidden"
                                     >
-                                      <div className="px-3.5 py-2 bg-[var(--surface-subtle)]/70 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                                      <div className="px-3.5 py-2 border-b border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-2 text-[12px]">
                                         <span className="font-semibold text-[var(--ink)]">
                                           {formatYm(mRow.ym, lang)}
                                         </span>
@@ -1834,7 +1841,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                                 {rolesInSheet.map((entry, idx) => (
                                                   <span
                                                     key={`${s.id}_${entry.role}_${idx}`}
-                                                    className="px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] font-data tabular"
+                                                    className="px-2 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--line-soft)] text-[12px] font-medium text-[var(--ink-secondary)] font-data tabular"
                                                   >
                                                     {entry.role === 'general'
                                                       ? `${formatPanelCount(entry.panels, lang)} ${pluralize(
@@ -1849,7 +1856,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
                                                 ))}
                                               </div>
                                               <div className="flex items-center gap-3">
-                                                <span className="status-led-pill !text-[12px]">
+                                                <span className="status-led-pill">
                                                   <span
                                                     className={`status-led-dot ${
                                                       s.estado === 'terminada'
@@ -1899,7 +1906,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
             aria-expanded={workersListOpen}
             className={`w-full px-5 py-3 ${
               workersListOpen ? 'border-t border-[var(--line-soft)]' : ''
-            } rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
+            } flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer`}
           >
             <span>
               {workersListOpen
@@ -2054,7 +2061,7 @@ export const AnalisisView: React.FC<AnalisisViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPartsShowAll((v) => !v)}
-                className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                className="w-full px-5 py-3 border-t border-[var(--line-soft)] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
               >
                 <span>
                   {partsShowAll

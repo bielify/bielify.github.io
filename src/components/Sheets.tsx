@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { Camera, Check, ClipboardCheck, FileUp, Plus, Trash2, Users, X } from 'lucide-react';
+import { Checkbox } from './Checkbox';
 import { useSalidaSegura } from './salidaSegura';
 import {
   BODY_PANELS,
@@ -82,45 +83,58 @@ const SheetFrame: React.FC<{
   title: string;
   subtitle?: string;
   wide?: boolean;
+  lang?: Lang;
+  footer?: React.ReactNode;
   onClose: () => void;
   children: React.ReactNode;
-}> = ({ title, subtitle, wide, onClose, children }) => {
-  const { pedirCierre, marcar, aviso } = useSalidaSegura(onClose);
+}> = ({ title, subtitle, wide, lang, footer, onClose, children }) => {
+  const titleId = useId();
+  const { pedirCierre, marcar, aviso } = useSalidaSegura(onClose, false, lang);
   return (
-  <div className="fixed inset-0 z-50 flex justify-end bg-black/45 no-print">
-    <div className="fixed inset-0" onClick={pedirCierre} aria-hidden="true" />
-    <div
-      role="dialog"
-      aria-modal="true"
-      className={`relative z-10 w-full ${
-        wide ? 'max-w-2xl' : 'max-w-lg'
-      } h-full bg-[var(--surface)] border-l border-[var(--line)] flex flex-col animate-panel-in`}
-    >
-      <div className="px-6 py-4 border-b border-[var(--line)] flex items-start justify-between gap-4 shrink-0">
-        <div>
-          <h2 className="text-[17px] font-semibold text-[var(--ink)]">{title}</h2>
-          {subtitle && (
-            <p className="text-[12px] text-[var(--muted)] mt-0.5">{subtitle}</p>
-          )}
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/45 no-print">
+      <div className="fixed inset-0" onClick={pedirCierre} aria-hidden="true" />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className={`relative z-10 w-full ${
+          wide ? 'max-w-2xl' : 'max-w-lg'
+        } h-full bg-[var(--surface)] border-l border-[var(--line)] flex flex-col animate-panel-in`}
+      >
+        <div className="px-6 py-4 border-b border-[var(--line)] flex items-start justify-between gap-4 shrink-0">
+          <div>
+            <h2 id={titleId} className="text-[17px] font-semibold text-[var(--ink)]">
+              {title}
+            </h2>
+            {subtitle && (
+              <p className="text-[12px] text-[var(--muted)] mt-0.5">{subtitle}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={pedirCierre}
+            className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors"
+            aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={pedirCierre}
-          className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
-          aria-label="Cerrar"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        {aviso}
+        <div className="flex-1 overflow-y-auto px-6 py-5" {...marcar}>
+          {children}
+        </div>
+        {footer && (
+          <div className="shrink-0 border-t border-[var(--line)] bg-[var(--surface)] px-6 py-4">
+            {footer}
+          </div>
+        )}
       </div>
-      {aviso}
-      <div className="flex-1 overflow-y-auto px-6 py-5" {...marcar}>{children}</div>
     </div>
-  </div>
   );
 };
 
 const inputCls =
-  'mt-1 w-full h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]';
+  'mt-1 w-full h-9 px-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]';
 
 /* ==================== 1. NUEVA / EDITAR INSPECCIÓN ==================== */
 export const NewInspectionSheet: React.FC<{
@@ -150,6 +164,7 @@ export const NewInspectionSheet: React.FC<{
   onOpenImportPdf,
   onOpenExistingInspection,
 }) => {
+  const formId = useId();
   const isEditing = Boolean(initialInsp);
   const initialPlateVal = initialInsp?.matricula || prefill?.matricula || '';
   const initialSavedUbi = initialPlateVal
@@ -367,6 +382,7 @@ export const NewInspectionSheet: React.FC<{
 
   return (
     <SheetFrame
+      lang={lang}
       title={
         isEditing
           ? lang === 'en'
@@ -386,8 +402,40 @@ export const NewInspectionSheet: React.FC<{
           : 'Anota el vehículo y las piezas detectadas en la revisión.'
       }
       onClose={onClose}
+      footer={
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+          {existingOpenInsp && (
+            <span className="text-[12px] text-[var(--muted)] mr-auto">
+              {lang === 'en'
+                ? 'Blocked: open the existing inspection for this plate'
+                : 'No disponible: abre la inspección abierta de esta matrícula'}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+          >
+            {lang === 'en' ? 'Cancel' : 'Cancelar'}
+          </button>
+          <button
+            type="submit"
+            form={formId}
+            disabled={Boolean(existingOpenInsp)}
+            className="btn-brand px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {isEditing
+              ? lang === 'en'
+                ? 'Save changes'
+                : 'Guardar cambios'
+              : lang === 'en'
+              ? 'Save inspection'
+              : 'Guardar inspección'}
+          </button>
+        </div>
+      }
     >
-      <form noValidate onSubmit={handleSubmit} className="space-y-4">
+      <form id={formId} noValidate onSubmit={handleSubmit} className="space-y-4">
         {!isEditing && onOpenImportPdf && (
           <div className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between gap-3">
             <div className="min-w-0">
@@ -538,7 +586,7 @@ export const NewInspectionSheet: React.FC<{
 
         {/* Insurance / Appraisal Details (Optional) */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <label className="text-[12.5px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Insurer (optional)' : 'Aseguradora (opcional)'}
             <input
               type="text"
@@ -548,7 +596,7 @@ export const NewInspectionSheet: React.FC<{
               className={inputCls}
             />
           </label>
-          <label className="text-[12.5px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Claim #' : 'N.º siniestro'}
             <input
               type="text"
@@ -558,7 +606,7 @@ export const NewInspectionSheet: React.FC<{
               className={`${inputCls} font-data text-[13px]`}
             />
           </label>
-          <label className="text-[12.5px] font-medium text-[var(--ink-secondary)]">
+          <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Adjuster' : 'Perito'}
             <input
               type="text"
@@ -577,24 +625,21 @@ export const NewInspectionSheet: React.FC<{
               {!sinPiezas ? ' *' : ''}
             </div>
             {!partRows.some((r) => r.isOrdered) && (
-              <label className="inline-flex items-center gap-2 text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={sinPiezas}
-                  onChange={(e) => {
-                    setSinPiezas(e.target.checked);
-                    if (e.target.checked && fieldErrors.piezas) {
-                      setFieldErrors((prev) => ({ ...prev, piezas: undefined }));
-                    }
-                  }}
-                  className="rounded border-[var(--field-border)] accent-[var(--brand)] cursor-pointer"
-                />
-                <span>
-                  {lang === 'en'
+              <Checkbox
+                checked={sinPiezas}
+                onChange={(checked) => {
+                  setSinPiezas(checked);
+                  if (checked && fieldErrors.piezas) {
+                    setFieldErrors((prev) => ({ ...prev, piezas: undefined }));
+                  }
+                }}
+                className="text-[12px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+                label={
+                  lang === 'en'
                     ? 'No parts needed (skip ordering)'
-                    : 'Sin piezas (omitir pedido)'}
-                </span>
-              </label>
+                    : 'Sin piezas (omitir pedido)'
+                }
+              />
             )}
           </div>
 
@@ -721,8 +766,8 @@ export const NewInspectionSheet: React.FC<{
                           placeholder={
                             lang === 'en' ? 'Supplier (optional)' : 'Proveedor (opcional)'
                           }
-                          className="flex-1 min-w-[140px]"
-                          inputClassName="w-full h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                          className="w-full sm:flex-1 sm:min-w-[140px]"
+                          inputClassName="w-full h-8 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
                         />
                         <input
                           type="text"
@@ -743,7 +788,7 @@ export const NewInspectionSheet: React.FC<{
                             )
                           }
                           placeholder={lang === 'en' ? 'Price (€)' : 'PVP (€)'}
-                          className="w-24 sm:w-28 h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                          className="flex-1 sm:flex-none sm:w-28 h-8 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
                         />
                         <input
                           type="text"
@@ -766,11 +811,12 @@ export const NewInspectionSheet: React.FC<{
                             )
                           }
                           placeholder={lang === 'en' ? 'Disc. %' : 'Dto. %'}
-                          className="w-20 h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                          className="w-24 sm:w-20 h-8 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
                         />
                         {row.quotes.length > 1 && (
                           <button
                             type="button"
+                            data-compact-control=""
                             onClick={() =>
                               setPartRows((prev) =>
                                 prev.map((r, i) =>
@@ -784,7 +830,7 @@ export const NewInspectionSheet: React.FC<{
                               )
                             }
                             aria-label={lang === 'en' ? 'Remove price' : 'Eliminar precio'}
-                            className="p-1.5 text-[var(--faint)] hover:text-[var(--st-late)] cursor-pointer"
+                            className="h-8 w-8 inline-flex items-center justify-center shrink-0 text-[var(--faint)] hover:text-[var(--st-late)] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -797,9 +843,9 @@ export const NewInspectionSheet: React.FC<{
                           </span>
                           <span>
                             <strong className="font-semibold text-[var(--ink)]">
-                              {formatEur(budgetVat)}
+                              {formatEur(budgetVat, lang)}
                             </strong>{' '}
-                            · {formatEur(budgetNet)}{' '}
+                            · {formatEur(budgetNet, lang)}{' '}
                             {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                           </span>
                         </div>
@@ -888,6 +934,7 @@ export const NewInspectionSheet: React.FC<{
                   />
                   <button
                     type="button"
+                    data-compact-control=""
                     onClick={() =>
                       setFotos((prev) => prev.filter((_, idx) => idx !== photoIdx))
                     }
@@ -900,36 +947,6 @@ export const NewInspectionSheet: React.FC<{
               ))}
             </div>
           )}
-        </div>
-
-        <div className="pt-4 border-t border-[var(--line)] flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
-          {existingOpenInsp && (
-            <span className="text-[12px] text-[var(--muted)] mr-auto">
-              {lang === 'en'
-                ? 'Blocked: open the existing inspection for this plate'
-                : 'No disponible: abre la inspección abierta de esta matrícula'}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
-          >
-            {lang === 'en' ? 'Cancel' : 'Cancelar'}
-          </button>
-          <button
-            type="submit"
-            disabled={Boolean(existingOpenInsp)}
-            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-          >
-            {isEditing
-              ? lang === 'en'
-                ? 'Save changes'
-                : 'Guardar cambios'
-              : lang === 'en'
-              ? 'Save inspection'
-              : 'Guardar inspección'}
-          </button>
         </div>
       </form>
     </SheetFrame>
@@ -945,6 +962,7 @@ export const NewOrderSheet: React.FC<{
   onClose: () => void;
   onSubmit: (pedido: Pedido) => void;
 }> = ({ lang, operatorName, proveedores, knownVehicles = [], onClose, onSubmit }) => {
+  const formId = useId();
   const [matricula, setMatricula] = useState('');
   const [marca, setMarca] = useState('');
   const [selectedVehicleInfo, setSelectedVehicleInfo] = useState<{
@@ -1017,10 +1035,29 @@ export const NewOrderSheet: React.FC<{
 
   return (
     <SheetFrame
+      lang={lang}
       title={lang === 'en' ? 'New parts order' : 'Nuevo pedido de recambio'}
       onClose={onClose}
+      footer={
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+          >
+            {lang === 'en' ? 'Cancel' : 'Cancelar'}
+          </button>
+          <button
+            type="submit"
+            form={formId}
+            className="btn-brand px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+          >
+            {lang === 'en' ? 'Save order' : 'Guardar pedido'}
+          </button>
+        </div>
+      }
     >
-      <form noValidate onSubmit={handleSubmit} className="space-y-4">
+      <form id={formId} noValidate onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'License plate' : 'Matrícula'} *
@@ -1152,7 +1189,7 @@ export const NewOrderSheet: React.FC<{
           </label>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             PVP (€) *
             <input
@@ -1199,33 +1236,17 @@ export const NewOrderSheet: React.FC<{
         </div>
 
         {/* Live Net & VAT Preview */}
-        <div className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between text-[13px]">
+        <div className="p-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] flex flex-wrap items-center justify-between gap-2 text-[13px]">
           <span className="text-[var(--muted)]">
             {lang === 'en' ? 'Net base:' : 'Base neta:'}{' '}
-            <strong className="font-data text-[var(--ink)]">{formatEur(net)}</strong>
+            <strong className="font-data text-[var(--ink)]">{formatEur(net, lang)}</strong>
           </span>
           <span className="text-[var(--muted)]">
             {lang === 'en' ? 'Total (21% VAT):' : 'Total con IVA (21%):'}{' '}
             <strong className="font-data text-[var(--ink)] text-[15px]">
-              {formatEur(vat)}
+              {formatEur(vat, lang)}
             </strong>
           </span>
-        </div>
-
-        <div className="pt-4 border-t border-[var(--line)] flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
-          >
-            {lang === 'en' ? 'Cancel' : 'Cancelar'}
-          </button>
-          <button
-            type="submit"
-            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
-          >
-            {lang === 'en' ? 'Save order' : 'Guardar pedido'}
-          </button>
         </div>
       </form>
     </SheetFrame>
@@ -1269,6 +1290,7 @@ export const WorkOrderSheet: React.FC<{
   onClose,
   onSubmit,
 }) => {
+  const formId = useId();
   const activeConfig = workshopConfig ?? loadWorkshopConfig();
   const initialPlate = initialHoja?.matricula || prefill?.matricula || '';
   const initialSavedLoc = initialPlate
@@ -1617,6 +1639,7 @@ export const WorkOrderSheet: React.FC<{
   return (
     <SheetFrame
       wide
+      lang={lang}
       title={
         initialHoja
           ? lang === 'en'
@@ -1636,15 +1659,45 @@ export const WorkOrderSheet: React.FC<{
           : 'Marca las piezas en el esquema del coche, asigna cada técnico por función e indica qué hacer.'
       }
       onClose={onClose}
+      footer={
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+          {piezas.length === 0 && (
+            <span className="text-[12px] text-[var(--muted)] mr-auto">
+              {!matricula.trim()
+                ? lang === 'en'
+                  ? 'Missing: license plate and at least 1 part or job'
+                  : 'Falta: matrícula y al menos 1 pieza o trabajo'
+                : lang === 'en'
+                ? 'Missing: select at least 1 part or job'
+                : 'Falta: marca al menos 1 pieza o trabajo'}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+          >
+            {lang === 'en' ? 'Cancel' : 'Cancelar'}
+          </button>
+          <button
+            type="submit"
+            form={formId}
+            disabled={piezas.length === 0}
+            className="btn-brand px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {lang === 'en' ? 'Save work order' : 'Guardar hoja de trabajo'}
+          </button>
+        </div>
+      }
     >
-      <form noValidate onSubmit={handleSubmit} className="space-y-5">
+      <form id={formId} noValidate onSubmit={handleSubmit} className="space-y-5">
         {activeConfig.tipoTaller === 'mixto' && (
           <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-            <span className="text-[12.5px] font-semibold text-[var(--ink-secondary)]">
+            <span className="text-[13px] font-semibold text-[var(--ink-secondary)]">
               {lang === 'en' ? 'Work order department' : 'Tipo de orden'}
             </span>
             <div
-              className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+              className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
               role="tablist"
             >
               <button
@@ -1652,10 +1705,10 @@ export const WorkOrderSheet: React.FC<{
                 role="tab"
                 aria-selected={!isMechOrder}
                 onClick={() => handleSwitchOrderDept('carroceria')}
-                className={`px-3 py-1 rounded-full text-[12px] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1 rounded-full text-[12px] border transition-colors cursor-pointer whitespace-nowrap ${
                   !isMechOrder
-                    ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                    ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold'
+                    : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                 }`}
               >
                 {lang === 'en' ? 'Body & paint' : 'Chapa y pintura'}
@@ -1665,10 +1718,10 @@ export const WorkOrderSheet: React.FC<{
                 role="tab"
                 aria-selected={isMechOrder}
                 onClick={() => handleSwitchOrderDept('mecanica')}
-                className={`px-3 py-1 rounded-full text-[12px] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1 rounded-full text-[12px] border transition-colors cursor-pointer whitespace-nowrap ${
                   isMechOrder
-                    ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                    ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold'
+                    : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                 }`}
               >
                 {lang === 'en' ? 'Mechanical' : 'Mecánica'}
@@ -1840,7 +1893,7 @@ export const WorkOrderSheet: React.FC<{
         })()}
 
         {/* Technicians by role: Chapista (only for body repair), Preparador & Pintor (always for paint work) */}
-        <div className="p-4 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] space-y-3">
+        <div className="p-4 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="text-[13px] font-semibold text-[var(--ink)]">
@@ -1859,7 +1912,7 @@ export const WorkOrderSheet: React.FC<{
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
                   showTeamManager
                     ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
-                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:border-[var(--ink)]/30'
+                    : 'border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)]'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -1869,7 +1922,7 @@ export const WorkOrderSheet: React.FC<{
           </div>
 
           {showTeamManager && (onAddTechnician || onRemoveTechnician) && (
-            <div className="p-3 rounded-[10px] bg-[var(--surface)] border border-[var(--line)] space-y-2.5 animate-fade-in">
+            <div className="p-3 rounded-[var(--radius-panel)] bg-[var(--surface)] space-y-2.5 animate-fade-in">
               <div className="flex flex-wrap items-center gap-2">
                 {onAddTechnician && (
                   <>
@@ -1888,7 +1941,7 @@ export const WorkOrderSheet: React.FC<{
                           ? 'Add worker name (e.g. David)…'
                           : 'Nombre del trabajador (ej. David)…'
                       }
-                      className="flex-1 min-w-[180px] h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[12.5px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none focus:border-[var(--accent)]"
+                      className="flex-1 min-w-[180px] h-8 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:border-[var(--accent)]"
                     />
                     <button
                       type="button"
@@ -1919,6 +1972,7 @@ export const WorkOrderSheet: React.FC<{
                       {onRemoveTechnician && (
                         <button
                           type="button"
+                          data-compact-control=""
                           onClick={() => handleRemoveTeamMember(name)}
                           className="p-0.5 rounded-full text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
                           aria-label={
@@ -2018,7 +2072,7 @@ export const WorkOrderSheet: React.FC<{
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Reception date' : 'Fecha de recepción'}
             <input
@@ -2115,7 +2169,7 @@ export const WorkOrderSheet: React.FC<{
           </div>
 
           {showCustomComposer && (
-            <div className="p-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] space-y-2.5 animate-fade-in">
+            <div className="p-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-2.5 animate-fade-in">
               <div className="text-[12px] font-medium text-[var(--ink-secondary)]">
                 {isMechOrder
                   ? lang === 'en'
@@ -2145,13 +2199,13 @@ export const WorkOrderSheet: React.FC<{
                       ? 'e.g. Polish headlights, Paint wheels, Swap tires…'
                       : 'Ej. Pulir faros, Pintar faros, Cambiar ruedas, Pintar llantas…'
                   }
-                  className="flex-1 h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none focus:border-[var(--accent)]"
+                  className="flex-1 h-9 px-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:border-[var(--accent)]"
                 />
                 <button
                   type="button"
                   onClick={() => addCustomPart(customPartName)}
                   disabled={!customPartName.trim()}
-                  className="h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12.5px] font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+                  className="h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold disabled:opacity-40 cursor-pointer shrink-0"
                 >
                   {lang === 'en' ? 'Add' : 'Añadir'}
                 </button>
@@ -2205,7 +2259,7 @@ export const WorkOrderSheet: React.FC<{
 
         {/* Per-Panel / Per-Job Operations */}
         {piezas.length > 0 && (
-          <div className="space-y-2 border-t border-[var(--line)] pt-4">
+          <div className="p-4 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-2.5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div className="text-[13px] font-semibold text-[var(--ink)]">
                 {lang === 'en'
@@ -2220,7 +2274,7 @@ export const WorkOrderSheet: React.FC<{
                 </span>
               )}
             </div>
-            <div className="divide-y divide-[var(--line-soft)] border border-[var(--line)] rounded-lg overflow-hidden">
+            <div className="divide-y divide-[var(--line-soft)] rounded-[var(--radius-control)] bg-[var(--surface)] overflow-hidden">
               {piezas.map((pz, idx) => {
                 const mirrorHalf = isMirrorPanel(pz);
                 const blendHalf = isBlendOnly(pz);
@@ -2286,10 +2340,10 @@ export const WorkOrderSheet: React.FC<{
                                     : 'El pulido se cuenta aparte (puedes marcarlo como contado o no contado)'
                                   : undefined
                               }
-                              className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-full text-[12px] border transition-colors cursor-pointer ${
                                 active
-                                  ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
-                                  : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+                                  ? 'border-[var(--field-border)] bg-[var(--accent-soft)] text-[var(--ink)] font-semibold'
+                                  : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--field-border)] font-medium'
                               }`}
                             >
                               {label}
@@ -2298,6 +2352,7 @@ export const WorkOrderSheet: React.FC<{
                         })}
                         <button
                           type="button"
+                          data-compact-control=""
                           onClick={() => removePart(pz.id)}
                           aria-label={lang === 'en' ? 'Remove part' : 'Quitar pieza'}
                           className="p-1 rounded-full text-[var(--faint)] hover:text-[var(--st-late)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
@@ -2320,10 +2375,10 @@ export const WorkOrderSheet: React.FC<{
                             onClick={() => {
                               if (!polishCounted) togglePolishCounted(pz.id);
                             }}
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[12px] border transition-colors cursor-pointer ${
                               polishCounted
-                                ? 'bg-[var(--st-ok-bg)] text-[var(--st-ok)]'
-                                : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                                ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--st-ok)] font-semibold'
+                                : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                             }`}
                           >
                             {polishCounted && <Check className="w-3 h-3" />}
@@ -2334,10 +2389,10 @@ export const WorkOrderSheet: React.FC<{
                             onClick={() => {
                               if (polishCounted) togglePolishCounted(pz.id);
                             }}
-                            className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
+                            className={`px-2.5 py-0.5 rounded-full text-[12px] border transition-colors cursor-pointer ${
                               !polishCounted
-                                ? 'bg-[var(--surface)] text-[var(--ink)] shadow-xs'
-                                : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                                ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold'
+                                : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                             }`}
                           >
                             {lang === 'en' ? 'Not counted' : 'No contado'}
@@ -2363,37 +2418,9 @@ export const WorkOrderSheet: React.FC<{
                 ? 'Paint code, blending notes, special checks…'
                 : 'Color, código de pintura, avisos para el técnico…'
             }
-            className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
+            className="mt-1 w-full p-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
           />
         </label>
-
-        <div className="pt-4 border-t border-[var(--line)] flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
-          {piezas.length === 0 && (
-            <span className="text-[12px] text-[var(--muted)] mr-auto">
-              {!matricula.trim()
-                ? lang === 'en'
-                  ? 'Missing: license plate and at least 1 part or job'
-                  : 'Falta: matrícula y al menos 1 pieza o trabajo'
-                : lang === 'en'
-                ? 'Missing: select at least 1 part or job'
-                : 'Falta: marca al menos 1 pieza o trabajo'}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
-          >
-            {lang === 'en' ? 'Cancel' : 'Cancelar'}
-          </button>
-          <button
-            type="submit"
-            disabled={piezas.length === 0}
-            className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-          >
-            {lang === 'en' ? 'Save work order' : 'Guardar hoja de trabajo'}
-          </button>
-        </div>
       </form>
     </SheetFrame>
   );
@@ -2430,6 +2457,7 @@ export const AppointmentSheet: React.FC<{
   onDelete,
   onCreateInspection,
 }) => {
+  const formId = useId();
   const isEditing = !!initialCita;
   const initialMode: 'cita' | 'nota' =
     (initialCita?.tipo ?? defaultTipo) === 'nota' ? 'nota' : 'cita';
@@ -2565,6 +2593,7 @@ export const AppointmentSheet: React.FC<{
 
   return (
     <SheetFrame
+      lang={lang}
       title={
         isNota
           ? isEditing
@@ -2596,11 +2625,60 @@ export const AppointmentSheet: React.FC<{
           : 'Programa la cita en horario europeo de 24 horas (08:00–20:00).'
       }
       onClose={onClose}
+      footer={
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            {isEditing && onDelete && initialCita && (
+              <button
+                type="button"
+                onClick={() => {
+                  onDelete(initialCita.id);
+                  onClose();
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-[13px] font-medium text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{lang === 'en' ? 'Delete' : 'Eliminar'}</span>
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            >
+              {lang === 'en' ? 'Cancel' : 'Cancelar'}
+            </button>
+            <button
+              type="submit"
+              form={formId}
+              className="btn-brand px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
+            >
+              {isNota
+                ? isEditing
+                  ? lang === 'en'
+                    ? 'Save note'
+                    : 'Guardar nota'
+                  : lang === 'en'
+                  ? 'Add note'
+                  : 'Guardar nota'
+                : isEditing
+                ? lang === 'en'
+                  ? 'Save changes'
+                  : 'Guardar cambios'
+                : lang === 'en'
+                ? 'Save appointment'
+                : 'Guardar cita'}
+            </button>
+          </div>
+        </div>
+      }
     >
-      <form noValidate onSubmit={handleSubmit} className="space-y-4">
+      <form id={formId} noValidate onSubmit={handleSubmit} className="space-y-4">
         {/* Selector Cita / Nota */}
         <div
-          className="grid grid-cols-2 p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+          className="grid grid-cols-2 p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
           role="tablist"
           aria-label={lang === 'en' ? 'Entry type' : 'Tipo de apunte'}
         >
@@ -2609,10 +2687,10 @@ export const AppointmentSheet: React.FC<{
             role="tab"
             aria-selected={!isNota}
             onClick={() => switchMode('cita')}
-            className={`py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+            className={`py-1.5 rounded-full text-[13px] border transition-colors cursor-pointer ${
               !isNota
-                ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold'
+                : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
             }`}
           >
             {lang === 'en' ? 'Appointment' : 'Cita de coche'}
@@ -2622,10 +2700,10 @@ export const AppointmentSheet: React.FC<{
             role="tab"
             aria-selected={isNota}
             onClick={() => switchMode('nota')}
-            className={`py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+            className={`py-1.5 rounded-full text-[13px] border transition-colors cursor-pointer ${
               isNota
-                ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold'
+                : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
             }`}
           >
             {lang === 'en' ? 'Note / Reminder' : 'Nota / Recordatorio'}
@@ -2633,7 +2711,7 @@ export const AppointmentSheet: React.FC<{
         </div>
 
         {isEditing && !isNota && onCreateInspection && (
-          <div className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] flex items-center justify-between gap-3">
+          <div className="p-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? 'Vehicle arrived?' : '¿Ya está el coche en el taller?'}
@@ -2655,7 +2733,7 @@ export const AppointmentSheet: React.FC<{
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
             {lang === 'en' ? 'Date' : 'Fecha'} *
             <input
@@ -2755,7 +2833,7 @@ export const AppointmentSheet: React.FC<{
                   ? 'Related vehicle (optional)'
                   : 'Coche relacionado (opcional)'}
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
                   {lang === 'en' ? 'License plate' : 'Matrícula'}
                   <PlateAutocomplete
@@ -2797,7 +2875,7 @@ export const AppointmentSheet: React.FC<{
           </>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'License plate' : 'Matrícula'} *
                 <PlateAutocomplete
@@ -2846,7 +2924,7 @@ export const AppointmentSheet: React.FC<{
               </label>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="text-[13px] font-medium text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Client' : 'Cliente'}
                 <input
@@ -2932,58 +3010,11 @@ export const AppointmentSheet: React.FC<{
                     ? 'Client requests, insurer adjuster details, pickup deadline…'
                     : 'Avisos del cliente, cita con perito, hora límite de entrega…'
                 }
-                className="mt-1 w-full p-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                className="mt-1 w-full p-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
               />
             </label>
           </>
         )}
-
-        <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between gap-2">
-          <div>
-            {isEditing && onDelete && initialCita && (
-              <button
-                type="button"
-                onClick={() => {
-                  onDelete(initialCita.id);
-                  onClose();
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-[13px] font-medium text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>{lang === 'en' ? 'Delete' : 'Eliminar'}</span>
-              </button>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-full text-[13px] font-medium text-[var(--muted)] hover:text-[var(--ink)]"
-            >
-              {lang === 'en' ? 'Cancel' : 'Cancelar'}
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)]"
-            >
-              {isNota
-                ? isEditing
-                  ? lang === 'en'
-                    ? 'Save note'
-                    : 'Guardar nota'
-                  : lang === 'en'
-                  ? 'Add note'
-                  : 'Guardar nota'
-                : isEditing
-                ? lang === 'en'
-                  ? 'Save changes'
-                  : 'Guardar cambios'
-                : lang === 'en'
-                ? 'Save appointment'
-                : 'Guardar cita'}
-            </button>
-          </div>
-        </div>
       </form>
     </SheetFrame>
   );

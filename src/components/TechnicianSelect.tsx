@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { Lang } from '../types/bielify';
 
@@ -28,6 +28,7 @@ export const TechnicianSelect: React.FC<TechnicianSelectProps> = ({
   onCommitNewTechnician,
 }) => {
   const [customMode, setCustomMode] = useState(false);
+  const controlId = useId();
 
   const mergedOptions = React.useMemo(() => {
     const set = new Set<string>(options);
@@ -45,15 +46,18 @@ export const TechnicianSelect: React.FC<TechnicianSelectProps> = ({
   };
 
   const inputCls =
-    'mt-1 w-full px-3 py-2 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none focus:border-[var(--accent)] transition-colors';
+    'mt-1 w-full h-9 px-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:border-[var(--accent)] transition-colors';
 
   return (
     <div className={dimmed ? 'opacity-65' : ''}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[12.5px] font-semibold text-[var(--ink-secondary)]">
+        <label
+          htmlFor={controlId}
+          className="text-[12px] font-semibold text-[var(--ink-secondary)]"
+        >
           {label}
           {required && <span className="text-[var(--accent)]"> *</span>}
-        </span>
+        </label>
         {hint && (
           <span className="text-[12px] text-[var(--muted)] truncate">{hint}</span>
         )}
@@ -62,6 +66,7 @@ export const TechnicianSelect: React.FC<TechnicianSelectProps> = ({
       {customMode ? (
         <div className="relative mt-1 flex items-center gap-1.5">
           <input
+            id={controlId}
             type="text"
             autoFocus
             value={value}
@@ -77,14 +82,15 @@ export const TechnicianSelect: React.FC<TechnicianSelectProps> = ({
             placeholder={
               lang === 'en' ? 'Technician name…' : 'Nombre del técnico…'
             }
-            className="w-full px-3 py-2 rounded-lg border border-[var(--accent)] bg-[var(--surface)] text-[13.5px] text-[var(--ink)] placeholder:text-[var(--faint)] focus:outline-none"
+            className="w-full h-9 px-3 rounded-[var(--radius-control)] border border-[var(--accent)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors"
           />
           {value.trim() && (
             <button
               type="button"
               onClick={commitCustom}
-              className="p-2 rounded-lg bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)] shrink-0 cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)] shrink-0 cursor-pointer transition-colors"
               title={lang === 'en' ? 'Add technician' : 'Añadir trabajador'}
+              aria-label={lang === 'en' ? 'Add technician' : 'Añadir trabajador'}
             >
               <Check className="w-3.5 h-3.5" />
             </button>
@@ -92,14 +98,16 @@ export const TechnicianSelect: React.FC<TechnicianSelectProps> = ({
           <button
             type="button"
             onClick={() => setCustomMode(false)}
-            className="p-2 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] shrink-0 cursor-pointer"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] shrink-0 cursor-pointer transition-colors"
             title={lang === 'en' ? 'Back to list' : 'Volver a la lista'}
+            aria-label={lang === 'en' ? 'Back to list' : 'Volver a la lista'}
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       ) : (
         <select
+          id={controlId}
           value={value}
           onChange={(e) => {
             if (e.target.value === CUSTOM_SENTINEL) {

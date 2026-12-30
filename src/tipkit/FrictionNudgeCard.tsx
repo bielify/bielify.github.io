@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { useOptionalTipKit } from './TipKitProvider';
 import { Matricula } from '../components/Matricula';
 
@@ -28,7 +28,7 @@ export interface FrictionNudgeCardProps {
  * - Only render when a genuine high-importance blocker exists (overdue part > 5 days,
  *   or active vehicle missing supplier quotes).
  * - Never render more than ONE FrictionNudgeCard per view.
- * - Snoozing hides the red border for 48 hours so urgency never turns into visual noise.
+ * - Snoozing hides the nudge for 48 hours so urgency never turns into visual noise.
  */
 export const FrictionNudgeCard: React.FC<FrictionNudgeCardProps> = ({
   nudgeKey,
@@ -81,36 +81,37 @@ export const FrictionNudgeCard: React.FC<FrictionNudgeCardProps> = ({
       <div className="tipkit-collapse-inner">
         <aside
           role="alert"
-          className="rounded-[8px] bg-[var(--surface)] border-[1.5px] border-[var(--st-late)]/65 shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+          className="rounded-[var(--radius-card)] bg-[var(--surface)] border border-[var(--line)] px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
         >
-          <div className="flex items-start gap-3 min-w-0">
-            <AlertCircle className="w-4 h-4 text-[var(--sig-late)] shrink-0 mt-1" />
-            <div className="min-w-0 space-y-1">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <Matricula valor={plate} tamano="sm" />
-                <span className="inline-flex items-center gap-1 text-[var(--st-late)] text-[12px] font-semibold">
-                  <Clock className="w-3 h-3" />
-                  <span>{badge}</span>
-                </span>
-              </div>
-              <p className="text-[13px] text-[var(--ink-secondary)] leading-snug">
-                {message}
-              </p>
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span
+                className="w-2 h-2 rounded-full bg-[var(--sig-late)] shrink-0"
+                aria-hidden="true"
+              />
+              <Matricula valor={plate} tamano="sm" />
+              <span className="inline-flex items-center gap-1 text-[var(--st-late)] text-[12px] font-semibold">
+                <Clock className="w-3 h-3" aria-hidden="true" />
+                <span>{badge}</span>
+              </span>
             </div>
+            <p className="text-[13px] text-[var(--ink-secondary)] leading-snug">
+              {message}
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0 pl-7 sm:pl-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onPrimary}
-              className="h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="h-9 px-4 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
               {primaryLabel}
             </button>
             <button
               type="button"
               onClick={() => tipkit?.snoozeNudge(nudgeKey, snoozeHours)}
-              className="h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+              className="h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
             >
               {snoozeLabel ?? defaultSnooze}
             </button>

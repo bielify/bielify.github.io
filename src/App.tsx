@@ -390,7 +390,6 @@ export default function App() {
 
   const [theme] = useState<ThemeId>('stone');
   const [density] = useState<DensityMode>('comfortable');
-  const setTheme = (_next: ThemeId) => {};
   const setDensity = (_next: DensityMode) => {};
   const [lang, setLang] = useState<Lang>(initial.lang);
   const [showHints, setShowHints] = useState<boolean>(() => {
@@ -1109,13 +1108,6 @@ export default function App() {
       workOrdersCount: hojas.length,
     };
   }, [inspecciones, pedidos, hojas, counts]);
-
-  const cycleTheme = () => {
-    const next: ThemeId = theme === 'stone' ? 'carbon' : 'stone';
-    setTheme(next);
-    const label = next === 'stone' ? 'Warm Stone' : 'Garage Carbon';
-    showToast(lang === 'en' ? `Palette: ${label}` : `Paleta activa: ${label}`);
-  };
 
   const irA = (
     section: NavSection,
@@ -2298,14 +2290,36 @@ export default function App() {
       activeSection={active}
       apiRef={tipKitRef}
     >
-      <div className="min-h-screen flex flex-col bg-[var(--surface)] text-[var(--ink)]">
+      <div className="min-h-screen flex bg-[var(--surface)] text-[var(--ink)]">
+      <Sidebar
+        active={active}
+        onSelect={(s) => handleNavigate(s)}
+        counts={counts}
+        operatorName={operatorName}
+        lang={lang}
+        plan={plan}
+        cloudSynced={cloudSynced}
+        signedInEmail={account.email}
+        onOpenPayment={(targetPlan) =>
+          openPaymentScreen(targetPlan ?? plan, billingCycle, 'app')
+        }
+        onSignOut={handleSignOut}
+        onExitDemo={() => {
+          setSurface('landing');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
+
+      <div className="flex-1 min-w-0 flex flex-col bg-[var(--bg)]">
         {isDemoMode && (
           <div
             role="region"
             aria-label={lang === 'en' ? 'Demo mode banner' : 'Barra de modo demo'}
             className="w-full bg-[var(--surface-subtle)] border-b border-[var(--line)] no-print"
           >
-            <div className="w-full px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex items-center gap-3 text-[13px] font-medium text-[var(--ink)]">
                 <button
                   type="button"
@@ -2313,7 +2327,7 @@ export default function App() {
                     setSurface('landing');
                     window.scrollTo({ top: 0, behavior: 'auto' });
                   }}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
                   <span>{lang === 'en' ? 'Back to home' : 'Volver a portada'}</span>
@@ -2332,7 +2346,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleResetDemo}
-                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-medium text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
                   <span>{lang === 'en' ? 'Reset demo' : 'Reiniciar demo'}</span>
@@ -2340,7 +2354,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => openPaymentScreen('pro', billingCycle, 'app')}
-                  className="btn-brand inline-flex items-center gap-1.5 h-8 px-4 rounded-full text-[12.5px] font-semibold transition-all whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--accent-soft)] hover:bg-[var(--line)] text-[var(--ink)] text-[13px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <span>{lang === 'en' ? 'Start free' : 'Empieza gratis'}</span>
                 </button>
@@ -2348,31 +2362,7 @@ export default function App() {
             </div>
           </div>
         )}
-      <div className="flex-1 flex min-w-0">
-      <Sidebar
-        active={active}
-        onSelect={(s) => handleNavigate(s)}
-        counts={counts}
-        operatorName={operatorName}
-        lang={lang}
-        theme={theme}
-        plan={plan}
-        cloudSynced={cloudSynced}
-        signedInEmail={account.email}
-        onCycleTheme={cycleTheme}
-        onOpenPayment={(targetPlan) =>
-          openPaymentScreen(targetPlan ?? plan, billingCycle, 'app')
-        }
-        onSignOut={handleSignOut}
-        onExitDemo={() => {
-          setSurface('landing');
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-      />
 
-      <div className="flex-1 min-w-0 flex flex-col bg-[var(--bg)]">
         <TopBar
           active={active}
           searchQuery={searchQuery}
@@ -2386,6 +2376,7 @@ export default function App() {
           <CabeceraBackProvider
             onBack={active !== 'inicio' ? goBack : undefined}
             backLabel={lang === 'en' ? 'Back to Home' : 'Volver a Inicio'}
+            lang={lang}
           >
           {active === 'inicio' && (
             <InicioView
@@ -2595,12 +2586,7 @@ export default function App() {
           {active === 'ajustes' && (
             <AjustesView
               theme={theme}
-              onChangeTheme={(next) => {
-                setTheme(next);
-                showToast(
-                  lang === 'en' ? 'Color palette updated.' : 'Paleta de color actualizada.'
-                );
-              }}
+              onChangeTheme={() => {}}
               density={density}
               onChangeDensity={setDensity}
               lang={lang}
@@ -3065,7 +3051,7 @@ export default function App() {
               </button>
             </div>
             <div className="p-5 space-y-4">
-              <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+              <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
                 {pendingSentConfirm.length === 1
                   ? lang === 'en'
                     ? `Confirm if you already sent "${pendingSentConfirm[0].pieza}" to ${pendingSentConfirm[0].proveedor}. Only then will it move to In transit and start the 5-day delay count from today.`
@@ -3074,7 +3060,7 @@ export default function App() {
                   ? `Confirm if you already sent these ${pendingSentConfirm.length} parts to ${pendingSentConfirm[0].proveedor}. Only then will they move to In transit and start the 5-day delay count from today.`
                   : `Confirma si ya has enviado estas ${pendingSentConfirm.length} piezas a ${pendingSentConfirm[0].proveedor}. Solo entonces pasarán a En camino y el plazo de 5 días contará desde hoy.`}
               </p>
-              <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line-soft)] space-y-1 text-[12.5px] text-[var(--ink)] max-h-40 overflow-y-auto">
+              <div className="p-3 rounded-[var(--radius-control)] bg-[var(--surface-subtle)] space-y-1 text-[13px] text-[var(--ink)] max-h-40 overflow-y-auto">
                 {pendingSentConfirm.map((ord) => (
                   <div key={ord.id} className="flex items-center justify-between gap-2">
                     <span className="font-medium truncate">
@@ -3088,7 +3074,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setPendingSentConfirm(null)}
-                  className="px-4 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center h-9 px-4 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[13px] font-medium transition-colors cursor-pointer"
                 >
                   {lang === 'en' ? 'Not yet' : 'Todavía no'}
                 </button>
@@ -3099,7 +3085,7 @@ export default function App() {
                     setPendingSentConfirm(null);
                     handleMarkOrdersSent(ids);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Yes, sent' : 'Sí, enviado'}</span>
@@ -3128,7 +3114,7 @@ export default function App() {
                 <Matricula valor={finishBlockedModal.hoja.matricula} tamano="sm" />
                 <h3
                   id="finish-check-title"
-                  className="text-[15.5px] font-semibold text-[var(--ink)] truncate"
+                  className="text-[16px] font-semibold text-[var(--ink)] truncate"
                 >
                   {lang === 'en' ? 'Parts still pending' : 'Hay piezas pendientes'}
                 </h3>
@@ -3143,12 +3129,12 @@ export default function App() {
               </button>
             </div>
             <div className="p-5 space-y-4">
-              <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+              <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
                 {lang === 'en'
                   ? 'This vehicle still has parts without a price, not ordered, or not received yet:'
                   : 'Este coche todavía tiene piezas sin precio, sin pedir o sin recibir:'}
               </p>
-              <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line-soft)] divide-y divide-[var(--line-soft)] max-h-52 overflow-y-auto">
+              <div className="p-3 rounded-[var(--radius-control)] bg-[var(--surface-subtle)] divide-y divide-[var(--line-soft)] max-h-52 overflow-y-auto">
                 {finishBlockedModal.pendingParts.map((part) => (
                   <div
                     key={part.id}
@@ -3166,7 +3152,7 @@ export default function App() {
                         </div>
                       )}
                     </div>
-                    <span className="status-led-pill shrink-0 !text-[12px]">
+                    <span className="status-led-pill shrink-0">
                       <span
                         className={`status-led-dot ${
                           part.reason === 'sin_precio' || part.reason === 'pendiente_enviar'
@@ -3189,7 +3175,7 @@ export default function App() {
                     setFinishBlockedModal(null);
                     handleNavigate(target.section, plate, target.pedidosTab);
                   }}
-                  className="px-4 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center h-9 px-4 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[13px] font-medium transition-colors cursor-pointer"
                 >
                   {lang === 'en' ? 'Review parts' : 'Revisar piezas'}
                 </button>
@@ -3200,7 +3186,7 @@ export default function App() {
                     setFinishBlockedModal(null);
                     completeWorkOrder(hojaToFinish);
                   }}
-                  className="px-4 py-2 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer"
                 >
                   {lang === 'en' ? 'Finish anyway' : 'Terminar igualmente'}
                 </button>
@@ -3228,7 +3214,7 @@ export default function App() {
                 <Matricula valor={notifyCustomerModal.matricula} tamano="sm" />
                 <h3
                   id="notify-phone-title"
-                  className="text-[15.5px] font-semibold text-[var(--ink)] truncate"
+                  className="text-[16px] font-semibold text-[var(--ink)] truncate"
                 >
                   {lang === 'en' ? 'Notify customer' : 'Avisar al cliente'}
                 </h3>
@@ -3250,7 +3236,7 @@ export default function App() {
               }}
               className="p-5 space-y-4"
             >
-              <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+              <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
                 {lang === 'en'
                   ? 'No phone number is saved for this vehicle yet. Enter it below to save it and open WhatsApp.'
                   : 'Este coche no tiene teléfono guardado. Introdúcelo aquí para guardarlo y abrir WhatsApp.'}
@@ -3270,10 +3256,10 @@ export default function App() {
                   value={notifyPhoneInput}
                   onChange={(e) => setNotifyPhoneInput(e.target.value)}
                   placeholder="+34 612 345 678"
-                  className="w-full h-10 px-3.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                  className="w-full h-10 px-3.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]"
                 />
               </div>
-              <div className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line-soft)] text-[12.5px] text-[var(--ink-secondary)] leading-relaxed">
+              <div className="p-3 rounded-[var(--radius-control)] bg-[var(--surface-subtle)] text-[13px] text-[var(--ink-secondary)] leading-relaxed">
                 {notifyCustomerModal.message}
               </div>
               <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 pt-1">
@@ -3287,14 +3273,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setNotifyCustomerModal(null)}
-                  className="px-4 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center h-9 px-4 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[13px] font-medium transition-colors cursor-pointer"
                 >
                   {lang === 'en' ? 'Cancel' : 'Cancelar'}
                 </button>
                 <button
                   type="submit"
                   disabled={!normalizePhoneForWa(notifyPhoneInput)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-40 text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] disabled:opacity-40 text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Open WhatsApp' : 'Abrir WhatsApp'}</span>
@@ -3347,7 +3333,6 @@ export default function App() {
           )}
         </div>
       )}
-      </div>
       </div>
     </TipKitProvider>
   );

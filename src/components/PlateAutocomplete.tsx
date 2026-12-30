@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check } from 'lucide-react';
 import { Lang } from '../types/bielify';
@@ -43,9 +43,16 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
   lang = 'es',
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const listboxId = useId();
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [pos, setPos] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+    width: number;
+    maxHeight: number;
+  } | null>(null);
 
   const suggestions = useMemo(
     () => searchKnownVehicles(vehicles, value, 7),
@@ -54,13 +61,31 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
 
   const updatePosition = useCallback(() => {
     const el = inputRef.current;
-    if (!el) return;
+    if (!el || typeof window === 'undefined') return;
     const rect = el.getBoundingClientRect();
-    setPos({
-      top: rect.bottom + 4,
-      left: rect.left,
-      width: Math.max(rect.width, 280),
-    });
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 12;
+    const maxDropdownH = 240;
+    const width = Math.min(Math.max(rect.width, 280), Math.max(0, vw - margin * 2));
+    const left = Math.max(margin, Math.min(rect.left, vw - width - margin));
+    const spaceBelow = vh - rect.bottom - margin;
+    const spaceAbove = rect.top - margin;
+    if (spaceBelow < maxDropdownH && spaceAbove > spaceBelow) {
+      setPos({
+        bottom: vh - rect.top + 4,
+        left,
+        width,
+        maxHeight: Math.min(maxDropdownH, Math.max(120, spaceAbove - 4)),
+      });
+    } else {
+      setPos({
+        top: rect.bottom + 4,
+        left,
+        width,
+        maxHeight: Math.min(maxDropdownH, Math.max(120, spaceBelow - 4)),
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -147,6 +172,10 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
         role="combobox"
         aria-expanded={showDropdown}
         aria-autocomplete="list"
+        aria-controls={showDropdown ? listboxId : undefined}
+        aria-activedescendant={
+          showDropdown && suggestions[activeIdx] ? `${listboxId}-opt-${activeIdx}` : undefined
+        }
       />
 
       {error && (
@@ -175,18 +204,24 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
         typeof document !== 'undefined' &&
         createPortal(
           <ul
+            id={listboxId}
             role="listbox"
             aria-label={lang === 'en' ? 'Existing vehicles' : 'Coches existentes'}
             style={{
               position: 'fixed',
               top: pos.top,
+              bottom: pos.bottom,
               left: pos.left,
               width: pos.width,
+              maxHeight: pos.maxHeight,
               zIndex: 9999,
             }}
-            className="rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_12px_32px_rgba(13,15,18,0.14)] py-1 max-h-60 overflow-y-auto"
+            className="rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-popover)] py-1 overflow-y-auto"
           >
-            <li className="px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--muted)] border-b border-[var(--line-soft)]">
+            <li
+              role="presentation"
+              className="px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--muted)] border-b border-[var(--line-soft)]"
+            >
               {lang === 'en' ? 'Existing cars in workshop' : 'Coches existentes en el taller'}
             </li>
             {suggestions.map((v, idx) => {
@@ -194,7 +229,12 @@ export const PlateAutocomplete: React.FC<PlateAutocompleteProps> = ({
               const isActive = idx === activeIdx;
               const sub = [v.cliente, v.telefono].filter(Boolean).join(' · ');
               return (
-                <li key={v.key} role="option" aria-selected={isSelected}>
+                <li
+                  key={v.key}
+                  id={`${listboxId}-opt-${idx}`}
+                  role="option"
+                  aria-selected={isSelected}
+                >
                   <button
                     type="button"
                     onMouseDown={(e) => {

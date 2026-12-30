@@ -5,7 +5,7 @@ import {
   X,
 } from 'lucide-react';
 import { COPY } from '../data/seedData';
-import { Lang, NavSection, PlanId, ThemeId } from '../types/bielify';
+import { Lang, NavSection, PlanId } from '../types/bielify';
 import { IconoNav } from './IconosNav';
 
 interface SidebarProps {
@@ -20,11 +20,9 @@ interface SidebarProps {
   };
   operatorName: string;
   lang: Lang;
-  theme: ThemeId;
   plan: PlanId;
   cloudSynced?: boolean;
   signedInEmail?: string;
-  onCycleTheme: () => void;
   onOpenPayment: (plan?: PlanId) => void;
   onSignOut?: () => void;
   onExitDemo?: () => void;
@@ -38,11 +36,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   counts,
   operatorName,
   lang,
-  theme,
   plan,
   cloudSynced = false,
   signedInEmail,
-  onCycleTheme,
   onOpenPayment,
   onSignOut,
   onExitDemo,
@@ -83,7 +79,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     id: NavSection;
     label: string;
     count?: number;
-    locked?: boolean;
   }[] = [
     {
       id: 'calendario',
@@ -93,7 +88,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       id: 'analisis',
       label: t.nav.analisis,
-      locked: plan === 'starter',
     },
   ];
 
@@ -102,7 +96,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     label: string;
     count?: number;
     alert?: boolean;
-    locked?: boolean;
   }) => {
     const isActive = active === item.id;
     return (
@@ -116,8 +109,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }}
         className={`w-full flex items-center gap-3 px-3.5 py-2 rounded-[200px] text-[14px] border transition-all whitespace-nowrap cursor-pointer ${
           isActive
-            ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold'
-            : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:border-[var(--line)] hover:text-[var(--ink)] font-medium'
+            ? 'bg-[var(--accent-soft)] border-transparent text-[var(--ink)] font-semibold'
+            : 'border-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] font-medium'
         }`}
         aria-current={isActive ? 'page' : undefined}
       >
@@ -209,7 +202,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </nav>
 
-      {/* Footer: Plan Switcher, Landing Link, Palette Preview + Active Operator */}
+      {/* Footer: Plan Switcher + Active Operator */}
       <div className="p-3 border-t border-[var(--line-soft)] space-y-1 shrink-0">
         <button
           type="button"
@@ -274,7 +267,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onSignOut();
               onCloseMobile();
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[12.5px] text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[13px] text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             <span>{lang === 'en' ? 'Sign out' : 'Cerrar sesión'}</span>
@@ -288,7 +281,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onExitDemo();
                 onCloseMobile();
               }}
-              className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[12.5px] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-full text-[13px] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5 shrink-0" />
               <span>{lang === 'en' ? 'Exit demo' : 'Salir de la demo'}</span>

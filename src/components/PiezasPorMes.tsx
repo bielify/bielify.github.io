@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { sumPanels } from '../data/seedData';
 import { HojaTrabajo, Lang } from '../types/bielify';
 import { formatCount, formatNumber, formatPanelCount, formatPct, pluralize } from '../utils/format';
@@ -53,6 +54,62 @@ export const PiezasPorMes: React.FC<Props> = ({
   const [vista, setVista] = useState<VistaTipo>('todas');
   const [elegidoLocal, setElegidoLocal] = useState<string | null>(null); // mes a comparar
   const [encima, setEncima] = useState<number | null>(null);
+  const barRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
+  const [tooltipPos, setTooltipPos] = useState<{ top: number; left: number } | null>(null);
+
+  const updateTooltipPos = useCallback(() => {
+    if (encima === null || typeof window === 'undefined') {
+      setTooltipPos(null);
+      return;
+    }
+    const barEl = barRefs.current[encima];
+    if (!barEl) {
+      setTooltipPos(null);
+      return;
+    }
+    const barRect = barEl.getBoundingClientRect();
+    const tipRect = tooltipRef.current?.getBoundingClientRect();
+    const margin = 12;
+    const gap = 8;
+    const width = tipRect && tipRect.width > 0 ? tipRect.width : 210;
+    const height = tipRect && tipRect.height > 0 ? tipRect.height : 72;
+
+    const maxLeft = Math.max(margin, window.innerWidth - width - margin);
+    const left = Math.max(
+      margin,
+      Math.min(barRect.left + barRect.width / 2 - width / 2, maxLeft)
+    );
+
+    const spaceAbove = barRect.top - margin;
+    const spaceBelow = window.innerHeight - barRect.bottom - margin;
+    const placeAbove = spaceAbove >= height + gap || spaceAbove >= spaceBelow;
+    const rawTop = placeAbove ? barRect.top - height - gap : barRect.bottom + gap;
+    const maxTop = Math.max(margin, window.innerHeight - height - margin);
+    const top = Math.max(margin, Math.min(rawTop, maxTop));
+
+    setTooltipPos({ top, left });
+  }, [encima]);
+
+  useLayoutEffect(() => {
+    if (encima === null) {
+      setTooltipPos(null);
+      return;
+    }
+    updateTooltipPos();
+  }, [encima, updateTooltipPos]);
+
+  useEffect(() => {
+    if (encima === null || typeof window === 'undefined') return;
+    const handleScroll = () => setEncima(null);
+    const handleResize = () => updateTooltipPos();
+    window.addEventListener('scroll', handleScroll, true);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [encima, updateTooltipPos]);
 
   const tecnico = selectedWorker !== undefined ? selectedWorker : tecnicoLocal;
   const elegido =
@@ -235,10 +292,10 @@ export const PiezasPorMes: React.FC<Props> = ({
                 type="button"
                 onClick={() => seleccionarTecnico(n)}
                 aria-pressed={tecnico === n}
-                className={`px-2.5 py-1 rounded-full text-[12px] font-semibold border transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full text-[12px] border transition-colors cursor-pointer ${
                   tecnico === n
-                    ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)]'
-                    : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--accent-soft)] border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] font-semibold'
+                    : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--field-border)] font-medium'
                 }`}
               >
                 {n || (lang === 'en' ? 'Whole workshop' : 'Todo el taller')}
@@ -264,8 +321,8 @@ export const PiezasPorMes: React.FC<Props> = ({
       </div>
 
       {/* Comparación: mes elegido frente al anterior */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[var(--line)] border border-[var(--line)] rounded-lg overflow-hidden">
-        <div className="bg-[var(--surface)] px-3.5 py-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] overflow-hidden">
+        <div className="px-3.5 py-2.5 border-r border-b sm:border-b-0 border-[var(--line-soft)]">
           <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)] first-letter:uppercase">
             {nombreMes(foco)}
             {foco.clave === madridNow.monthKey && (
@@ -287,7 +344,7 @@ export const PiezasPorMes: React.FC<Props> = ({
             </div>
           )}
         </div>
-        <div className="bg-[var(--surface)] px-3.5 py-2.5">
+        <div className="px-3.5 py-2.5 border-b sm:border-b-0 sm:border-r border-[var(--line-soft)]">
           <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
             {iFoco > 0 ? nombreMes(meses[iFoco - 1]) : lang === 'en' ? 'Previous month' : 'Mes anterior'}
           </div>
@@ -295,7 +352,7 @@ export const PiezasPorMes: React.FC<Props> = ({
             {vAntes === null ? '—' : formatPanelCount(vAntes, lang)}
           </div>
         </div>
-        <div className="bg-[var(--surface)] px-3.5 py-2.5">
+        <div className="px-3.5 py-2.5 border-r border-[var(--line-soft)]">
           <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
             {lang === 'en' ? 'Change' : 'Diferencia'}
           </div>
@@ -319,7 +376,7 @@ export const PiezasPorMes: React.FC<Props> = ({
             )}
           </div>
         </div>
-        <div className="bg-[var(--surface)] px-3.5 py-2.5">
+        <div className="px-3.5 py-2.5">
           <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
             {lang === 'en' ? 'Monthly average' : 'Media mensual'}
           </div>
@@ -331,7 +388,7 @@ export const PiezasPorMes: React.FC<Props> = ({
 
       {/* Gráfico de barras */}
       <div className="flex gap-2">
-        <div className="relative w-6 h-[180px] shrink-0 font-data text-[12px] text-[var(--faint)] tabular">
+        <div className="relative w-9 h-[180px] shrink-0 font-data text-[12px] text-[var(--faint)] tabular">
           {lineas.map((v, i) => (
             <span key={i} className="absolute right-0" style={{ bottom: `${(i / 4) * 100}%`, transform: 'translateY(50%)' }}>
               {v}
@@ -354,15 +411,16 @@ export const PiezasPorMes: React.FC<Props> = ({
                 const alto = tope ? (val / tope) * 100 : 0;
                 const esFoco = i === iFoco;
                 const esAntes = i === iFoco - 1;
-                const desglose = [...v.porTecnico.entries()]
-                  .filter(([n]) => !tecnico || n === tecnico)
-                  .sort((a, b) => b[1].piezas - a[1].piezas);
                 const piezasTxt = formatPanelCount(val, lang);
                 const unitTxt = metricUnitFor(val);
                 return (
                   <button
                     key={m.clave}
+                    ref={(el) => {
+                      barRefs.current[i] = el;
+                    }}
                     type="button"
+                    data-compact-control=""
                     onClick={() => seleccionarMes(m.clave)}
                     onMouseEnter={() => setEncima(i)}
                     onMouseLeave={() => setEncima(null)}
@@ -386,41 +444,61 @@ export const PiezasPorMes: React.FC<Props> = ({
                       } group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-[var(--ink)]`}
                       style={{ height: `${alto}%`, minHeight: val > 0 ? 2 : 0 }}
                     />
-                    {encima === i && (
-                      <span
-                        role="tooltip"
-                        className={`absolute bottom-full mb-2 z-10 w-max max-w-[230px] px-3 py-2 rounded-lg bg-[var(--ink)] text-[var(--surface)] text-left text-[12px] shadow-lg pointer-events-none ${
-                          i < 2 ? 'left-0' : i > 9 ? 'right-0' : 'left-1/2 -translate-x-1/2'
-                        }`}
-                      >
-                        <span className="block font-semibold first-letter:uppercase">{nombreMes(m)}</span>
-                        <span className="block font-data">
-                          {piezasTxt} {unitTxt} · {formatCount(v.hojas, 'hojaCorta', lang)}
-                        </span>
-                        {tecnico && v.pintadas > 0 && v.preparadas > 0 && (
-                          <span className="block opacity-85 font-data text-[12px]">
-                            {formatPanelCount(v.pintadas, lang)} {lang === 'en' ? 'paint' : 'pint'} ·{' '}
-                            {formatPanelCount(v.preparadas, lang)} {lang === 'en' ? 'prep' : 'prep'}
-                          </span>
-                        )}
-                        {!tecnico &&
-                          desglose.map(([n, st]) => (
-                            <span key={n} className="block opacity-80">
-                              {n}: <span className="font-data">{formatPanelCount(st.piezas, lang)}</span>
-                              {st.pintadas > 0 && st.preparadas > 0 && (
-                                <span className="font-data text-[12px] text-[var(--muted)]">
-                                  {' '}({formatPanelCount(st.pintadas, lang)}p / {formatPanelCount(st.preparadas, lang)}pr)
-                                </span>
-                              )}
-                            </span>
-                          ))}
-                      </span>
-                    )}
                   </button>
                 );
               })}
             </div>
           </div>
+          {encima !== null &&
+            meses[encima] &&
+            typeof document !== 'undefined' &&
+            (() => {
+              const m = meses[encima];
+              const v = valores[encima];
+              const val = getMetricValue(v);
+              const piezasTxt = formatPanelCount(val, lang);
+              const unitTxt = metricUnitFor(val);
+              const desglose = [...v.porTecnico.entries()]
+                .filter(([n]) => !tecnico || n === tecnico)
+                .sort((a, b) => b[1].piezas - a[1].piezas);
+              return createPortal(
+                <div
+                  ref={tooltipRef}
+                  role="tooltip"
+                  style={{
+                    position: 'fixed',
+                    zIndex: 60,
+                    top: tooltipPos ? `${tooltipPos.top}px` : 0,
+                    left: tooltipPos ? `${tooltipPos.left}px` : 0,
+                    visibility: tooltipPos ? 'visible' : 'hidden',
+                  }}
+                  className="no-print w-max max-w-[240px] px-3 py-2 rounded-[var(--radius-panel)] bg-[var(--ink)] text-[var(--surface)] text-left text-[12px] shadow-[var(--shadow-popover)] pointer-events-none"
+                >
+                  <span className="block font-semibold first-letter:uppercase">{nombreMes(m)}</span>
+                  <span className="block font-data">
+                    {piezasTxt} {unitTxt} · {formatCount(v.hojas, 'hojaCorta', lang)}
+                  </span>
+                  {tecnico && v.pintadas > 0 && v.preparadas > 0 && (
+                    <span className="block text-[var(--surface)]/80 font-data text-[12px]">
+                      {formatPanelCount(v.pintadas, lang)} {lang === 'en' ? 'paint' : 'pint'} ·{' '}
+                      {formatPanelCount(v.preparadas, lang)} {lang === 'en' ? 'prep' : 'prep'}
+                    </span>
+                  )}
+                  {!tecnico &&
+                    desglose.map(([n, st]) => (
+                      <span key={n} className="block text-[var(--surface)]/85">
+                        {n}: <span className="font-data">{formatPanelCount(st.piezas, lang)}</span>
+                        {st.pintadas > 0 && st.preparadas > 0 && (
+                          <span className="font-data text-[12px] text-[var(--surface)]/75">
+                            {' '}({formatPanelCount(st.pintadas, lang)}p / {formatPanelCount(st.preparadas, lang)}pr)
+                          </span>
+                        )}
+                      </span>
+                    ))}
+                </div>,
+                document.body
+              );
+            })()}
           <div className="mt-1.5 flex gap-[2px]">
             {meses.map((m, i) => (
               <span

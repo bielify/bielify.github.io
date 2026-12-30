@@ -25,17 +25,17 @@ export const TopBar: React.FC<TopBarProps> = ({
   return (
     <header className="sticky top-0 z-30 h-16 bg-[var(--surface)] border-b border-[var(--line)] no-print">
       <div className="h-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-4 sm:gap-6">
-        {/* Zone 1: Active Section Title */}
-        <div className="flex items-center gap-3 min-w-0 shrink-0 lg:w-[220px]">
+        {/* Zone 1: Mobile Menu & Active Section Title (hidden on desktop where Sidebar + H1 show it) */}
+        <div className="flex items-center gap-3 min-w-0 shrink-0 lg:hidden">
           <button
             type="button"
             onClick={onOpenMobile}
-            className="lg:hidden p-2 -ml-2 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
+            className="p-2 -ml-2 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]"
             aria-label={lang === 'en' ? 'Open menu' : 'Abrir menú'}
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="text-[14px] font-semibold text-[var(--ink)] whitespace-nowrap">
+          <span className="text-[14px] font-semibold text-[var(--ink)] truncate">
             {t.nav[active]}
           </span>
         </div>
@@ -52,11 +52,12 @@ export const TopBar: React.FC<TopBarProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-full h-9 pl-10 pr-8 rounded-full bg-[var(--surface-subtle)] border border-transparent focus:border-[var(--field-border)] focus:bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors"
+              className="w-full h-9 pl-10 pr-8 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] focus:border-[var(--field-border)] focus:bg-[var(--surface)] text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
+                data-compact-control=""
                 onClick={() => onSearchChange('')}
                 className="absolute right-2 p-1 rounded-full text-[var(--muted)] hover:text-[var(--ink)]"
                 aria-label={lang === 'en' ? 'Clear search' : 'Limpiar búsqueda'}

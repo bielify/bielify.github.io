@@ -7,16 +7,17 @@
 
 ## 1. Design Philosophy & Visual Principles
 
-1. **Neutral Monochrome Interface**: The UI canvas, sidebar, cards, borders, buttons, and typography are strictly achromatic neutral grays/black/white (`stone` Light theme) with zero blue tint.
+1. **Neutral Monochrome Light Interface (`stone`)**: The active UI runs in Light (`stone`) mode — canvas, sidebar, cards, borders, buttons, and typography are strictly achromatic neutral grays/black/white with zero blue tint.
 2. **Color Reserved for Signal & Status**: Color appears intentionally only in:
    - Status dots (`--sig-ok`, `--sig-warn`, `--sig-act`, `--sig-late`),
    - Semantic status/savings figures (`--st-ok`, `--st-late`, `--st-warn`, `--st-act`),
    - EU blue stripe on Spanish license plates (`.matricula__ue`, `#003399`).
 3. **Plain White Landing Page, Soft Gray App Canvas**:
    - **Landing page (`bielify.com`)**: Flat `#FFFFFF` background with no gradients; cards stand out via `1px solid #E6E6E6` + `0 12px 36px rgba(0, 0, 0, .07)`; subtle recessed sections use flat `#F7F7F7`.
-   - **Web App**: `#F7F7F7` (`--bg`) canvas with pure `#FFFFFF` (`--surface`) floating cards (`.tarjeta`) and `#FFFFFF` (`--sidebar`).
-4. **Print & Plate Invariants**: Printable A4 sheets (`.hoja-a4`: Work Orders & Parts Budgets) and Spanish license plates (`.matricula`) remain strictly **pure white** in both Light (`stone`) and Dark (`carbon`) themes.
-5. **Bilingual Parity & Locale Formatting**: Every UI string exists in **ES** and **EN**; all numbers, percentages, and currencies format via `Intl` (`es-ES` → `17,8 %`, `606,57 €`; `en-GB`/`en-US` → `17.8%`, `€606.57`).
+   - **Web App**: `#F7F7F7` (`--bg`) canvas with pure `#FFFFFF` (`--surface`) **flat** cards (`.tarjeta`, `1px solid var(--line)`, `--sombra-tarjeta: none`) and `#FFFFFF` (`--sidebar`).
+4. **Strict Primary CTA Hierarchy**: Solid `--brand` (`#111111`) fills are reserved strictly for page primary CTAs (`CabeceraPagina`), modal/drawer primary confirm buttons, landing hero CTAs, and A4 Print. Repeating row actions, alerts (`FrictionNudgeCard`), and active specialty chips use calm secondary or tonal pills.
+5. **Print & Plate Invariants**: Printable A4 sheets (`.hoja-a4`: Work Orders & Parts Budgets) and Spanish license plates (`.matricula`) remain strictly **pure white**.
+6. **Bilingual Parity & Locale Formatting**: Every UI string exists in **ES** and **EN**; all numbers, percentages, and currencies format via `Intl` (`es-ES` → `17,8 %`, `606,57 €`; `en-GB`/`en-US` → `17.8%`, `€606.57`).
 
 ---
 
@@ -33,21 +34,27 @@
 
 ## 3. Color System (CSS Custom Properties)
 
-Defined in [`src/index.css`](src/index.css) under `:root, [data-theme="stone"]` (default Light) and `[data-theme="carbon"]` (Dark).
+Defined in [`src/index.css`](src/index.css) under `:root, [data-theme="stone"]` (**active Light theme**). Legacy `[data-theme="carbon"]` tokens remain in CSS for backwards compatibility only.
 
-### 3.1 Surfaces, Canvas & Borders
+### 3.1 Surfaces, Canvas, Borders & Geometry Tokens
 
-| Token | Light (`stone`) | Dark (`carbon`) | Usage |
-|---|---|---|---|
-| `--bg` | `#F7F7F7` | `#0e1018` | App page canvas background |
-| `--sidebar` | `#FFFFFF` | `#121520` | Left navigation sidebar background |
-| `--surface` | `#FFFFFF` | `#161a26` | Primary card (`.tarjeta`), modal, drawer, top bar, input background |
-| `--surface-subtle` | `#F7F7F7` | `#1e2333` | Tablist tracks, recessed summary bars, selected quote rows, card headers/footers |
-| `--surface-hover` | `#FAFAFA` | `#1b202f` | Interactive row/button hover fills |
-| `--line` | `#E6E6E6` | `#282e42` | Card borders, section dividers, top/sidebar borders |
-| `--line-soft` | `#ECECEC` | `#202536` | Inner table/list row dividers (`16px` inset inside `.tarjeta`) |
-| `--field-border` | `#CFCFCF` | `#373f59` | Form inputs, selects, secondary action buttons |
-| `--focus-ring` | `rgba(0, 0, 0, .28)` | `rgba(166, 174, 201, 0.35)` | Focus highlight halo (`outline: 2px solid var(--accent); outline-offset: 2px`) |
+| Token | Active Light (`stone`) | Usage |
+|---|---|---|
+| `--bg` | `#F7F7F7` | App page canvas background |
+| `--sidebar` | `#FFFFFF` | Left navigation sidebar background |
+| `--surface` | `#FFFFFF` | Primary card (`.tarjeta`), modal, drawer, top bar, input background |
+| `--surface-subtle` | `#F7F7F7` | Recessed containers (`InlineTipView`), summary bars, selected quote rows, card headers/footers |
+| `--surface-hover` | `#FAFAFA` | Interactive row/button hover fills |
+| `--line` | `#E6E6E6` | Card borders, section dividers, top/sidebar borders |
+| `--line-soft` | `#ECECEC` | Inner table/list row dividers (`16px` inset inside `.tarjeta`) |
+| `--field-border` | `#CFCFCF` | Form inputs, selects, checkboxes, secondary & tonal action buttons |
+| `--sombra-tarjeta` | `none` | Flat `.tarjeta` elevation (no drop shadow) |
+| `--sombra-tarjeta-hover` | `none` | Flat `.tarjeta-pulsable:hover` (border darkens to `--field-border`) |
+| `--shadow-popover` | `0 12px 28px rgba(13, 15, 18, 0.14)` | Floating portal popovers (`ContainerHoverInfo`, `SourceProofHint`) |
+| `--radius-card` | `16px` (`12px` on `<640px`) | Primary `.tarjeta` containers, modals, `FrictionNudgeCard` |
+| `--radius-panel` | `12px` | Concentric inner panels, `InlineTipView`, floating popovers |
+| `--radius-control` | `8px` | Form inputs, selects, compact nested controls |
+| `--focus-ring` | `rgba(0, 0, 0, .28)` | Focus highlight halo (`outline: 2px solid var(--accent); outline-offset: 2px`) |
 
 ### 3.2 Typography / Ink Hierarchy (WCAG AA >= 4.5:1)
 
@@ -126,32 +133,32 @@ Defined in [`src/index.css`](src/index.css) under `:root, [data-theme="stone"]` 
 
 | Surface | Border | Shadow | Radius |
 |---|---|---|---|
-| **App Card (`.tarjeta`) — Light** | `1px solid var(--line)` (`#E6E6E6`) | `0 2px 12px rgba(0, 0, 0, .05)` | `16px` (`12px` on `<640px`) |
-| **App Card Hover (`.tarjeta-pulsable`) — Light** | `1px solid var(--line)` | `0 4px 18px rgba(0, 0, 0, .09)` | `16px` |
-| **App Card (`.tarjeta`) — Dark (`carbon`)** | `0` (ring via shadow) | `0 0 0 1px var(--line), inset 0 1px 0 rgba(235,240,255,.06)` | `16px` |
+| **App Card (`.tarjeta`) — Light (`stone`)** | `1px solid var(--line)` (`#E6E6E6`) | `none` (`--sombra-tarjeta: none`) | `var(--radius-card)` (`16px` desktop, `12px` `<640px`) |
+| **App Card Hover (`.tarjeta-pulsable`)** | `1px solid var(--field-border)` | `none` (`--sombra-tarjeta-hover: none`) | `var(--radius-card)` |
+| **Recessed Inline Tip (`InlineTipView`)** | `1px solid var(--line)` on `--surface-subtle` | `none` | `var(--radius-panel)` (`12px`) |
+| **Friction Alert Card (`FrictionNudgeCard`)** | `1px solid var(--line)` + `8px` `--sig-late` dot | `none` | `var(--radius-card)` (`16px` / `12px` mobile) |
 | **Landing Card (on white `#FFFFFF`)** | `1px solid #E6E6E6` | `0 12px 36px rgba(0, 0, 0, .07)` | `16px` (CTA band: `20px`) |
-| **Hover Tooltip / Popover** | `1px solid var(--line)` | `0 12px 28px rgba(13, 15, 18, 0.14)` | `12px` |
-| **Friction Alert Card (`FrictionNudgeCard`)** | `1.5px solid var(--st-late)/65` | `var(--sombra-tarjeta)` | `16px` |
+| **Floating Portal Popover (`HoverGroundHint`)** | `1px solid var(--line)` | `var(--shadow-popover)` (`0 12px 28px rgba(13, 15, 18, 0.14)`) | `var(--radius-panel)` (`12px`) |
 | **Modal Backdrop** | — | `bg-black/45` (drawers) / `bg-black/50` (modals) / `bg-black/80` (photo lightbox) | — |
 
-### Inset Divider & Full-Bleed Row Hover System (`src/index.css:262-392`)
+### Scoped Inset Divider & Full-Bleed Row Hover System (`src/index.css`)
 
-- All horizontal dividers inside `.tarjeta:not(.hoja-a4)` (`.border-b`, `.border-t`, `.divide-y`, and `<table>` cell borders) are **inset `16px` from the left and right edges** via pseudo-elements / CSS linear gradients.
+- Horizontal dividers inside `.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"])` — specifically direct `> .border-b`, `> .border-t`, direct `> .divide-y` (or unpadded wrapper `> div:not([class*="px-"]):not([class*="border"]) > .divide-y`), `.tarjeta.divide-y`, and `<table>` cell borders — are **inset `16px` from the left and right edges** via pseudo-elements / CSS linear gradients.
+- **Opt-out**: Add `.tarjeta-sin-inset` to any `.tarjeta` whose inner layout manages its own borders; `.hoja-a4`, `.hoja-papel`, and `[role="dialog"]` are excluded automatically so inset pseudo-hairlines never leak into nested boxes or dialogs.
 - When hovering any interactive row (`[role="button"]:hover` or `tr[class*="hover:bg-"]:hover`), its hover fill spans **edge-to-edge** while the adjacent `16px` top and bottom divider hairlines smoothly fade out (`opacity: 0`, `120ms ease`).
 
 ---
 
-## 6. Border Radius Scale
+## 6. Border Radius Scale (Concentric Geometry)
 
-| Radius | Value | Where Applied |
+| Radius | Token / Value | Where Applied |
 |---|---|---|
-| **Checkbox / Plate Micro** | `3px`–`4px` | A4 checkmarks (`3px`), chart bar tops (`4px`), Spanish plate (`calc(var(--h) * 0.16)`) |
-| **Inputs, Selects, Thumbnails** | `8px` (`rounded-lg` / `rounded-[8px]`) | Text inputs, `<select>`, operator avatar (`28px`), photo thumbnails, printable `.hoja-a4` |
-| **Quote Rows & Inner Sub-cards** | `10px` (`rounded-[10px]`) | Supplier quote option cards, expanded monthly worker blocks, contact banners |
-| **Nested Panels & Mobile Cards** | `12px` (`rounded-[12px]`) | Live budget summary bar, inline edit panels, tooltips, `.tarjeta` on `<640px` |
-| **Standard Containers** | `16px` (`rounded-[16px]`) | All desktop `.tarjeta` cards, modals, A4 inner boxes (`.hoja-ficha`, notes, parts summary), `InlineTipView`, `FrictionNudgeCard` |
+| **Checkbox / Plate Micro** | `4px` (`rounded-[4px]`) | Monochrome `Checkbox` (`16×16`), chart bar tops (`4px`), Spanish plate (`calc(var(--h) * 0.16)`) |
+| **Controls, Inputs, Selects** | `--radius-control` (`8px`) | Text inputs, `<select>`, operator avatar (`28px`), photo thumbnails, printable `.hoja-a4` |
+| **Concentric Inner Panels & Popovers** | `--radius-panel` (`12px`) | Nested summary bars, inline edit panels, `InlineTipView`, portal tooltips (`HoverGroundHint`), `.tarjeta` on `<640px` |
+| **Primary Containers** | `--radius-card` (`16px` desktop / `12px` `<640px`) | All `.tarjeta` cards, modals, A4 inner boxes (`.hoja-ficha`, notes, parts summary), `FrictionNudgeCard` |
 | **Hero / CTA Showcase Box** | `20px` (`rounded-[20px]`) | Landing page bottom CTA card |
-| **Pills / Buttons / Tabs / Badges** | `9999px` (`rounded-full`) / `200px` | All buttons (primary, secondary, icon), search bar, segmented tablists, sidebar nav items (`200px`), status dots (`8px`) |
+| **Pills / Buttons / Badges** | `9999px` (`rounded-full`) / `200px` | All buttons (primary, tonal, secondary, icon), search bar, sidebar nav items (`200px`), status dots (`8px`) |
 
 ---
 
@@ -185,30 +192,36 @@ Defined in [`src/index.css`](src/index.css) under `:root, [data-theme="stone"]` 
 
 ## 8. Interactive Components & Patterns
 
-### 8.1 Buttons
+### 8.1 Buttons & Strict Primary CTA Hierarchy
 
-All buttons use `rounded-full` pill geometry, `font-semibold` (primary) or `font-medium` (secondary), `whitespace-nowrap`, `transition-colors`, and `cursor-pointer`.
+All buttons use `rounded-full` pill geometry, `font-semibold` (primary / tonal) or `font-medium` (secondary), `whitespace-nowrap`, `transition-colors`, and `cursor: pointer` (global base rule on `button:not(:disabled)`).
+
+> **Strict Primary CTA Rule**: Solid `bg-[var(--brand)]` (`#111111`) is reserved exclusively for:
+> 1. **Page Primary CTA** (`CabeceraPagina`),
+> 2. **Modal / Drawer Primary Confirm**,
+> 3. **Landing Hero CTA**, and
+> 4. **A4 Document Print**.
+>
+> Repeating row actions, `FrictionNudgeCard` actions, `InlineTipView` actions, and active specialty/filter chips use **Tonal** or **Secondary** pills so every screen has a single unmistakable focal action.
 
 | Variant | Height & Padding | Typography | Surface & Border | Hover State |
 |---|---|---|---|---|
 | **Landing Hero CTA** (`.btn-brand`) | `h-12` (`48px`), `px-7` (`28px`) | `15px`, `600` | `bg-[var(--brand)]` (`#111111`), `text-[var(--on-brand)]` | `bg-[var(--brand-hover)]` (`#333333`) |
-| **Page Primary CTA** (`CabeceraPagina`) | `h-11` (`44px`), `px-6` (`24px`), `gap-2` | `14px`, `600` | `bg-[var(--brand)]`, `text-[var(--on-brand)]` | `bg-[var(--brand-hover)]` |
-| **Toolbar Secondary** (`claseBotonSecundario`) | `h-9` (`36px`), `px-3.5` (`14px`), `gap-1.5` | `13px`, `500` | `bg-[var(--surface)]`, `border-[var(--line)]`, `text-[var(--ink-secondary)]` | `bg-[var(--surface-hover)]`, `text-[var(--ink)]` |
-| **Inline Action Pill (Primary)** | `h-8` (`32px`) / `px-3.5 py-1.5` | `12px`–`13px`, `600` | `bg-[var(--brand)]`, `text-[var(--on-brand)]` | `bg-[var(--brand-hover)]` |
-| **Inline Action Pill (Secondary)** | `h-8`–`h-9`, `px-3`–`px-3.5` | `12.5px`–`13px`, `500`–`600` | `bg-[var(--surface)]`, `border-[var(--field-border)]` or `border-[var(--line)]` | `bg-[var(--surface-subtle)]` or `bg-[var(--surface-hover)]` |
-| **Icon Button** | `p-1.5` (`28px`–`32px` desktop, `>=44px` mobile) | Icon `w-4 h-4` | Transparent, `text-[var(--muted)]` | `bg-[var(--surface-subtle)]`, `text-[var(--ink)]` (or `text-[var(--st-late)]` for delete) |
+| **Page Primary CTA / Modal Confirm** | `h-10`–`h-11` (`40px`–`44px`), `px-5`–`px-6`, `gap-2` | `14px`, `600` | `bg-[var(--brand)]`, `text-[var(--on-brand)]` | `bg-[var(--brand-hover)]` |
+| **Tonal Pill (Alerts / Active Chips / Emphasized Row Action)** | `h-8`–`h-9` (`32px`–`36px`), `px-3.5`–`px-4` | `13px`, `600` | `bg-[var(--accent-soft)]`, `border-[var(--field-border)]`, `text-[var(--ink)]` | `bg-[var(--line)]` |
+| **Toolbar / Inline Secondary Pill** (`claseBotonSecundario`) | `h-8`–`h-9` (`32px`–`36px`), `px-3.5`, `gap-1.5` | `13px`, `500` | `bg-[var(--surface)]`, `border-[var(--field-border)]` or `border-[var(--line)]`, `text-[var(--ink)]` / `text-[var(--ink-secondary)]` | `bg-[var(--surface-hover)]`, `text-[var(--ink)]` |
+| **Icon Button** | `p-1.5` (`28px`–`32px` desktop; add `data-compact-control` for small inline icons on mobile) | Icon `w-4 h-4` | Transparent, `text-[var(--muted)]` | `bg-[var(--surface-subtle)]`, `text-[var(--ink)]` (or `text-[var(--st-late)]` for delete) |
 
-### 8.2 Segmented Tabs (`role="tablist"`)
+### 8.2 Canonical View Tabs (`UnderlineTabs`)
 
-- **Track**: `inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] overflow-x-auto max-w-full`
-- **Active Tab**: `bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs rounded-full px-3 py-1.5 text-[13px]`
-- **Inactive Tab**: `text-[var(--muted)] hover:text-[var(--ink)] font-medium rounded-full px-3 py-1.5 text-[13px]`
-- **Counter Suffix**: `font-data text-[13px] text-[var(--faint)] tabular`
+- **`UnderlineTabs` (`role="tablist"`)**: Canonical navigation tabs for views and sections — flat bottom-border bar (`border-b border-[var(--line)]`), active tab marked by a crisp `2px` `--ink` underline and `font-semibold text-[var(--ink)]`, inactive tabs in `text-[var(--muted)] hover:text-[var(--ink)]`, optional tabular counter suffix (`font-data text-[12px] text-[var(--faint)]`).
+- Compact pill toggles remain limited to small inline binary switches (such as `DateSortToggle` or A4 document mode toggles).
 
-### 8.3 Form Controls & Validation
+### 8.3 Form Controls, Checkboxes & Validation
 
-- **Text / Date / Number Inputs (`inputCls`)**: `h-9` (`36px`, `h-10` in landing auth), `px-3`, `rounded-lg` (`8px`), `border border-[var(--field-border)]`, `bg-[var(--surface)]`, `text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]`.
+- **Text / Date / Number Inputs (`inputCls`)**: `h-9` (`36px`, `h-10` in landing auth), `px-3`, `rounded-[var(--radius-control)]` (`8px`), `border border-[var(--field-border)]`, `bg-[var(--surface)]`, `text-[14px] text-[var(--ink)] placeholder:text-[var(--faint)]`. WebKit native search cancel buttons are cleared globally so custom clear icons never double up.
 - **Native `<select>`**: `appearance: none` with custom SVG chevron (`--select-chevron`, `16px × 16px`, `right 12px center`, `padding-right: 40px`).
+- **Monochrome Checkbox (`src/components/Checkbox.tsx`)**: Shared accessible `16×16` (`rounded-[4px]`) primitive backed by a real `sr-only peer` `<input type="checkbox">` supporting `checked`, `indeterminate`, `disabled`, `label`, `ariaLabel`, and `stopPropagation`. Unchecked uses `--surface` + `1.5px --field-border` (hover `--ink`); checked/indeterminate uses `--brand` fill with `--on-brand` Lucide `Check`/`Minus` icon and `--accent` keyboard focus ring.
 - **Validation**: `noValidate` on all `<form>` tags; custom inline error messages (`role="alert"`, `text-[12px] font-medium text-[var(--st-late)]`) + `border-[var(--st-late)]` in the active UI language (never browser default tooltips). Disabled submit buttons explain what field is missing beside them.
 
 ### 8.4 Status Indicators (`.status-led-pill`)
@@ -233,7 +246,8 @@ All buttons use `rounded-full` pill geometry, `font-semibold` (primary) or `font
 
 ### 8.7 Mobile Ergonomics (`@media (max-width: 767px)`)
 
-- **Minimum tap area**: All interactive `button`, `[role="button"]`, `[role="tab"]`, and pill links outside `.hoja-a4` enforce `min-height: 44px; min-width: 44px;`.
+- **Minimum tap area**: Interactive `button`, `[role="button"]`, `[role="tab"]`, and pill links outside `.hoja-a4` enforce `min-height: 44px; min-width: 44px;`.
+- **Compact control opt-out (`data-compact-control`)**: Small inline affordances (info hover triggers, inline source proofs, tip dismiss `X`, calendar mini-days) set `data-compact-control` (or `data-calendar-mini-day`) to opt out of `44px` inflation so headers and table rows never develop dead spacers.
 - **Legibility**: Key status pills bump to `14px` on mobile; zero horizontal overflow verified at `360px`, `390px`, and `500px`.
 
 ---
@@ -266,7 +280,8 @@ All buttons use `rounded-full` pill geometry, `font-semibold` (primary) or `font
 - [`PresupuestoModal.tsx`](src/components/PresupuestoModal.tsx) — Pure white A4 Parts Budget modal (`Cliente` / `Interno` toggle, editable PDF note, itemized VAT breakdown, PDF download, print).
 - [`salidaSegura.tsx`](src/components/salidaSegura.tsx) — Unsaved-changes confirmation guard for drawers.
 
-### Data Display, Inputs & Domain Primitives (11)
+### Data Display, Inputs & Domain Primitives (12)
+- [`Checkbox.tsx`](src/components/Checkbox.tsx) — Accessible monochrome `16×16` checkbox primitive supporting `indeterminate`, `disabled`, `label`, and `stopPropagation`.
 - [`TarjetaDato.tsx`](src/components/TarjetaDato.tsx) — KPI card + hover proof detail + `RejillaDatos` 2→4 col grid.
 - [`Matricula.tsx`](src/components/Matricula.tsx) — Authentic Spanish EU license plate badge (`sm` / `md` / `lg`).
 - [`CarDiagram.tsx`](src/components/CarDiagram.tsx) & [`dibujoCoche.ts`](src/components/dibujoCoche.ts) — Interactive / printable 18-panel vertical car SVG schematic.
@@ -279,9 +294,9 @@ All buttons use `rounded-full` pill geometry, `font-semibold` (primary) or `font
 
 ### TipKit Guidance System (6 — `src/tipkit/`)
 - [`TipKitProvider.tsx`](src/tipkit/TipKitProvider.tsx) & [`tips.ts`](src/tipkit/tips.ts) — Contextual tip eligibility, dismissal & 48h snooze state.
-- [`InlineTipView.tsx`](src/tipkit/InlineTipView.tsx) — Reflowing inline onboarding card (`rounded-[16px]`).
-- [`FrictionNudgeCard.tsx`](src/tipkit/FrictionNudgeCard.tsx) — Max-1-per-view urgent blocker alert (`border-[1.5px] border-[var(--st-late)]/65`) with primary fix + 48h snooze.
-- [`HoverGroundHint.tsx`](src/tipkit/HoverGroundHint.tsx) — `ContainerHoverInfo` & `SourceProofHint` floating provenance tooltips.
+- [`InlineTipView.tsx`](src/tipkit/InlineTipView.tsx) — Calm recessed inline tip (`--surface-subtle`, `var(--radius-panel)`, secondary action pill).
+- [`FrictionNudgeCard.tsx`](src/tipkit/FrictionNudgeCard.tsx) — Max-1-per-view urgent blocker card (`var(--radius-card)`, `8px` `--sig-late` dot, tonal primary pill + 48h snooze).
+- [`HoverGroundHint.tsx`](src/tipkit/HoverGroundHint.tsx) — `ContainerHoverInfo` & `SourceProofHint` portal-mounted floating provenance popovers (`z-index: 60`, viewport-clamped & auto-flipped).
 
 ### Marketing, Billing & Legal (6)
 - [`LandingPage.tsx`](src/components/LandingPage.tsx) — Sticky header, `RevealBlock` sections, pricing cards (`Basic 19 €` / `Pro 39 €`), auth sign-in/sign-up modal with required terms acceptance, footer.

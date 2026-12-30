@@ -1,7 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
-  Check,
   FileText,
   FileUp,
   Loader2,
@@ -38,6 +37,7 @@ import {
   validateSpanishPlate,
 } from '../utils/companion';
 import { defaultDeliveryDateIso } from '../utils/madridDate';
+import { Checkbox } from './Checkbox';
 import { useSalidaSegura } from './salidaSegura';
 import { TechnicianSelect } from './TechnicianSelect';
 import {
@@ -161,7 +161,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 }
 
 const inputCls =
-  'mt-1 w-full h-9 px-3 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]';
+  'mt-1 w-full h-9 px-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]';
 
 export const PeritacionImportSheet: React.FC<{
   lang: Lang;
@@ -182,12 +182,13 @@ export const PeritacionImportSheet: React.FC<{
   onClose,
   onConfirm,
 }) => {
+  const titleId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const [step, setStep] = useState<'upload' | 'review'>('upload');
   // Con un PDF ya leído, cerrar sin querer pregunta antes de perder la revisión
-  const salida = useSalidaSegura(onClose, step === 'review');
+  const salida = useSalidaSegura(onClose, step === 'review', lang);
   const [dragging, setDragging] = useState(false);
   const [parsing, setParsing] = useState(false);
   const [parsingFileName, setParsingFileName] = useState('');
@@ -638,15 +639,13 @@ export const PeritacionImportSheet: React.FC<{
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={
-          lang === 'en' ? 'Import insurance appraisal PDF' : 'Importar peritación PDF'
-        }
+        aria-labelledby={titleId}
         className="relative z-10 w-full max-w-3xl h-full bg-[var(--surface)] border-l border-[var(--line)] flex flex-col animate-panel-in"
       >
         {/* Header */}
         <div className="px-6 py-4 border-b border-[var(--line)] flex items-start justify-between gap-4 shrink-0">
           <div>
-            <h2 className="text-[17px] font-semibold text-[var(--ink)]">
+            <h2 id={titleId} className="text-[17px] font-semibold text-[var(--ink)]">
               {lang === 'en'
                 ? 'Import insurance appraisal PDF'
                 : 'Importar peritación de seguro (PDF)'}
@@ -684,8 +683,8 @@ export const PeritacionImportSheet: React.FC<{
             />
 
             {parsing ? (
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-8 text-center space-y-4">
-                <div className="w-11 h-11 rounded-lg bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto">
+              <div className="rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface-subtle)] p-8 text-center space-y-4">
+                <div className="w-11 h-11 rounded-[var(--radius-control)] bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto">
                   <Loader2 className="w-5 h-5 text-[var(--accent)] animate-spin" />
                 </div>
                 <div className="space-y-1">
@@ -718,9 +717,9 @@ export const PeritacionImportSheet: React.FC<{
             ) : iaDisponible === false ? (
               <div
                 role="note"
-                className="rounded-xl border border-[var(--line)] bg-[var(--bg)]/60 p-8 text-center space-y-2"
+                className="rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface-subtle)] p-8 text-center space-y-2"
               >
-                <div className="w-11 h-11 rounded-lg bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-1.5">
+                <div className="w-11 h-11 rounded-[var(--radius-control)] bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-1.5">
                   <FileText className="w-5 h-5 text-[var(--muted)]" />
                 </div>
                 <div className="text-[15px] font-semibold text-[var(--ink)]">
@@ -751,13 +750,13 @@ export const PeritacionImportSheet: React.FC<{
                     fileInputRef.current?.click();
                   }
                 }}
-                className={`rounded-[8px] border border-dashed p-10 text-center cursor-pointer transition-colors ${
+                className={`rounded-[var(--radius-panel)] border border-dashed p-10 text-center cursor-pointer transition-colors ${
                   dragging
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]/40'
-                    : 'border-[var(--field-border)] bg-[var(--bg)]/50 hover:border-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]'
+                    : 'border-[var(--field-border)] bg-[var(--surface-subtle)]/60 hover:border-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]'
                 }`}
               >
-                <div className="w-11 h-11 rounded-[8px] bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-3.5">
+                <div className="w-11 h-11 rounded-[var(--radius-control)] bg-[var(--surface)] border border-[var(--line)] grid place-items-center mx-auto mb-3.5">
                   <Upload className="w-5 h-5 text-[var(--ink-secondary)]" />
                 </div>
                 <div className="text-[15px] font-semibold text-[var(--ink)]">
@@ -785,7 +784,7 @@ export const PeritacionImportSheet: React.FC<{
             {errorMsg && !parsing && iaDisponible !== false && (
               <div
                 role="alert"
-                className="rounded-lg border border-[var(--st-late)]/40 bg-[var(--st-late-bg)] p-4 flex items-start gap-3"
+                className="rounded-[var(--radius-panel)] border border-[var(--st-late)]/40 bg-[var(--st-late-bg)] p-4 flex items-start gap-3"
               >
                 <AlertCircle className="w-4 h-4 text-[var(--st-late)] shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0 space-y-2">
@@ -819,7 +818,7 @@ export const PeritacionImportSheet: React.FC<{
             )}
 
             {/* What gets extracted */}
-            <div className="pt-2 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-3 gap-4 text-[12px]">
+            <div className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-[12px]">
               <div>
                 <div className="font-semibold text-[var(--ink)]">
                   {lang === 'en' ? 'Vehicle & Insurance' : 'Vehículo y ficha de seguro'}
@@ -892,7 +891,7 @@ export const PeritacionImportSheet: React.FC<{
                   {typeof totalValoracion === 'number' && totalValoracion > 0 && (
                     <span className="font-data tabular">
                       · {lang === 'en' ? 'Appraisal total' : 'Valoración'}:{' '}
-                      {formatEur(totalValoracion)}
+                      {formatEur(totalValoracion, lang)}
                     </span>
                   )}
                 </div>
@@ -910,7 +909,7 @@ export const PeritacionImportSheet: React.FC<{
 
               {/* Existing Vehicle Detection Banner */}
               {matchedInspection && (
-                <div className="rounded-lg border border-[var(--accent)]/45 bg-[var(--accent-soft)]/50 p-4 space-y-3">
+                <div className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] p-4 space-y-3">
                   <div className="text-[13px] text-[var(--ink)]">
                     <span className="font-semibold">
                       {lang === 'en'
@@ -926,16 +925,16 @@ export const PeritacionImportSheet: React.FC<{
                     <button
                       type="button"
                       onClick={() => setMergeMode('merge')}
-                      className={`flex-1 flex items-start gap-2.5 p-2.5 rounded-lg border text-left transition-colors ${
+                      className={`flex-1 flex items-start gap-2.5 p-3 rounded-[var(--radius-control)] border text-left transition-colors ${
                         mergeMode === 'merge'
-                          ? 'border-[var(--accent)] bg-[var(--surface)]'
-                          : 'border-[var(--line)] bg-[var(--surface)]/60 hover:bg-[var(--surface)]'
+                          ? 'border-[var(--brand)] bg-[var(--surface)]'
+                          : 'border-[var(--line)] bg-[var(--surface)]/70 hover:bg-[var(--surface)]'
                       }`}
                     >
                       <span
                         className={`mt-0.5 w-4 h-4 rounded-full border grid place-items-center shrink-0 ${
                           mergeMode === 'merge'
-                            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-brand)]'
+                            ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
                             : 'border-[var(--field-border)] bg-[var(--surface)]'
                         }`}
                       >
@@ -959,16 +958,16 @@ export const PeritacionImportSheet: React.FC<{
                     <button
                       type="button"
                       onClick={() => setMergeMode('create')}
-                      className={`flex-1 flex items-start gap-2.5 p-2.5 rounded-lg border text-left transition-colors ${
+                      className={`flex-1 flex items-start gap-2.5 p-3 rounded-[var(--radius-control)] border text-left transition-colors ${
                         mergeMode === 'create'
-                          ? 'border-[var(--accent)] bg-[var(--surface)]'
-                          : 'border-[var(--line)] bg-[var(--surface)]/60 hover:bg-[var(--surface)]'
+                          ? 'border-[var(--brand)] bg-[var(--surface)]'
+                          : 'border-[var(--line)] bg-[var(--surface)]/70 hover:bg-[var(--surface)]'
                       }`}
                     >
                       <span
                         className={`mt-0.5 w-4 h-4 rounded-full border grid place-items-center shrink-0 ${
                           mergeMode === 'create'
-                            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-brand)]'
+                            ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
                             : 'border-[var(--field-border)] bg-[var(--surface)]'
                         }`}
                       >
@@ -1143,22 +1142,21 @@ export const PeritacionImportSheet: React.FC<{
                   </span>
                 </div>
 
-                <div className="border border-[var(--line)] rounded-lg overflow-hidden">
+                <div className="border border-[var(--line)] rounded-[var(--radius-panel)] overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-[var(--surface-subtle)] border-b border-[var(--line)] text-[12px] text-[var(--muted)]">
                           <th className="py-2 pl-3 pr-2 w-9">
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               checked={allSelected}
-                              onChange={toggleAllParts}
-                              aria-label={
+                              indeterminate={partRows.some((r) => r.selected) && !allSelected}
+                              onChange={() => toggleAllParts()}
+                              ariaLabel={
                                 lang === 'en'
                                   ? 'Select all parts'
                                   : 'Seleccionar todas las piezas'
                               }
-                              className="w-4 h-4 rounded accent-[var(--brand)] cursor-pointer"
                             />
                           </th>
                           <th className="py-2 px-2 font-medium">
@@ -1200,15 +1198,22 @@ export const PeritacionImportSheet: React.FC<{
                                 className={row.selected ? '' : 'opacity-55 bg-[var(--bg)]/40'}
                               >
                                 <td className="py-2 pl-3 pr-2 align-middle">
-                                  <input
-                                    type="checkbox"
+                                  <Checkbox
                                     checked={row.selected}
-                                    onChange={(e) =>
+                                    onChange={(checked) =>
                                       updatePartRow(row.uid, {
-                                        selected: e.target.checked,
+                                        selected: checked,
                                       })
                                     }
-                                    className="w-4 h-4 rounded accent-[var(--brand)] cursor-pointer"
+                                    ariaLabel={
+                                      row.nombre.trim()
+                                        ? lang === 'en'
+                                          ? `Select part ${row.nombre.trim()}`
+                                          : `Seleccionar pieza ${row.nombre.trim()}`
+                                        : lang === 'en'
+                                        ? 'Select part'
+                                        : 'Seleccionar pieza'
+                                    }
                                   />
                                 </td>
                                 <td className="py-2 px-2 align-middle">
@@ -1225,7 +1230,7 @@ export const PeritacionImportSheet: React.FC<{
                                         ? 'Part name…'
                                         : 'Nombre de la pieza…'
                                     }
-                                    className="w-full h-8 px-2.5 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] text-[13px] text-[var(--ink)] focus:border-[var(--accent)]"
+                                    className="w-full h-8 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] focus:border-[var(--accent)]"
                                   />
                                   {(dup || row.nota) && (
                                     <div className="mt-0.5 text-[12px] text-[var(--muted)] flex items-center gap-1.5 flex-wrap">
@@ -1251,7 +1256,7 @@ export const PeritacionImportSheet: React.FC<{
                                       })
                                     }
                                     placeholder="—"
-                                    className="w-full h-8 px-2 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] text-[12px] font-data text-[var(--ink)]"
+                                    className="w-full h-8 px-2 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-data text-[var(--ink)]"
                                   />
                                 </td>
                                 <td className="py-2 px-2 align-middle">
@@ -1266,12 +1271,13 @@ export const PeritacionImportSheet: React.FC<{
                                       })
                                     }
                                     placeholder="0.00"
-                                    className="w-full h-8 px-2 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] text-[12px] font-data text-right text-[var(--ink)] tabular"
+                                    className="w-full h-8 px-2 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[12px] font-data text-right text-[var(--ink)] tabular"
                                   />
                                 </td>
                                 <td className="py-2 pr-3 pl-1 align-middle text-right">
                                   <button
                                     type="button"
+                                    data-compact-control=""
                                     onClick={() =>
                                       setPartRows((prev) =>
                                         prev.filter((r) => r.uid !== row.uid)
@@ -1311,7 +1317,7 @@ export const PeritacionImportSheet: React.FC<{
                         ? 'Selected adjuster reference:'
                         : 'Referencia perito seleccionada:'}{' '}
                       <strong className="font-data text-[var(--ink)] tabular">
-                        {formatEur(totalPeritoRef)}
+                        {formatEur(totalPeritoRef, lang)}
                       </strong>{' '}
                       {lang === 'en' ? 'excl. VAT' : 'base'}
                     </span>
@@ -1321,33 +1327,32 @@ export const PeritacionImportSheet: React.FC<{
 
               {/* Section 3: Optional Bodywork & Paint Work Order */}
               <div className="pt-4 border-t border-[var(--line)] space-y-3">
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={createHoja}
-                    onChange={(e) => setCreateHoja(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded accent-[var(--brand)] cursor-pointer"
-                  />
-                  <div className="min-w-0">
-                    <div className="text-[13px] font-semibold text-[var(--ink)] flex items-center gap-1.5">
-                      <Wrench className="w-3.5 h-3.5 text-[var(--muted)]" />
-                      <span>
-                        {lang === 'en'
-                          ? 'Also create Bodywork & Paint Work Order'
-                          : 'Crear también Hoja de trabajo de chapa y pintura'}
-                      </span>
+                <Checkbox
+                  checked={createHoja}
+                  onChange={setCreateHoja}
+                  className="items-start [&>span:first-of-type]:mt-0.5"
+                  label={
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold text-[var(--ink)] flex items-center gap-1.5">
+                        <Wrench className="w-3.5 h-3.5 text-[var(--muted)]" />
+                        <span>
+                          {lang === 'en'
+                            ? 'Also create Bodywork & Paint Work Order'
+                            : 'Crear también Hoja de trabajo de chapa y pintura'}
+                        </span>
+                      </div>
+                      <p className="text-[12px] text-[var(--muted)] mt-0.5">
+                        {bodyPanels.length > 0
+                          ? lang === 'en'
+                            ? `${formatCount(bodyPanels.length, 'panelCarroceriaDetectado', 'en')} from the appraisal.`
+                            : `${formatCount(bodyPanels.length, 'panelCarroceriaDetectado', 'es')} en la valoración.`
+                          : lang === 'en'
+                          ? 'No body panels detected automatically — check to add panels manually.'
+                          : 'No se detectaron paneles automáticamente; márcalo si quieres añadirlos ahora.'}
+                      </p>
                     </div>
-                    <p className="text-[12px] text-[var(--muted)] mt-0.5">
-                      {bodyPanels.length > 0
-                        ? lang === 'en'
-                          ? `${formatCount(bodyPanels.length, 'panelCarroceriaDetectado', 'en')} from the appraisal.`
-                          : `${formatCount(bodyPanels.length, 'panelCarroceriaDetectado', 'es')} en la valoración.`
-                        : lang === 'en'
-                        ? 'No body panels detected automatically — check to add panels manually.'
-                        : 'No se detectaron paneles automáticamente; márcalo si quieres añadirlos ahora.'}
-                    </p>
-                  </div>
-                </label>
+                  }
+                />
 
                 {createHoja && (
                   <div className="space-y-3 pt-1">
@@ -1412,7 +1417,7 @@ export const PeritacionImportSheet: React.FC<{
                           )}
 
                           {showTeamManager && (onAddTechnician || onRemoveTechnician) && (
-                            <div className="p-3 rounded-[10px] bg-[var(--surface-subtle)] border border-[var(--line)] space-y-2">
+                            <div className="p-3 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-2">
                               {onAddTechnician && (
                                 <div className="flex flex-wrap items-center gap-2">
                                   <input
@@ -1430,7 +1435,7 @@ export const PeritacionImportSheet: React.FC<{
                                         ? 'Add worker name…'
                                         : 'Nombre del trabajador…'
                                     }
-                                    className="flex-1 min-w-[160px] h-8 px-2.5 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[12.5px] text-[var(--ink)]"
+                                    className="flex-1 min-w-[160px] h-8 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
                                   />
                                   <button
                                     type="button"
@@ -1453,6 +1458,7 @@ export const PeritacionImportSheet: React.FC<{
                                     {onRemoveTechnician && (
                                       <button
                                         type="button"
+                                        data-compact-control=""
                                         onClick={() => handleRemoveMember(name)}
                                         className="p-0.5 rounded-full text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] cursor-pointer"
                                         aria-label={
@@ -1526,7 +1532,7 @@ export const PeritacionImportSheet: React.FC<{
                     </div>
 
                     {bodyPanels.length > 0 && (
-                      <div className="divide-y divide-[var(--line-soft)] border border-[var(--line)] rounded-lg overflow-hidden">
+                      <div className="divide-y divide-[var(--line-soft)] border border-[var(--line)] rounded-[var(--radius-panel)] overflow-hidden">
                         {bodyPanels.map((pz, idx) => (
                           <div
                             key={pz.id}
@@ -1554,10 +1560,10 @@ export const PeritacionImportSheet: React.FC<{
                                     key={act.id}
                                     type="button"
                                     onClick={() => toggleBodyAction(pz.id, act.id)}
-                                    className={`px-2 py-1 rounded-full text-[12px] font-semibold border transition-colors ${
+                                    className={`px-2.5 py-1 rounded-full text-[12px] border transition-colors ${
                                       active
-                                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-ink)]'
-                                        : 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)]'
+                                        ? 'border-[var(--field-border)] bg-[var(--accent-soft)] text-[var(--ink)] font-semibold'
+                                        : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--field-border)] font-medium'
                                     }`}
                                   >
                                     {lang === 'en' ? act.en : act.es}
@@ -1566,6 +1572,7 @@ export const PeritacionImportSheet: React.FC<{
                               })}
                               <button
                                 type="button"
+                                data-compact-control=""
                                 onClick={() =>
                                   setBodyPanels((prev) =>
                                     prev.filter((p) => p.id !== pz.id)
@@ -1634,20 +1641,26 @@ export const PeritacionImportSheet: React.FC<{
             <div className="px-6 py-4 border-t border-[var(--line)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-3 shrink-0">
               <div className="text-[12px] text-[var(--muted)]">
                 {!matricula.trim() ? (
-                  <span className="text-[var(--st-warn)]">
-                    {lang === 'en'
-                      ? 'Enter a license plate to continue.'
-                      : 'Indica la matrícula para continuar.'}
+                  <span className="status-led-pill !text-[12px]">
+                    <span className="status-led-dot bg-[var(--sig-warn)]" aria-hidden="true" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Enter a license plate to continue.'
+                        : 'Indica la matrícula para continuar.'}
+                    </span>
                   </span>
                 ) : selectedParts.length === 0 && !(createHoja && bodyPanels.length > 0) ? (
-                  <span className="text-[var(--st-warn)]">
-                    {lang === 'en'
-                      ? 'Select at least one part to import.'
-                      : 'Selecciona al menos una pieza para importar.'}
+                  <span className="status-led-pill !text-[12px]">
+                    <span className="status-led-dot bg-[var(--sig-warn)]" aria-hidden="true" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Select at least one part to import.'
+                        : 'Selecciona al menos una pieza para importar.'}
+                    </span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-[var(--st-ok)]" />
+                  <span className="status-led-pill !text-[12px]">
+                    <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
                     <span>
                       {effectiveMode === 'merge'
                         ? lang === 'en'

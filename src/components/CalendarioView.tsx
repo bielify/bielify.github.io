@@ -119,10 +119,10 @@ const TarjetaCita: React.FC<{
           onEdit(c);
         }
       }}
-      className={`transition-colors cursor-pointer ${className}`}
+      className={`space-y-2.5 transition-colors cursor-pointer ${className}`}
     >
       {/* 1. Header bar: time + type indicator on left, subtle delete on right */}
-      <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line-soft)]">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="font-data text-[12.5px] font-bold text-[var(--ink)] tabular">
             {c.hora || (lang === 'en' ? 'All day' : 'Todo el día')}
@@ -171,12 +171,12 @@ const TarjetaCita: React.FC<{
 
       {isNota ? (
         <>
-          <div className="py-3 space-y-2.5">
+          <div className="space-y-2">
             <div className="text-[13.5px] font-medium text-[var(--ink)] leading-relaxed whitespace-pre-wrap">
               {c.motivo}
             </div>
             {(c.matricula || c.marca) && (
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2">
                 {c.matricula && <Matricula valor={c.matricula} tamano="sm" />}
                 {c.marca && (
                   <span className="text-[12.5px] font-medium text-[var(--ink-secondary)] truncate">
@@ -212,8 +212,8 @@ const TarjetaCita: React.FC<{
         <>
           {/* 2. Vehicle + Client structured identity block */}
           {compact ? (
-            <div className="py-3 space-y-2.5">
-              <div className="space-y-1.5">
+            <div className="space-y-1.5">
+              <div className="space-y-1">
                 <Matricula valor={c.matricula} tamano="md" />
                 <div className="text-[14px] font-semibold text-[var(--ink)] leading-snug">
                   {c.marca}
@@ -221,7 +221,7 @@ const TarjetaCita: React.FC<{
               </div>
 
               {(c.cliente || c.telefono) && (
-                <div className="rounded-[8px] bg-[var(--surface-subtle)]/75 px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[12px]">
                   <span
                     className="font-medium text-[var(--ink-secondary)] truncate min-w-0"
                     title={c.cliente}
@@ -238,7 +238,7 @@ const TarjetaCita: React.FC<{
               )}
             </div>
           ) : (
-            <div className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-center gap-3.5 min-w-0">
                 <span className="shrink-0">
                   <Matricula valor={c.matricula} tamano="md" />
@@ -268,7 +268,7 @@ const TarjetaCita: React.FC<{
           )}
 
           {/* 3. Reason & notes */}
-          <div className="py-3 border-t border-[var(--line-soft)] space-y-1">
+          <div className="space-y-0.5">
             <div className="text-[13px] font-medium text-[var(--ink)] leading-snug">
               {c.motivo}
             </div>
@@ -281,7 +281,7 @@ const TarjetaCita: React.FC<{
 
           {/* 4. Clean aligned action footer */}
           <div
-            className={`pt-3 border-t border-[var(--line-soft)] ${
+            className={`pt-2.5 border-t border-[var(--line-soft)] ${
               compact ? 'space-y-2' : 'flex flex-wrap items-center gap-2'
             }`}
             onClick={(e) => e.stopPropagation()}
@@ -290,7 +290,7 @@ const TarjetaCita: React.FC<{
             <button
               type="button"
               onClick={() => onCreateInspection(c)}
-              className={`inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 compact ? 'w-full' : ''
               }`}
             >
@@ -309,7 +309,7 @@ const TarjetaCita: React.FC<{
                 className="inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
                 title={lang === 'en' ? 'Send WhatsApp reminder' : 'Recordatorio por WhatsApp'}
               >
-                <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
+                <MessageSquare className="w-3.5 h-3.5 text-[var(--st-ok)]" />
                 <span>WhatsApp</span>
               </a>
 
@@ -526,9 +526,9 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenNewCita(selectedDate, '', 'nota')}
-            className={`${claseBotonSecundario} !h-11 !px-5 cursor-pointer`}
+            className={claseBotonSecundario}
           >
-            <StickyNote className="w-4 h-4 text-[var(--sig-warn)] shrink-0" />
+            <StickyNote className="w-4 h-4 text-[var(--st-warn)] shrink-0" />
             <span>{lang === 'en' ? 'New note' : 'Nueva nota'}</span>
           </button>
         }
@@ -541,7 +541,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
         <section
           className={`${
             vista === 'mes' ? 'lg:col-span-8' : 'lg:col-span-12'
-          } tarjeta group overflow-hidden`}
+          } tarjeta tarjeta-sin-inset group overflow-hidden`}
         >
           {/* Cabecera interior del calendario: periodo, selector Año/Mes/Semana/Día y navegación */}
           <div className="px-5 py-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
@@ -661,7 +661,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                                   : isToday
                                   ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
                                   : count > 0
-                                  ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold hover:bg-[var(--accent)] hover:text-white'
+                                  ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold hover:bg-[var(--brand)] hover:text-[var(--on-brand)]'
                                   : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
                               }`}
                               title={count > 0 ? formatCount(count, 'cita', lang) : undefined}
@@ -689,7 +689,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 divide-x divide-y divide-[var(--line-soft)]">
+              <div className="grid grid-cols-7 gap-px bg-[var(--line-soft)]">
                 {calendarDays.map((cell) => {
                   const items = citasByDate.get(cell.iso) || [];
                   const isSelected = cell.iso === selectedDate;
@@ -714,8 +714,8 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                         isSelected
                           ? 'bg-[var(--accent-soft)]'
                           : !cell.currentMonth
-                          ? 'bg-[var(--surface-subtle)]/55 hover:bg-[var(--surface-hover)]'
-                          : 'hover:bg-[var(--surface-hover)]'
+                          ? 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]'
+                          : 'bg-[var(--surface)] hover:bg-[var(--surface-hover)]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -747,6 +747,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                               <button
                                 key={c.id}
                                 type="button"
+                                data-compact-control=""
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setSelectedDate(cell.iso);
@@ -905,7 +906,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
             return (
               <div className="divide-y divide-[var(--line-soft)]">
                 {allDayItems.length > 0 && (
-                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 px-3 sm:px-5 py-3 bg-[var(--surface-subtle)]/40">
+                  <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 px-3 sm:px-5 py-3">
                     <div className="w-12 shrink-0 pt-2">
                       <span className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--muted)]">
                         {lang === 'en' ? 'Notes' : 'Notas'}
@@ -917,7 +918,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           key={c.id}
                           c={c}
                           {...tarjetaProps}
-                          className="rounded-[8px] bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] px-4 py-3.5"
+                          className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] px-4 py-3"
                         />
                       ))}
                     </div>
@@ -961,7 +962,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                             key={c.id}
                             c={c}
                             {...tarjetaProps}
-                            className="rounded-[8px] bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] px-4 py-3.5"
+                            className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] px-4 py-3"
                           />
                         ))}
                       </div>
@@ -986,7 +987,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
           }
 
           return (
-            <aside className="lg:col-span-4 tarjeta group overflow-hidden">
+            <aside className="lg:col-span-4 tarjeta tarjeta-sin-inset group overflow-hidden">
               <div className="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
@@ -1003,7 +1004,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] whitespace-nowrap cursor-pointer"
                     title={lang === 'en' ? 'Add note on this day' : 'Añadir nota para este día'}
                   >
-                    <StickyNote className="w-3.5 h-3.5 text-[var(--sig-warn)]" />
+                    <StickyNote className="w-3.5 h-3.5 text-[var(--st-warn)]" />
                     <span>{lang === 'en' ? 'Note' : 'Nota'}</span>
                   </button>
                   <button

@@ -19,6 +19,10 @@
   --field-border: #CFCFCF;
   --sombra-tarjeta: none;
   --sombra-tarjeta-hover: none;
+  --radius-card: 16px;
+  --radius-panel: 12px;
+  --radius-control: 8px;
+  --shadow-popover: 0 12px 28px rgba(13, 15, 18, 0.14);
 
   --ink: #111111;
   --ink-secondary: #4D4D4D;
@@ -57,6 +61,13 @@
   --st-ok-ink: #166534;
 
   --focus-ring: rgba(0, 0, 0, .28);
+}
+
+@media (max-width: 639px) {
+  :root,
+  [data-theme="stone"] {
+    --radius-card: 12px;
+  }
 }
 
 [data-theme="carbon"] {
@@ -140,6 +151,15 @@
     font-family: inherit;
   }
 
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
   h1,
   h2,
   h3,
@@ -186,14 +206,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Tarjeta de la app: blanca, esquinas nítidas de 16 px (múltiplo de 4), sombra flotante y líneas interiores con 16 px de margen.
+/* Tarjeta de la app: blanca, plana sin sombra, esquinas de 16 px en escritorio (12 px en móvil) y líneas interiores con 16 px de margen.
    En la capa «components» para que las utilidades de Tailwind puedan matizarla. */
 @layer components {
   .tarjeta {
     position: relative;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-card);
     box-shadow: var(--sombra-tarjeta);
   }
   [data-theme="carbon"] .tarjeta:not(.hoja-a4) {
@@ -209,14 +229,6 @@
   .tarjeta-pulsable:hover {
     box-shadow: var(--sombra-tarjeta-hover);
     border-color: var(--field-border);
-  }
-  @media (max-width: 639px) {
-    .tarjeta {
-      border-radius: 8px;
-    }
-    .tarjeta.hoja-a4 {
-      border-radius: 8px;
-    }
   }
 
   /* Primary metallic pill CTAs (Liquid Silver Slate sheen) */
@@ -262,11 +274,11 @@
 }
 
 /* Líneas interiores de tarjetas: 16 px de separación respecto a los bordes izquierdo y derecho */
-.tarjeta:not(.hoja-a4) > .border-b {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-b {
   position: relative;
   border-bottom-color: transparent;
 }
-.tarjeta:not(.hoja-a4) > .border-b::after {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-b::after {
   content: '';
   position: absolute;
   left: 16px;
@@ -276,13 +288,17 @@
   background: var(--line);
   pointer-events: none;
 }
-.tarjeta:not(.hoja-a4) > .border-t,
-.tarjeta:not(.hoja-a4) .divide-y > div > .border-t {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-t,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > div > .border-t,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > div > .border-t,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > div > .border-t {
   position: relative;
   border-top-color: transparent;
 }
-.tarjeta:not(.hoja-a4) > .border-t::before,
-.tarjeta:not(.hoja-a4) .divide-y > div > .border-t::before {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > div > .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > div > .border-t::before,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > div > .border-t::before {
   content: '';
   position: absolute;
   left: 16px;
@@ -292,13 +308,15 @@
   background: var(--line-soft);
   pointer-events: none;
 }
-.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child),
-.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child) {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child),
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child),
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child) {
   position: relative;
   border-bottom-color: transparent;
 }
-.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child)::after,
-.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child)::after {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child)::after,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child)::after {
   content: '';
   position: absolute;
   left: 16px;
@@ -308,88 +326,103 @@
   background: var(--line-soft);
   pointer-events: none;
 }
-.tarjeta:not(.hoja-a4) .divide-\[var\(--line\)\]:not(tbody):not(.divide-x) > :not(:last-child)::after {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-\[var\(--line\)\]:not(tbody):not(.divide-x) > :not(:last-child)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-\[var\(--line\)\]:not(tbody):not(.divide-x) > :not(:last-child)::after,
+.tarjeta.divide-\[var\(--line\)\]:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child)::after {
   background: var(--line);
 }
 
 /* Al pasar el cursor por una fila con relleno hover, ocultamos suavemente las líneas superior e inferior */
-.tarjeta:not(.hoja-a4) > .border-b::after,
-.tarjeta:not(.hoja-a4) > .border-t::before,
-.tarjeta:not(.hoja-a4) .divide-y > div > .border-t::before,
-.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child)::after,
-.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child)::after {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-b::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > div > .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > div > .border-t::before,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > div > .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child)::after,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child)::after {
   transition: opacity 120ms ease;
 }
-.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(> [role="button"]:hover):not(:has(> .border-t))::after,
-.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(> button[class*="hover:bg-"]:only-child:hover)::after,
-.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child)[class*="hover:bg-"]:hover::after,
-.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(> [role="button"]:hover):not(:has(> .border-t))::after,
-.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(> button[class*="hover:bg-"]:only-child:hover)::after,
-.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child)[class*="hover:bg-"]:hover::after,
-.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ * > [role="button"]:hover)::after,
-.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ * > button[class*="hover:bg-"]:hover)::after,
-.tarjeta:not(.hoja-a4) .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
-.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(+ * > [role="button"]:hover)::after,
-.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(+ * > button[class*="hover:bg-"]:hover)::after,
-.tarjeta.divide-y:not(.hoja-a4) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
-.tarjeta:not(.hoja-a4) .divide-y > div:has(> [role="button"]:hover) > .border-t::before,
-.tarjeta:not(.hoja-a4) .divide-y > div:has(> button[class*="hover:bg-"]:hover) > .border-t::before,
-.tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child > [role="button"]:hover)::after,
-.tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child > button[class*="hover:bg-"]:hover)::after,
-.tarjeta:not(.hoja-a4) > .border-b:has(+ .divide-y > :first-child[class*="hover:bg-"]:hover)::after,
-.tarjeta:not(.hoja-a4) > .border-b:has(+ .overflow-x-auto > table > tbody:first-child > tr:first-child[class*="hover:bg-"]:hover)::after,
-.tarjeta:not(.hoja-a4) > .divide-y:has(> :last-child[class*="hover:bg-"]:hover) + .border-t::before,
-.tarjeta:not(.hoja-a4) > .divide-y:has(> :last-child > [role="button"]:hover) + .border-t::before,
-.tarjeta:not(.hoja-a4) > .divide-y:has(> :last-child > button[class*="hover:bg-"]:only-child:hover) + .border-t::before,
-.tarjeta:not(.hoja-a4) > .border-b[class*="hover:bg-"]:hover::after,
-.tarjeta:not(.hoja-a4) > .border-t[class*="hover:bg-"]:hover::before {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(> [role="button"]:hover):not(:has(> .border-t))::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(> button[class*="hover:bg-"]:only-child:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child)[class*="hover:bg-"]:hover::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(> [role="button"]:hover):not(:has(> .border-t))::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(> button[class*="hover:bg-"]:only-child:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child)[class*="hover:bg-"]:hover::after,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child):has(> [role="button"]:hover):not(:has(> .border-t))::after,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child):has(> button[class*="hover:bg-"]:only-child:hover)::after,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child)[class*="hover:bg-"]:hover::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ * > [role="button"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ * > button[class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ * > [role="button"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ * > button[class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child):has(+ * > [role="button"]:hover)::after,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child):has(+ * > button[class*="hover:bg-"]:hover)::after,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > div:has(> [role="button"]:hover) > .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:not(tbody):not(.divide-x) > div:has(> button[class*="hover:bg-"]:hover) > .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > div:has(> [role="button"]:hover) > .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > div:not([class*="px-"]):not([class*="border"]) > .divide-y:not(tbody):not(.divide-x) > div:has(> button[class*="hover:bg-"]:hover) > .border-t::before,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > div:has(> [role="button"]:hover) > .border-t::before,
+.tarjeta.divide-y:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]):not(.divide-x) > div:has(> button[class*="hover:bg-"]:hover) > .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-b:has(+ .divide-y > :first-child > [role="button"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-b:has(+ .divide-y > :first-child > button[class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-b:has(+ .divide-y > :first-child[class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-b:has(+ .overflow-x-auto > table > tbody:first-child > tr:first-child[class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:has(> :last-child[class*="hover:bg-"]:hover) + .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:has(> :last-child > [role="button"]:hover) + .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .divide-y:has(> :last-child > button[class*="hover:bg-"]:only-child:hover) + .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-b[class*="hover:bg-"]:hover::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .border-t[class*="hover:bg-"]:hover::before {
   opacity: 0;
 }
 
 /* Tablas dentro de tarjetas: relleno hover de borde a borde y líneas interiores con 16 px de margen que desaparecen al pasar el cursor */
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table {
   border-collapse: separate;
   border-spacing: 0;
 }
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table thead > tr,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody > tr {
   border-top-width: 0;
   border-bottom-width: 0;
 }
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr > th,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table thead > tr > th,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td {
   background-image: linear-gradient(var(--line-soft), var(--line-soft));
   background-size: 100% 1px;
   background-position: bottom;
   background-repeat: no-repeat;
 }
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr > th:first-child,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td:first-child,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td:first-child {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table thead > tr > th:first-child,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td:first-child,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td:first-child {
   background-size: calc(100% - 16px) 1px;
   background-position: right bottom;
 }
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr > th:last-child,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td:last-child,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td:last-child {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table thead > tr > th:last-child,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td:last-child,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td:last-child {
   background-size: calc(100% - 16px) 1px;
   background-position: left bottom;
 }
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead > tr > th:only-child,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td:only-child,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td:only-child {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table thead > tr > th:only-child,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody > tr:not(:last-child) > td:only-child,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody:not(:last-child) > tr:last-child > td:only-child {
   background-size: calc(100% - 32px) 1px;
   background-position: center bottom;
 }
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr[class*="hover:bg-"]:hover > td {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody > tr[class*="hover:bg-"]:hover > td {
   background-color: var(--surface-hover);
   background-image: none;
 }
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody > tr:has(+ tr[class*="hover:bg-"]:hover) > td,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table thead:has(+ tbody > tr:first-child[class*="hover:bg-"]:hover) > tr:last-child > th,
-.tarjeta:not(.hoja-a4) .overflow-x-auto:has(> table) > table tbody:has(+ tbody > tr:first-child[class*="hover:bg-"]:hover) > tr:last-child > td {
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody > tr:has(+ tr[class*="hover:bg-"]:hover) > td,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table thead:has(+ tbody > tr:first-child[class*="hover:bg-"]:hover) > tr:last-child > th,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table tbody:has(+ tbody > tr:first-child[class*="hover:bg-"]:hover) > tr:last-child > td {
   background-image: none;
 }
 
@@ -535,7 +568,7 @@
   fill: currentColor;
 }
 .nav-ic--activo .ic-in {
-  stroke: var(--surface);
+  stroke: var(--accent-soft);
 }
 
 /* Placa de matrícula española (520 × 110 mm). Siempre blanca, también en modo oscuro. */
@@ -685,18 +718,18 @@ select:not([multiple]) {
 
 /* Mobile ergonomics & legibility: >=44x44px tap areas for interactive controls and 14px key data */
 @media (max-width: 767px) {
-  button:not(.hoja-a4 *):not([data-calendar-mini-day]),
-  [role="button"]:not(.hoja-a4 *),
-  [role="tab"]:not(.hoja-a4 *),
-  a[class*="inline-flex"]:not(.hoja-a4 *),
-  a[class*="flex"]:not(.hoja-a4 *),
-  a[class*="rounded-"]:not(.hoja-a4 *) {
+  button:not(.hoja-a4 *):not([data-calendar-mini-day]):not([data-compact-control]),
+  [role="button"]:not(.hoja-a4 *):not([data-calendar-mini-day]):not([data-compact-control]),
+  [role="tab"]:not(.hoja-a4 *):not([data-compact-control]),
+  a[class*="inline-flex"]:not(.hoja-a4 *):not([data-compact-control]),
+  a[class*="flex"]:not(.hoja-a4 *):not([data-compact-control]),
+  a[class*="rounded-"]:not(.hoja-a4 *):not([data-compact-control]) {
     min-height: 44px;
     min-width: 44px;
   }
 
-  button:not(.hoja-a4 *):not([data-calendar-mini-day]):has(> svg:only-child),
-  a:not(.hoja-a4 *):has(> svg:only-child) {
+  button:not(.hoja-a4 *):not([data-calendar-mini-day]):not([data-compact-control]):has(> svg:only-child),
+  a:not(.hoja-a4 *):not([data-compact-control]):has(> svg:only-child) {
     display: inline-flex;
     align-items: center;
     justify-content: center;

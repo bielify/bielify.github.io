@@ -120,7 +120,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
   return (
     <section
       id="about"
-      className="border-t border-[var(--line)] bg-[#FFFFFF] py-20 sm:py-28 scroll-mt-16"
+      className="border-t border-[var(--line)] bg-[var(--surface)] py-20 sm:py-28 scroll-mt-16"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-14">
         {/* Clean Section Heading */}
@@ -142,7 +142,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[#FFFFFF] hover:bg-[#FAFAFA] text-[12.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
               aria-pressed={paused}
             >
               {paused ? (
@@ -181,7 +181,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
           <div
             role="tablist"
             aria-label={lang === 'en' ? 'Workflow steps' : 'Pasos del flujo'}
-            className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 border-b border-[var(--line)]"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-2 lg:gap-y-0 lg:border-b lg:border-[var(--line)]"
           >
             {steps.map((item, idx) => {
               const active = idx === step;
@@ -192,7 +192,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setStep(idx)}
-                  className="relative pb-3.5 pt-1 text-left transition-colors cursor-pointer group"
+                  className="relative pb-3 pt-1 text-left transition-colors cursor-pointer group border-b border-[var(--line)] lg:border-b-0"
                 >
                   <div className="flex items-baseline gap-2">
                     <span
@@ -228,9 +228,8 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
             })}
           </div>
 
-          {/* Wide Flat Cinema Frame */}
-          <div className="rounded-[8px] bg-[#F7F7F7] border border-[var(--line)] p-3 sm:p-5">
-            <div className="tarjeta overflow-hidden">
+          {/* Wide Flat Stage Card */}
+          <div className="tarjeta tarjeta-sin-inset overflow-hidden">
               {/* Minimal Vehicle Window Header */}
               <div className="px-4 sm:px-6 py-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -335,7 +334,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                       </span>
                     </div>
 
-                    <div className="rounded-[8px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
+                    <div className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] divide-y divide-[var(--line)] overflow-hidden">
                       {[
                         {
                           es: 'Paragolpes delantero',
@@ -492,7 +491,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                     key="scene-3"
                     className="reel-step-enter grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch"
                   >
-                    <div className="rounded-[8px] border border-[var(--line)] bg-[var(--surface)] p-5 flex flex-col justify-between gap-4">
+                    <div className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] p-5 flex flex-col justify-between gap-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[14.5px] font-semibold text-[var(--ink)]">
                           {lang === 'en' ? 'Work order completed' : 'Hoja de trabajo terminada'}
@@ -503,7 +502,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                         </span>
                       </div>
 
-                      <div className="divide-y divide-[var(--line-soft)] text-[13.5px]">
+                      <div className="divide-y divide-[var(--line)] text-[13.5px]">
                         <div className="py-2.5 flex items-center justify-between gap-3">
                           <div>
                             <div className="font-medium text-[var(--ink)]">Carlos</div>
@@ -529,7 +528,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                       </div>
                     </div>
 
-                    <div className="rounded-[8px] bg-[var(--surface)] border border-[var(--line)] p-5 flex flex-col justify-between gap-4">
+                    <div className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] p-5 flex flex-col justify-between gap-4">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[14.5px] font-semibold text-[var(--ink)]">
                           {lang === 'en' ? 'Pickup notice' : 'Aviso al cliente'}
@@ -540,7 +539,7 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                         </span>
                       </div>
 
-                      <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed bg-[var(--surface-subtle)] border border-[var(--line)] rounded-[8px] p-3.5">
+                      <p className="text-[13.5px] text-[var(--ink-secondary)] leading-relaxed bg-[var(--surface)] border border-[var(--line)] rounded-[var(--radius-control)] p-3.5">
                         {lang === 'en'
                           ? '“Hi Alejandro, your Cupra Formentor VZ (6612 HVB) is finished and ready for pickup.”'
                           : '«Hola Alejandro, tu Cupra Formentor VZ (6612 HVB) ya está terminado y listo para recoger.»'}
@@ -555,7 +554,6 @@ export const KeyArgumentsSection: React.FC<KeyArgumentsSectionProps> = ({
                   </div>
                 )}
               </div>
-            </div>
           </div>
         </div>
 

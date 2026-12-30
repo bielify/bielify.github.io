@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Calendar,
@@ -138,6 +138,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
   onUpdateInspPhotos,
   onToast,
 }) => {
+  const titleId = useId();
   const normPlate = useMemo(() => normalizePlate(plate), [plate]);
   const [tab, setTab] = useState<DossierTab>('historial');
   const [previewHoja, setPreviewHoja] = useState<HojaTrabajo | null>(null);
@@ -275,16 +276,21 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     );
   };
 
-  // Close on Escape (only when nested A4 modal or stacked sheet is not open)
+  // Close lightbox first on Escape; otherwise close sheet when no nested modal/sheet is open
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !previewHoja && !suspended) {
+      if (e.key !== 'Escape') return;
+      if (lightboxPhoto) {
+        setLightboxPhoto(null);
+        return;
+      }
+      if (!previewHoja && !suspended) {
         onClose();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, previewHoja, suspended]);
+  }, [onClose, previewHoja, suspended, lightboxPhoto]);
 
   // Metrics & WA context
   const orderedStats = useMemo(() => {
@@ -462,7 +468,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           : lang === 'en'
           ? `Ordered: ${p.pieza}`
           : `Pedido a ${p.proveedor}: ${p.pieza}`,
-        detail: `${p.referencia ? `Ref. ${p.referencia} · ` : ''}${formatEur(vat)} ${
+        detail: `${p.referencia ? `Ref. ${p.referencia} · ` : ''}${formatEur(vat, lang)} ${
           lang === 'en' ? 'incl. VAT' : 'con IVA'
         }${isLate ? ` · ${days}d` : ''}`,
         badge: isToSend
@@ -583,10 +589,10 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
     vehInspecciones.length + vehPedidos.length + vehHojas.length + vehCitas.length;
 
   const toneBadgeClass = (tone?: TimelineEntry['tone']) => {
-    if (tone === 'late') return 'text-[var(--sig-late)]';
-    if (tone === 'warn') return 'text-[var(--sig-warn)]';
-    if (tone === 'ok') return 'text-[var(--sig-ok)]';
-    return 'text-[var(--sig-act)]';
+    if (tone === 'late') return 'text-[var(--st-late)]';
+    if (tone === 'warn') return 'text-[var(--st-warn)]';
+    if (tone === 'ok') return 'text-[var(--st-ok)]';
+    return 'text-[var(--st-act)]';
   };
 
   const renderTimelineIcon = (kind: TimelineEntry['kind']) => {
@@ -629,14 +635,20 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
   const activeZoneCanonical = canonicalizeZone(ubicacionInput);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/45 no-print">
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
+    <div
+      className={`fixed inset-0 z-50 flex justify-end no-print transition-colors ${
+        suspended ? 'bg-transparent pointer-events-none' : 'bg-black/45'
+      }`}
+    >
+      <div
+        className={`fixed inset-0 ${suspended ? 'pointer-events-none' : ''}`}
+        onClick={suspended ? undefined : onClose}
+        aria-hidden="true"
+      />
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={
-          lang === 'en' ? `Vehicle dossier ${normPlate}` : `Ficha del vehículo ${normPlate}`
-        }
+        aria-labelledby={titleId}
         className="relative z-10 w-full max-w-2xl h-full bg-[var(--surface)] border-l border-[var(--line)] flex flex-col animate-panel-in"
       >
         {/* Header */}
@@ -645,10 +657,15 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             <div className="flex flex-wrap items-center gap-3">
               <Matricula valor={normPlate} tamano="lg" />
               <div className="min-w-0">
-                <h2 className="text-[17px] font-semibold text-[var(--ink)] truncate">
+                <h2 id={titleId} className="text-[17px] font-semibold text-[var(--ink)] truncate">
+                  <span className="sr-only">
+                    {lang === 'en'
+                      ? `Vehicle dossier ${normPlate} — `
+                      : `Ficha del vehículo ${normPlate} — `}
+                  </span>
                   {marca}
                 </h2>
-                <div className="text-[12.5px] text-[var(--muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <div className="text-[12px] text-[var(--muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   {(() => {
                     const cleanClient = formatClientWithoutDuplicateInsurer(
                       cliente,
@@ -701,7 +718,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           {/* Client Contact Quick Editor */}
           <form
             onSubmit={handleLocSubmit}
-            className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-3"
+            className="p-4 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
@@ -725,7 +742,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   value={clienteInput}
                   onChange={(e) => setClienteInput(e.target.value)}
                   placeholder={lang === 'en' ? 'e.g. Alejandro Ruiz' : 'Ej. Alejandro Ruiz'}
-                  className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
+                  className="mt-1 w-full h-8 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] placeholder:text-[var(--faint)]"
                 />
               </label>
 
@@ -736,7 +753,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   value={phoneInput}
                   onChange={(e) => setPhoneInput(e.target.value)}
                   placeholder="+34 600..."
-                  className="mt-1 w-full h-8 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                  className="mt-1 w-full h-8 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
                 />
               </label>
 
@@ -746,7 +763,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   disabled={!isLocDirty}
                   className={`w-full h-8 px-3 rounded-full text-[12px] font-semibold transition-colors ${
                     isLocDirty
-                      ? 'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)] cursor-pointer'
+                      ? 'btn-brand bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-hover)] cursor-pointer'
                       : 'border border-[var(--line)] bg-[var(--surface)] text-[var(--faint)] cursor-default'
                   }`}
                 >
@@ -762,20 +779,24 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
               type="button"
               onClick={() => setWaOpen((v) => !v)}
               aria-expanded={waOpen}
-              className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[12.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[12px] border transition-colors whitespace-nowrap cursor-pointer ${
                 waOpen
-                  ? 'bg-[var(--brand)] text-[var(--on-brand)]'
-                  : 'border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
+                  ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                  : 'border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] font-medium'
               }`}
             >
-              <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
+              <MessageSquare
+                className={`w-3.5 h-3.5 ${
+                  waOpen ? 'text-[var(--on-brand)]' : 'text-[var(--st-ok)]'
+                }`}
+              />
               <span>{lang === 'en' ? 'WhatsApp / SMS' : 'Avisar cliente (WA / SMS)'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportErpCsv}
-              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>
@@ -788,18 +809,18 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             <button
               type="button"
               onClick={handleCopyErpSummary}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12.5px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
             >
-              <Copy className="w-3.5 h-3.5" />
+              <Copy className="w-3.5 h-3.5 text-[var(--accent)]" />
               <span>{lang === 'en' ? 'Copy ERP summary' : 'Copiar resumen ERP'}</span>
             </button>
           </div>
 
           {/* Collapsible Client WhatsApp & SMS Templates Composer */}
           {waOpen && (
-            <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-3 animate-fade-in">
+            <div className="p-4 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-3 animate-fade-in">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[12.5px] font-semibold text-[var(--ink)]">
+                <span className="text-[13px] font-semibold text-[var(--ink)]">
                   {lang === 'en'
                     ? '1-click client notifications (WhatsApp or SMS)'
                     : 'Avisos rápidos al cliente (WhatsApp o SMS)'}
@@ -840,7 +861,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                 rows={3}
                 value={waDraft}
                 onChange={(e) => setWaDraft(e.target.value)}
-                className="w-full p-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] leading-relaxed"
+                className="w-full p-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] leading-relaxed"
               />
 
               <div className="flex flex-wrap items-center justify-end gap-2">
@@ -852,14 +873,14 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                       lang === 'en' ? 'Message copied to clipboard.' : 'Mensaje copiado.'
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Copy text' : 'Copiar mensaje'}</span>
                 </button>
                 <a
                   href={buildSmsUrl(phoneInput, waDraft)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] transition-colors"
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors"
                 >
                   <Smartphone className="w-3.5 h-3.5 text-[var(--accent)]" />
                   <span>{lang === 'en' ? 'Send SMS' : 'Enviar SMS'}</span>
@@ -868,7 +889,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   href={buildWhatsAppUrl(phoneInput, waDraft)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold transition-colors"
+                  className="btn-brand inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Open WhatsApp' : 'Abrir WhatsApp'}</span>
@@ -878,16 +899,16 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           )}
 
           {/* 3-Stat Summary Row */}
-          <div className="grid grid-cols-3 gap-3">
-            <div className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--line)]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)]">
               <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en' ? 'Ordered parts' : 'Total recambios'}
               </div>
               <div className="mt-1 font-data text-[17px] font-semibold text-[var(--ink)] tabular">
-                {formatEur(orderedStats.vat)}
+                {formatEur(orderedStats.vat, lang)}
               </div>
               <div className="text-[12px] font-data text-[var(--muted)] tabular">
-                {formatEur(orderedStats.net)} {lang === 'en' ? 'net' : 'sin IVA'} ·{' '}
+                {formatEur(orderedStats.net, lang)} {lang === 'en' ? 'net' : 'sin IVA'} ·{' '}
                 {vehPedidos.length}{' '}
                 {lang === 'en'
                   ? vehPedidos.length === 1
@@ -899,7 +920,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--line)]">
+            <div className="p-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)]">
               <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en' ? 'Bodywork' : 'Carrocería'}
               </div>
@@ -921,7 +942,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
               </div>
             </div>
 
-            <div className="p-3 rounded-[12px] bg-[var(--surface)] border border-[var(--line)]">
+            <div className="p-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)]">
               <div className="text-[12px] text-[var(--muted)]">
                 {lang === 'en' ? 'Vehicle records' : 'Actividad ficha'}
               </div>
@@ -964,7 +985,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             );
             if (!primaryInsp && allPhotos.length === 0) return null;
             return (
-              <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2.5">
+              <div className="p-4 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
                     <Camera className="w-3.5 h-3.5 text-[var(--accent)]" />
@@ -1023,7 +1044,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                     {allPhotos.map(({ inspId, photoIdx, foto }) => (
                       <div
                         key={`${inspId}_${foto.id || photoIdx}`}
-                        className="relative group aspect-4/3 rounded-[8px] overflow-hidden border border-[var(--line)] bg-[var(--surface)]"
+                        className="relative group aspect-4/3 rounded-[var(--radius-control)] overflow-hidden border border-[var(--line)] bg-[var(--surface)]"
                       >
                         <button
                           type="button"
@@ -1039,6 +1060,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                         {onUpdateInspPhotos && (
                           <button
                             type="button"
+                            data-compact-control=""
                             onClick={(e) => {
                               e.stopPropagation();
                               const target = vehInspecciones.find((i) => i.id === inspId);
@@ -1074,7 +1096,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
             {/* Tab 1: Unified Timeline */}
             {tab === 'historial' && (
-              <div className="rounded-[8px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
+              <div className="rounded-[var(--radius-panel)] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
                 {timeline.length === 0 ? (
                   <div className="px-4 py-8 text-center text-[13px] text-[var(--muted)]">
                     {lang === 'en'
@@ -1134,7 +1156,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             {tab === 'piezas' && (
               <div className="space-y-4">
                 {/* Ordered parts */}
-                <div className="rounded-[8px] border border-[var(--line)] overflow-hidden">
+                <div className="rounded-[var(--radius-panel)] border border-[var(--line)] overflow-hidden">
                   <div className="px-4 py-2.5 bg-[var(--surface-subtle)]/60 border-b border-[var(--line)] flex items-center justify-between gap-2">
                     <span className="text-[12px] font-semibold text-[var(--ink)] flex items-center gap-1.5">
                       <Package className="w-3.5 h-3.5 text-[var(--accent)]" />
@@ -1182,9 +1204,13 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                   </>
                                 )}
                                 <span aria-hidden="true">·</span>
-                                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
+                                <span
+                                  className={`status-led-pill !text-[12px] ${
+                                    isLate ? 'status-led-pill--late' : ''
+                                  }`}
+                                >
                                   <span
-                                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                    className={`status-led-dot ${
                                       p.estado === 'recibido'
                                         ? 'bg-[var(--sig-ok)]'
                                         : p.estado === 'pendiente_enviar'
@@ -1218,10 +1244,10 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
                             <div className="text-right shrink-0">
                               <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
-                                {formatEur(vat)}
+                                {formatEur(vat, lang)}
                               </div>
                               <div className="font-data text-[12px] text-[var(--muted)] tabular">
-                                {formatEur(net)} {lang === 'en' ? 'net' : 'base'}
+                                {formatEur(net, lang)} {lang === 'en' ? 'net' : 'base'}
                               </div>
                             </div>
                           </div>
@@ -1233,7 +1259,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
                 {/* Pending Inspection Parts */}
                 {vehInspecciones.some((i) => i.piezas.some((p) => p.estado !== 'pedido')) && (
-                  <div className="rounded-[8px] border border-[var(--line)] overflow-hidden">
+                  <div className="rounded-[var(--radius-panel)] border border-[var(--line)] overflow-hidden">
                     <div className="px-4 py-2.5 bg-[var(--surface-subtle)]/60 border-b border-[var(--line)] flex items-center justify-between gap-2">
                       <span className="text-[12px] font-semibold text-[var(--ink)] flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-[var(--st-warn)]" />
@@ -1289,8 +1315,8 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                     ) : (
                                       <>
                                         {pz.referencia && <span aria-hidden="true">·</span>}
-                                        <span className="inline-flex items-center gap-1.5 text-[var(--ink)] font-medium">
-                                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--sig-warn)] shrink-0" aria-hidden="true" />
+                                        <span className="status-led-pill !text-[12px]">
+                                          <span className="status-led-dot bg-[var(--sig-warn)]" aria-hidden="true" />
                                           <span>{lang === 'en' ? 'No quote yet' : 'Sin precio'}</span>
                                         </span>
                                       </>
@@ -1301,7 +1327,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                   {best ? (
                                     <>
                                       <div className="font-data text-[13px] font-semibold text-[var(--ink)] tabular">
-                                        {formatEur(bestVat)}
+                                        {formatEur(bestVat, lang)}
                                       </div>
                                       <div className="text-[12px] text-[var(--muted)]">
                                         {lang === 'en' ? 'best quote' : 'mejor precio'}
@@ -1325,7 +1351,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
             {tab === 'carroceria' && (
               <div className="space-y-3">
                 {vehHojas.length === 0 ? (
-                  <div className="rounded-[8px] border border-[var(--line)] px-4 py-8 text-center text-[13px] text-[var(--muted)]">
+                  <div className="rounded-[var(--radius-panel)] border border-[var(--line)] px-4 py-8 text-center text-[13px] text-[var(--muted)]">
                     {lang === 'en'
                       ? 'No bodywork sheets for this vehicle yet.'
                       : 'No hay hojas de carrocería para este vehículo todavía.'}
@@ -1336,7 +1362,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                     return (
                       <div
                         key={h.id}
-                        className="rounded-[8px] border border-[var(--line)] overflow-hidden"
+                        className="rounded-[var(--radius-panel)] border border-[var(--line)] overflow-hidden"
                       >
                         <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line-soft)]">
                           <div>
@@ -1377,7 +1403,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                             <button
                               type="button"
                               onClick={() => setPreviewHoja(mergedHojaForModal(h))}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)]"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors"
                             >
                               <FileText className="w-3.5 h-3.5" />
                               <span>{lang === 'en' ? 'View A4 sheet' : 'Ver hoja A4'}</span>
@@ -1388,7 +1414,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                                 onEditHoja(h);
                                 onClose();
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)]"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                               <span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
@@ -1397,7 +1423,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                         </div>
 
                         <div className="px-4 py-3 space-y-1.5">
-                          <div className="text-[12.5px] text-[var(--ink-secondary)] leading-relaxed">
+                          <div className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">
                             {h.piezas.map((pz, idx) => (
                               <span key={pz.id}>
                                 {idx > 0 && <span className="text-[var(--faint)]"> · </span>}
@@ -1424,7 +1450,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
 
             {/* Tab 4: Appointments */}
             {tab === 'citas' && (
-              <div className="rounded-[8px] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
+              <div className="rounded-[var(--radius-panel)] border border-[var(--line)] divide-y divide-[var(--line-soft)] overflow-hidden">
                 {vehCitas.length === 0 ? (
                   <div className="px-4 py-8 text-center text-[13px] text-[var(--muted)]">
                     {lang === 'en'
@@ -1461,15 +1487,15 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors"
                         >
-                          <MessageSquare className="w-3.5 h-3.5 text-[#15803d]" />
+                          <MessageSquare className="w-3.5 h-3.5 text-[var(--st-ok)]" />
                           <span>WhatsApp</span>
                         </a>
                         <button
                           type="button"
                           onClick={() => onEditCita(c)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>{lang === 'en' ? 'Edit' : 'Editar'}</span>
@@ -1484,7 +1510,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
         </div>
 
         {/* Footer Quick-Create Bar */}
-        <div className="px-6 py-3.5 border-t border-[var(--line)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="px-6 py-4 border-t border-[var(--line)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-2 shrink-0">
           <span className="text-[12px] text-[var(--muted)] hidden sm:inline">
             {lang === 'en' ? 'Quick actions:' : 'Acciones rápidas:'}
           </span>
@@ -1499,7 +1525,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   cliente: cliente !== '—' ? cliente : '',
                 });
               }}
-              className="inline-flex items-center gap-1 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Inspection' : 'Inspección'}</span>
@@ -1515,7 +1541,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   llave: llaveInput.trim() || undefined,
                 });
               }}
-              className="inline-flex items-center gap-1 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] transition-colors whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Work order' : 'Hoja de trabajo'}</span>
@@ -1531,7 +1557,7 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
                   telefono: phoneInput.trim() || undefined,
                 });
               }}
-              className="inline-flex items-center gap-1 h-8 px-3 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold transition-colors whitespace-nowrap"
+              className="btn-brand inline-flex items-center gap-1 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold transition-colors whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Appointment' : 'Cita'}</span>
@@ -1556,7 +1582,13 @@ export const VehiculoSheet: React.FC<VehiculoSheetProps> = ({
           onClick={() => setLightboxPhoto(null)}
         >
           <div
-            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[8px] overflow-hidden shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              lightboxPhoto.nota ||
+              (lang === 'en' ? 'Intake damage photo' : 'Foto de daño en recepción')
+            }
+            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[var(--radius-panel)] overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3 border-b border-[var(--line)] flex items-center justify-between gap-2">

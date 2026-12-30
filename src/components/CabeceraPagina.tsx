@@ -1,5 +1,6 @@
 import React, { createContext, useContext } from 'react';
 import { ChevronLeft, Plus } from 'lucide-react';
+import { Lang } from '../types/bielify';
 
 // ============================================================
 //  Cabecera común de todas las secciones (una sola regla):
@@ -14,6 +15,7 @@ import { ChevronLeft, Plus } from 'lucide-react';
 interface CabeceraBackContextValue {
   onBack?: () => void;
   backLabel?: string;
+  lang?: Lang;
 }
 
 const CabeceraBackContext = createContext<CabeceraBackContextValue>({});
@@ -21,9 +23,10 @@ const CabeceraBackContext = createContext<CabeceraBackContextValue>({});
 export const CabeceraBackProvider: React.FC<{
   onBack?: () => void;
   backLabel?: string;
+  lang?: Lang;
   children: React.ReactNode;
-}> = ({ onBack, backLabel, children }) => (
-  <CabeceraBackContext.Provider value={{ onBack, backLabel }}>
+}> = ({ onBack, backLabel, lang = 'es', children }) => (
+  <CabeceraBackContext.Provider value={{ onBack, backLabel, lang }}>
     {children}
   </CabeceraBackContext.Provider>
 );
@@ -50,7 +53,8 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
   accionesExtra,
   accion,
 }) => {
-  const { onBack, backLabel } = useContext(CabeceraBackContext);
+  const { onBack, backLabel, lang = 'es' } = useContext(CabeceraBackContext);
+  const resolvedBackLabel = backLabel || (lang === 'en' ? 'Back' : 'Atrás');
 
   const boton = accion && (
     <button
@@ -74,8 +78,8 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
               <button
                 type="button"
                 onClick={onBack}
-                aria-label={backLabel || 'Atrás'}
-                title={backLabel || 'Atrás'}
+                aria-label={resolvedBackLabel}
+                title={resolvedBackLabel}
                 className="no-print -ml-3 md:-ml-2 inline-flex items-center justify-center w-8 h-8 rounded-full text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors shrink-0 cursor-pointer"
               >
                 <ChevronLeft className="w-[22px] h-[22px]" strokeWidth={2.25} />
@@ -109,4 +113,4 @@ export const CabeceraPagina: React.FC<CabeceraPaginaProps> = ({
 
 // Botón secundario de la fila de herramientas (CSV, importar PDF…): mismo aspecto en todas las secciones
 export const claseBotonSecundario =
-  'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap shrink-0';
+  'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors whitespace-nowrap shrink-0 cursor-pointer';

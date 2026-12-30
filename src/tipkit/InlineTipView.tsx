@@ -104,7 +104,7 @@ export const InlineTipView: React.FC<InlineTipViewProps> = ({
         <aside
           role="note"
           aria-label={title}
-          className="relative rounded-[8px] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--sombra-tarjeta)] px-4 py-3.5 sm:px-5 sm:py-4"
+          className="relative rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] border border-[var(--line)] px-4 py-3 sm:px-5 sm:py-3.5"
         >
           <div className="flex items-start gap-3">
             {/* Bare feature icon */}
@@ -115,17 +115,18 @@ export const InlineTipView: React.FC<InlineTipViewProps> = ({
             {/* Content */}
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex items-start justify-between gap-3">
-                <h3 className="text-[14px] font-semibold text-[var(--ink)] leading-snug tracking-[-0.01em]">
+                <h3 className="text-[13px] font-semibold text-[var(--ink)] leading-snug tracking-[-0.01em]">
                   {title}
                 </h3>
                 <button
                   type="button"
+                  data-compact-control=""
                   onClick={() => tipkit.invalidateTip(tipId, 'tipClosed')}
-                  className="-mr-1 -mt-1 p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors shrink-0 cursor-pointer"
+                  className="-mr-1 -mt-1 p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--ink)] hover:bg-[var(--surface)] transition-colors shrink-0 cursor-pointer"
                   aria-label={isEn ? 'Dismiss tip' : 'Descartar consejo'}
                   title={isEn ? 'Dismiss tip' : 'No volver a mostrar'}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
 
@@ -141,10 +142,10 @@ export const InlineTipView: React.FC<InlineTipViewProps> = ({
                       tipkit.invalidateTip(tipId, 'actionPerformed');
                       onAction();
                     }}
-                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--brand)] text-[var(--ink)] hover:text-[var(--on-brand)] hover:border-transparent text-[12.5px] font-semibold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--surface)] border border-[var(--field-border)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[13px] font-medium transition-colors cursor-pointer"
                   >
                     <span>{actionLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
               )}

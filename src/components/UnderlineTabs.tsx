@@ -63,6 +63,7 @@ export function UnderlineTabs<T extends string = string>({
             type="button"
             role="tab"
             aria-selected={active}
+            data-compact-control={isSmall ? '' : undefined}
             onClick={() => onChange(item.id)}
             className={`relative ${
               isSmall ? 'pb-1.5 pt-1 text-[13px] gap-1.5' : 'pb-2.5 pt-1 text-[14px] gap-1.5'
@@ -83,7 +84,7 @@ export function UnderlineTabs<T extends string = string>({
             <span>{item.label}</span>
             {typeof item.count === 'number' && (
               <span
-                className={`inline-flex items-center justify-center min-w-[20px] h-[20px] px-1.5 rounded-[6px] font-data text-[12px] leading-none tabular ${countToneClass}`}
+                className={`inline-flex items-center justify-center min-w-[20px] h-[20px] px-1.5 rounded-full font-data text-[12px] leading-none tabular ${countToneClass}`}
               >
                 {item.count}
               </span>

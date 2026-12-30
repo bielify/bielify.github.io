@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  CheckCircle2,
+  ArrowUpRight,
   ChevronDown,
   Clock,
   Copy,
@@ -19,6 +19,7 @@ import { getPlanLabel } from '../data/plans';
 import { COPY } from '../data/seedData';
 import { Lang, PlanId } from '../types/bielify';
 import { CabeceraPagina } from './CabeceraPagina';
+import { Checkbox } from './Checkbox';
 import { UnderlineTabs } from './UnderlineTabs';
 
 interface SoporteViewProps {
@@ -414,9 +415,11 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                         <div className="text-[14px] font-semibold text-[var(--ink)] leading-snug">
                           {question}
                         </div>
-                        <div className="mt-1 text-[12px] font-medium text-[var(--muted)]">
-                          {catLabel}
-                        </div>
+                        {category === 'todas' && (
+                          <div className="mt-1 text-[12px] font-medium text-[var(--muted)]">
+                            {catLabel}
+                          </div>
+                        )}
                       </div>
                       <ChevronDown
                         className={`w-4 h-4 text-[var(--muted)] shrink-0 transition-transform duration-150 ${
@@ -452,7 +455,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
             </div>
 
             <form noValidate onSubmit={handleSubmit} className="p-5 space-y-3.5">
-              <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
+              <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Topic' : 'Tema'}
                 <select
                   value={topic}
@@ -467,7 +470,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                 </select>
               </label>
 
-              <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
+              <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'Subject' : 'Asunto'} *
                 <input
                   ref={subjectInputRef}
@@ -499,7 +502,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                 )}
               </label>
 
-              <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
+              <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
                 {lang === 'en' ? 'How can we help?' : '¿En qué podemos ayudarte?'} *
                 <textarea
                   ref={messageInputRef}
@@ -531,19 +534,16 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                 )}
               </label>
 
-              <label className="flex items-start gap-2.5 text-[12px] text-[var(--muted)] cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={includeContext}
-                  onChange={(e) => setIncludeContext(e.target.checked)}
-                  className="mt-0.5 accent-[var(--accent)]"
-                />
-                <span>
-                  {lang === 'en'
+              <Checkbox
+                checked={includeContext}
+                onChange={setIncludeContext}
+                className="text-[12px] text-[var(--muted)]"
+                label={
+                  lang === 'en'
                     ? 'Attach workshop details (active plan, operator, and sync mode)'
-                    : 'Adjuntar contexto del taller (plan, operario y modo de sincronización)'}
-                </span>
-              </label>
+                    : 'Adjuntar contexto del taller (plan, operario y modo de sincronización)'
+                }
+              />
 
               <div className="pt-1 flex flex-wrap items-center gap-2">
                 <button
@@ -555,7 +555,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                 </button>
                 <a
                   href={buildMailtoHref(subject, message, topic)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink-secondary)] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink-secondary)] transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Open in email' : 'Abrir en correo'}</span>
@@ -586,8 +586,8 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                           {getTopicLabel(tk.topic)} · {formatTicketTime(tk.createdAt)}
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] text-[12px] font-medium whitespace-nowrap shrink-0">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sig-ok)]" />
+                      <span className="status-led-pill shrink-0">
+                        <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
                         <span>{lang === 'en' ? 'Logged' : 'Recibida'}</span>
                       </span>
                     </div>
@@ -708,9 +708,7 @@ export const SoporteView: React.FC<SoporteViewProps> = ({
                         {lang === 'en' ? item.titleEn : item.titleEs}
                       </span>
                     </span>
-                    <span className="font-data text-[12px] text-[var(--muted)] shrink-0">
-                      /{slug}
-                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-[var(--muted)] shrink-0" aria-hidden="true" />
                   </a>
                 );
               })}

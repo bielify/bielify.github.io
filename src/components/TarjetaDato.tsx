@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Info } from 'lucide-react';
 import { formatEur } from '../utils/format';
 import { Lang } from '../types/bielify';
@@ -16,6 +17,83 @@ const COLOR_CIFRA: Record<TonoDato, string> = {
   normal: 'text-[var(--ink)]',
   retraso: 'text-[var(--st-late)]',
   ok: 'text-[var(--st-ok)]',
+};
+
+interface PistaPos {
+  top?: number;
+  bottom?: number;
+  left: number;
+  width: number;
+}
+
+function useFloatingPista(enabled: boolean) {
+  const anchorRef = useRef<HTMLElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<PistaPos | null>(null);
+
+  const computePos = useCallback(() => {
+    const el = anchorRef.current;
+    if (!el || typeof window === 'undefined') return;
+    const rect = el.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 12;
+    const width = Math.min(Math.max(rect.width - 16, 220), Math.min(320, vw - margin * 2));
+    const left = Math.max(margin, Math.min(rect.left + (rect.width - width) / 2, vw - width - margin));
+    const spaceBelow = vh - rect.bottom - margin;
+    const estimatedH = 88;
+    if (spaceBelow < estimatedH && rect.top - margin > spaceBelow) {
+      setPos({ bottom: vh - rect.top + 8, left, width });
+    } else {
+      setPos({ top: rect.bottom + 8, left, width });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open || !enabled) return;
+    computePos();
+    window.addEventListener('scroll', computePos, true);
+    window.addEventListener('resize', computePos);
+    return () => {
+      window.removeEventListener('scroll', computePos, true);
+      window.removeEventListener('resize', computePos);
+    };
+  }, [open, enabled, computePos]);
+
+  const show = () => {
+    if (!enabled) return;
+    computePos();
+    setOpen(true);
+  };
+
+  const hide = () => setOpen(false);
+
+  return { anchorRef, open: open && enabled && pos !== null, pos, show, hide };
+}
+
+const PistaPortal: React.FC<{ visible: boolean; pos: PistaPos | null; texto?: string }> = ({
+  visible,
+  pos,
+  texto,
+}) => {
+  if (!visible || !pos || !texto || typeof document === 'undefined') return null;
+  return createPortal(
+    <span
+      role="note"
+      style={{
+        position: 'fixed',
+        top: pos.top,
+        bottom: pos.bottom,
+        left: pos.left,
+        width: pos.width,
+      }}
+      className="no-print pointer-events-none z-40 rounded-[var(--radius-panel)] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--shadow-popover)] px-3 py-2.5 flex items-start gap-2 text-[12px] leading-snug text-[var(--ink-secondary)] whitespace-normal animate-fade-in"
+    >
+      <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" aria-hidden="true" />
+      <span>{texto}</span>
+    </span>,
+    document.body
+  );
 };
 
 interface TarjetaDatoProps {
@@ -53,6 +131,7 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
   const visiblePista = !tipkit || tipkit.enabled ? pista : undefined;
   const isHorizontal = disposicion === 'horizontal';
   const isCurrency = importe !== undefined;
+  const floating = useFloatingPista(Boolean(visiblePista));
 
   const contenido = (
     <>
@@ -99,7 +178,7 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
             )}
           </div>
           <div
-            className={`mt-2 font-data text-[22px] sm:text-[26px] font-semibold leading-none tabular whitespace-nowrap ${COLOR_CIFRA[tono]}`}
+            className={`mt-2 font-data text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] leading-none tabular whitespace-nowrap ${COLOR_CIFRA[tono]}`}
           >
             {isCurrency ? formatEur(importe, lang) : valor}
             {unidad && (
@@ -110,15 +189,7 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
         </div>
       )}
 
-      {visiblePista && (
-        <span
-          role="note"
-          className="no-print pointer-events-none absolute left-2 right-2 top-full mt-2 z-30 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_12px_28px_rgba(13,15,18,0.14)] px-3 py-2.5 flex items-start gap-2 text-[12px] leading-snug text-[var(--ink-secondary)] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150 whitespace-normal"
-        >
-          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" aria-hidden="true" />
-          <span>{visiblePista}</span>
-        </span>
-      )}
+      <PistaPortal visible={floating.open} pos={floating.pos} texto={visiblePista} />
     </>
   );
 
@@ -127,14 +198,30 @@ export const TarjetaDato: React.FC<TarjetaDatoProps> = ({
 
   return onClick ? (
     <button
+      ref={(node) => {
+        floating.anchorRef.current = node;
+      }}
       type="button"
       onClick={onClick}
+      onMouseEnter={floating.show}
+      onMouseLeave={floating.hide}
+      onFocus={floating.show}
+      onBlur={floating.hide}
       className={`${clase} tarjeta-pulsable cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ink)]`}
     >
       {contenido}
     </button>
   ) : (
-    <div className={clase}>{contenido}</div>
+    <div
+      ref={(node) => {
+        floating.anchorRef.current = node;
+      }}
+      onMouseEnter={floating.show}
+      onMouseLeave={floating.hide}
+      className={clase}
+    >
+      {contenido}
+    </div>
   );
 };
 
@@ -178,6 +265,7 @@ export const BloqueDatoUnificado: React.FC<BloqueDatoUnificadoProps> = ({
   const tipkit = useOptionalTipKit();
   const visiblePista = !tipkit || tipkit.enabled ? pista : undefined;
   const isCurrency = importe !== undefined;
+  const floating = useFloatingPista(Boolean(visiblePista));
 
   // Dividers stay cleanly inset inside the parent .tarjeta p-4 sm:p-6 padding,
   // matching SupplierSavingsCard (seamless 2x2 cross on <lg, 4 columns with vertical lines on lg+).
@@ -193,34 +281,34 @@ export const BloqueDatoUnificado: React.FC<BloqueDatoUnificadoProps> = ({
 
   const contenido = (
     <>
-      <div className="space-y-2.5 w-full">
-        <div className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)] group-hover:text-[var(--ink)] transition-colors leading-snug">
-          {etiqueta}
+      <div className="space-y-2 w-full">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="text-[13px] font-medium text-[var(--muted)] group-hover:text-[var(--ink)] transition-colors leading-snug truncate">
+            {etiqueta}
+          </div>
+          {visiblePista && (
+            <Info
+              className="w-3.5 h-3.5 text-[var(--accent)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150 shrink-0"
+              aria-hidden="true"
+            />
+          )}
         </div>
 
         <div
-          className={`font-data text-[24px] sm:text-[26px] font-bold tracking-tight leading-none tabular whitespace-nowrap ${COLOR_CIFRA[tono]}`}
+          className={`font-data text-[22px] sm:text-[26px] font-semibold tracking-[-0.02em] leading-none tabular whitespace-nowrap ${COLOR_CIFRA[tono]}`}
         >
           {isCurrency ? formatEur(importe, lang) : valor}
           {unidad && (
-            <span className="ml-1.5 text-[13px] font-normal text-[var(--muted)]">{unidad}</span>
+            <span className="ml-1.5 text-[14px] font-normal text-[var(--muted)]">{unidad}</span>
           )}
         </div>
 
         {nota && (
-          <p className="text-[12.5px] sm:text-[13px] text-[var(--muted)] leading-snug">{nota}</p>
+          <p className="text-[12px] text-[var(--faint)] leading-snug">{nota}</p>
         )}
       </div>
 
-      {visiblePista && (
-        <span
-          role="note"
-          className="no-print pointer-events-none absolute left-0 right-0 top-full mt-3 z-30 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_12px_28px_rgba(13,15,18,0.14)] px-3 py-2.5 flex items-start gap-2 text-[12px] leading-snug text-[var(--ink-secondary)] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150 whitespace-normal"
-        >
-          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[var(--accent)]" aria-hidden="true" />
-          <span>{visiblePista}</span>
-        </span>
-      )}
+      <PistaPortal visible={floating.open} pos={floating.pos} texto={visiblePista} />
     </>
   );
 
@@ -228,14 +316,30 @@ export const BloqueDatoUnificado: React.FC<BloqueDatoUnificadoProps> = ({
 
   return onClick ? (
     <button
+      ref={(node) => {
+        floating.anchorRef.current = node;
+      }}
       type="button"
       onClick={onClick}
+      onMouseEnter={floating.show}
+      onMouseLeave={floating.hide}
+      onFocus={floating.show}
+      onBlur={floating.hide}
       className={`${clase} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]`}
     >
       {contenido}
     </button>
   ) : (
-    <div className={clase}>{contenido}</div>
+    <div
+      ref={(node) => {
+        floating.anchorRef.current = node;
+      }}
+      onMouseEnter={floating.show}
+      onMouseLeave={floating.hide}
+      className={clase}
+    >
+      {contenido}
+    </div>
   );
 };
 

@@ -19,18 +19,18 @@ interface CarDiagramProps {
   sinBorde?: boolean;
 }
 
-// Estilos del dibujo en papel (colores fijos en claro), metidos dentro del propio SVG
+// Estilos del dibujo en papel (colores invariantes de .hoja-a4), metidos dentro del propio SVG
 const ESTILO_PAPEL = `
 .car-papel path, .car-papel circle { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.car-papel .z-fill { fill: #ffffff; stroke: #141512; stroke-width: 1.2px; }
-.car-papel .z-deco { fill: none; stroke: #5c5e57; stroke-width: 0.8px; }
-.car-papel .zsel .z-fill { fill: #141512; stroke: #ffffff; }
-.car-papel .zsel .z-deco { stroke: rgba(255, 255, 255, 0.5); }
-.car-papel .d-linea { fill: none; stroke: #141512; stroke-width: 1.1px; }
-.car-papel .d-suave { fill: none; stroke: #8f9188; stroke-width: 0.8px; }
-.car-papel .d-rueda { fill: #ffffff; stroke: #141512; stroke-width: 1.1px; }
+.car-papel .z-fill { fill: #ffffff; stroke: #16181d; stroke-width: 1.2px; }
+.car-papel .z-deco { fill: none; stroke: #595959; stroke-width: 0.8px; }
+.car-papel .zsel .z-fill { fill: #16181d; stroke: #ffffff; }
+.car-papel .zsel .z-deco { stroke: rgba(255, 255, 255, 0.55); }
+.car-papel .d-linea { fill: none; stroke: #16181d; stroke-width: 1.1px; }
+.car-papel .d-suave { fill: none; stroke: #666666; stroke-width: 0.8px; }
+.car-papel .d-rueda { fill: #ffffff; stroke: #16181d; stroke-width: 1.1px; }
 .car-papel .d-rotulo { fill: #666666; font-weight: 600; letter-spacing: 0.08em; }
-.car-papel .d-num { fill: #0d0f12; stroke: #ffffff; stroke-width: 1.5px; }
+.car-papel .d-num { fill: #16181d; stroke: #ffffff; stroke-width: 1.5px; }
 .car-papel .d-num-t { fill: #ffffff; font-weight: 700; text-anchor: middle; }
 `;
 
@@ -77,16 +77,41 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
   };
 
   const underbodySelected = selectedIds.includes('bajos');
+  const diagramSelectedIds = selectedIds.filter((id) => Boolean(DIB.zonas[id]));
   const fs = vertical ? 18 : 15;
   const R = vertical ? 18 : 15;
 
   return (
     <div className="space-y-3">
+      {/* Fuera del dibujo: ayuda rápida y bajos, visibles sin bajar todo el esquema */}
+      {!readOnly && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+          <span className="text-[var(--muted)]">
+            {lang === 'en'
+              ? 'Click the body panels on the drawing to mark them.'
+              : 'Pulsa las piezas del dibujo para marcarlas.'}
+          </span>
+          <button
+            type="button"
+            onClick={() => onToggle?.('bajos')}
+            aria-pressed={underbodySelected}
+            className={`px-3 py-1 rounded-full border text-[12px] font-semibold transition-colors whitespace-nowrap ${
+              underbodySelected
+                ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                : 'border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)]'
+            }`}
+          >
+            {underbodySelected ? '✓ ' : '+ '}
+            {lang === 'en' ? 'Underbody' : 'Bajos'}
+          </button>
+        </div>
+      )}
+
       <div
         className={
           sinBorde
             ? 'w-full'
-            : 'w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] p-3'
+            : 'w-full rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface)] p-3'
         }
       >
         <svg
@@ -153,9 +178,8 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
                 </text>
               );
             })}
-            {selectedIds.map((id, i) => {
+            {diagramSelectedIds.map((id, i) => {
               const z = DIB.zonas[id];
-              if (!z) return null;
               const c = T(z.num);
               return (
                 <g key={id}>
@@ -174,30 +198,6 @@ export const CarDiagram: React.FC<CarDiagramProps> = ({
           </g>
         </svg>
       </div>
-
-      {/* Fuera del dibujo: bajos */}
-      {!readOnly && (
-        <div className="flex items-center justify-between gap-2 text-[12px]">
-          <span className="text-[var(--muted)]">
-            {lang === 'en'
-              ? 'Click the body panels on the drawing to mark them.'
-              : 'Pulsa las piezas del dibujo para marcarlas.'}
-          </span>
-          <button
-            type="button"
-            onClick={() => onToggle?.('bajos')}
-            aria-pressed={underbodySelected}
-            className={`px-3 py-1 rounded-full border text-[12px] font-semibold transition-colors ${
-              underbodySelected
-                ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)]'
-                : 'border-[var(--field-border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-            }`}
-          >
-            {underbodySelected ? '✓ ' : '+ '}
-            {lang === 'en' ? 'Underbody' : 'Bajos'}
-          </button>
-        </div>
-      )}
     </div>
   );
 };

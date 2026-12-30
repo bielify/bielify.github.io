@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, Loader2, Printer, X } from 'lucide-react';
 import { Inspeccion, Lang } from '../types/bielify';
@@ -91,7 +91,7 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
         {/* Document Header */}
         <div className="flex items-start justify-between gap-4 pb-5">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#595959]">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#595959]">
               {isInternal
                 ? lang === 'en'
                   ? 'Internal cost breakdown'
@@ -105,11 +105,17 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
             </h1>
           </div>
           <div className="text-right shrink-0">
-            <div className="text-[17px] font-bold tracking-[0.06em] uppercase text-[#111111]">
+            <div
+              className={
+                showPoweredBy
+                  ? 'text-[17px] font-bold tracking-[0.04em] uppercase text-[#111111]'
+                  : 'font-logo text-[20px] font-extrabold uppercase text-[#111111]'
+              }
+            >
               {brandTitle}
             </div>
             {showPoweredBy && (
-              <div className="text-[11px] font-medium tracking-[0.08em] uppercase text-[#595959] mt-0.5">
+              <div className="font-logo text-[12px] text-[#595959] mt-0.5">
                 BIELIFY
               </div>
             )}
@@ -120,7 +126,7 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
         </div>
 
         {/* Vehicle & Client Summary Box */}
-        <dl className="hoja-ficha grid grid-cols-3 rounded-[14px] border border-[#ced1db] overflow-hidden mb-5">
+        <dl className="hoja-ficha grid grid-cols-3 rounded-[12px] border border-[#ced1db] overflow-hidden mb-5">
           <div>
             <dt>{lang === 'en' ? 'License plate' : 'Matrícula'}</dt>
             <dd className="font-data tracking-[0.04em]">{plateText || '—'}</dd>
@@ -159,10 +165,10 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
         </dl>
 
         {/* Itemized Parts Table */}
-        <div className="rounded-[14px] border border-[#ced1db] overflow-hidden mb-5">
+        <div className="rounded-[12px] border border-[#ced1db] overflow-hidden mb-5">
           <table className="hoja-tabla w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#f4f4f6] border-b border-[#ced1db] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#595959]">
+              <tr className="bg-[#f4f4f6] border-b border-[#ced1db] text-[12px] font-semibold uppercase tracking-[0.05em] text-[#595959]">
                 <th className="py-2.5 pl-4 pr-2 w-8">#</th>
                 <th className="py-2.5 px-2">
                   {lang === 'en' ? 'Part & Reference' : 'Pieza y referencia'}
@@ -196,23 +202,23 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
                   <td className="px-2 align-top">
                     <div className="font-semibold text-[#111111]">{line.nombre}</div>
                     {line.referencia && (
-                      <div className="text-[11.5px] font-data text-[#595959] mt-0.5">
+                      <div className="text-[12px] font-data text-[#595959] mt-0.5">
                         Ref. {line.referencia}
                       </div>
                     )}
                     {line.nota && (
-                      <div className="text-[11.5px] text-[#595959] mt-0.5">{line.nota}</div>
+                      <div className="text-[12px] text-[#595959] mt-0.5">{line.nota}</div>
                     )}
                   </td>
                   {isInternal && (
                     <>
-                      <td className="px-2 text-[12.5px] text-[#3e424c] align-top">
+                      <td className="px-2 text-[13px] text-[#3e424c] align-top">
                         {line.chosenQuote?.proveedor || '—'}
                       </td>
-                      <td className="px-2 text-right font-data tabular text-[12.5px] text-[#595959] align-top whitespace-nowrap">
+                      <td className="px-2 text-right font-data tabular text-[13px] text-[#595959] align-top whitespace-nowrap">
                         {formatEur(line.pvp, lang)}
                       </td>
-                      <td className="px-2 text-right font-data tabular text-[12.5px] text-[#595959] align-top whitespace-nowrap">
+                      <td className="px-2 text-right font-data tabular text-[13px] text-[#595959] align-top whitespace-nowrap">
                         {line.descuento > 0
                           ? `-${formatPct(line.descuento, lang, { maximumFractionDigits: 1 })}`
                           : '—'}
@@ -240,7 +246,7 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
                   <td className="px-2 align-top">
                     <div className="font-medium text-[#3e424c]">{line.nombre}</div>
                     {line.referencia && (
-                      <div className="text-[11.5px] font-data text-[#595959] mt-0.5">
+                      <div className="text-[12px] font-data text-[#595959] mt-0.5">
                         Ref. {line.referencia}
                       </div>
                     )}
@@ -274,10 +280,10 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
             )}
           </div>
 
-          <div className="w-[310px] shrink-0 rounded-[14px] border border-[#ced1db] overflow-hidden">
+          <div className="w-[310px] shrink-0 rounded-[12px] border border-[#ced1db] overflow-hidden">
             <div className="px-4 py-3 space-y-2 text-[13px] bg-white">
               {isInternal && budget.discountTotal > 0 && (
-                <>
+                <div className="space-y-2 pb-2 border-b border-[#e2e4ea]">
                   <div className="flex items-center justify-between text-[#595959]">
                     <span>{lang === 'en' ? 'List subtotal (excl. VAT)' : 'Subtotal PVP (sin IVA)'}</span>
                     <span className="font-data tabular">{formatEur(budget.grossSubtotal, lang)}</span>
@@ -286,8 +292,7 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
                     <span>{lang === 'en' ? 'Supplier discounts' : 'Descuento proveedores'}</span>
                     <span className="font-data tabular">-{formatEur(budget.discountTotal, lang)}</span>
                   </div>
-                  <div className="border-t border-[#e2e4ea] pt-2" />
-                </>
+                </div>
               )}
               <div className="flex items-center justify-between text-[#3e424c]">
                 <span>{lang === 'en' ? 'Subtotal (excl. VAT)' : 'Base imponible (sin IVA)'}</span>
@@ -312,7 +317,7 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
         {/* Notes & Validity */}
         {notes.trim() && (
           <div className="rounded-[12px] border border-[#e2e4ea] bg-[#fafafa] px-4 py-3 text-[12px] text-[#3e424c] leading-relaxed whitespace-pre-line">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#595959] mb-1">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#595959] mb-1">
               {lang === 'en' ? 'Notes & conditions' : 'Observaciones y condiciones'}
             </div>
             {notes.trim()}
@@ -320,7 +325,7 @@ const PaginaPresupuestoA4 = forwardRef<HTMLDivElement, PaginaPresupuestoProps>(
         )}
 
         {/* Footer */}
-        <div className="mt-auto pt-6 text-[11px] text-[#666666] flex items-center justify-between border-t border-[#e2e4ea]">
+        <div className="mt-auto pt-6 text-[12px] text-[#666666] flex items-center justify-between border-t border-[#e2e4ea]">
           <span>
             {brandTitle} · {plateText}
           </span>
@@ -354,6 +359,7 @@ export const PresupuestoModal: React.FC<PresupuestoModalProps> = ({
   lang,
   onClose,
 }) => {
+  const titleId = useId();
   const [mode, setMode] = useState<BudgetMode>('cliente');
   const [notes, setNotes] = useState<string>(() =>
     lang === 'en'
@@ -446,10 +452,10 @@ export const PresupuestoModal: React.FC<PresupuestoModalProps> = ({
   };
 
   const pillBtn = (active: boolean) =>
-    `px-3 py-1 rounded-full text-[12px] transition-colors whitespace-nowrap cursor-pointer ${
+    `px-3 py-1 rounded-full text-[12px] border transition-colors whitespace-nowrap cursor-pointer ${
       active
-        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+        ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold'
+        : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
     }`;
 
   return createPortal(
@@ -462,77 +468,79 @@ export const PresupuestoModal: React.FC<PresupuestoModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={lang === 'en' ? 'Parts budget' : 'Presupuesto de piezas'}
+        aria-labelledby={titleId}
         className="hoja-papel w-full max-w-[880px] tarjeta overflow-hidden my-auto animate-fade-in"
       >
         {/* Top bar */}
-        <div className="px-4 sm:px-6 py-3 border-b border-[var(--line)] flex flex-wrap items-center gap-2">
-          <div className="mr-auto min-w-0">
-            <h3 className="text-[15px] font-semibold text-[var(--ink)] truncate">
-              {lang === 'en' ? 'Parts budget' : 'Presupuesto de piezas'} · {normalizePlate(insp.matricula)}
-            </h3>
-          </div>
+        <div className="px-4 sm:px-6 py-3 border-b border-[var(--line)] flex items-start sm:items-center justify-between gap-2">
+          <div className="flex-1 min-w-0 flex flex-wrap items-center gap-2">
+            <div className="mr-auto min-w-0">
+              <h3 id={titleId} className="text-[15px] font-semibold text-[var(--ink)] truncate">
+                {lang === 'en' ? 'Parts budget' : 'Presupuesto de piezas'} · {normalizePlate(insp.matricula)}
+              </h3>
+            </div>
 
-          <div
-            className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
-            role="tablist"
-            aria-label={lang === 'en' ? 'Budget version' : 'Versión del presupuesto'}
-          >
+            <div
+              className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+              role="tablist"
+              aria-label={lang === 'en' ? 'Budget version' : 'Versión del presupuesto'}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'cliente'}
+                onClick={() => setMode('cliente')}
+                className={pillBtn(mode === 'cliente')}
+              >
+                {lang === 'en' ? 'Customer' : 'Cliente'}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === 'interno'}
+                onClick={() => setMode('interno')}
+                className={pillBtn(mode === 'interno')}
+              >
+                {lang === 'en' ? 'Internal' : 'Interno'}
+              </button>
+            </div>
+
             <button
               type="button"
-              role="tab"
-              aria-selected={mode === 'cliente'}
-              onClick={() => setMode('cliente')}
-              className={pillBtn(mode === 'cliente')}
+              onClick={descargarPdf}
+              disabled={generando}
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink)] disabled:opacity-60 transition-colors cursor-pointer"
             >
-              {lang === 'en' ? 'Customer' : 'Cliente'}
+              {generando ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {generando
+                  ? lang === 'en'
+                    ? 'Creating…'
+                    : 'Creando…'
+                  : lang === 'en'
+                  ? 'Download PDF'
+                  : 'Descargar PDF'}
+              </span>
             </button>
+
             <button
               type="button"
-              role="tab"
-              aria-selected={mode === 'interno'}
-              onClick={() => setMode('interno')}
-              className={pillBtn(mode === 'interno')}
+              onClick={() => window.print()}
+              className="btn-brand inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer"
             >
-              {lang === 'en' ? 'Internal' : 'Interno'}
+              <Printer className="w-3.5 h-3.5" />
+              <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={descargarPdf}
-            disabled={generando}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand-bg,var(--brand))] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold disabled:opacity-60 transition-colors cursor-pointer"
-          >
-            {generando ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Download className="w-3.5 h-3.5" />
-            )}
-            <span>
-              {generando
-                ? lang === 'en'
-                  ? 'Creating…'
-                  : 'Creando…'
-                : lang === 'en'
-                ? 'Download PDF'
-                : 'Descargar PDF'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>
-          </button>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+            className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer shrink-0"
             aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
           >
             <X className="w-4 h-4" />
@@ -549,7 +557,7 @@ export const PresupuestoModal: React.FC<PresupuestoModalProps> = ({
         )}
 
         {/* Quick editable notes strip */}
-        <div className="px-4 sm:px-6 py-2.5 bg-[var(--surface)] border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center gap-2">
+        <div className="px-4 sm:px-6 py-2.5 bg-[var(--surface-subtle)] border-b border-[var(--line)] flex flex-col sm:flex-row sm:items-center gap-2">
           <label
             htmlFor="presupuesto-notes-input"
             className="text-[12px] font-medium text-[var(--muted)] shrink-0"

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -56,6 +56,7 @@ const TOUR_STEPS: TourStep[] = [
   {
     id: 'inspecciones',
     targetSelector: '[data-tour="nav-inspecciones"]',
+    section: 'inspecciones',
     badgeEs: 'Paso 2 de 5 · Entrada del coche',
     badgeEn: 'Step 2 of 5 · Vehicle intake',
     titleEs: 'Inspecciones: anota piezas y compara precios',
@@ -71,6 +72,7 @@ const TOUR_STEPS: TourStep[] = [
   {
     id: 'pedidos',
     targetSelector: '[data-tour="nav-pedidos"]',
+    section: 'pedidos',
     badgeEs: 'Paso 3 de 5 · Compras',
     badgeEn: 'Step 3 of 5 · Purchasing',
     titleEs: 'Pedidos: controla qué falta por llegar',
@@ -86,6 +88,7 @@ const TOUR_STEPS: TourStep[] = [
   {
     id: 'trabajos',
     targetSelector: '[data-tour="nav-trabajos"]',
+    section: 'trabajos',
     badgeEs: 'Paso 4 de 5 · Nave y cabina',
     badgeEn: 'Step 4 of 5 · Shop floor',
     titleEs: 'Área de trabajo: hojas A4 de chapa y pintura',
@@ -101,6 +104,7 @@ const TOUR_STEPS: TourStep[] = [
   {
     id: 'start',
     targetSelector: '[data-tour="cta-new-inspection"]',
+    section: 'inicio',
     badgeEs: 'Paso 5 de 5 · ¡Listo para empezar!',
     badgeEn: 'Step 5 of 5 · Ready to start!',
     titleEs: 'Empieza con un coche real o prueba con 1 ejemplo',
@@ -126,11 +130,16 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
   open,
   lang,
   onClose,
+  onNavigate,
   onNewInspection,
   onLoadExampleCar,
 }) => {
   const [stepIdx, setStepIdx] = useState(0);
   const [rect, setRect] = useState<TargetRect | null>(null);
+  const [cardHeight, setCardHeight] = useState<number>(340);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const onNavigateRef = useRef(onNavigate);
+  onNavigateRef.current = onNavigate;
 
   const step = TOUR_STEPS[stepIdx];
 
@@ -155,9 +164,37 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
   }, [open, step.targetSelector]);
 
   useEffect(() => {
-    if (!open) return;
-    setStepIdx(0);
+    if (!open) {
+      setStepIdx(0);
+      setRect(null);
+    }
   }, [open]);
+
+  // Navigate to the step's target section before measuring the spotlight target
+  useEffect(() => {
+    if (!open) return;
+    if (step.section) {
+      onNavigateRef.current?.(step.section);
+    }
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        measure();
+      });
+    });
+    const timer = window.setTimeout(measure, 120);
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      window.clearTimeout(timer);
+    };
+  }, [open, stepIdx, step.section, measure]);
+
+  useLayoutEffect(() => {
+    if (!open || !cardRef.current) return;
+    const h = cardRef.current.getBoundingClientRect().height;
+    if (h > 0) setCardHeight(h);
+  }, [open, stepIdx, lang, rect]);
 
   useEffect(() => {
     if (!open) return;
@@ -187,19 +224,29 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
 
-  // Compute popover position near spotlight, or centered when no visible target
-  const cardWidth = Math.min(390, vw - 32);
+  // Compute popover position near spotlight, clamped dynamically to viewport bounds
+  const margin = 16;
+  const cardWidth = Math.min(390, vw - margin * 2);
+  const clampedCardHeight = Math.min(cardHeight, vh - margin * 2);
+  const maxTop = Math.max(margin, vh - clampedCardHeight - margin);
   let cardStyle: React.CSSProperties;
 
   if (rect && vw >= 768) {
     const isSidebarTarget = rect.left < 280;
     if (isSidebarTarget) {
-      const left = Math.min(rect.left + rect.width + 20, vw - cardWidth - 16);
-      const top = Math.max(20, Math.min(rect.top - 12, vh - 320));
+      const left = Math.max(margin, Math.min(rect.left + rect.width + 20, vw - cardWidth - margin));
+      const top = Math.max(margin, Math.min(rect.top - 12, maxTop));
       cardStyle = { position: 'fixed', top, left, width: cardWidth };
     } else {
-      const left = Math.max(16, Math.min(rect.left + rect.width - cardWidth, vw - cardWidth - 16));
-      const top = Math.min(rect.top + rect.height + 16, vh - 320);
+      const left = Math.max(margin, Math.min(rect.left + rect.width - cardWidth, vw - cardWidth - margin));
+      const belowTop = rect.top + rect.height + 16;
+      const fitsBelow = belowTop + clampedCardHeight <= vh - margin;
+      const aboveTop = rect.top - clampedCardHeight - 16;
+      const top = fitsBelow
+        ? belowTop
+        : aboveTop >= margin
+        ? aboveTop
+        : Math.max(margin, Math.min(belowTop, maxTop));
       cardStyle = { position: 'fixed', top, left, width: cardWidth };
     }
   } else {
@@ -213,7 +260,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
   }
 
   const renderIcon = () => {
-    const cls = 'w-4 h-4 text-[var(--st-act)]';
+    const cls = 'w-4 h-4 text-[var(--ink)]';
     if (step.icon === 'today') return <Calendar className={cls} />;
     if (step.icon === 'insp') return <ClipboardCheck className={cls} />;
     if (step.icon === 'orders') return <Package className={cls} />;
@@ -238,7 +285,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
           />
           <div
             aria-hidden="true"
-            className="fixed pointer-events-none transition-all duration-300 ease-out rounded-full ring-2 ring-[var(--sig-act)] ring-offset-2 ring-offset-white"
+            className="fixed pointer-events-none transition-all duration-300 ease-out rounded-full ring-2 ring-[var(--brand)] ring-offset-2 ring-offset-[var(--surface)]"
             style={{
               top: rect.top - 4,
               left: rect.left - 4,
@@ -258,8 +305,9 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
 
       {/* Floating Coachmark Card */}
       <div
+        ref={cardRef}
         style={cardStyle}
-        className="z-10 rounded-[8px] bg-[var(--surface)] ring-1 ring-black/[0.08] shadow-[0_24px_60px_rgba(13,15,18,0.22)] p-6 space-y-4 animate-fade-in"
+        className="z-10 rounded-[var(--radius-panel)] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--shadow-popover)] max-h-[calc(100vh-32px)] overflow-y-auto p-6 space-y-4 animate-fade-in"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--ink-secondary)]">
@@ -279,14 +327,14 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
         <div className="space-y-2">
           <h3
             id="bielify-tour-title"
-            className="text-[19px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-snug"
+            className="text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)] leading-snug"
           >
             {lang === 'en' ? step.titleEn : step.titleEs}
           </h3>
           <p className="text-[14px] text-[var(--ink-secondary)] leading-relaxed">
             {lang === 'en' ? step.bodyEn : step.bodyEs}
           </p>
-          <p className="text-[12.5px] text-[var(--muted)] bg-[var(--surface-subtle)] rounded-[8px] px-3.5 py-2.5 leading-snug">
+          <p className="text-[13px] text-[var(--muted)] bg-[var(--surface-subtle)] rounded-[var(--radius-control)] px-3.5 py-2.5 leading-snug">
             {lang === 'en' ? step.tipEn : step.tipEs}
           </p>
         </div>
@@ -301,7 +349,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
                   onClose();
                   onNewInspection();
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full btn-brand text-[13px] font-semibold  transition-colors cursor-pointer whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full btn-brand text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>{lang === 'en' ? 'Add first car' : 'Añadir primer coche'}</span>
@@ -314,7 +362,7 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
                   onClose();
                   onLoadExampleCar();
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-[var(--surface)] ring-1 ring-black/[0.12] text-[var(--ink)] text-[13px] font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer whitespace-nowrap"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-[var(--surface)] border border-[var(--field-border)] text-[var(--ink)] text-[13px] font-medium hover:bg-[var(--surface-hover)] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>{lang === 'en' ? 'Load 1 example' : 'Cargar 1 ejemplo'}</span>
               </button>
@@ -323,14 +371,14 @@ export const InteractiveTour: React.FC<InteractiveTourProps> = ({
         )}
 
         {/* Footer navigation */}
-        <div className="pt-2 border-t border-black/[0.06] flex items-center justify-between gap-2">
+        <div className="pt-2 border-t border-[var(--line-soft)] flex items-center justify-between gap-2">
           {/* Progress dots */}
           <div className="flex items-center gap-1.5" aria-hidden="true">
             {TOUR_STEPS.map((s, i) => (
               <span
                 key={s.id}
                 className={`h-1.5 rounded-full transition-all ${
-                  i === stepIdx ? 'w-5 bg-[var(--brand)]' : 'w-1.5 bg-black/15'
+                  i === stepIdx ? 'w-5 bg-[var(--brand)]' : 'w-1.5 bg-[var(--line)]'
                 }`}
               />
             ))}

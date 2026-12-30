@@ -73,14 +73,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       label: lang === 'en' ? 'Parts quoted & ordered' : 'Piezas comparadas y pedidas',
     },
     {
-      value: '20 000+ €',
+      value: lang === 'en' ? '€20,000+' : '20 000+ €',
       accent: true,
       label: lang === 'en' ? 'Saved on parts' : 'Ahorrados en recambios',
     },
   ];
 
   return (
-    <section className="bg-[#FFFFFF] pt-12 sm:pt-16 lg:pt-20 pb-16 sm:pb-24">
+    <section className="bg-[var(--surface)] pt-12 sm:pt-16 lg:pt-20 pb-16 sm:pb-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* ============================================================
             FIRST SCREEN: 2-COLUMN HERO (HEADLINE + CTAs LEFT | QUOTE PROOF RIGHT)
@@ -138,7 +138,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
           {/* Right Column: In-App .tarjeta 3-Supplier Quote Comparison Card */}
           <div className="lg:col-span-6">
-            <div className="tarjeta overflow-hidden">
+            <div className="tarjeta rounded-[var(--radius-card)] border border-[var(--line)] shadow-none overflow-hidden">
               {/* Top Metadata Strip (pure white, matches in-app Inspecciones card header) */}
               <div className="px-5 py-3.5 border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">

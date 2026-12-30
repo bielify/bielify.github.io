@@ -20,6 +20,7 @@ import {
 import { formatEur } from '../data/seedData';
 import { LandingHero } from './LandingHero';
 import { KeyArgumentsSection } from './KeyArgumentsSection';
+import { Checkbox } from './Checkbox';
 import {
   BillingCycle,
   Lang,
@@ -219,6 +220,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }
   };
 
+  const starterPricing = getPlanPrice('starter', billingCycle);
+  const proPricing = getPlanPrice('pro', billingCycle);
+  const formatPlanHeaderPrice = (amount: number) =>
+    formatEur(amount, lang, {
+      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+      maximumFractionDigits: 2,
+    });
+
   const navCopy =
     lang === 'en'
       ? {
@@ -290,10 +299,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeLang('es')}
+                aria-pressed={lang === 'es'}
                 className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                   lang === 'es'
-                    ? 'font-semibold text-[var(--ink)] bg-[var(--surface)] shadow-2xs'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                    ? 'font-semibold text-[var(--ink)] bg-[var(--surface)] border border-[var(--line)]'
+                    : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 ES
@@ -301,10 +311,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeLang('en')}
+                aria-pressed={lang === 'en'}
                 className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                   lang === 'en'
-                    ? 'font-semibold text-[var(--ink)] bg-[var(--surface)] shadow-2xs'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                    ? 'font-semibold text-[var(--ink)] bg-[var(--surface)] border border-[var(--line)]'
+                    : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 EN
@@ -371,17 +382,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <span className="text-[12px] font-medium text-[var(--muted)]">
                 {lang === 'en' ? 'Language' : 'Idioma'}
               </span>
-              <div className="inline-flex items-center gap-1 text-[12px]">
+              <div
+                className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] text-[12px] font-medium text-[var(--muted)]"
+                role="group"
+                aria-label={lang === 'en' ? 'Language' : 'Idioma'}
+              >
                 <button
                   type="button"
                   onClick={() => {
                     onChangeLang('es');
                     setMobileNavOpen(false);
                   }}
-                  className={`px-3 py-1 rounded-full ${
+                  aria-pressed={lang === 'es'}
+                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                     lang === 'es'
-                      ? 'font-semibold text-[var(--ink)] bg-[var(--surface-subtle)]'
-                      : 'text-[var(--muted)]'
+                      ? 'font-semibold text-[var(--ink)] bg-[var(--surface)] border border-[var(--line)]'
+                      : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   ES
@@ -392,10 +408,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     onChangeLang('en');
                     setMobileNavOpen(false);
                   }}
-                  className={`px-3 py-1 rounded-full ${
+                  aria-pressed={lang === 'en'}
+                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                     lang === 'en'
-                      ? 'font-semibold text-[var(--ink)] bg-[var(--surface-subtle)]'
-                      : 'text-[var(--muted)]'
+                      ? 'font-semibold text-[var(--ink)] bg-[var(--surface)] border border-[var(--line)]'
+                      : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   EN
@@ -448,10 +465,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setBillingCycle('monthly')}
+                  aria-pressed={billingCycle === 'monthly'}
                   className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
                     billingCycle === 'monthly'
-                      ? 'btn-brand font-semibold'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)] font-medium'
+                      ? 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] font-semibold'
+                      : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {lang === 'en' ? 'Monthly' : 'Mensual'}
@@ -459,20 +477,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setBillingCycle('annual')}
+                  aria-pressed={billingCycle === 'annual'}
                   className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
                     billingCycle === 'annual'
-                      ? 'btn-brand font-semibold'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)] font-medium'
+                      ? 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] font-semibold'
+                      : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   <span>{lang === 'en' ? 'Yearly' : 'Anual'}</span>
-                  <span
-                    className={`text-[12px] font-semibold ${
-                      billingCycle === 'annual'
-                        ? 'opacity-80'
-                        : 'text-[var(--st-ok)]'
-                    }`}
-                  >
+                  <span className="text-[12px] font-semibold text-[var(--st-ok)]">
                     · {lang === 'en' ? '2 months free' : '2 meses gratis'}
                   </span>
                 </button>
@@ -489,10 +502,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 return (
                   <section
                     key={planKey}
-                    className={`rounded-[8px] bg-[var(--surface)] p-7 sm:p-8 flex flex-col justify-between gap-7 transition-all ${
-                      isPro
-                        ? 'border-2 border-[var(--brand)]'
-                        : 'border border-[var(--line)]'
+                    className={`tarjeta p-7 sm:p-8 flex flex-col justify-between gap-7 transition-colors ${
+                      isPro ? 'border-[var(--brand)]' : ''
                     }`}
                   >
                     <div className="space-y-6">
@@ -573,7 +584,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Clean Side-by-Side Comparison Table */}
-            <div className="rounded-[8px] bg-[var(--surface)] border border-[var(--line)] overflow-hidden">
+            <div className="tarjeta tarjeta-sin-inset overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -581,11 +592,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <th className="py-3.5 px-5 sm:px-6">
                         {lang === 'en' ? 'Feature' : 'Función'}
                       </th>
-                      <th className="py-3.5 px-4 sm:px-6 w-48">
-                        Basic — 19 €
+                      <th className="py-3.5 px-4 sm:px-6 w-48 font-data tabular">
+                        {lang === 'en' ? PLANS.starter.nameEn : PLANS.starter.nameEs} —{' '}
+                        {formatPlanHeaderPrice(starterPricing.effectiveMonthly)}
                       </th>
-                      <th className="py-3.5 px-4 sm:px-6 w-56 text-[var(--ink)]">
-                        Pro — 39 €
+                      <th className="py-3.5 px-4 sm:px-6 w-56 text-[var(--ink)] font-data tabular">
+                        {lang === 'en' ? PLANS.pro.nameEn : PLANS.pro.nameEs} —{' '}
+                        {formatPlanHeaderPrice(proPricing.effectiveMonthly)}
                       </th>
                     </tr>
                   </thead>
@@ -631,10 +644,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         {/* CONTACT / DEMO SECTION */}
         <section
           id="contact"
-          className="border-t border-[var(--line)] bg-[#FFFFFF] py-16 sm:py-20 scroll-mt-16"
+          className="border-t border-[var(--line)] bg-[var(--surface)] py-16 sm:py-20 scroll-mt-16"
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="rounded-[8px] bg-[var(--surface)] border border-[var(--line)] p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="tarjeta p-7 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
                 <h2 className="font-heading text-[24px] sm:text-[30px] font-bold tracking-[-0.02em] text-[var(--ink)] leading-tight">
                   {lang === 'en'
@@ -774,8 +787,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             aria-hidden="true"
           />
 
-          <div className="relative z-10 w-full max-w-md bg-[var(--surface)] rounded-[8px] border border-[var(--line)] overflow-hidden shadow-2xl animate-fade-in">
-            <div className="px-6 py-4 bg-[var(--surface-subtle)] border-b border-[var(--line)] flex items-center justify-between gap-3">
+          <div className="relative z-10 w-full max-w-md max-h-[90vh] overflow-y-auto bg-[var(--surface)] rounded-[var(--radius-card)] border border-[var(--line)] shadow-[var(--shadow-popover)] animate-fade-in">
+            <div className="sticky top-0 z-10 px-6 py-4 bg-[var(--surface)] border-b border-[var(--line)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="font-logo text-[24px] text-[var(--ink)]">
                   BIELIFY
@@ -810,10 +823,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     setAuthModal('signin');
                     setAuthError(null);
                   }}
+                  aria-pressed={authModal === 'signin'}
                   className={`py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
                     authModal === 'signin'
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                      ? 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] font-semibold'
+                      : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {navCopy.signIn}
@@ -825,10 +839,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     setAcceptedTerms(false);
                     setAuthError(null);
                   }}
+                  aria-pressed={authModal === 'signup'}
                   className={`py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
                     authModal === 'signup'
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                      ? 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] font-semibold'
+                      : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {navCopy.startFree}
@@ -893,19 +908,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </label>
 
               {authModal === 'signup' && (
-                <label className="flex items-start gap-2.5 text-[12.5px] text-[var(--ink-secondary)] leading-snug cursor-pointer select-none pt-0.5">
-                  <input
-                    type="checkbox"
-                    aria-required="true"
-                    checked={acceptedTerms}
-                    onChange={(e) => {
-                      setAcceptedTerms(e.target.checked);
-                      if (e.target.checked) setAuthError(null);
-                    }}
-                    className="mt-0.5 rounded border-[var(--field-border)] accent-[var(--brand)] shrink-0 cursor-pointer"
-                  />
-                  <span>
-                    {lang === 'en' ? (
+                <Checkbox
+                  id="bielify-auth-terms"
+                  checked={acceptedTerms}
+                  onChange={(checked) => {
+                    setAcceptedTerms(checked);
+                    if (checked) setAuthError(null);
+                  }}
+                  className="!items-start text-[12.5px] text-[var(--ink-secondary)] leading-snug pt-0.5 [&>span:first-of-type]:mt-0.5"
+                  label={
+                    lang === 'en' ? (
                       <>
                         I accept the{' '}
                         <a
@@ -947,9 +959,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           política de privacidad
                         </a>
                       </>
-                    )}
-                  </span>
-                </label>
+                    )
+                  }
+                />
               )}
 
               {authError && (

@@ -205,17 +205,18 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
 
           {/* Monthly / Yearly (2 months free) Toggle */}
           <div
-            className="inline-flex items-center p-1 rounded-full bg-[var(--surface)] border border-[var(--line)] self-start sm:self-auto shrink-0"
+            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)] self-start sm:self-auto shrink-0"
             role="group"
             aria-label={lang === 'en' ? 'Billing cycle' : 'Ciclo de facturación'}
           >
             <button
               type="button"
               onClick={() => setCycle('monthly')}
+              aria-pressed={cycle === 'monthly'}
               className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
                 cycle === 'monthly'
-                  ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
-                  : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                  ? 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] font-semibold'
+                  : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
               }`}
             >
               {lang === 'en' ? 'Monthly' : 'Mensual'}
@@ -223,20 +224,15 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             <button
               type="button"
               onClick={() => setCycle('annual')}
+              aria-pressed={cycle === 'annual'}
               className={`px-4 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
                 cycle === 'annual'
-                  ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
-                  : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                  ? 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] font-semibold'
+                  : 'border border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
               }`}
             >
               <span>{lang === 'en' ? 'Yearly' : 'Anual'}</span>
-              <span
-                className={`text-[12px] font-semibold ${
-                  cycle === 'annual'
-                    ? 'text-white/75'
-                    : 'text-[var(--st-ok)]'
-                }`}
-              >
+              <span className="text-[12px] font-semibold text-[var(--st-ok)]">
                 · {lang === 'en' ? '2 months free' : '2 meses gratis'}
               </span>
             </button>
@@ -253,23 +249,19 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             return (
               <div
                 key={planKey}
-                onClick={() => setSelectedPlan(planKey)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedPlan(planKey);
-                  }
-                }}
-                className={`tarjeta p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all cursor-pointer ${
+                className={`tarjeta p-6 sm:p-7 flex flex-col justify-between gap-6 transition-colors ${
                   active
-                    ? 'ring-2 ring-[var(--brand)] shadow-[0_14px_38px_-14px_rgba(13,15,18,0.16)]'
-                    : 'ring-1 ring-black/[0.08] hover:ring-black/[0.16]'
+                    ? 'border-[var(--brand)]'
+                    : 'border-[var(--line)] hover:border-[var(--field-border)]'
                 }`}
               >
                 <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPlan(planKey)}
+                    aria-pressed={active}
+                    className="w-full flex items-start justify-between gap-3 text-left cursor-pointer group"
+                  >
                     <div>
                       <h2 className="text-[22px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                         {lang === 'en' ? def.nameEn : def.nameEs}
@@ -279,20 +271,21 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                       </p>
                     </div>
                     <span
-                      className={`w-5 h-5 rounded-full border-2 grid place-items-center shrink-0 mt-1 ${
+                      aria-hidden="true"
+                      className={`w-5 h-5 rounded-full border-2 grid place-items-center shrink-0 mt-1 transition-colors ${
                         active
-                          ? 'border-[var(--brand)] bg-[var(--brand)] text-white'
-                          : 'border-[var(--field-border)] bg-[var(--surface)]'
+                          ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
+                          : 'border-[var(--field-border)] bg-[var(--surface)] group-hover:border-[var(--ink)]'
                       }`}
                     >
                       {active && <Check className="w-3 h-3" strokeWidth={3} />}
                     </span>
-                  </div>
+                  </button>
 
                   <div className="pb-4 border-b border-[var(--line-soft)]">
                     <div className="flex items-baseline gap-2">
                       <span className="font-data text-[36px] font-bold tracking-[-0.01em] text-[var(--ink)] tabular leading-none">
-                        {formatEur(pr.effectiveMonthly)}
+                        {formatEur(pr.effectiveMonthly, lang)}
                       </span>
                       <span className="text-[13px] text-[var(--muted)]">
                         {lang === 'en' ? '/ mo excl. VAT' : '/ mes + IVA'}
@@ -301,11 +294,11 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                     <div className="mt-1.5 text-[12px] text-[var(--muted)] font-data tabular">
                       {cycle === 'annual'
                         ? lang === 'en'
-                          ? `${formatEur(pr.subtotal)}/yr billed annually · Save ${formatEur(pr.annualSavings)}`
-                          : `${formatEur(pr.subtotal)}/año facturado anual · Ahorras ${formatEur(pr.annualSavings)}`
+                          ? `${formatEur(pr.subtotal, lang)}/yr billed annually · Save ${formatEur(pr.annualSavings, lang)}`
+                          : `${formatEur(pr.subtotal, lang)}/año facturado anual · Ahorras ${formatEur(pr.annualSavings, lang)}`
                         : lang === 'en'
-                        ? `Total with 21% VAT: ${formatEur(pr.total)}/mo after free month`
-                        : `Total con IVA 21 %: ${formatEur(pr.total)}/mes tras el mes gratis`}
+                        ? `Total with 21% VAT: ${formatEur(pr.total, lang)}/mo after free month`
+                        : `Total con IVA 21 %: ${formatEur(pr.total, lang)}/mes tras el mes gratis`}
                     </div>
                   </div>
 
@@ -324,8 +317,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
 
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() => {
                     setSelectedPlan(planKey);
                     document
                       .getElementById('bielify-trial-checkout')
@@ -371,8 +363,8 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                     ? `Private code applied — ${redeemedResult.grantsDays ?? 30} days of full Pro unlocked with no card required today.`
                     : `Código privado aplicado — ${redeemedResult.grantsDays ?? 30} días gratis en Pro activados sin tarjeta.`
                   : lang === 'en'
-                  ? `€0.00 charged today. Selected plan after trial: ${selectedDef.nameEn} (${formatEur(selectedPricing.effectiveMonthly)}/mo + VAT). We’ll send a reminder email before your trial ends.`
-                  : `0,00 € cobrados hoy. Plan elegido tras el mes gratis: ${selectedDef.nameEs} (${formatEur(selectedPricing.effectiveMonthly)}/mes + IVA). Te enviaremos un recordatorio por email antes de finalizar.`}
+                  ? `${formatEur(0, lang)} charged today. Selected plan after trial: ${selectedDef.nameEn} (${formatEur(selectedPricing.effectiveMonthly, lang)}/mo + VAT). We’ll send a reminder email before your trial ends.`
+                  : `${formatEur(0, lang)} cobrados hoy. Plan elegido tras el mes gratis: ${selectedDef.nameEs} (${formatEur(selectedPricing.effectiveMonthly, lang)}/mes + IVA). Te enviaremos un recordatorio por email antes de finalizar.`}
               </p>
               <button
                 type="button"
@@ -384,7 +376,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
             </div>
           ) : (
             <>
-              <form onSubmit={handleStartTrial} className="lg:col-span-7 space-y-5">
+              <form noValidate onSubmit={handleStartTrial} className="lg:col-span-7 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="text-[18px] font-bold text-[var(--ink)]">
@@ -394,8 +386,8 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                     </h2>
                     <p className="text-[13px] text-[var(--muted)] mt-0.5">
                       {lang === 'en'
-                        ? '€0.00 charged today. Reminder email sent before your free month ends.'
-                        : '0,00 € hoy. Te enviamos un aviso por correo antes de que acabe el mes gratis.'}
+                        ? `${formatEur(0, lang)} charged today. Reminder email sent before your free month ends.`
+                        : `${formatEur(0, lang)} hoy. Te enviamos un aviso por correo antes de que acabe el mes gratis.`}
                     </p>
                   </div>
                   <button
@@ -416,7 +408,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                 </div>
 
                 {showPromo && (
-                  <div className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2.5">
+                  <div className="p-4 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-2.5">
                     <label className="block text-[12.5px] font-medium text-[var(--ink-secondary)]">
                       {lang === 'en'
                         ? 'Private access / promo code (no card needed)'
@@ -433,7 +425,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                             lang === 'en' ? 'Enter your code' : 'Introduce tu código'
                           }
                           autoComplete="off"
-                          className="flex-1 h-9 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] font-data uppercase text-[var(--ink)]"
+                          className="flex-1 h-9 px-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13.5px] font-data uppercase text-[var(--ink)]"
                         />
                         <button
                           type="button"
@@ -455,7 +447,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                       </div>
                     </label>
                     {promoError && (
-                      <div className="text-[12px] font-medium text-[var(--st-late)]">
+                      <div role="alert" className="text-[12px] font-medium text-[var(--st-late)]">
                         {promoError}
                       </div>
                     )}
@@ -470,7 +462,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                       value={cardHolder}
                       onChange={(e) => setCardHolder(e.target.value)}
                       placeholder={lang === 'en' ? 'Bielify Auto Workshop' : 'Talleres Bielify SL'}
-                      className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
+                      className="mt-1 w-full h-10 px-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] text-[var(--ink)]"
                     />
                   </label>
 
@@ -484,7 +476,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                         value={cardNumber}
                         onChange={(e) => setCardNumber(e.target.value)}
                         placeholder="4532 •••• •••• 1234"
-                        className="w-full h-10 pl-9 pr-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
+                        className="w-full h-10 pl-9 pr-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
                       />
                     </div>
                   </label>
@@ -496,8 +488,8 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                         type="text"
                         value={cardExpiry}
                         onChange={(e) => setCardExpiry(e.target.value)}
-                        placeholder="MM / AA"
-                        className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
+                        placeholder={lang === 'en' ? 'MM / YY' : 'MM / AA'}
+                        className="mt-1 w-full h-10 px-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
                       />
                     </label>
                     <label className="block text-[13px] font-medium text-[var(--ink-secondary)]">
@@ -509,14 +501,14 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                         value={cardCvc}
                         onChange={(e) => setCardCvc(e.target.value)}
                         placeholder="123"
-                        className="mt-1 w-full h-10 px-3 rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
+                        className="mt-1 w-full h-10 px-3 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[14px] font-data text-[var(--ink)]"
                       />
                     </label>
                   </div>
                 </div>
 
                 {errorMsg && (
-                  <p className="text-[13px] font-medium text-[var(--st-late)]">{errorMsg}</p>
+                  <p role="alert" className="text-[13px] font-medium text-[var(--st-late)]">{errorMsg}</p>
                 )}
 
                 <button
@@ -525,13 +517,13 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                   className="w-full h-11 px-6 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[14px] font-semibold transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {lang === 'en'
-                    ? 'Start free month · €0.00 today'
-                    : 'Empezar mes gratis · 0,00 € hoy'}
+                    ? `Start free month · ${formatEur(0, lang)} today`
+                    : `Empezar mes gratis · ${formatEur(0, lang)} hoy`}
                 </button>
               </form>
 
               {/* Right Column: Clear Summary */}
-              <aside className="lg:col-span-5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] p-5 space-y-4">
+              <aside className="lg:col-span-5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] p-5 space-y-4">
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
                     <div className="text-[12px] text-[var(--muted)]">
@@ -552,13 +544,13 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                   </span>
                 </div>
 
-                <div className="py-3.5 border-y border-[var(--line-soft)] space-y-2 text-[13px]">
+                <div className="pt-3.5 border-t border-[var(--line)] space-y-2 text-[13px]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[var(--muted)]">
                       {lang === 'en' ? 'First 30 days (full Pro)' : 'Primeros 30 días (Pro completo)'}
                     </span>
                     <span className="font-data font-semibold text-[var(--st-ok)] tabular">
-                      0,00 €
+                      {formatEur(0, lang)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
@@ -572,7 +564,7 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                         : 'Después base mensual (+ IVA)'}
                     </span>
                     <span className="font-data font-medium text-[var(--ink)] tabular">
-                      {formatEur(selectedPricing.subtotal)}
+                      {formatEur(selectedPricing.subtotal, lang)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
@@ -580,17 +572,18 @@ export const PaymentScreen: React.FC<PaymentScreenProps> = ({
                       {lang === 'en' ? 'VAT (21%)' : 'IVA (21 %)'}
                     </span>
                     <span className="font-data font-medium text-[var(--ink)] tabular">
-                      {formatEur(selectedPricing.vat)}
+                      {formatEur(selectedPricing.vat, lang)}
                     </span>
                   </div>
-                  <div className="pt-2 border-t border-[var(--line-soft)] flex items-baseline justify-between gap-2">
-                    <span className="font-semibold text-[var(--ink)]">
-                      {lang === 'en' ? 'Due today' : 'Total hoy'}
-                    </span>
-                    <span className="font-data text-[22px] font-bold text-[var(--ink)] tabular">
-                      0,00 €
-                    </span>
-                  </div>
+                </div>
+
+                <div className="pt-3.5 border-t border-[var(--line)] flex items-baseline justify-between gap-2">
+                  <span className="text-[13px] font-semibold text-[var(--ink)]">
+                    {lang === 'en' ? 'Due today' : 'Total hoy'}
+                  </span>
+                  <span className="font-data text-[22px] font-bold text-[var(--ink)] tabular">
+                    {formatEur(0, lang)}
+                  </span>
                 </div>
 
                 <div className="flex items-start gap-2 text-[12px] text-[var(--muted)] leading-relaxed">

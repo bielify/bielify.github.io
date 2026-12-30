@@ -45,6 +45,7 @@ import {
 } from '../utils/companion';
 import { formatCount, pluralize } from '../utils/format';
 import { FrictionNudgeCard, InlineTipView, useOptionalTipKit } from '../tipkit';
+import { Checkbox } from './Checkbox';
 import { Matricula } from './Matricula';
 import { CabeceraPagina, claseBotonSecundario } from './CabeceraPagina';
 
@@ -634,7 +635,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
   ];
 
   const selectCls =
-    'h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] min-w-0';
+    'h-9 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)] min-w-0';
 
   const renderOrderActions = (p: Pedido) => {
     const isOverdue = p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5;
@@ -660,7 +661,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             <button
               type="button"
               onClick={() => onMarkSent([p.id])}
-              className="px-2.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
               title={
                 lang === 'en'
                   ? 'Mark as sent (phone or email)'
@@ -692,7 +693,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
             <button
               type="button"
               onClick={() => onMarkReceived(p.id)}
-              className="px-2.5 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'Receive' : 'Recibir'}</span>
@@ -939,10 +940,10 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 <div className="flex items-center gap-3 sm:gap-4 shrink-0">
                   <div className="text-right min-w-[96px]">
                     <div className="font-data text-[14px] font-semibold text-[var(--ink)] tabular">
-                      {formatEur(grp.totalVat)}
+                      {formatEur(grp.totalVat, lang)}
                     </div>
                     <div className="font-data text-[12px] text-[var(--muted)] tabular">
-                      {formatEur(grp.totalNet)} {t.base}
+                      {formatEur(grp.totalNet, lang)} {t.base}
                     </div>
                   </div>
                   <button
@@ -1044,8 +1045,27 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     );
   };
 
+  const overdueNudge = useMemo(() => {
+    const overdue = pedidos
+      .filter((p) => p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5)
+      .sort((a, b) => daysSince(b.fechaPedido) - daysSince(a.fechaPedido));
+    const top = overdue[0];
+    if (!top) return null;
+    return {
+      top,
+      waited: daysSince(top.fechaPedido),
+      others: overdue.length - 1,
+      nudgeKey: `late-order:${top.id}`,
+    };
+  }, [pedidos]);
+
+  const hasVisibleNudge = Boolean(
+    overdueNudge &&
+      (tipkit ? tipkit.alertsEnabled && !tipkit.isNudgeSnoozed(overdueNudge.nudgeKey) : true)
+  );
+
   return (
-    <div className="space-y-4 animate-fade-in">
+    <div className="space-y-6 animate-fade-in">
       {/* Cabecera común: título; debajo pestañas + Filtros + WhatsApp + CSV a la izquierda y «Nuevo pedido» a la derecha */}
       <CabeceraPagina
         titulo={t.nav.pedidos}
@@ -1112,7 +1132,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       <section
         id="pedidos-filters-panel"
         aria-label={lang === 'en' ? 'Order filters' : 'Filtros de pedidos'}
-        className="tarjeta p-4 space-y-3 animate-fade-in"
+        className="tarjeta tarjeta-sin-inset p-4 space-y-3 animate-fade-in"
       >
         <div className="flex flex-col 2xl:flex-row 2xl:items-end gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
@@ -1281,7 +1301,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       {/* Resumen compacto en una línea: pedidos, retrasos, total sin IVA, total con IVA */}
       <div
         aria-label={lang === 'en' ? 'Orders summary' : 'Resumen de pedidos'}
-        className="tarjeta px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[14px] sm:text-[13px]"
+        className="tarjeta tarjeta-sin-inset px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[14px] sm:text-[13px]"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="inline-flex items-baseline gap-1.5">
@@ -1377,46 +1397,47 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         ) : null}
       </div>
 
-      {(() => {
-        const overdue = pedidos
-          .filter((p) => p.estado === 'pedido' && daysSince(p.fechaPedido) >= 5)
-          .sort((a, b) => daysSince(b.fechaPedido) - daysSince(a.fechaPedido));
-        const top = overdue[0];
-        if (!top) return null;
-        const waited = daysSince(top.fechaPedido);
-        const others = overdue.length - 1;
-        return (
-          <FrictionNudgeCard
-            nudgeKey={`late-order:${top.id}`}
-            plate={top.matricula}
-            badge={
-              lang === 'en'
-                ? `${waited}d in transit${others > 0 ? ` · +${others} more` : ''}`
-                : `${formatCount(waited, 'dia', 'es')} en camino${others > 0 ? ` · +${others} más` : ''}`
-            }
-            message={
-              lang === 'en' ? (
-                <>
-                  <strong className="text-[var(--ink)]">{top.proveedor}</strong> has exceeded 5 days
-                  on <em className="not-italic font-medium text-[var(--ink)]">{top.pieza}</em>.
-                  Want to follow up now?
-                </>
-              ) : (
-                <>
-                  <strong className="text-[var(--ink)]">{top.proveedor}</strong> supera los 5 días
-                  con <em className="not-italic font-medium text-[var(--ink)]">{top.pieza}</em>.
-                  ¿Quieres reclamar ahora?
-                </>
-              )
-            }
-            primaryLabel={lang === 'en' ? 'Claim via WhatsApp' : 'Reclamar por WhatsApp'}
-            onPrimary={() => {
-              tipkit?.invalidateTip('pedidos.receive_and_claim', 'actionPerformed');
-              setClaimOrder(top);
-            }}
-          />
-        );
-      })()}
+      {overdueNudge && (
+        <FrictionNudgeCard
+          nudgeKey={overdueNudge.nudgeKey}
+          plate={overdueNudge.top.matricula}
+          badge={
+            lang === 'en'
+              ? `${overdueNudge.waited}d in transit${
+                  overdueNudge.others > 0 ? ` · +${overdueNudge.others} more` : ''
+                }`
+              : `${formatCount(overdueNudge.waited, 'dia', 'es')} en camino${
+                  overdueNudge.others > 0 ? ` · +${overdueNudge.others} más` : ''
+                }`
+          }
+          message={
+            lang === 'en' ? (
+              <>
+                <strong className="text-[var(--ink)]">{overdueNudge.top.proveedor}</strong> has
+                exceeded 5 days on{' '}
+                <em className="not-italic font-medium text-[var(--ink)]">
+                  {overdueNudge.top.pieza}
+                </em>
+                . Want to follow up now?
+              </>
+            ) : (
+              <>
+                <strong className="text-[var(--ink)]">{overdueNudge.top.proveedor}</strong> supera
+                los 5 días con{' '}
+                <em className="not-italic font-medium text-[var(--ink)]">
+                  {overdueNudge.top.pieza}
+                </em>
+                . ¿Quieres reclamar ahora?
+              </>
+            )
+          }
+          primaryLabel={lang === 'en' ? 'Claim via WhatsApp' : 'Reclamar por WhatsApp'}
+          onPrimary={() => {
+            tipkit?.invalidateTip('pedidos.receive_and_claim', 'actionPerformed');
+            setClaimOrder(overdueNudge.top);
+          }}
+        />
+      )}
 
       {/* Main Orders Content: Collapsible Month Archive (Recibidos / Todos) OR Direct List */}
       {filtered.length === 0 ? (
@@ -1458,7 +1479,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenNewOrder}
-                  className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] cursor-pointer"
+                  className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[13px] font-semibold transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>{t.cta.pedidos}</span>
@@ -1530,7 +1551,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
         </section>
       )}
 
-      <InlineTipView tipId="pedidos.receive_and_claim" />
+      {!hasVisibleNudge && <InlineTipView tipId="pedidos.receive_and_claim" />}
 
       {/* Overflow ⋯ menu for Reclamar before 5 days (portaled so overflow-hidden never clips it) */}
       {actionMenu &&
@@ -1545,7 +1566,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               right: actionMenu.right,
               zIndex: 80,
             }}
-            className="min-w-[168px] py-1 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_8px_24px_rgba(0,0,0,0.12)] animate-fade-in"
+            className="min-w-[168px] py-1 rounded-[var(--radius-panel)] bg-[var(--surface)] border border-[var(--line)] shadow-[var(--shadow-popover)] animate-fade-in"
           >
             <button
               type="button"
@@ -1590,7 +1611,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                 <strong className="text-[var(--ink)]">{claimOrder.proveedor}</strong> ·{' '}
                 <span className="font-data">{supplierPhone(claimOrder.proveedor)}</span>
               </div>
-              <div className="p-3.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] text-[13px] text-[var(--ink)] leading-relaxed">
+              <div className="p-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] text-[13px] text-[var(--ink)] leading-relaxed">
                 {claimMessage(claimOrder)}
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
@@ -1682,7 +1703,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       setWaSupplier(e.target.value);
                       setWaMessageEdited(null);
                     }}
-                    className="w-full h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
+                    className="w-full h-9 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] text-[var(--ink)]"
                   >
                     {waSupplierOptions.map((sup) => (
                       <option key={sup} value={sup}>
@@ -1704,55 +1725,43 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       setWaMessageEdited(null);
                     }}
                     placeholder="VSSZZZ..."
-                    className="w-full h-9 px-2.5 rounded-lg border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
+                    className="w-full h-9 px-2.5 rounded-[var(--radius-control)] border border-[var(--field-border)] bg-[var(--surface)] text-[13px] font-data text-[var(--ink)] placeholder:text-[var(--faint)]"
                   />
                 </label>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] text-[var(--ink-secondary)]">
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={waIncludeRefs}
-                    onChange={(e) => {
-                      setWaIncludeRefs(e.target.checked);
-                      setWaMessageEdited(null);
-                    }}
-                    className="rounded border-[var(--field-border)] accent-[var(--brand)] cursor-pointer"
-                  />
-                  <span>{lang === 'en' ? 'Include references' : 'Incluir referencias'}</span>
-                </label>
+                <Checkbox
+                  checked={waIncludeRefs}
+                  onChange={(checked) => {
+                    setWaIncludeRefs(checked);
+                    setWaMessageEdited(null);
+                  }}
+                  label={lang === 'en' ? 'Include references' : 'Incluir referencias'}
+                />
 
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={waIncludeVin}
-                    onChange={(e) => {
-                      setWaIncludeVin(e.target.checked);
-                      setWaMessageEdited(null);
-                    }}
-                    className="rounded border-[var(--field-border)] accent-[var(--brand)] cursor-pointer"
-                  />
-                  <span>{lang === 'en' ? 'Include VIN' : 'Incluir bastidor (VIN)'}</span>
-                </label>
+                <Checkbox
+                  checked={waIncludeVin}
+                  onChange={(checked) => {
+                    setWaIncludeVin(checked);
+                    setWaMessageEdited(null);
+                  }}
+                  label={lang === 'en' ? 'Include VIN' : 'Incluir bastidor (VIN)'}
+                />
 
                 {new Set(waGroup.orders.map((o) => o.proveedor)).size > 1 && (
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={waOnlySupplierParts}
-                      onChange={(e) => {
-                        setWaOnlySupplierParts(e.target.checked);
-                        setWaMessageEdited(null);
-                      }}
-                      className="rounded border-[var(--field-border)] accent-[var(--brand)] cursor-pointer"
-                    />
-                    <span>
-                      {lang === 'en'
+                  <Checkbox
+                    checked={waOnlySupplierParts}
+                    onChange={(checked) => {
+                      setWaOnlySupplierParts(checked);
+                      setWaMessageEdited(null);
+                    }}
+                    label={
+                      lang === 'en'
                         ? "Only this supplier's parts"
-                        : 'Solo piezas de este proveedor'}
-                    </span>
-                  </label>
+                        : 'Solo piezas de este proveedor'
+                    }
+                  />
                 )}
               </div>
 
@@ -1773,7 +1782,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                   rows={Math.min(10, Math.max(4, finalWaOrderMessage.split('\n').length + 1))}
                   value={finalWaOrderMessage}
                   onChange={(e) => setWaMessageEdited(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line)] text-[13px] text-[var(--ink)] leading-relaxed resize-y focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
+                  className="w-full p-3 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] border border-[var(--line)] text-[13px] text-[var(--ink)] leading-relaxed resize-y"
                 />
               </label>
 
@@ -1830,7 +1839,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
       {/* Grouped-by-Supplier WhatsApp Orders Modal (one message per supplier) */}
       {showSupplierWaModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
           onClick={() => setShowSupplierWaModal(false)}
         >
           <div
@@ -1866,7 +1875,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
               {pendingBySupplierMessages.map((entry) => (
                 <div
                   key={entry.supplier}
-                  className="p-4 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] space-y-3"
+                  className="p-4 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -1896,7 +1905,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                               : `Mensaje para ${entry.supplier} copiado.`
                           );
                         }}
-                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
                       >
                         <Copy className="w-3.5 h-3.5" />
                         <span>{lang === 'en' ? 'Copy' : 'Copiar'}</span>
@@ -1923,7 +1932,7 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
                       </a>
                     </div>
                   </div>
-                  <pre className="p-3 rounded-lg bg-[var(--surface-subtle)] border border-[var(--line-soft)] text-[12.5px] text-[var(--ink)] whitespace-pre-wrap font-sans leading-relaxed">
+                  <pre className="p-3 rounded-[var(--radius-control)] bg-[var(--surface)] border border-[var(--line-soft)] text-[12.5px] text-[var(--ink)] whitespace-pre-wrap font-sans leading-relaxed">
                     {entry.message}
                   </pre>
                 </div>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check } from 'lucide-react';
 import { Lang, Proveedor } from '../types/bielify';
@@ -35,9 +35,16 @@ export const SupplierAutocomplete: React.FC<SupplierAutocompleteProps> = ({
   lang = 'es',
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const listboxId = useId();
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [pos, setPos] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+    width: number;
+    maxHeight: number;
+  } | null>(null);
 
   const uniqueNames = useMemo(() => {
     const seen = new Map<string, string>();
@@ -65,13 +72,31 @@ export const SupplierAutocomplete: React.FC<SupplierAutocompleteProps> = ({
 
   const updatePosition = useCallback(() => {
     const el = inputRef.current;
-    if (!el) return;
+    if (!el || typeof window === 'undefined') return;
     const rect = el.getBoundingClientRect();
-    setPos({
-      top: rect.bottom + 4,
-      left: rect.left,
-      width: Math.max(rect.width, 200),
-    });
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 12;
+    const maxDropdownH = 208;
+    const width = Math.min(Math.max(rect.width, 200), Math.max(0, vw - margin * 2));
+    const left = Math.max(margin, Math.min(rect.left, vw - width - margin));
+    const spaceBelow = vh - rect.bottom - margin;
+    const spaceAbove = rect.top - margin;
+    if (spaceBelow < maxDropdownH && spaceAbove > spaceBelow) {
+      setPos({
+        bottom: vh - rect.top + 4,
+        left,
+        width,
+        maxHeight: Math.min(maxDropdownH, Math.max(120, spaceAbove - 4)),
+      });
+    } else {
+      setPos({
+        top: rect.bottom + 4,
+        left,
+        width,
+        maxHeight: Math.min(maxDropdownH, Math.max(120, spaceBelow - 4)),
+      });
+    }
   }, []);
 
   useEffect(() => {
@@ -142,6 +167,10 @@ export const SupplierAutocomplete: React.FC<SupplierAutocompleteProps> = ({
         role="combobox"
         aria-expanded={showDropdown}
         aria-autocomplete="list"
+        aria-controls={showDropdown ? listboxId : undefined}
+        aria-activedescendant={
+          showDropdown && suggestions[activeIdx] ? `${listboxId}-opt-${activeIdx}` : undefined
+        }
       />
       {error && (
         <p role="alert" className="mt-1 text-[12px] font-medium text-[var(--st-late)]">
@@ -153,22 +182,30 @@ export const SupplierAutocomplete: React.FC<SupplierAutocompleteProps> = ({
         typeof document !== 'undefined' &&
         createPortal(
           <ul
+            id={listboxId}
             role="listbox"
             aria-label={lang === 'en' ? 'Saved suppliers' : 'Proveedores guardados'}
             style={{
               position: 'fixed',
               top: pos.top,
+              bottom: pos.bottom,
               left: pos.left,
               width: pos.width,
+              maxHeight: pos.maxHeight,
               zIndex: 9999,
             }}
-            className="rounded-[12px] bg-[var(--surface)] border border-[var(--line)] shadow-[0_12px_32px_rgba(13,15,18,0.14)] py-1 max-h-52 overflow-y-auto"
+            className="rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-popover)] py-1 overflow-y-auto"
           >
             {suggestions.map((name, idx) => {
               const isSelected = foldText(name) === foldText(value);
               const isActive = idx === activeIdx;
               return (
-                <li key={name} role="option" aria-selected={isSelected}>
+                <li
+                  key={name}
+                  id={`${listboxId}-opt-${idx}`}
+                  role="option"
+                  aria-selected={isSelected}
+                >
                   <button
                     type="button"
                     onMouseDown={(e) => {
@@ -178,13 +215,13 @@ export const SupplierAutocomplete: React.FC<SupplierAutocompleteProps> = ({
                     onMouseEnter={() => setActiveIdx(idx)}
                     className={`w-full px-3 py-2 text-left text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-[var(--surface-hover)] text-[var(--ink)] font-medium'
+                        ? 'bg-[var(--surface-subtle)] text-[var(--ink)] font-medium'
                         : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]'
                     }`}
                   >
                     <span className="truncate">{name}</span>
                     {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-[var(--ink)] shrink-0" />
                     )}
                   </button>
                 </li>

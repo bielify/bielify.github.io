@@ -153,15 +153,6 @@ export const InicioView: React.FC<InicioViewProps> = ({
     return () => window.removeEventListener('resize', clearLock);
   }, []);
 
-  const handleSwitchVehiclesTab = (nextTab: 'todos' | 'listos') => {
-    if (nextTab === vehiclesTab) return;
-    if (nextTab === 'listos' && vehiclesCardRef.current) {
-      const h = Math.ceil(vehiclesCardRef.current.getBoundingClientRect().height);
-      if (h > 0) setVehiclesLockedMinHeight(h);
-    }
-    setVehiclesTab(nextTab);
-  };
-
   const allReadyForDelivery = useMemo(
     () => getReadyForDeliveryCars(hojas, inspecciones, citas, ubicaciones),
     [hojas, inspecciones, citas, ubicaciones]
@@ -176,6 +167,17 @@ export const InicioView: React.FC<InicioViewProps> = ({
         c.cliente.toLowerCase().includes(q)
     );
   }, [allReadyForDelivery, q]);
+
+  const handleSwitchVehiclesTab = (nextTab: 'todos' | 'listos') => {
+    if (nextTab === vehiclesTab) return;
+    if (nextTab === 'listos' && readyForDelivery.length > 1 && vehiclesCardRef.current) {
+      const h = Math.ceil(vehiclesCardRef.current.getBoundingClientRect().height);
+      if (h > 0) setVehiclesLockedMinHeight(h);
+    } else {
+      setVehiclesLockedMinHeight(null);
+    }
+    setVehiclesTab(nextTab);
+  };
 
   const resolveLoc = (plate: string) => {
     const saved = findUbicacionByPlate(ubicaciones, plate);
@@ -671,7 +673,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
 
   const toneIconColor: Record<'late' | 'warn' | 'act' | 'ok', string> = {
     late: 'text-[var(--sig-late)]',
-    warn: 'text-[var(--sig-warn)]',
+    warn: 'text-[var(--st-warn)]',
     act: 'text-[var(--sig-act)]',
     ok: 'text-[var(--sig-ok)]',
   };
@@ -816,11 +818,11 @@ export const InicioView: React.FC<InicioViewProps> = ({
                 key={step.num}
                 type="button"
                 onClick={step.onClick}
-                className="group text-left rounded-[8px] bg-[var(--surface-subtle)]/75 hover:bg-[var(--surface-subtle)] p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer ring-1 ring-black/[0.04] hover:ring-black/[0.10]"
+                className="group text-left rounded-[var(--radius-panel)] bg-[var(--surface-subtle)]/75 hover:bg-[var(--surface-subtle)] p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer border border-[var(--line)] hover:border-[var(--field-border)]"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--surface)] ring-1 ring-black/[0.08] font-data text-[12px] font-semibold text-[var(--ink)]">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--surface)] border border-[var(--line)] font-data text-[12px] font-semibold text-[var(--ink)]">
                       {step.num}
                     </span>
                     <ArrowRight className="w-4 h-4 text-[var(--faint)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 transition-all" />
@@ -844,7 +846,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
             <button
               type="button"
               onClick={onNewInspection}
-              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13.5px] font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 h-10 px-5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[13.5px] font-semibold transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{lang === 'en' ? 'Add my first car' : 'Añadir mi primer coche'}</span>
@@ -913,6 +915,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
     );
   }
 
+  const showOnboardingBanner =
+    !cloudSynced && !hintDismissed && (isOnlyExampleCar || completedSteps < 3);
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Cabecera común: título y fecha; debajo «Nueva inspección» a la derecha */}
@@ -926,10 +931,13 @@ export const InicioView: React.FC<InicioViewProps> = ({
       />
 
       {/* Compact Dismissible Demo / Onboarding Hint Banner */}
-      {!cloudSynced && !hintDismissed && (isOnlyExampleCar || completedSteps < 3) && (
-        <div className="tarjeta px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      {showOnboardingBanner && (
+        <aside
+          role="note"
+          className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] border border-[var(--line)] px-4 py-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3"
+        >
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-[var(--ink)] shrink-0">
+            <span className="text-[var(--accent)] shrink-0">
               {isOnlyExampleCar ? <Sparkles className="w-4 h-4" /> : <Check className="w-4 h-4 text-[var(--sig-ok)]" />}
             </span>
             <div className="min-w-0 text-[13px] leading-snug">
@@ -970,32 +978,23 @@ export const InicioView: React.FC<InicioViewProps> = ({
               <button
                 type="button"
                 onClick={onClearDemo}
-                className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>{lang === 'en' ? 'Clear example' : 'Vaciar ejemplo'}</span>
               </button>
             )}
-            {onOpenTour && (
-              <button
-                type="button"
-                onClick={onOpenTour}
-                className="inline-flex items-center gap-1 h-8 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] cursor-pointer"
-              >
-                <HelpCircle className="w-3.5 h-3.5 text-[var(--accent)]" />
-                <span>{lang === 'en' ? 'Guide' : 'Guía'}</span>
-              </button>
-            )}
             <button
               type="button"
+              data-compact-control=""
               onClick={() => setHintDismissed(true)}
-              className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] cursor-pointer"
+              className="p-1.5 rounded-full text-[var(--faint)] hover:text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
               aria-label={lang === 'en' ? 'Dismiss hint' : 'Ocultar aviso'}
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-        </div>
+        </aside>
       )}
 
       {/* Resumen en un solo contenedor con 4 secciones separadas por líneas verticales */}
@@ -1079,7 +1078,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Primary Column (8 cols) */}
         <div className="lg:col-span-8 space-y-6 min-w-0">
-          <InlineTipView tipId="inicio.attention" />
+          {!showOnboardingBanner && <InlineTipView tipId="inicio.attention" />}
 
           {/* Action Queue: Needs Attention (always open, compact 4-item preview with Show more / Show less) */}
           {(() => {
@@ -1093,8 +1092,8 @@ export const InicioView: React.FC<InicioViewProps> = ({
               attentionItems.length - visibleAttention.length
             );
             return (
-              <section className="tarjeta group">
-                <div className="px-5 py-3.5 min-h-[52px] flex items-center justify-between gap-3 rounded-t-[7px] border-b border-[var(--line)]">
+              <section className="tarjeta group overflow-hidden">
+                <div className="px-5 py-3.5 min-h-[52px] flex items-center justify-between gap-3 border-b border-[var(--line)]">
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
                       {t.attention}
@@ -1176,7 +1175,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setAttentionShowAll((v) => !v)}
-                        className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                        className="w-full px-5 py-3 border-t border-[var(--line-soft)] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                       >
                         <span>
                           {attentionShowAll
@@ -1200,7 +1199,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
             );
           })()}
 
-          <InlineTipView tipId="inicio.dossier" />
+          {!showOnboardingBanner && <InlineTipView tipId="inicio.dossier" />}
 
           {/* Vehicles in Workshop (always open, includes Ready for delivery menu tab, inline sort & top-right Show less) */}
           {(() => {
@@ -1232,13 +1231,15 @@ export const InicioView: React.FC<InicioViewProps> = ({
               <section
                 ref={vehiclesCardRef}
                 style={
-                  vehiclesTab === 'listos' && vehiclesLockedMinHeight
+                  vehiclesTab === 'listos' &&
+                  readyForDelivery.length > 1 &&
+                  vehiclesLockedMinHeight
                     ? { minHeight: `${vehiclesLockedMinHeight}px` }
                     : undefined
                 }
-                className="tarjeta group"
+                className="tarjeta group overflow-hidden"
               >
-                <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] rounded-t-[7px] flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
                     <div className="flex items-center gap-2 shrink-0">
                       <h2 className="text-[15px] font-semibold text-[var(--ink)] whitespace-nowrap">
@@ -1371,7 +1372,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => onMarkDelivered(car.matricula)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[12.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[12.5px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                   <span>{lang === 'en' ? 'Delivered' : 'Entregado'}</span>
@@ -1386,7 +1387,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setReadyShowAll((v) => !v)}
-                          className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                          className="w-full px-5 py-3 border-t border-[var(--line-soft)] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                         >
                           <span>
                             {readyShowAll
@@ -1434,7 +1435,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               key={v.matricula}
                               type="button"
                               onClick={() => onOpenVehicle(v.matricula)}
-                              className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.95fr)_144px_48px] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
+                              className={`w-full ${rowPad} grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)_minmax(128px,max-content)_52px] items-center gap-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer group/row`}
                             >
                               {/* Plate + Model/Client */}
                               <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0 w-full">
@@ -1455,7 +1456,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               {/* 4-Step Progress Bar (sm+) */}
                               <div className="hidden sm:block min-w-0">
                                 <div
-                                  className="flex items-center gap-1 w-24"
+                                  className="flex items-center gap-1 w-20 xl:w-24 max-w-full"
                                   aria-label={`${v.stage} / 4`}
                                 >
                                   {[1, 2, 3, 4].map((step) => (
@@ -1481,7 +1482,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               </div>
 
                               {/* Status (stroke-free dot + label) */}
-                              <div className="whitespace-nowrap">
+                              <div className="min-w-0 whitespace-nowrap">
                                 <span
                                   className={`status-led-pill ${
                                     v.statusTone === 'late' ? 'status-led-pill--late' : ''
@@ -1514,7 +1515,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setVehiclesShowAll((v) => !v)}
-                        className="w-full px-5 py-3 border-t border-[var(--line-soft)] rounded-b-[7px] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+                        className="w-full px-5 py-3 border-t border-[var(--line-soft)] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
                       >
                         <span>
                           {vehiclesShowAll
@@ -1542,7 +1543,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
         {/* Right Secondary Column (4 cols) */}
         <aside className="lg:col-span-4 space-y-6 min-w-0">
           {/* Upcoming Schedule */}
-          <section className="tarjeta group">
+          <section className="tarjeta group overflow-hidden">
             <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
@@ -1584,7 +1585,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                         {c.matricula ? (
                           <Matricula valor={c.matricula} tamano="sm" />
                         ) : (
-                          <span className="status-led-pill !text-[12.5px] font-semibold text-[var(--ink)]">
+                          <span className="status-led-pill font-semibold text-[var(--ink)]">
                             <span
                               className="status-led-dot bg-[var(--sig-warn)]"
                               aria-hidden="true"
@@ -1633,7 +1634,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           </section>
 
           {/* Active Bodywork Summary */}
-          <section className="tarjeta group">
+          <section className="tarjeta group overflow-hidden">
             <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
@@ -1694,7 +1695,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
           </section>
 
           {/* Recent Activity Feed */}
-          <section className="tarjeta group">
+          <section className="tarjeta group overflow-hidden">
             <div className="px-5 py-3.5 min-h-[52px] border-b border-[var(--line)] flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <h2 className="text-[15px] font-semibold text-[var(--ink)] truncate">
@@ -1712,24 +1713,30 @@ export const InicioView: React.FC<InicioViewProps> = ({
               <Clock className="w-4 h-4 text-[var(--faint)]" aria-hidden="true" />
             </div>
             <div className="divide-y divide-[var(--line-soft)]">
-              {activityFeed.map((ev) => (
-                <button
-                  key={ev.id}
-                  type="button"
-                  onClick={() => onNavigate(ev.target, ev.plate)}
-                  className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-center gap-3"
-                >
-                  <span className="w-[96px] shrink-0 self-center">
-                    <Matricula valor={ev.plate} tamano="sm" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-medium text-[var(--ink)] leading-5">{ev.text}</div>
-                    <div className="mt-0.5 text-[12px] text-[var(--muted)] truncate">
-                      {ev.who} · {formatShortDate(ev.date, lang)}
+              {activityFeed.length === 0 ? (
+                <div className="px-5 py-6 text-[13px] text-[var(--muted)]">
+                  {lang === 'en' ? 'No recent activity yet.' : 'Sin actividad reciente.'}
+                </div>
+              ) : (
+                activityFeed.map((ev) => (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => onNavigate(ev.target, ev.plate)}
+                    className="w-full px-5 py-3 text-left hover:bg-[var(--surface-hover)] transition-colors cursor-pointer flex items-center gap-3"
+                  >
+                    <span className="w-[96px] shrink-0 self-center">
+                      <Matricula valor={ev.plate} tamano="sm" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[13px] font-medium text-[var(--ink)] leading-5">{ev.text}</div>
+                      <div className="mt-0.5 text-[12px] text-[var(--muted)] truncate">
+                        {ev.who} · {formatShortDate(ev.date, lang)}
+                      </div>
                     </div>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                ))
+              )}
             </div>
           </section>
         </aside>

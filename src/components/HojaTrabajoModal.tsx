@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Download, FileText, Loader2, Printer, X } from 'lucide-react';
 import {
@@ -137,27 +137,29 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
 
   return (
     <div className="space-y-4">
-      {/* Cabecera: título de la orden a la izquierda, marca BIELIFY a la derecha */}
-      <div className="flex items-baseline justify-between gap-4">
-        <div className="flex items-baseline gap-2.5 min-w-0">
-          <h2 className="text-[16px] font-bold tracking-[0.04em] uppercase text-[var(--ink)]">
-            {hoja.departamento === 'mecanica'
-              ? lang === 'en'
-                ? 'Mechanical work order'
-                : 'Hoja de trabajo · Mecánica'
-              : lang === 'en'
-              ? 'Work order'
-              : 'Hoja de trabajo'}
-          </h2>
+      {/* Cabecera A4 (solo en vista documento / impresión / PDF; en vista Hoja ya va en la barra superior) */}
+      {fijo && (
+        <div className="flex items-baseline justify-between gap-4">
+          <div className="flex items-baseline gap-2.5 min-w-0">
+            <h2 className="text-[16px] font-bold tracking-[0.04em] uppercase text-[var(--ink)]">
+              {hoja.departamento === 'mecanica'
+                ? lang === 'en'
+                  ? 'Mechanical work order'
+                  : 'Hoja de trabajo · Mecánica'
+                : lang === 'en'
+                ? 'Work order'
+                : 'Hoja de trabajo'}
+            </h2>
+          </div>
+          <span className="font-logo text-[20px] font-extrabold text-[var(--ink)] uppercase shrink-0">
+            BIELIFY
+          </span>
         </div>
-        <span className="font-logo text-[20px] font-extrabold tracking-[-0.015em] text-[var(--ink)] uppercase shrink-0">
-          BIELIFY
-        </span>
-      </div>
+      )}
 
       {/* 1. BLOQUE SUPERIOR A ANCHO COMPLETO: vehículo, matrícula, fechas y técnicos */}
       <dl
-        className={`hoja-ficha grid border border-[var(--line)] rounded-[16px] overflow-hidden ${
+        className={`hoja-ficha grid border border-[var(--line)] rounded-[12px] overflow-hidden ${
           fijo ? 'grid-cols-4' : 'grid-cols-2 sm:grid-cols-4'
         }`}
       >
@@ -210,12 +212,12 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
           <div className="text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--ink)]">
             {lang === 'en' ? 'Mechanical jobs & parts' : 'Trabajos de mecánica y piezas'}
           </div>
-          <div className="border border-[var(--line)] rounded-[16px] divide-y divide-[var(--line-soft)] overflow-hidden">
+          <div className="border border-[var(--line)] rounded-[12px] divide-y divide-[var(--line-soft)] overflow-hidden">
             {hoja.piezas.map((pz) => (
-              <div key={pz.id} className="px-4 py-2.5 flex items-center justify-between gap-3 text-[12.5px]">
+              <div key={pz.id} className="px-4 py-2.5 flex items-center justify-between gap-3 text-[13px]">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className="w-4 h-4 rounded-[3px] border border-[var(--ink)] bg-[var(--ink)] text-white inline-flex items-center justify-center shrink-0"
+                    className="w-4 h-4 rounded-[3px] border border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)] inline-flex items-center justify-center shrink-0"
                     aria-hidden="true"
                   >
                     <Check className="w-3 h-3" strokeWidth={3} />
@@ -235,7 +237,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
             {lang === 'en' ? 'Parts summary' : 'Resumen de piezas'}
           </div>
           <div
-            className={`grid rounded-[16px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden ${
+            className={`grid rounded-[12px] border border-[var(--line)] bg-[var(--surface)] overflow-hidden ${
               fijo
                 ? 'grid-cols-[minmax(0,1fr)_326px]'
                 : 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_300px]'
@@ -267,7 +269,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                       <span
                         className={`w-[14px] h-[14px] rounded-[3px] border inline-flex items-center justify-center shrink-0 ${
                           checked
-                            ? 'border-[var(--ink)] bg-[var(--ink)] text-white'
+                            ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)]'
                             : 'border-[var(--field-border)] bg-[var(--surface)]'
                         }`}
                         aria-hidden="true"
@@ -312,7 +314,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className="w-[14px] h-[14px] rounded-[3px] border border-[var(--ink)] bg-[var(--ink)] text-white inline-flex items-center justify-center shrink-0"
+                        className="w-[14px] h-[14px] rounded-[3px] border border-[var(--ink)] bg-[var(--ink)] text-[var(--surface)] inline-flex items-center justify-center shrink-0"
                         aria-hidden="true"
                       >
                         <Check className="w-2.5 h-2.5" strokeWidth={3.2} />
@@ -355,7 +357,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
       )}
 
       {/* 3. TOTAL DE PIEZAS */}
-      <div className="px-4 py-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface-subtle)]/55 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+      <div className="px-4 py-3 rounded-[12px] border border-[var(--line)] bg-[var(--surface-subtle)]/55 flex flex-wrap items-center justify-between gap-2 text-[13px]">
         <div className="flex flex-wrap items-baseline gap-2 font-semibold text-[var(--ink)]">
           <span className="text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
             {lang === 'en' ? 'Total parts:' : 'Total piezas:'}
@@ -382,7 +384,7 @@ const HojaContenido: React.FC<{ hoja: HojaTrabajo; lang: Lang; fijo?: boolean }>
       </div>
 
       {/* 4. NOTAS / INDICACIONES AL FINAL DE TODO */}
-      <div className="rounded-[16px] border border-[var(--line)] p-4 min-h-[88px] space-y-2">
+      <div className="rounded-[12px] border border-[var(--line)] p-4 min-h-[88px] space-y-2">
         <div className="text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
           {lang === 'en' ? 'Notes' : 'Notas / Indicaciones'}
         </div>
@@ -429,6 +431,7 @@ export const HojaTrabajoModal: React.FC<{
   lang: Lang;
   onClose: () => void;
 }> = ({ hoja, lang, onClose }) => {
+  const titleId = useId();
   const [vista, setVistaState] = useState<Vista>(leerVista);
   const [generando, setGenerando] = useState(false);
   const [errorPdf, setErrorPdf] = useState<string | null>(null);
@@ -520,75 +523,91 @@ export const HojaTrabajoModal: React.FC<{
   };
 
   const pestana = (activa: boolean) =>
-    `px-3 py-1 rounded-full text-[12px] transition-colors whitespace-nowrap ${
+    `px-3 py-1 rounded-full text-[12px] border transition-colors whitespace-nowrap ${
       activa
-        ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-        : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+        ? 'bg-[var(--surface)] border-[var(--line)] text-[var(--ink)] font-semibold'
+        : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
     }`;
 
+  const modalTitle =
+    hoja.departamento === 'mecanica'
+      ? lang === 'en'
+        ? 'Mechanical work order'
+        : 'Hoja de trabajo · Mecánica'
+      : lang === 'en'
+      ? 'Work order sheet'
+      : 'Hoja de trabajo';
+
   return createPortal(
-    <div className="hoja-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto">
+    <div
+      className="hoja-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
+        aria-labelledby={titleId}
         className={`hoja-papel w-full ${
           vista === 'documento' ? 'max-w-[880px]' : 'max-w-3xl'
         } tarjeta overflow-hidden my-auto animate-fade-in`}
       >
         {/* Barra: vista, PDF, imprimir y cerrar */}
-        <div className="px-4 sm:px-6 py-3 border-b border-[var(--line)] flex flex-wrap items-center gap-2">
-          <h3 className="text-[15px] font-semibold text-[var(--ink)] mr-auto">
-            {lang === 'en' ? 'Work order sheet' : 'Hoja de trabajo'}
-          </h3>
-          <div
-            className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
-            role="tablist"
-            aria-label={lang === 'en' ? 'View' : 'Vista'}
-          >
-            <button type="button" role="tab" aria-selected={vista === 'hoja'} onClick={() => setVista('hoja')} className={pestana(vista === 'hoja')}>
-              {lang === 'en' ? 'Sheet' : 'Hoja'}
+        <div className="px-4 sm:px-6 py-3 border-b border-[var(--line)] flex items-start sm:items-center justify-between gap-2">
+          <div className="flex-1 min-w-0 flex flex-wrap items-center gap-2">
+            <h3 id={titleId} className="text-[15px] font-semibold text-[var(--ink)] mr-auto truncate">
+              {modalTitle} · {formatoMatricula(hoja.matricula)}
+            </h3>
+            <div
+              className="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+              role="tablist"
+              aria-label={lang === 'en' ? 'View' : 'Vista'}
+            >
+              <button type="button" role="tab" aria-selected={vista === 'hoja'} onClick={() => setVista('hoja')} className={pestana(vista === 'hoja')}>
+                {lang === 'en' ? 'Sheet' : 'Hoja'}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={vista === 'documento'}
+                onClick={() => setVista('documento')}
+                className={`${pestana(vista === 'documento')} inline-flex items-center gap-1`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                {lang === 'en' ? 'Document' : 'Documento'}
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={descargarPdf}
+              disabled={generando}
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink)] disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              {generando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+              <span>
+                {generando
+                  ? lang === 'en'
+                    ? 'Creating…'
+                    : 'Creando…'
+                  : lang === 'en'
+                  ? 'Download PDF'
+                  : 'Descargar PDF'}
+              </span>
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={vista === 'documento'}
-              onClick={() => setVista('documento')}
-              className={`${pestana(vista === 'documento')} inline-flex items-center gap-1`}
+              onClick={() => window.print()}
+              className="btn-brand inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5" />
-              {lang === 'en' ? 'Document' : 'Documento'}
+              <Printer className="w-3.5 h-3.5" />
+              <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>
             </button>
           </div>
           <button
             type="button"
-            onClick={descargarPdf}
-            disabled={generando}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[13px] font-semibold text-[var(--ink)] disabled:opacity-60 transition-colors"
-          >
-            {generando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-            <span>
-              {generando
-                ? lang === 'en'
-                  ? 'Creating…'
-                  : 'Creando…'
-                : lang === 'en'
-                ? 'Download PDF'
-                : 'Descargar PDF'}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[var(--brand)] hover:bg-[var(--brand-hover)] text-[var(--on-brand)] text-[13px] font-semibold transition-colors"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>{lang === 'en' ? 'Print' : 'Imprimir'}</span>
-          </button>
-          <button
-            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)]"
+            className="p-1.5 rounded-full text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer shrink-0"
             aria-label={lang === 'en' ? 'Close' : 'Cerrar'}
           >
             <X className="w-4 h-4" />

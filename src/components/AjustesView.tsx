@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CabeceraPagina } from './CabeceraPagina';
 import {
   Check,
+  ChevronDown,
   Database,
   Download,
   LogOut,
@@ -33,10 +34,10 @@ import {
 } from '../utils/workshopConfig';
 
 interface AjustesViewProps {
-  theme: ThemeId;
-  onChangeTheme: (t: ThemeId) => void;
-  density: DensityMode;
-  onChangeDensity: (d: DensityMode) => void;
+  theme?: ThemeId;
+  onChangeTheme?: (t: ThemeId) => void;
+  density?: DensityMode;
+  onChangeDensity?: (d: DensityMode) => void;
   lang: Lang;
   onChangeLang: (l: Lang) => void;
   operatorName: string;
@@ -259,25 +260,33 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 : 'Cambia el idioma en todas las pantallas.'}
             </div>
           </div>
-          <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
+          <div
+            className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+            role="radiogroup"
+            aria-label={lang === 'en' ? 'Language' : 'Idioma de la aplicación'}
+          >
             <button
               type="button"
+              role="radio"
+              aria-checked={lang === 'es'}
               onClick={() => onChangeLang('es')}
-              className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-[13px] border transition-colors cursor-pointer ${
                 lang === 'es'
-                  ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                  : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold border-[var(--line)]'
+                  : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
               }`}
             >
               Español
             </button>
             <button
               type="button"
+              role="radio"
+              aria-checked={lang === 'en'}
               onClick={() => onChangeLang('en')}
-              className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-[13px] border transition-colors cursor-pointer ${
                 lang === 'en'
-                  ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                  : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold border-[var(--line)]'
+                  : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
               }`}
             >
               English
@@ -318,25 +327,33 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                   <span>{lang === 'en' ? 'Reset tips' : 'Restablecer'}</span>
                 </button>
               )}
-              <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
+              <div
+                className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+                role="radiogroup"
+                aria-label={lang === 'en' ? 'Help & learning tips' : 'Consejos de ayuda'}
+              >
                 <button
                   type="button"
+                  role="radio"
+                  aria-checked={showHints}
                   onClick={() => onChangeShowHints(true)}
-                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-[13px] border transition-colors cursor-pointer ${
                     showHints
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold border-[var(--line)]'
+                      : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {lang === 'en' ? 'On' : 'Activados'}
                 </button>
                 <button
                   type="button"
+                  role="radio"
+                  aria-checked={!showHints}
                   onClick={() => onChangeShowHints(false)}
-                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-[13px] border transition-colors cursor-pointer ${
                     !showHints
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold border-[var(--line)]'
+                      : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {lang === 'en' ? 'Off' : 'Desactivados'}
@@ -379,25 +396,33 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                   <span>{lang === 'en' ? 'Show again' : 'Reactivar'}</span>
                 </button>
               )}
-              <div className="inline-flex p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]">
+              <div
+                className="inline-flex items-center p-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--line)]"
+                role="radiogroup"
+                aria-label={lang === 'en' ? 'Urgent operational alerts' : 'Avisos urgentes del taller'}
+              >
                 <button
                   type="button"
+                  role="radio"
+                  aria-checked={showUrgentAlerts}
                   onClick={() => onChangeShowUrgentAlerts(true)}
-                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-[13px] border transition-colors cursor-pointer ${
                     showUrgentAlerts
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold border-[var(--line)]'
+                      : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {lang === 'en' ? 'On' : 'Activados'}
                 </button>
                 <button
                   type="button"
+                  role="radio"
+                  aria-checked={!showUrgentAlerts}
                   onClick={() => onChangeShowUrgentAlerts(false)}
-                  className={`px-3 py-1.5 rounded-full text-[13px] transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-[13px] border transition-colors cursor-pointer ${
                     !showUrgentAlerts
-                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold border-[var(--line)]'
+                      : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {lang === 'en' ? 'Off' : 'Desactivados'}
@@ -444,17 +469,17 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
 
       {/* Workshop team (add & remove technicians) */}
       {(onAddTechnician || onRemoveTechnician) && (
-        <section className="tarjeta px-5 py-4 space-y-4">
+        <section className="tarjeta tarjeta-sin-inset px-5 py-4 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--ink)]">
                 <Users className="w-4 h-4 text-[var(--muted)]" />
                 <span>
                   {lang === 'en'
                     ? 'Workshop team (technicians)'
                     : 'Equipo del taller (técnicos)'}
                 </span>
-              </div>
+              </h2>
               <div className="text-[12px] text-[var(--muted)] mt-0.5">
                 {lang === 'en'
                   ? 'Add or remove workers available in work order role selectors. Removing a worker keeps their past work in Analytics.'
@@ -473,7 +498,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 <button
                   type="submit"
                   disabled={!newTechInput.trim()}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-45 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[13px] font-semibold disabled:opacity-45 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{lang === 'en' ? 'Add' : 'Añadir'}</span>
@@ -499,6 +524,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                   {onRemoveTechnician && (
                     <button
                       type="button"
+                      data-compact-control=""
                       onClick={() => onRemoveTechnician(name)}
                       className="p-0.5 rounded-full text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
                       aria-label={
@@ -523,17 +549,17 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
       )}
 
       {/* Configurable Shop Type, Roles & Work Types */}
-      <section className="tarjeta px-5 py-4 space-y-5">
+      <section className="tarjeta tarjeta-sin-inset px-5 py-4 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--ink)]">
               <Sliders className="w-4 h-4 text-[var(--muted)]" />
               <span>
                 {lang === 'en'
                   ? 'Shop type, roles & work types'
                   : 'Tipo de taller, roles y tipos de trabajo'}
               </span>
-            </div>
+            </h2>
             <div className="text-[12px] text-[var(--muted)] mt-0.5">
               {lang === 'en'
                 ? 'Choose your shop preset or customize roles and work types. Work orders and technician productivity analytics adapt automatically.'
@@ -570,11 +596,13 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 <button
                   key={opt.id}
                   type="button"
+                  role="radio"
+                  aria-checked={active}
                   onClick={() => handleSelectShopType(opt.id)}
-                  className={`px-3 py-1 rounded-full text-[12px] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1 rounded-full text-[13px] border transition-colors cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
-                      : 'text-[var(--muted)] hover:text-[var(--ink)] font-medium'
+                      ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold border-[var(--line)]'
+                      : 'border-transparent text-[var(--muted)] hover:text-[var(--ink)] font-medium'
                   }`}
                 >
                   {lang === 'en' ? opt.en : opt.es}
@@ -610,7 +638,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
               <button
                 type="submit"
                 disabled={!newRoleInput.trim()}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] disabled:opacity-45 cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[13px] font-semibold disabled:opacity-45 transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{lang === 'en' ? 'Add role' : 'Añadir rol'}</span>
@@ -628,6 +656,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 {activeWorkshopConfig.roles.length > 1 && (
                   <button
                     type="button"
+                    data-compact-control=""
                     onClick={() => handleRemoveRole(r.id)}
                     className="p-0.5 rounded-full text-[var(--muted)] hover:text-[var(--st-late)] hover:bg-[var(--st-late-bg)] transition-colors cursor-pointer"
                     aria-label={
@@ -662,14 +691,16 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                 <button
                   key={wt.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => handleToggleWorkType(wt.id)}
-                  className={`px-3 py-1.5 rounded-full text-[12.5px] font-medium border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] border transition-colors cursor-pointer ${
                     active
-                      ? 'border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]'
-                      : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--field-border)]'
+                      ? 'bg-[var(--accent-soft)] border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] font-semibold'
+                      : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--field-border)] font-medium'
                   }`}
                 >
-                  {lang === 'en' ? wt.labelEn : wt.labelEs}
+                  {active && <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                  <span>{lang === 'en' ? wt.labelEn : wt.labelEs}</span>
                 </button>
               );
             })}
@@ -682,12 +713,12 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
         <div className="px-5 py-4 border-b border-[var(--line-soft)] flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 max-w-xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ink)]">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--ink)]">
                 <Database className="w-4 h-4 text-[var(--muted)]" />
                 <span>
                   {lang === 'en' ? 'Workshop backups' : 'Copias de seguridad'}
                 </span>
-              </div>
+              </h2>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)]">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
@@ -755,6 +786,7 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             <span>{importError}</span>
             <button
               type="button"
+              data-compact-control=""
               onClick={() => setImportError(null)}
               className="p-1 rounded-full hover:bg-black/5 cursor-pointer"
               aria-label={lang === 'en' ? 'Dismiss' : 'Cerrar'}
@@ -884,12 +916,12 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
             </div>
 
             {backups.length > 5 && (
-              <div className="px-5 py-2.5 border-t border-[var(--line-soft)] bg-[var(--surface-subtle)]/50 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setShowAllBackups((prev) => !prev)}
-                  className="text-[12.5px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
-                >
+              <button
+                type="button"
+                onClick={() => setShowAllBackups((prev) => !prev)}
+                className="w-full px-5 py-3 border-t border-[var(--line-soft)] flex items-center justify-center gap-1.5 text-[13px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] transition-colors cursor-pointer"
+              >
+                <span>
                   {showAllBackups
                     ? lang === 'en'
                       ? 'Show fewer backups'
@@ -897,8 +929,11 @@ export const AjustesView: React.FC<AjustesViewProps> = ({
                     : lang === 'en'
                     ? `Show all ${backups.length} (${hiddenBackupsCount} more)`
                     : `Mostrar las ${backups.length} (${hiddenBackupsCount} más)`}
-                </button>
-              </div>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${showAllBackups ? 'rotate-180' : ''}`}
+                />
+              </button>
             )}
           </>
         )}

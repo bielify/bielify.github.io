@@ -43,7 +43,12 @@ import {
 import { calculateInspectionBudget } from '../utils/budget';
 import { agruparPorDia, DateSortOrder, etiquetaDia } from '../utils/dateGroups';
 import { formatClientWithoutDuplicateInsurer, formatCount } from '../utils/format';
-import { FrictionNudgeCard, InlineTipView, SourceProofHint } from '../tipkit';
+import {
+  FrictionNudgeCard,
+  InlineTipView,
+  SourceProofHint,
+  useOptionalTipKit,
+} from '../tipkit';
 import { DateSortToggle } from './DateSortToggle';
 import { Matricula } from './Matricula';
 import { PresupuestoModal } from './PresupuestoModal';
@@ -105,6 +110,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
   onOpenVehicle,
 }) => {
   const t = COPY[lang];
+  const tipkit = useOptionalTipKit();
   const [filter, setFilter] = useState<InspFilter>('activas');
   const [sortOrder, setSortOrder] = useState<DateSortOrder>('desc');
   const [lightboxPhoto, setLightboxPhoto] = useState<FotoVehiculo | null>(null);
@@ -406,6 +412,14 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
     return null;
   }, [inspecciones]);
 
+  const urgentNudgeKey = urgentMissingQuote
+    ? `missing-quote:${urgentMissingQuote.insp.id}:${urgentMissingQuote.firstPart.id}`
+    : null;
+  const hasVisibleNudge = Boolean(
+    urgentNudgeKey &&
+      (tipkit ? tipkit.alertsEnabled && !tipkit.isNudgeSnoozed(urgentNudgeKey) : true)
+  );
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Cabecera común: título; debajo pestañas + importar PDF a la izquierda y «Nueva inspección» a la derecha */}
@@ -429,9 +443,9 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
         }
       />
 
-      {urgentMissingQuote && (
+      {urgentMissingQuote && urgentNudgeKey && (
         <FrictionNudgeCard
-          nudgeKey={`missing-quote:${urgentMissingQuote.insp.id}:${urgentMissingQuote.firstPart.id}`}
+          nudgeKey={urgentNudgeKey}
           plate={urgentMissingQuote.insp.matricula}
           badge={
             lang === 'en'
@@ -467,8 +481,12 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
         />
       )}
 
-      <InlineTipView tipId="inspecciones.pdf_import" onAction={onOpenImportPdf} />
-      <InlineTipView tipId="inspecciones.compare_quotes" />
+      {!hasVisibleNudge && (
+        <>
+          <InlineTipView tipId="inspecciones.pdf_import" onAction={onOpenImportPdf} />
+          <InlineTipView tipId="inspecciones.compare_quotes" />
+        </>
+      )}
 
       {/* Date-Grouped Inspections List (consistent with Pedidos) */}
       <section className="tarjeta group overflow-hidden">
@@ -492,7 +510,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenNewInsp}
-                className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[13px] font-semibold hover:bg-[var(--brand-hover)] transition-colors cursor-pointer"
+                className="mt-5 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[13px] font-semibold transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>{t.cta.inspecciones}</span>
@@ -606,7 +624,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-                      <div className="hidden md:flex items-center justify-start gap-3 w-[148px]">
+                      <div className="hidden md:flex flex-col items-start justify-center gap-0.5 min-w-[148px] shrink-0">
                         {insp.piezas.length === 0 ? (
                           <span className="status-led-pill">
                             <span className="status-led-dot bg-[var(--faint)]" aria-hidden="true" />
@@ -650,26 +668,6 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         )}
                       </div>
 
-                      {onCreateWorkOrder && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onCreateWorkOrder(insp);
-                          }}
-                          onKeyDown={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-semibold text-[var(--ink)] transition-colors whitespace-nowrap cursor-pointer"
-                          title={
-                            lang === 'en' ? 'Create work order' : 'Crear hoja de trabajo'
-                          }
-                        >
-                          <Wrench className="w-3 h-3 text-[var(--ink)]" />
-                          <span className="hidden lg:inline">
-                            {lang === 'en' ? 'Create work order' : 'Crear hoja de trabajo'}
-                          </span>
-                        </button>
-                      )}
-
                       <button
                         type="button"
                         onClick={(e) => {
@@ -677,10 +675,10 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           onEditInsp(insp);
                         }}
                         onKeyDown={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
                         title={lang === 'en' ? 'Edit inspection' : 'Editar inspección'}
                       >
-                        <Edit3 className="w-3 h-3 text-[var(--muted)]" />
+                        <Edit3 className="w-3.5 h-3.5 text-[var(--muted)]" />
                         <span className="hidden sm:inline">
                           {lang === 'en' ? 'Edit' : 'Editar'}
                         </span>
@@ -693,10 +691,10 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                           onOpenVehicle(insp.matricula);
                         }}
                         onKeyDown={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] text-[13px] font-medium text-[var(--ink-secondary)] transition-colors whitespace-nowrap cursor-pointer"
                         title={lang === 'en' ? 'Open vehicle dossier' : 'Abrir ficha del vehículo'}
                       >
-                        <FileIcon className="w-3 h-3 text-[var(--accent)]" />
+                        <FileIcon className="w-3.5 h-3.5 text-[var(--accent)]" />
                         <span className="hidden sm:inline">
                           {lang === 'en' ? 'Dossier' : 'Ficha'}
                         </span>
@@ -708,7 +706,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                   {isOpen && (
                     <div className="bg-[var(--surface)] border-t border-[var(--line-soft)] px-5 py-4 space-y-3">
                       {insp.piezas.length === 0 ? (
-                        <div className="px-4 py-3.5 rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] flex items-center gap-2.5 text-[13px] text-[var(--muted)]">
+                        <div className="px-4 py-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] flex items-center gap-2.5 text-[13px] text-[var(--muted)]">
                           <CheckCircle2 className="w-4 h-4 text-[var(--muted)] shrink-0" />
                           <span>
                             {lang === 'en'
@@ -813,8 +811,8 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                   .join(' · ')}
                                                 proofText={
                                                   lang === 'en'
-                                                    ? `Adjuster base figure: ${formatEur(pz.precioPerito)} (excl. VAT) · ${formatEur(withVat(pz.precioPerito))} incl. 21% VAT. Kept separate from your supplier quotes.`
-                                                    : `Valoración base del perito: ${formatEur(pz.precioPerito)} (sin IVA) · ${formatEur(withVat(pz.precioPerito))} con IVA 21 %. Se mantiene aparte de tus precios de recambista.`
+                                                    ? `Adjuster base figure: ${formatEur(pz.precioPerito, lang)} (excl. VAT) · ${formatEur(withVat(pz.precioPerito), lang)} incl. 21% VAT. Kept separate from your supplier quotes.`
+                                                    : `Valoración base del perito: ${formatEur(pz.precioPerito, lang)} (sin IVA) · ${formatEur(withVat(pz.precioPerito), lang)} con IVA 21 %. Se mantiene aparte de tus precios de recambista.`
                                                 }
                                                 meta={
                                                   [
@@ -828,7 +826,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 }
                                               >
                                                 {lang === 'en' ? 'Adjuster' : 'Perito'}:{' '}
-                                                {formatEur(pz.precioPerito)} {t.base}
+                                                {formatEur(pz.precioPerito, lang)} {t.base}
                                               </SourceProofHint>
                                             </span>
                                           )}
@@ -873,13 +871,13 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             const isSelected =
                                               !isOrdered && chosenQuote?.id === qt.id;
 
-                                            const rowClasses = `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[8px] text-left transition-all ${
+                                            const rowClasses = `w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[var(--radius-control)] text-left transition-all ${
                                               isOrdered
                                                 ? isBest
                                                   ? 'bg-[var(--surface-subtle)] border border-[var(--line)]'
                                                   : 'bg-[var(--surface)] border border-[var(--line-soft)] opacity-75'
                                                 : isSelected
-                                                ? 'bg-[var(--surface-subtle)] border border-[var(--accent)] shadow-[var(--sombra-tarjeta)] cursor-pointer'
+                                                ? 'bg-[var(--surface-subtle)] border border-[var(--accent)] cursor-pointer'
                                                 : 'bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--field-border)] hover:bg-[var(--surface-hover)] cursor-pointer'
                                             }`;
 
@@ -1025,9 +1023,10 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                                 title={`${
                                                   lang === 'en' ? 'Order from' : 'Pedir a'
                                                 } ${chosenQuote.proveedor} (${formatEur(
-                                                  chosenVat
+                                                  chosenVat,
+                                                  lang
                                                 )})`}
-                                                className="px-3 py-1.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] transition-colors cursor-pointer"
+                                                className="px-3 py-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[12px] font-semibold transition-colors cursor-pointer"
                                               >
                                                 {lang === 'en' ? 'Order' : 'Pedir'}
                                               </button>
@@ -1037,7 +1036,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             <div className="text-[12px] text-[var(--muted)] max-w-[180px] truncate">
                                               {chosenQuote.proveedor} ·{' '}
                                               <span className="font-data text-[var(--ink-secondary)]">
-                                                {formatEur(chosenVat)}
+                                                {formatEur(chosenVat, lang)}
                                               </span>
                                             </div>
                                           )}
@@ -1053,7 +1052,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                         <form
                                           noValidate
                                           onSubmit={submitEditPart}
-                                          className="p-4 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-3"
+                                          className="p-4 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-3"
                                         >
                                           <div className="flex items-center justify-between gap-2">
                                             <span className="text-[12px] font-semibold text-[var(--ink)]">
@@ -1297,7 +1296,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                             </button>
                                             <button
                                               type="submit"
-                                              className="h-8 px-3.5 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold hover:bg-[var(--brand-hover)] cursor-pointer"
+                                              className="h-8 px-3.5 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[12px] font-semibold transition-colors cursor-pointer"
                                             >
                                               {lang === 'en' ? 'Save part' : 'Guardar pieza'}
                                             </button>
@@ -1320,7 +1319,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                           <form
                                             noValidate
                                             onSubmit={submitQuote}
-                                            className="p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2"
+                                            className="p-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-2"
                                           >
                                             <div className="flex flex-wrap items-start gap-3">
                                               <label className="flex-1 min-w-[160px] text-[12px] text-[var(--muted)]">
@@ -1395,7 +1394,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                               <div className="flex items-center gap-2 ml-auto pt-5">
                                                 <button
                                                   type="submit"
-                                                  className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold cursor-pointer"
+                                                  className="h-8 px-3 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[12px] font-semibold transition-colors cursor-pointer"
                                                 >
                                                   {lang === 'en' ? 'Save quote' : 'Guardar'}
                                                 </button>
@@ -1439,7 +1438,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                         return (
                           <div
                             data-inspection-budget-bar={insp.id}
-                            className="rounded-[12px] bg-[var(--surface-subtle)] border border-[var(--line)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                            className="rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
                           >
                             <div className="min-w-0 space-y-0.5">
                               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] font-medium text-[var(--muted)]">
@@ -1591,6 +1590,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                   {onUpdateInspPhotos && (
                                     <button
                                       type="button"
+                                      data-compact-control=""
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         onUpdateInspPhotos(
@@ -1627,7 +1627,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                             <form
                               noValidate
                               onSubmit={(e) => submitPart(e, insp.id)}
-                              className="w-full p-3.5 rounded-[12px] bg-[var(--surface)] border border-[var(--line)] space-y-2.5"
+                              className="w-full p-3.5 rounded-[var(--radius-panel)] bg-[var(--surface-subtle)] space-y-2.5"
                             >
                               <div className="flex flex-wrap items-start gap-2">
                                 <div className="flex-1 min-w-[200px]">
@@ -1707,16 +1707,16 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                                 {hasInlineBudget && (
                                   <span className="text-[12px] font-data tabular text-[var(--muted)] px-1 whitespace-nowrap">
                                     <strong className="font-semibold text-[var(--ink)]">
-                                      {formatEur(inlineVat)}
+                                      {formatEur(inlineVat, lang)}
                                     </strong>{' '}
-                                    · {formatEur(inlineNet)}{' '}
+                                    · {formatEur(inlineNet, lang)}{' '}
                                     {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
                                   </span>
                                 )}
                                 <div className="flex items-center gap-1.5 ml-auto">
                                   <button
                                     type="submit"
-                                    className="h-8 px-3 rounded-full bg-[var(--brand)] text-[var(--on-brand)] text-[12px] font-semibold cursor-pointer"
+                                    className="h-8 px-3 rounded-full bg-[var(--accent-soft)] border border-[var(--field-border)] hover:bg-[var(--line)] text-[var(--ink)] text-[12px] font-semibold transition-colors cursor-pointer"
                                   >
                                     {lang === 'en' ? 'Add' : 'Añadir'}
                                   </button>
@@ -1754,7 +1754,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onCreateWorkOrder(insp)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] text-[12.5px] font-semibold text-[var(--ink)] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full border border-[var(--field-border)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink)] transition-colors cursor-pointer"
                               >
                                 <Wrench className="w-3.5 h-3.5" />
                                 <span>
@@ -1793,7 +1793,7 @@ export const InspeccionesView: React.FC<InspeccionesViewProps> = ({
           onClick={() => setLightboxPhoto(null)}
         >
           <div
-            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[8px] overflow-hidden shadow-2xl"
+            className="relative max-w-3xl w-full bg-[var(--surface)] rounded-[var(--radius-card)] overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3 border-b border-[var(--line)] flex items-center justify-between gap-2">

@@ -45,9 +45,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               <ArrowLeft className="w-4 h-4" strokeWidth={2.2} />
               <span>{lang === 'en' ? 'Back' : 'Volver'}</span>
             </button>
-            <span className="text-[var(--line)]" aria-hidden="true">
-              |
-            </span>
+            <span className="h-4 w-px bg-[var(--line)] shrink-0" aria-hidden="true" />
             <span className="font-logo text-[24px] text-[var(--ink)] leading-none shrink-0">
               BIELIFY
             </span>
@@ -61,10 +59,11 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             <button
               type="button"
               onClick={() => onChangeLang('es')}
+              aria-pressed={lang === 'es'}
               className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                 lang === 'es'
-                  ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                  : 'hover:text-[var(--ink)]'
+                  ? 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] font-semibold'
+                  : 'border border-transparent hover:text-[var(--ink)]'
               }`}
             >
               ES
@@ -72,10 +71,11 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             <button
               type="button"
               onClick={() => onChangeLang('en')}
+              aria-pressed={lang === 'en'}
               className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
                 lang === 'en'
-                  ? 'bg-[var(--surface)] text-[var(--ink)] font-semibold shadow-xs'
-                  : 'hover:text-[var(--ink)]'
+                  ? 'bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)] font-semibold'
+                  : 'border border-transparent hover:text-[var(--ink)]'
               }`}
             >
               EN
@@ -99,32 +99,39 @@ export const LegalPage: React.FC<LegalPageProps> = ({
           </h1>
         </div>
 
-        {/* Visible [PENDIENTE] banner */}
-        <div className="rounded-[12px] border border-[var(--st-warn)]/35 bg-[var(--st-warn-bg)] px-4 py-3.5 text-[13.5px] text-[var(--st-warn-ink)] leading-relaxed">
-          <strong className="font-data font-bold">[PENDIENTE]</strong>{' '}
-          {lang === 'en'
-            ? 'This page is pending the final lawyer-reviewed legal text. Replace the [PENDIENTE] blocks below once reviewed.'
-            : 'Esta página está pendiente del texto legal definitivo revisado por asesoría jurídica. Sustituye los bloques [PENDIENTE] siguientes cuando tengas el texto revisado.'}
+        {/* Calm document status notice */}
+        <div className="rounded-[var(--radius-panel)] border border-[var(--line)] bg-[var(--surface-subtle)] px-4 py-3.5 flex items-start gap-2.5 text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
+          <span
+            className="status-led-dot bg-[var(--sig-warn)] mt-[6px]"
+            aria-hidden="true"
+          />
+          <div>
+            <span className="font-semibold text-[var(--ink)]">
+              {lang === 'en'
+                ? 'Draft pending legal review'
+                : 'Borrador pendiente de revisión legal'}
+            </span>{' '}
+            <span>
+              {lang === 'en'
+                ? '— This page is pending the final lawyer-reviewed legal text.'
+                : '— Esta página está pendiente del texto legal definitivo revisado por asesoría jurídica.'}
+            </span>
+          </div>
         </div>
 
-        {/* Document sections with explicit [PENDIENTE] placeholders */}
-        <article className="tarjeta divide-y divide-[var(--line-soft)] overflow-hidden">
+        {/* Document sections */}
+        <article className="tarjeta tarjeta-sin-inset divide-y divide-[var(--line-soft)] overflow-hidden">
           {page.sections.map((section) => (
-            <section key={section.headingEs} className="p-5 sm:p-6 space-y-3">
+            <section key={section.headingEs} className="p-5 sm:p-6 space-y-2">
               <h2 className="text-[16px] font-semibold text-[var(--ink)]">
                 {lang === 'en' ? section.headingEn : section.headingEs}
               </h2>
-              <div className="rounded-[10px] border border-dashed border-[var(--field-border)] bg-[var(--surface-subtle)] px-4 py-4 text-[13.5px] text-[var(--ink-secondary)] leading-relaxed">
-                <span className="inline-block font-data font-bold text-[var(--st-warn-ink)] bg-[var(--st-warn-bg)] px-1.5 py-0.5 rounded mr-2">
-                  [PENDIENTE]
-                </span>
-                <span>
-                  {(lang === 'en' ? section.markerEn : section.markerEs).replace(
-                    /^\[PENDIENTE\]\s*/,
-                    ''
-                  )}
-                </span>
-              </div>
+              <p className="text-[14px] text-[var(--muted)] leading-relaxed">
+                {(lang === 'en' ? section.markerEn : section.markerEs).replace(
+                  /^\[PENDIENTE\]\s*/,
+                  ''
+                )}
+              </p>
             </section>
           ))}
         </article>
