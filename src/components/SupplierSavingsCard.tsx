@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Award, Info, TrendingUp } from 'lucide-react';
-import { PLANS } from '../data/plans';
 import { Inspeccion, Lang, Pedido, PlanId } from '../types/bielify';
 import { formatCount, formatEur, formatPct } from '../utils/format';
 import { calculateOrderSavingsSummary } from '../utils/savings';
@@ -16,7 +15,6 @@ interface SupplierSavingsCardProps {
 export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
   inspecciones,
   pedidos,
-  plan = 'pro',
   lang,
 }) => {
   const [formulaPinned, setFormulaPinned] = useState(false);
@@ -90,16 +88,14 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
     };
   }, [formulaOpen, updateTooltipPos]);
 
-  const planPriceNet = PLANS[plan]?.monthlyEur ?? PLANS.pro.monthlyEur;
-
   const stats = useMemo(
     () =>
       calculateOrderSavingsSummary({
         inspecciones,
         pedidos,
-        planPriceNet,
+        planPriceNet: 0,
       }),
-    [inspecciones, pedidos, planPriceNet]
+    [inspecciones, pedidos]
   );
 
   if (pedidos.length === 0) {
@@ -113,13 +109,8 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
 
   const formulaTooltip =
     lang === 'en'
-      ? 'Automatically totals the supplier discount off list price (PVP minus net, excl. VAT) across every ordered part, and ranks suppliers by total discount saved. “Plan paid X times” divides this total by the monthly plan price excl. VAT.'
-      : 'Suma automáticamente el descuento sobre PVP (PVP menos neto, sin IVA) de cada pieza pedida y define el mejor proveedor según el ahorro total acumulado. «Plan pagado X veces» divide este total entre la cuota mensual del plan sin IVA.';
-
-  const paybackText = formatCount(stats.planPaybackMultiplier, 'vez', lang, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
+      ? 'Automatically totals the supplier discount off list price (PVP minus net, excl. VAT) across every ordered part, and ranks suppliers by total discount saved. When multiple quotes exist for an ordered part, quote comparison savings show the difference against the highest quote received.'
+      : 'Suma automáticamente el descuento sobre PVP (PVP menos neto, sin IVA) de cada pieza pedida y define el mejor proveedor según el ahorro total acumulado. Cuando hay varios presupuestos en una pieza pedida, el ahorro por comparativa muestra la diferencia frente a la tarifa más alta recibida.';
 
   return (
     <section className="tarjeta tarjeta-sin-inset p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -216,15 +207,15 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
         )}
       </div>
 
-      {/* Right: All Ordered Part Discounts vs. Subscription Cost */}
+      {/* Right: Total Discount Savings Across Ordered Parts */}
       <div className="border-t border-[var(--line)] md:border-t-0 md:border-l pt-4 md:pt-0 md:pl-6 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--muted)]">
             <TrendingUp className="w-4 h-4 text-[var(--st-ok)]" />
             <span>
               {lang === 'en'
-                ? 'Savings vs. subscription cost'
-                : 'Ahorro real frente a la suscripción'}
+                ? 'Total discount savings'
+                : 'Ahorro total en descuentos'}
             </span>
           </div>
 
@@ -281,16 +272,6 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
           <span className="text-[12px] text-[var(--muted)] font-medium">
             {lang === 'en' ? 'excl. VAT' : 'sin IVA'}
           </span>
-          {stats.planPaybackMultiplier >= 1 && (
-            <span className="status-led-pill font-semibold">
-              <span className="status-led-dot bg-[var(--sig-ok)]" aria-hidden="true" />
-              <span>
-                {lang === 'en'
-                  ? `Plan paid ${paybackText}`
-                  : `Plan pagado ${paybackText}`}
-              </span>
-            </span>
-          )}
         </div>
 
         <div className="space-y-1 text-[13px] text-[var(--muted)] leading-snug">
@@ -301,24 +282,24 @@ export const SupplierSavingsCard: React.FC<SupplierSavingsCardProps> = ({
                     stats.orderedPartsCount,
                     'piezaPedida',
                     'en'
-                  )} (plan: ${formatEur(stats.planPriceNet, 'en')}/mo excl. VAT).`
+                  )}.`
                 : `Descuentos acumulados en ${formatCount(
                     stats.orderedPartsCount,
                     'piezaPedida',
                     'es'
-                  )} (plan: ${formatEur(stats.planPriceNet, 'es')}/mes sin IVA).`
+                  )}.`
               : stats.orderedMultiQuoteCount > 0
               ? lang === 'en'
                 ? `Comparing quotes across ${formatCount(
                     stats.orderedMultiQuoteCount,
                     'piezaPedida',
                     'en'
-                  )} (plan: ${formatEur(stats.planPriceNet, 'en')}/mo excl. VAT).`
+                  )}.`
                 : `Comparando presupuestos en ${formatCount(
                     stats.orderedMultiQuoteCount,
                     'piezaPedida',
                     'es'
-                  )} (plan: ${formatEur(stats.planPriceNet, 'es')}/mes sin IVA).`
+                  )}.`
               : lang === 'en'
               ? 'Add supplier discounts or compare quotes on ordered parts to measure savings automatically.'
               : 'Añade descuentos de proveedor o compara presupuestos en tus pedidos para medir el ahorro automáticamente.'}

@@ -824,13 +824,13 @@ export const PedidosView: React.FC<PedidosViewProps> = ({
     const ultimaFecha = (g: VehicleGroup) =>
       g.orders.reduce((max, p) => (refDateOf(p) > max ? refDateOf(p) : max), '');
     return (
-      <div className="py-2 space-y-4">
+      <div className="day-group-list">
         {agruparPorDia(groups, ultimaFecha).map(({ dia, items: gruposDia }) => (
-          <div key={`dia_${scopeKey}_${dia}`}>
+          <div key={`dia_${scopeKey}_${dia}`} className="day-group">
             <div className="px-5 pt-2.5 pb-1.5 bg-[var(--surface)]">
               {renderCabeceraDia(dia, gruposDia)}
             </div>
-            <div className="divide-y divide-[var(--line-soft)]">
+            <div className="day-group-items divide-y divide-[var(--line-soft)]">
               {gruposDia.map((grp) => {
           const vKey = `${scopeKey}_${grp.matricula}`;
           const isExpanded =

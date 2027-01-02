@@ -10,6 +10,8 @@ import {
   formatMadridTodayLong,
   formatShortDate,
   getMadridHour,
+  getSpanishHoliday,
+  getSpanishNationalHolidayMap,
   getSpanishNationalHolidays,
   isSpanishNonWorkingDay,
   isoDaysAgo,
@@ -110,6 +112,100 @@ test('defaultDeliveryDateIso skips Saturday, Sunday, and Spanish national holida
   assert.equal(nextSpanishWorkingDay('2026-12-05'), '2026-12-07');
   // Tue 2026-12-08 (Inmaculada) -> Wed 2026-12-09
   assert.equal(nextSpanishWorkingDay('2026-12-08'), '2026-12-09');
+});
+
+test('getSpanishNationalHolidayMap returns cached bilingual metadata for all 10 national holidays', () => {
+  const map2026 = getSpanishNationalHolidayMap(2026);
+  const map2027 = getSpanishNationalHolidayMap(2027);
+
+  assert.equal(map2026.size, 10);
+  assert.equal(map2027.size, 10);
+  // Cached per year so repeated Year-view lookups avoid reallocating
+  assert.strictEqual(getSpanishNationalHolidayMap(2026), map2026);
+  assert.strictEqual(getSpanishNationalHolidayMap(2027), map2027);
+
+  // Movable holiday: Good Friday (Easter - 2d)
+  assert.deepEqual(map2026.get('2026-04-03'), {
+    iso: '2026-04-03',
+    es: 'Viernes Santo',
+    en: 'Good Friday',
+  });
+  assert.deepEqual(map2027.get('2027-03-26'), {
+    iso: '2027-03-26',
+    es: 'Viernes Santo',
+    en: 'Good Friday',
+  });
+
+  // Fixed national holidays with ES & EN labels
+  assert.deepEqual(map2026.get('2026-01-01'), {
+    iso: '2026-01-01',
+    es: 'Año Nuevo',
+    en: "New Year's Day",
+  });
+  assert.deepEqual(map2026.get('2026-01-06'), {
+    iso: '2026-01-06',
+    es: 'Día de Reyes',
+    en: 'Epiphany',
+  });
+  assert.deepEqual(map2026.get('2026-05-01'), {
+    iso: '2026-05-01',
+    es: 'Día del Trabajo',
+    en: 'Labour Day',
+  });
+  assert.deepEqual(map2026.get('2026-08-15'), {
+    iso: '2026-08-15',
+    es: 'Asunción de la Virgen',
+    en: 'Assumption Day',
+  });
+  assert.deepEqual(map2026.get('2026-10-12'), {
+    iso: '2026-10-12',
+    es: 'Fiesta Nacional de España',
+    en: 'National Day of Spain',
+  });
+  assert.deepEqual(map2026.get('2026-11-01'), {
+    iso: '2026-11-01',
+    es: 'Todos los Santos',
+    en: "All Saints' Day",
+  });
+  assert.deepEqual(map2026.get('2026-12-06'), {
+    iso: '2026-12-06',
+    es: 'Día de la Constitución',
+    en: 'Constitution Day',
+  });
+  assert.deepEqual(map2026.get('2026-12-08'), {
+    iso: '2026-12-08',
+    es: 'Inmaculada Concepción',
+    en: 'Immaculate Conception',
+  });
+  assert.deepEqual(map2026.get('2026-12-25'), {
+    iso: '2026-12-25',
+    es: 'Navidad',
+    en: 'Christmas Day',
+  });
+
+  // Backward-compatible Set matches the map keys exactly
+  assert.deepEqual(
+    [...getSpanishNationalHolidays(2026)],
+    [...map2026.keys()]
+  );
+});
+
+test('getSpanishHoliday resolves cross-year ISOs and returns null for non-holidays or invalid input', () => {
+  assert.deepEqual(getSpanishHoliday('2026-12-25'), {
+    iso: '2026-12-25',
+    es: 'Navidad',
+    en: 'Christmas Day',
+  });
+  assert.deepEqual(getSpanishHoliday('2027-01-01'), {
+    iso: '2027-01-01',
+    es: 'Año Nuevo',
+    en: "New Year's Day",
+  });
+  assert.equal(getSpanishHoliday('2026-12-24'), null);
+  assert.equal(getSpanishHoliday('2027-01-02'), null);
+  assert.equal(getSpanishHoliday(''), null);
+  assert.equal(getSpanishHoliday('not-a-date'), null);
+  assert.equal(getSpanishHoliday('2026-13-01'), null);
 });
 
 test('contarGruposDia counts all parts of a vehicle group (e.g. 6612 HVB with 2 parts across different dates)', () => {

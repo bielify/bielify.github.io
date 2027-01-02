@@ -271,25 +271,60 @@ function easterSundayIso(year: number): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+export interface SpanishHoliday {
+  iso: string;
+  es: string;
+  en: string;
+}
+
+const spanishHolidayCache = new Map<number, Map<string, SpanishHoliday>>();
+
+/**
+ * Returns a cached map of Spain's 10 official national public holidays
+ * (festivos nacionales comunes en toda España) for `year`, keyed by YYYY-MM-DD.
+ */
+export function getSpanishNationalHolidayMap(year: number): Map<string, SpanishHoliday> {
+  const cached = spanishHolidayCache.get(year);
+  if (cached) return cached;
+
+  const y = String(year);
+  const goodFriday = addDaysToIso(easterSundayIso(year), -2);
+  const entries: SpanishHoliday[] = [
+    { iso: `${y}-01-01`, es: 'Año Nuevo', en: "New Year's Day" },
+    { iso: `${y}-01-06`, es: 'Día de Reyes', en: 'Epiphany' },
+    { iso: goodFriday, es: 'Viernes Santo', en: 'Good Friday' },
+    { iso: `${y}-05-01`, es: 'Día del Trabajo', en: 'Labour Day' },
+    { iso: `${y}-08-15`, es: 'Asunción de la Virgen', en: 'Assumption Day' },
+    { iso: `${y}-10-12`, es: 'Fiesta Nacional de España', en: 'National Day of Spain' },
+    { iso: `${y}-11-01`, es: 'Todos los Santos', en: "All Saints' Day" },
+    { iso: `${y}-12-06`, es: 'Día de la Constitución', en: 'Constitution Day' },
+    { iso: `${y}-12-08`, es: 'Inmaculada Concepción', en: 'Immaculate Conception' },
+    { iso: `${y}-12-25`, es: 'Navidad', en: 'Christmas Day' },
+  ];
+
+  const map = new Map<string, SpanishHoliday>(entries.map((h) => [h.iso, h]));
+  spanishHolidayCache.set(year, map);
+  return map;
+}
+
+/**
+ * Returns bilingual metadata if `iso` (YYYY-MM-DD) is one of Spain's 10 national
+ * public holidays, or `null` otherwise. Resolves the year from `iso` directly so
+ * multi-year calendar grids (e.g. Dec 2026 + Jan 2027) always match accurately.
+ */
+export function getSpanishHoliday(iso: string): SpanishHoliday | null {
+  const parsed = parseIsoParts(iso);
+  if (!parsed) return null;
+  const normalized = `${parsed.year}-${String(parsed.month).padStart(2, '0')}-${String(parsed.day).padStart(2, '0')}`;
+  return getSpanishNationalHolidayMap(parsed.year).get(normalized) ?? null;
+}
+
 /**
  * Returns all official Spanish national holidays (festivos nacionales comunes en toda España)
  * for a given year as YYYY-MM-DD strings.
  */
 export function getSpanishNationalHolidays(year: number): Set<string> {
-  const y = String(year);
-  const goodFriday = addDaysToIso(easterSundayIso(year), -2);
-  return new Set([
-    `${y}-01-01`, // Año Nuevo
-    `${y}-01-06`, // Epifanía del Señor (Reyes)
-    goodFriday, // Viernes Santo
-    `${y}-05-01`, // Fiesta del Trabajo
-    `${y}-08-15`, // Asunción de la Virgen
-    `${y}-10-12`, // Fiesta Nacional de España
-    `${y}-11-01`, // Todos los Santos
-    `${y}-12-06`, // Día de la Constitución Española
-    `${y}-12-08`, // Inmaculada Concepción
-    `${y}-12-25`, // Natividad del Señor (Navidad)
-  ]);
+  return new Set(getSpanishNationalHolidayMap(year).keys());
 }
 
 /**
@@ -300,7 +335,7 @@ export function isSpanishNonWorkingDay(iso: string): boolean {
   if (!parsed) return false;
   const dayOfWeek = new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day)).getUTCDay();
   if (dayOfWeek === 0 || dayOfWeek === 6) return true;
-  return getSpanishNationalHolidays(parsed.year).has(
+  return getSpanishNationalHolidayMap(parsed.year).has(
     `${parsed.year}-${String(parsed.month).padStart(2, '0')}-${String(parsed.day).padStart(2, '0')}`
   );
 }

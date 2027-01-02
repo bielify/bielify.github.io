@@ -1417,9 +1417,9 @@ export const InicioView: React.FC<InicioViewProps> = ({
                   </div>
                 ) : (
                   <>
-                    <div className="py-2 space-y-4">
+                    <div className="day-group-list">
                       {groupedVehicles.map(({ dia, items: dayVehicles }) => (
-                        <div key={`dia_veh_${dia}`}>
+                        <div key={`dia_veh_${dia}`} className="day-group">
                           <div className="px-5 pt-2.5 pb-1.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap">
                             <span className="text-[13px] font-semibold text-[var(--ink)]">
                               {etiquetaDia(dia, lang)}
@@ -1428,7 +1428,7 @@ export const InicioView: React.FC<InicioViewProps> = ({
                               {formatCount(dayVehicles.length, 'vehiculo', lang)}
                             </span>
                           </div>
-                          <div className="divide-y divide-[var(--line-soft)]">
+                          <div className="day-group-items divide-y divide-[var(--line-soft)]">
                             {dayVehicles.map((v) => {
                           return (
                             <button

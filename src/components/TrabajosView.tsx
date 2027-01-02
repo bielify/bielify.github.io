@@ -206,11 +206,11 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
         </section>
       ) : (
         <section className="tarjeta overflow-hidden">
-          <div className="py-2 space-y-4">
+          <div className="day-group-list">
             {groupedByDay.map(({ dia, items: hojasDia }) => {
               const totalPanelsDay = hojasDia.reduce((s, h) => s + sumPanels(h.piezas), 0);
               return (
-                <div key={`dia_hojas_${dia}`}>
+                <div key={`dia_hojas_${dia}`} className="day-group">
                   <div className="px-5 pt-2.5 pb-1.5 bg-[var(--surface)] flex items-baseline gap-2 flex-wrap">
                     <h2 className="text-[13px] font-semibold text-[var(--ink)]">
                       {etiquetaDia(dia, lang)}
@@ -222,7 +222,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                       {panelUnitLabel(totalPanelsDay, lang)}
                     </span>
                   </div>
-                  <div className="divide-y divide-[var(--line-soft)]">
+                  <div className="day-group-items divide-y divide-[var(--line-soft)]">
                     {hojasDia.map((h) => {
                   const totalPiezas = sumPanels(h.piezas);
                   const totalPulidos = countCountedPolishes(h.piezas);
@@ -371,7 +371,7 @@ export const TrabajosView: React.FC<TrabajosViewProps> = ({
                 </div>
 
                 {(h.piezas.length > 0 || Boolean(h.notas)) && (
-                  <div className="mx-5 py-3.5 border-t border-[var(--line-soft)] space-y-1.5">
+                  <div className="px-5 py-3.5 border-t border-[var(--line-soft)] space-y-1.5">
                     {/* Clean inline panels summary (no pill stacks) */}
                     {h.piezas.length > 0 && (
                       <div className="text-[13px] text-[var(--ink-secondary)] leading-relaxed">

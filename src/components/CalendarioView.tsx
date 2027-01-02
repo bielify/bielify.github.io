@@ -22,6 +22,7 @@ import {
 import {
   addDaysToIso,
   getMadridHour,
+  getSpanishHoliday,
   mondayOfIso,
   todayMadridIso,
 } from '../utils/madridDate';
@@ -476,6 +477,8 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
   );
 
   const dayCitas = citasByDate.get(selectedDate) || [];
+  const selectedHoliday = getSpanishHoliday(selectedDate);
+  const holidayTag = lang === 'en' ? 'Public holiday' : 'Festivo nacional';
   const weekdays =
     lang === 'en'
       ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -646,6 +649,15 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                         {cells.map((cell) => {
                           const count = (citasByDate.get(cell.iso) || []).length;
                           const isToday = cell.iso === todayIso;
+                          const holiday = cell.inMonth ? getSpanishHoliday(cell.iso) : null;
+                          const titleParts: string[] = [];
+                          if (holiday) {
+                            const [y, m, d] = cell.iso.split('-');
+                            titleParts.push(`${d}/${m}/${y} — ${holiday[lang]}`);
+                          }
+                          if (count > 0) {
+                            titleParts.push(formatCount(count, 'cita', lang));
+                          }
                           return (
                             <button
                               key={cell.iso}
@@ -660,11 +672,15 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                                   ? 'text-[var(--faint)]'
                                   : isToday
                                   ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                                  : holiday
+                                  ? count > 0
+                                    ? 'bg-[var(--st-late-bg)] text-[var(--st-late)] font-semibold hover:bg-[var(--brand)] hover:text-[var(--on-brand)]'
+                                    : 'bg-[var(--st-late-bg)] text-[var(--st-late)] font-semibold hover:bg-[var(--surface-subtle)]'
                                   : count > 0
                                   ? 'bg-[var(--accent-soft)] text-[var(--accent-ink)] font-semibold hover:bg-[var(--brand)] hover:text-[var(--on-brand)]'
                                   : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
                               }`}
-                              title={count > 0 ? formatCount(count, 'cita', lang) : undefined}
+                              title={titleParts.length > 0 ? titleParts.join(' · ') : undefined}
                             >
                               {cell.day}
                             </button>
@@ -694,6 +710,7 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   const items = citasByDate.get(cell.iso) || [];
                   const isSelected = cell.iso === selectedDate;
                   const isToday = cell.iso === todayIso;
+                  const holiday = getSpanishHoliday(cell.iso);
                   return (
                     <div
                       key={cell.iso}
@@ -710,7 +727,8 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           setSelectedDate(cell.iso);
                         }
                       }}
-                      className={`min-h-[88px] p-2 text-left flex flex-col justify-between transition-colors cursor-pointer ${
+                      title={holiday ? `${holidayTag} · ${holiday[lang]}` : undefined}
+                      className={`min-w-0 min-h-[88px] p-2 text-left flex flex-col justify-between transition-colors cursor-pointer ${
                         isSelected
                           ? 'bg-[var(--accent-soft)]'
                           : !cell.currentMonth
@@ -718,20 +736,30 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           : 'bg-[var(--surface)] hover:bg-[var(--surface-hover)]'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`font-data text-[12px] w-6 h-6 rounded-[8px] grid place-items-center tabular ${
-                            isToday
-                              ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
-                              : isSelected
-                              ? 'text-[var(--accent-ink)] font-bold'
-                              : !cell.currentMonth
-                              ? 'text-[var(--faint)]'
-                              : 'text-[var(--ink-secondary)]'
-                          }`}
-                        >
-                          {cell.day}
-                        </span>
+                      <div className="flex items-center justify-between gap-1">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span
+                            className={`font-data text-[12px] w-6 h-6 rounded-[8px] grid place-items-center tabular shrink-0 ${
+                              isToday
+                                ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                                : isSelected
+                                ? 'text-[var(--accent-ink)] font-bold'
+                                : holiday
+                                ? `text-[var(--st-late)] font-semibold${!cell.currentMonth ? ' opacity-60' : ''}`
+                                : !cell.currentMonth
+                                ? 'text-[var(--faint)]'
+                                : 'text-[var(--ink-secondary)]'
+                            }`}
+                          >
+                            {cell.day}
+                          </span>
+                          {holiday && (isSelected || isToday) && (
+                            <span
+                              className="w-1.5 h-1.5 rounded-full bg-[var(--sig-late)] shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
                         {items.length > 0 && (
                           <span className="font-data text-[12px] font-semibold text-[var(--accent-ink)] tabular">
                             {items.length}
@@ -739,8 +767,25 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                         )}
                       </div>
 
-                      {items.length > 0 && (
-                        <div className="mt-1 space-y-0.5 overflow-hidden">
+                      {(holiday || items.length > 0) && (
+                        <div
+                          className={`mt-1 space-y-0.5 overflow-hidden ${
+                            items.length === 0 ? 'hidden sm:block' : ''
+                          }`}
+                        >
+                          {holiday && (
+                            <div
+                              className={`hidden sm:flex items-center gap-1 text-[12px] font-medium text-[var(--st-late)] leading-tight${
+                                !cell.currentMonth ? ' opacity-60' : ''
+                              }`}
+                            >
+                              <span
+                                className="w-1.5 h-1.5 rounded-full bg-[var(--sig-late)] shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span className="truncate">{holiday[lang]}</span>
+                            </div>
+                          )}
                           {items.slice(0, 2).map((c) => {
                             const isNota = c.tipo === 'nota';
                             return (
@@ -804,8 +849,9 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                 const items = citasByDate.get(iso) || [];
                 const isSelected = iso === selectedDate;
                 const isToday = iso === todayIso;
+                const holiday = getSpanishHoliday(iso);
                 return (
-                  <div key={iso} className={`flex flex-col md:min-h-[460px] ${isSelected ? 'bg-[var(--accent-soft)]' : ''}`}>
+                  <div key={iso} className={`flex flex-col min-w-0 md:min-h-[460px] ${isSelected ? 'bg-[var(--accent-soft)]' : ''}`}>
                     {/* Cabecera del día: un clic lo abre en la vista Día */}
                     <button
                       type="button"
@@ -813,15 +859,23 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                         setSelectedDate(iso);
                         setVista('dia');
                       }}
-                      title={lang === 'en' ? 'Open day' : 'Ver el día'}
+                      title={
+                        holiday
+                          ? `${holidayTag} · ${holiday[lang]}`
+                          : lang === 'en'
+                          ? 'Open day'
+                          : 'Ver el día'
+                      }
                       className={`flex md:flex-col items-center md:items-stretch gap-2 md:gap-1 px-3 py-2.5 text-left md:text-center md:border-b border-[var(--line-soft)] hover:bg-[var(--surface-hover)] transition-colors ${items.length > 0 ? 'border-b' : ''}`}
                     >
-                      <span className="text-[12px] font-medium text-[var(--muted)]">{weekdays[i]}</span>
-                      <span className="md:mx-auto">
+                      <span className="text-[12px] font-medium text-[var(--muted)] shrink-0">{weekdays[i]}</span>
+                      <span className="md:mx-auto shrink-0">
                         <span
                           className={`font-data text-[13px] w-7 h-7 rounded-[8px] grid place-items-center tabular ${
                             isToday
                               ? 'bg-[var(--brand)] text-[var(--on-brand)] font-semibold'
+                              : holiday
+                              ? 'text-[var(--st-late)] font-bold'
                               : isSelected
                               ? 'text-[var(--accent-ink)] font-bold'
                               : 'text-[var(--ink)] font-semibold'
@@ -830,8 +884,17 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                           {fromIso(iso).getDate()}
                         </span>
                       </span>
+                      {holiday && (
+                        <span className="inline-flex items-center md:justify-center gap-1 min-w-0 text-[12px] font-medium text-[var(--st-late)] leading-tight">
+                          <span
+                            className="w-1.5 h-1.5 rounded-full bg-[var(--sig-late)] shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{holiday[lang]}</span>
+                        </span>
+                      )}
                       {items.length > 0 && (
-                        <span className="ml-auto md:hidden font-data text-[12px] font-semibold text-[var(--accent-ink)] tabular">
+                        <span className="ml-auto md:hidden font-data text-[12px] font-semibold text-[var(--accent-ink)] tabular shrink-0">
                           {items.length}
                         </span>
                       )}
@@ -904,8 +967,28 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
           {vista === 'dia' && (() => {
             const allDayItems = dayCitas.filter((c) => Number.isNaN(parseInt(c.hora, 10)));
             return (
-              <div className="divide-y divide-[var(--line-soft)]">
-                {allDayItems.length > 0 && (
+              <>
+                {selectedHoliday && (
+                  <div
+                    className="px-5 py-2.5 bg-[var(--surface-subtle)] border-b border-[var(--line-soft)] flex items-center gap-2 text-[13px]"
+                    title={`${holidayTag} · ${selectedHoliday[lang]}`}
+                  >
+                    <span
+                      className="w-2 h-2 rounded-full bg-[var(--sig-late)] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="font-semibold text-[var(--st-late)] shrink-0">
+                      {holidayTag}
+                    </span>
+                    <span className="text-[var(--faint)]" aria-hidden="true">·</span>
+                    <span className="text-[var(--ink)] font-medium truncate">
+                      {selectedHoliday[lang]}
+                    </span>
+                  </div>
+                )}
+
+                <div className="divide-y divide-[var(--line-soft)]">
+                  {allDayItems.length > 0 && (
                   <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 px-3 sm:px-5 py-3">
                     <div className="w-12 shrink-0 pt-2">
                       <span className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-[var(--muted)]">
@@ -969,7 +1052,8 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                     </div>
                   );
                 })}
-              </div>
+                </div>
+              </>
             );
           })()}
         </section>
@@ -1017,6 +1101,25 @@ export const CalendarioView: React.FC<CalendarioViewProps> = ({
                   </button>
                 </div>
               </div>
+
+              {selectedHoliday && (
+                <div
+                  className="px-5 py-2.5 bg-[var(--surface-subtle)] border-b border-[var(--line-soft)] flex items-center gap-2 text-[12px]"
+                  title={`${holidayTag} · ${selectedHoliday[lang]}`}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full bg-[var(--sig-late)] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="font-semibold text-[var(--st-late)] shrink-0">
+                    {holidayTag}
+                  </span>
+                  <span className="text-[var(--faint)]" aria-hidden="true">·</span>
+                  <span className="text-[var(--ink)] font-medium truncate">
+                    {selectedHoliday[lang]}
+                  </span>
+                </div>
+              )}
 
               {dayCitas.length === 0 ? (
                 <div className="px-5 py-10 text-center space-y-2.5">

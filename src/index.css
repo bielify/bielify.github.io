@@ -379,6 +379,76 @@
   opacity: 0;
 }
 
+/* Listas agrupadas por día dentro de tarjetas (.day-group-list > .day-group > .day-group-items):
+   - Sin línea debajo del encabezado de cada día (el título queda unido a sus filas)
+   - Entre días distintos (.day-group + .day-group): línea a 16 px en --line con respiro vertical
+   - Entre filas del mismo día (.day-group-items > :not(:last-child)): línea más suave en --line-soft
+   - Al pasar el cursor por una fila, las líneas adyacentes se atenúan suavemente (120 ms) */
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-list {
+  padding-top: 4px;
+}
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group + .day-group {
+  position: relative;
+  padding-top: 10px;
+}
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group + .day-group::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > :not(:last-child) {
+  position: relative;
+  border-bottom-color: transparent;
+}
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > :not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 1px;
+  background: var(--line-soft);
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > div > .border-t:not([class*="mx-"]) {
+  position: relative;
+  border-top-color: transparent;
+}
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > div > .border-t:not([class*="mx-"])::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--line-soft);
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > :not(:last-child):has(> [role="button"]:last-child:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > :not(:last-child):has(> button[class*="hover:bg-"]:only-child:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > :not(:last-child)[class*="hover:bg-"]:hover::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > :not(:last-child):has(+ * > [role="button"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > :not(:last-child):has(+ * > button[class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > :not(:last-child):has(+ [class*="hover:bg-"]:hover)::after,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > div:has(> [role="button"]:hover) > .border-t:not([class*="mx-"])::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group-items > div:has(> button[class*="hover:bg-"]:hover) > .border-t:not([class*="mx-"])::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group:has(> .day-group-items > :last-child[class*="hover:bg-"]:hover) + .day-group::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group:has(> .day-group-items > :last-child > [role="button"]:last-child:hover) + .day-group::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .day-group:has(> .day-group-items > :last-child > button[class*="hover:bg-"]:only-child:hover) + .day-group::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .day-group-list:has(> .day-group:last-child > .day-group-items > :last-child[class*="hover:bg-"]:hover) + .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .day-group-list:has(> .day-group:last-child > .day-group-items > :last-child > [role="button"]:last-child:hover) + .border-t::before,
+.tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) > .day-group-list:has(> .day-group:last-child > .day-group-items > :last-child > button[class*="hover:bg-"]:only-child:hover) + .border-t::before {
+  opacity: 0;
+}
+
 /* Tablas dentro de tarjetas: relleno hover de borde a borde y líneas interiores con 16 px de margen que desaparecen al pasar el cursor */
 .tarjeta:not(.hoja-a4):not(.hoja-papel):not(.tarjeta-sin-inset):not([role="dialog"]) .overflow-x-auto:has(> table) > table {
   border-collapse: separate;
